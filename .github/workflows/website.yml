@@ -77,6 +77,7 @@ jobs:
           cp "$RUNNER_TEMP/Skisprung-Weltcup.apk" _site/Skisprung-Weltcup.apk
           (cd app && zip -qr ../_site/download/Skisprung-Weltcup-App.zip www android-extras resources package.json capacitor.config.json ANLEITUNG.md)
           touch _site/.nojekyll
+          if grep -l '%%' _site/*.html; then echo "::error::Im Impressum/Datenschutz fehlen noch Angaben (Platzhalter %%…%%) – nicht veröffentlicht."; exit 1; fi
           ls -la _site _site/download
 
       - uses: actions/upload-pages-artifact@v3
