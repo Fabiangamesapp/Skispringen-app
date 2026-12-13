@@ -1,0 +1,21 @@
+{
+ "appId": "de.fabiangames.skisprung",
+ "appName": "Skisprung Weltcup",
+ "webDir": "www",
+ "backgroundColor": "#0a1c3c",
+ "android": {
+  "allowMixedContent": false,
+  "webContentsDebuggingEnabled": false,
+  "captureInput": true
+ },
+ "ios": {
+  "contentInset": "never"
+ },
+ "plugins": {
+  "SplashScreen": {
+   "launchShowDuration": 600,
+   "backgroundColor": "#0a1c3c",
+   "showSpinner": false
+  }
+ }
+}

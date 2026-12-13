@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skisprung Weltcup – FabianGames</title>
+<meta name="description" content="Skisprung Weltcup von FabianGames: kostenloses Skisprung-Spiel für Android. Karriere, Damen und Herren, Teamspringen, Skifliegen. Ohne Werbung, ohne In-App-Käufe.">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --night:#0d1a31;   /* Flutlicht-Abend */
+  --deep:#08111f;
+  --snow:#f3f6fa;
+  --ice:#8fbde8;
+  --signal:#f2c230;  /* Gelb der TV-Weitenanzeige */
+  --suit:#d7262e;    /* Rennanzug */
+  --muted:#9fb0c8;
+  --disp:"Barlow Condensed",system-ui,sans-serif;
+  --body:"Barlow",system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{background:var(--night);color:var(--snow);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img{display:block;max-width:100%}
+:focus-visible{outline:3px solid var(--signal);outline-offset:3px;border-radius:4px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+
+/* Kopfzeile */
+header{position:absolute;inset:0 0 auto 0;z-index:5}
+header .wrap{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 19px/1 var(--disp);letter-spacing:.02em}
+.brand img{width:34px;height:34px;border-radius:8px}
+.brand small{display:block;font:600 12px/1.2 var(--body);color:var(--muted);letter-spacing:0}
+header nav a{font-weight:600;font-size:15px;text-decoration:none;margin-left:22px;color:var(--snow);opacity:.85}
+header nav a:hover{opacity:1}
+@media (max-width:640px){header nav{display:none}}
+
+/* Hero: das Spielbild mit der TV-Weitenanzeige als Schriftzug */
+.hero{position:relative;min-height:min(92vh,820px);display:flex;align-items:flex-end;overflow:hidden;background:var(--deep)}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,17,31,.55) 0%,rgba(8,17,31,0) 28%,rgba(8,17,31,.15) 55%,rgba(8,17,31,.92) 100%)}
+.board{position:relative;z-index:2;margin-bottom:clamp(32px,7vh,72px);display:inline-grid;grid-template-columns:8px auto;background:rgba(9,20,38,.9);border-radius:6px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.board::before{content:"";background:var(--suit)}
+.board .in{padding:18px 26px 22px 22px}
+.board .who{font:700 15px/1 var(--disp);letter-spacing:.08em;color:var(--snow);opacity:.9}
+.board h1{font:800 clamp(52px,9vw,112px)/.9 var(--disp);letter-spacing:-.005em;margin:8px 0 10px;text-transform:uppercase}
+.board h1 span{color:var(--signal)}
+.board .line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font:700 14px/1 var(--disp);letter-spacing:.04em;background:rgba(243,246,250,.1);padding:7px 10px;border-radius:4px}
+.pill.free{background:var(--signal);color:var(--deep)}
+
+/* Download */
+.get{padding:72px 0 56px}
+.get .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:start}
+@media (max-width:860px){.get .wrap{grid-template-columns:1fr;gap:32px}}
+.price{font:800 clamp(64px,10vw,120px)/.85 var(--disp);color:var(--signal)}
+.price small{display:block;font:700 22px/1.2 var(--disp);color:var(--snow);letter-spacing:.02em;margin-top:10px}
+.get p.lead{max-width:56ch;margin:22px 0 28px;color:#d6e0ee}
+.btn{appearance:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:12px;font:800 22px/1 var(--disp);letter-spacing:.03em;text-decoration:none;padding:18px 26px;border-radius:8px}
+.btn.dl{background:var(--snow);color:var(--deep)}
+.btn.dl:hover{background:#fff}
+.btn.dl svg{width:22px;height:22px}
+.btn.web{background:transparent;color:var(--snow);border:2px solid rgba(243,246,250,.5);margin-left:10px}
+.btn.web:hover{border-color:var(--snow)}
+@media (max-width:560px){.btn.web{margin:12px 0 0 0}}
+.zipbox{margin-top:22px;padding:16px 18px;border:1px solid rgba(143,189,232,.3);border-radius:8px;max-width:56ch}
+.zipbox a{display:inline-flex;align-items:center;gap:10px;font:800 18px/1 var(--disp);letter-spacing:.03em;color:var(--snow);text-decoration:none;border-bottom:2px solid var(--signal);padding-bottom:3px}
+.zipbox a svg{width:18px;height:18px}
+.zipbox p{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.meta{margin-top:14px;font-size:14px;color:var(--muted)}
+.facts{list-style:none;padding:0;border-top:1px solid rgba(143,189,232,.25)}
+.facts li{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid rgba(143,189,232,.25);font-size:16px}
+.facts li span:first-child{color:var(--muted)}
+.facts li b{font-weight:600;text-align:right}
+
+/* Spielbilder */
+.shots{padding:24px 0 72px}
+.shots h2,.feat h2,.install h2,.support h2{font:800 clamp(34px,5vw,52px)/1 var(--disp);text-transform:uppercase;margin-bottom:24px}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.strip figure{position:relative;border-radius:8px;overflow:hidden;background:var(--deep)}
+.strip figure:first-child{grid-column:span 2;grid-row:span 2}
+.strip img{width:100%;height:100%;object-fit:cover;aspect-ratio:2.16}
+.strip figcaption{position:absolute;left:10px;bottom:10px;font:700 14px/1 var(--disp);letter-spacing:.04em;background:rgba(9,20,38,.85);padding:6px 9px;border-radius:4px}
+@media (max-width:760px){.strip{grid-template-columns:1fr 1fr}.strip figure:first-child{grid-column:span 2;grid-row:auto}}
+
+/* Spielinhalt */
+.feat{background:var(--snow);color:var(--deep);padding:80px 0}
+.feat .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:40px 48px}
+@media (max-width:860px){.feat .cols{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.feat .cols{grid-template-columns:1fr}}
+.feat h3{font:800 24px/1.1 var(--disp);margin-bottom:8px;padding-top:12px;border-top:3px solid var(--deep)}
+.feat p{color:#33435c;font-size:16px}
+
+/* Installation – echte Abfolge, daher nummeriert */
+.install{padding:80px 0}
+.install ol{list-style:none;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
+@media (max-width:760px){.install ol{grid-template-columns:1fr}}
+.install li{counter-increment:s;padding-left:58px;position:relative}
+.install li::before{content:counter(s);position:absolute;left:0;top:-4px;font:800 44px/1 var(--disp);color:var(--signal)}
+.install li b{display:block;font:700 20px/1.2 var(--disp);letter-spacing:.02em;margin-bottom:4px}
+.install li p{color:#c9d5e6;font-size:16px}
+.note{margin-top:28px;font-size:15px;color:var(--muted);max-width:70ch}
+
+/* Unterstützen */
+.support{padding:0 0 88px}
+.support .box{border:1px solid rgba(143,189,232,.3);border-radius:10px;padding:34px;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center}
+@media (max-width:760px){.support .box{grid-template-columns:1fr}}
+.support p{color:#d6e0ee;max-width:62ch}
+.btn.pp{background:transparent;color:var(--snow);border:2px solid var(--ice)}
+.btn.pp:hover{background:rgba(143,189,232,.12)}
+
+footer{border-top:1px solid rgba(143,189,232,.2);padding:28px 0 40px;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between}
+footer b{color:var(--snow);font-weight:600}
+
+/* Fenster vor dem Download */
+dialog{border:0;padding:0;border-radius:12px;max-width:520px;width:calc(100% - 32px);background:var(--snow);color:var(--deep)}
+dialog::backdrop{background:rgba(8,17,31,.72)}
+.dlg{padding:30px 28px 26px}
+.dlg .tag{display:inline-block;font:800 15px/1 var(--disp);letter-spacing:.06em;background:var(--signal);padding:7px 10px;border-radius:4px}
+.dlg h2{font:800 34px/1.05 var(--disp);margin:14px 0 10px;text-transform:uppercase}
+.dlg p{color:#33435c;font-size:16px}
+.dlg .acts{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.dlg .btn{justify-content:center;width:100%}
+.dlg .btn.go{background:var(--deep);color:var(--snow)}
+.dlg .btn.go:hover{background:#13274a}
+.dlg .btn.give{background:transparent;color:var(--deep);border:2px solid var(--deep);font-size:19px;padding:14px 20px}
+.dlg .small{font-size:13px;color:#5b6b83;margin-top:12px;text-align:center}
+.dlg .close{position:absolute;right:12px;top:10px;background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:#5b6b83;padding:6px}
+.dlg .msg{display:none;margin-top:14px;font-size:15px;background:#fff3cf;border-radius:6px;padding:10px 12px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/icon.png" alt=""><span>Skisprung Weltcup<small>von FabianGames</small></span></a>
+    <nav aria-label="Seitenbereiche"><a href="#download">Download</a><a href="#spiel">Das Spiel</a><a href="#installieren">Installieren</a></nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <img src="img/jubel.jpg" alt="Spielszene: Springer landet nach 170 Metern in Planica, die TV-Anzeige zeigt Weite und Punkte">
+    <div class="wrap">
+      <div class="board">
+        <div class="in">
+          <div class="who">FABIANGAMES PRÄSENTIERT</div>
+          <h1>Skisprung<br><span>Weltcup</span></h1>
+          <div class="line"><span class="pill free">KOSTENLOS</span><span class="pill">ANDROID</span><span class="pill">OHNE WERBUNG</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="get" id="download">
+    <div class="wrap">
+      <div>
+        <div class="price">0,00 €<small>Komplett kostenlos – ohne Werbung, ohne In-App-Käufe</small></div>
+        <p class="lead">Vom Balken bis zum Telemark: Spring dich durch eine ganze Weltcup-Saison, von der kleinen Schanze bis zum Skifliegen. Das ganze Spiel gehört dir, ohne Abo und ohne versteckte Kosten.</p>
+        <button class="btn dl" id="dlBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg>
+          Kostenlos herunterladen
+        </button>
+        <a class="btn web" href="spielen/index.html">Direkt im Browser spielen</a>
+        <p class="meta">Android-App: für Smartphones und Tablets · Im Browser: auch auf iPhone, iPad und PC</p>
+        <div class="zipbox">
+          <a href="download/Skisprung-Weltcup-App.zip" download="Skisprung-Weltcup-App.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg>Spiel als ZIP herunterladen (2,1 MB)</a>
+          <p>Das komplette Spiel zum Offline-Spielen: ZIP entpacken und <b>www/index.html</b> im Browser öffnen – ohne Internet. Enthält außerdem das App-Projekt, aus dem sich die Android-App bauen lässt (Anleitung in ANLEITUNG.md).</p>
+        </div>
+      </div>
+      <ul class="facts" aria-label="Kurzinfos">
+        <li><span>Preis</span><b>kostenlos</b></li>
+        <li><span>Werbung</span><b>keine</b></li>
+        <li><span>In-App-Käufe</span><b>keine</b></li>
+        <li><span>System</span><b>Android · im Browser auf allen Geräten</b></li>
+        <li><span>Internet</span><b>zum Spielen nicht nötig</b></li>
+        <li><span>Version</span><b>1.2.0</b></li>
+        <li><span>Entwickler</span><b>FabianGames</b></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="shots" aria-labelledby="shotsH">
+    <div class="wrap">
+      <h2 id="shotsH">Aus dem Spiel</h2>
+      <div class="strip">
+        <figure><img src="img/anlauf.jpg" alt="Anlauf unter Flutlicht bei Nacht" loading="lazy"><figcaption>Nachtspringen unter Flutlicht</figcaption></figure>
+        <figure><img src="img/flug.jpg" alt="Springer in der V-Haltung über dem Hang" loading="lazy"><figcaption>V-Stil steuern</figcaption></figure>
+        <figure><img src="img/tv.jpg" alt="Seitliche TV-Kamera im Flug" loading="lazy"><figcaption>TV-Kameras</figcaption></figure>
+        <figure><img src="img/sommer.jpg" alt="Ich-Perspektive über grünen Sommermatten" loading="lazy"><figcaption>Helmkamera im Sommer</figcaption></figure>
+        <figure><img src="img/jubel.jpg" alt="Landung mit TV-Weitenanzeige" loading="lazy"><figcaption>Weite und Noten wie im Fernsehen</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="feat" id="spiel" aria-labelledby="featH">
+    <div class="wrap">
+      <h2 id="featH">Das steckt drin</h2>
+      <div class="cols">
+        <div><h3>Deine Karriere</h3><p>Starte mit einem eigenen Athleten, trainiere Anlauf, Absprung, Flug und Landung und arbeite dich vom Continental Cup bis an die Weltspitze.</p></div>
+        <div><h3>Ganze Weltcup-Saison</h3><p>Schanzen von der Normalschanze bis zum Skifliegen, mit Qualifikation, zwei Durchgängen, Gesamtwertung und Siegerehrung.</p></div>
+        <div><h3>Damen und Herren</h3><p>Spiel eine Karriere bei den Damen oder den Herren, dazu Teamspringen und Mixed-Teams mit Nationenwertung.</p></div>
+        <div><h3>Echtes Gefühl</h3><p>Timing an der Kante, Haltung im Flug und der Telemark entscheiden. Wind, Lukenwahl und Punktrichter rechnen wie bei einem echten Springen.</p></div>
+        <div><h3>Wie im Fernsehen</h3><p>TV-Kameras, Helmkamera, Kommentator mit über 200 Sprüchen, Wiederholungen und eine Infotafel zu jeder Schanze.</p></div>
+        <div><h3>Tag, Nacht, Sommer</h3><p>Flutlicht, Schneefall, Nebel und Sommerspringen auf Matten. Die Grafik passt sich deinem Gerät an, von flüssig bis „Ultra Realistic“.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="install" id="installieren" aria-labelledby="instH">
+    <div class="wrap">
+      <h2 id="instH">So installierst du das Spiel</h2>
+      <ol>
+        <li><b>Datei laden</b><p>Tippe oben auf „Kostenlos herunterladen“. Die Datei Skisprung-Weltcup.apk landet in deinen Downloads.</p></li>
+        <li><b>Installation erlauben</b><p>Öffne die Datei. Android fragt beim ersten Mal, ob dein Browser Apps installieren darf. Erlaube es für diese Installation.</p></li>
+        <li><b>Losspringen</b><p>Tippe auf „Installieren“ und danach auf „Öffnen“. Das Spiel liegt jetzt bei deinen Apps.</p></li>
+      </ol>
+      <p class="note">Die App kommt direkt von FabianGames und nicht aus dem Play Store, deshalb fragt Android einmal nach. Das Spiel braucht keine Berechtigungen für Kontakte, Standort oder Kamera.</p>
+    </div>
+  </section>
+
+  <section class="support" aria-labelledby="supH">
+    <div class="wrap">
+      <div class="box">
+        <div>
+          <h2 id="supH">Freiwillig unterstützen</h2>
+          <p>Skisprung Weltcup ist ein Hobbyprojekt und bleibt kostenlos. Wenn dir das Spiel gefällt, kannst du FabianGames mit einer kleinen Spende über PayPal unterstützen. Du bekommst dafür nichts extra, und ohne Spende fehlt dir nichts.</p>
+        </div>
+        <a class="btn pp" href="https://www.paypal.me/fabianweishaeupl" target="_blank" rel="noopener">Mit PayPal spenden</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 <b>FabianGames</b> · Skisprung Weltcup wurde von FabianGames entwickelt.</span>
+    <span>Alle Springer im Spiel sind erfunden. Kein offizielles Produkt eines Skiverbands.</span>
+  </div>
+</footer>
+
+<dialog id="dlg" aria-labelledby="dlgH">
+  <div class="dlg" style="position:relative">
+    <button class="close" id="dlgX" type="button" aria-label="Schließen">×</button>
+    <span class="tag">100 % KOSTENLOS</span>
+    <h2 id="dlgH">Gleich geht’s los</h2>
+    <p>Der Download kostet nichts, und das bleibt so. Wenn du FabianGames trotzdem etwas Gutes tun willst, freue ich mich über eine freiwillige Spende.</p>
+    <div class="acts">
+      <a class="btn go" id="dlGo" href="Skisprung-Weltcup.apk" download>Kostenlos herunterladen</a>
+      <a class="btn give" href="https://www.paypal.me/fabianweishaeupl" target="_blank" rel="noopener">Freiwillig spenden (PayPal)</a>
+    </div>
+    <p class="msg" id="dlMsg">Die Android-Datei ist gerade noch nicht hochgeladen. Bis dahin kannst du <a href="spielen/index.html">direkt im Browser spielen</a> – ebenfalls kostenlos.</p>
+    <p class="small">Spenden ist keine Voraussetzung für den Download.</p>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  var APK='Skisprung-Weltcup.apk';
+  var dlg=document.getElementById('dlg'),go=document.getElementById('dlGo'),msg=document.getElementById('dlMsg');
+  function open(){ if(dlg.showModal){dlg.showModal();}else{dlg.setAttribute('open','');} }
+  document.getElementById('dlBtn').addEventListener('click',open);
+  document.getElementById('dlgX').addEventListener('click',function(){dlg.close?dlg.close():dlg.removeAttribute('open');});
+  dlg.addEventListener('click',function(e){if(e.target===dlg)dlg.close();});
+  // Prüfen, ob die APK schon hochgeladen ist – sonst ehrlicher Hinweis statt eines kaputten Downloads
+  go.addEventListener('click',function(e){
+    if(go.dataset.ok==='1')return;
+    e.preventDefault();
+    fetch(APK,{method:'HEAD'}).then(function(r){
+      if(r.ok){go.dataset.ok='1';go.click();}else{msg.style.display='block';}
+    }).catch(function(){msg.style.display='block';});
+  });
+})();
+</script>
+</body>
+</html>
