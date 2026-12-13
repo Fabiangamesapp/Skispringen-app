@@ -20,7 +20,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Wurde nur das Paket FabianGames-Website.zip hochgeladen (z. B. vom Handy aus), wird es hier entpackt
       - name: Paket entpacken (falls nur die ZIP hochgeladen wurde)
@@ -28,11 +28,11 @@ jobs:
           if [ ! -d app ] && [ -f FabianGames-Website.zip ]; then unzip -o -q FabianGames-Website.zip -x '.github/*'; fi
           test -d app && test -d website
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 21
@@ -80,7 +80,7 @@ jobs:
           if grep -l '%%' _site/*.html; then echo "::error::Im Impressum/Datenschutz fehlen noch Angaben (Platzhalter %%…%%) – nicht veröffentlicht."; exit 1; fi
           ls -la _site _site/download
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
@@ -92,4 +92,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
