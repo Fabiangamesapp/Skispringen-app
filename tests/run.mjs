@@ -3,13 +3,16 @@
 // Voraussetzung: npm i playwright-core, Google Chrome (CHROME=/pfad/zu/chrome zum Überschreiben).
 // Prüft: Punktewertung (FIS-Regeln, reproduzierbar), Physik (gleicher Zufall → gleiche Weite),
 // Online-Codes und Nachrichtenprüfung, Offline-Start über den Service Worker.
-import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, extname, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+// playwright-core aus app/node_modules (CI) oder neben den Tests
+const req = createRequire(join(HERE, '..', 'app', 'package.json'));
+const { chromium } = (() => { try { return req('playwright-core'); } catch (_) { return createRequire(import.meta.url)('playwright-core'); } })();
 const WWW = process.argv[2] || join(HERE, '..', 'app', 'www');
 const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
 const DET = readFileSync(join(HERE, 'det.js'), 'utf8'), AUTO = readFileSync(join(HERE, 'autoplay.js'), 'utf8');

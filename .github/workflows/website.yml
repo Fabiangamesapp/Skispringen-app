@@ -52,13 +52,13 @@ jobs:
       # Auslieferung verkleinern (Quelle im Repository bleibt lesbar), dann Version + Build-Hash stempeln
       - name: Spiel vorbereiten (minifizieren, stempeln)
         run: |
-          NODE_PATH=app/node_modules node scripts/minify.mjs app/www/index.html
+          node scripts/minify.mjs app/www/index.html
           node scripts/stamp.mjs app/www
 
       - name: Tests (Punktewertung, Physik, Online-Prüfung, Offline-Start)
         run: |
           (cd app && npm install --no-save --no-audit --no-fund playwright-core@1)
-          NODE_PATH=app/node_modules CHROME=$(command -v google-chrome) node tests/run.mjs app/www
+          CHROME=$(command -v google-chrome) node tests/run.mjs app/www
 
       - name: Android-Projekt aus dem Spiel erzeugen (Capacitor)
         working-directory: app

@@ -4,7 +4,11 @@
 // (klassische Skripte teilen sich den globalen Gültigkeitsbereich), nur lokale Namen werden gekürzt.
 // Die Quelle im Repository bleibt lesbar; minifiziert wird nur die Kopie im Build.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { transform } from 'esbuild';
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { ROOT } from './lib.mjs';
+// esbuild liegt in app/node_modules (npm install im Ordner app)
+const { transform } = createRequire(join(ROOT, 'app', 'package.json'))('esbuild');
 
 const f = process.argv[2];
 let html = readFileSync(f, 'utf8');
