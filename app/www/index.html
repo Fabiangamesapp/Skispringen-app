@@ -786,6 +786,31 @@ var TREE3D = (function () {
       for (let k = 0; k < n; k++) { const a = k / n * 6.2832; v(Math.cos(a) * rt, -0.05, Math.sin(a) * rt, BARK); v(Math.cos(a) * rt * 0.8, 0.3, Math.sin(a) * rt * 0.8, BARK); }
       for (let k = 0; k < n; k++) { const a = i0 + k * 2, b = i0 + ((k + 1) % n) * 2; tri(a, b + 1, b); tri(a, a + 1, b + 1); }
     }
+    if (o.birch) {
+      // Birke im Winter: weißer Stamm mit schwarzen Rindenflecken, kahle, nach oben strebende Äste mit hängenden Zweigen (nordische Schanzen)
+      const BW = [236, 234, 226], BK = [36, 32, 30], BR = [66, 56, 54], BR2 = [98, 86, 82];
+      const seg = (a, b, ra, rb, ca, cb, n) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(d[0], d[1], d[2]) || 1, u = [d[0] / L, d[1] / L, d[2] / L];
+        const w = Math.abs(u[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]; let e1 = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const l1 = Math.hypot(e1[0], e1[1], e1[2]) || 1; e1 = [e1[0] / l1, e1[1] / l1, e1[2] / l1];
+        const e2 = [u[1] * e1[2] - u[2] * e1[1], u[2] * e1[0] - u[0] * e1[2], u[0] * e1[1] - u[1] * e1[0]], i0 = P.length / 3;
+        for (let k = 0; k < n; k++) { const t = k / n * 6.2832, cs = Math.cos(t), sn = Math.sin(t);
+          v(a[0] + (e1[0] * cs + e2[0] * sn) * ra, a[1] + (e1[1] * cs + e2[1] * sn) * ra, a[2] + (e1[2] * cs + e2[2] * sn) * ra, ca(k));
+          v(b[0] + (e1[0] * cs + e2[0] * sn) * rb, b[1] + (e1[1] * cs + e2[1] * sn) * rb, b[2] + (e1[2] * cs + e2[2] * sn) * rb, cb(k)); }
+        for (let k = 0; k < n; k++) { const p = i0 + k * 2, q = i0 + ((k + 1) % n) * 2; tri(p, q + 1, q); tri(p, p + 1, q + 1); } };
+      const NS = o.low ? 5 : 8, lean = (r() - 0.5) * 0.06, lz = (r() - 0.5) * 0.06, TP = [];
+      for (let k = 0; k <= 6; k++) { const t = k / 6; TP.push([lean * t * t + Math.sin(t * 5 + r()) * 0.006, -0.05 + t * 0.97, lz * t * t]); }
+      for (let k = 0; k < 6; k++) { const t = k / 6, ra = 0.042 * (1 - t * 0.8) + 0.005, rb = 0.042 * (1 - (k + 1) / 6 * 0.8) + 0.005;
+        const bark = () => { const q = r(); return t < 0.08 ? mix(BK, BW, 0.35 + q * 0.2) : q < 0.24 ? mix(BK, BW, q * 0.6) : mix(BW, [210, 206, 196], q * 0.6); };
+        seg(TP[k], TP[k + 1], ra, rb, bark, bark, NS); }
+      const NB = o.br, at = p => { const f = (p + 0.05) / 0.97 * 6, k = Math.min(5, Math.floor(f)), g = f - k, A0 = TP[k], A1 = TP[k + 1]; return mix(A0, A1, g); };
+      for (let j = 0; j < NB; j++) { const t = NB > 1 ? j / (NB - 1) : 0.5, y0 = 0.3 + t * 0.6 + (r() - 0.5) * 0.04, a = j * 2.39996 + r() * 0.5, el = 0.75 - t * 0.25 + (r() - 0.5) * 0.2;
+        const len = 0.4 * (1 - t * 0.5) * (0.8 + r() * 0.4), ca = Math.cos(a), sa = Math.sin(a), B0 = at(y0);
+        const M1 = [B0[0] + ca * Math.cos(el) * len * 0.55, B0[1] + Math.sin(el) * len * 0.55, B0[2] + sa * Math.cos(el) * len * 0.55];
+        const E1 = [M1[0] + ca * len * 0.5, M1[1] + len * (0.12 - r() * 0.12), M1[2] + sa * len * 0.5];
+        const rad = 0.011 * (1 - t * 0.5) + 0.0025, cc = () => mix(BR, BR2, r() * 0.6);
+        seg(B0, M1, rad, rad * 0.55, cc, cc, 3); seg(M1, E1, rad * 0.6, 0.006, cc, () => BR2, 3);
+        for (let w = 0; w < (o.tw || 0); w++) for (const S0 of [M1, E1]) { const b2 = a + (r() - 0.5) * 1.6, tl = 0.09 + r() * 0.09;
+          seg(S0, [S0[0] + Math.cos(b2) * tl * 0.6, S0[1] - tl * (0.55 + r() * 0.3), S0[2] + Math.sin(b2) * tl * 0.6], 0.0045, 0.0025, () => BR2, () => mix(BR2, BW, 0.15), 3); } }
+    } else {
     const T = o.tiers, A = o.arms;
     if (o.ridge) {
       // Äste als echte Zweige: jeder Ast hat einen Grat (Schnee liegt oben), grüne Flanken und eine dunkle Unterseite; zweite, versetzte Lage füllt die Lücken
@@ -863,6 +888,7 @@ var TREE3D = (function () {
     // Spitze
     { const top = v(0, H, 0, SNOW), n = o.tip || 5, i0 = P.length / 3; for (let k = 0; k < n; k++) { const a = k / n * 6.2832; v(Math.cos(a) * 0.035, 0.9, Math.sin(a) * 0.035, mix(GRN, SNOW, 0.6)); }
       for (let k = 0; k < n; k++) tri(top, i0 + (k + 1) % n, i0 + k); }
+    } // Ende Fichte
     // Normalen (geglättet je Fläche)
     for (let q = 0; q < I.length; q += 3) {
       const a = I[q] * 3, b = I[q + 1] * 3, c = I[q + 2] * 3;
@@ -875,7 +901,7 @@ var TREE3D = (function () {
     return {p: new Float32Array(P), n: n8, c: new Uint8Array(C.map(x => Math.max(0, Math.min(255, Math.round(x))))), i: new Uint16Array(I), nv};
   }
   const LV = {hi: {tiers: 16, arms: 9, ridge: true, layers: 2, trunk: true}, q3: {tiers: 13, arms: 8, ridge: true, layers: 2, trunk: true}, q2: {tiers: 11, arms: 7, ridge: true, trunk: true},
-    q1: {tiers: 8, arms: 6, trunk: true}, nr: {tiers: 13, arms: 8, ridge: true, layers: 2, trunk: true, twig: 3}, fern: {tiers: 4, arms: 5, tip: 3, pale: 0.12}, fern2: {tiers: 3, arms: 4, tip: 3, pale: 0.1}};
+    q1: {tiers: 8, arms: 6, trunk: true}, nr: {tiers: 13, arms: 8, ridge: true, layers: 2, trunk: true, twig: 3}, fern: {tiers: 4, arms: 5, tip: 3, pale: 0.12}, fern2: {tiers: 3, arms: 4, tip: 3, pale: 0.1}, bi: {birch: 1, br: 22, tw: 0}, bif: {birch: 1, br: 9, tw: 0, low: 1}};
   const out = {y0: Y0, h: H, r: RB, variants: 3}, cache = {};
   for (const [k, o] of Object.entries(LV)) ['', 'b', 'c'].forEach((sfx, i) => { cache[k + sfx] = build(Object.assign({seed: 7919 * (i + 1) + k.length * 101}, o)); out[k + sfx] = {}; });
   window.TREE_GEN = cache;
@@ -3476,7 +3502,7 @@ void main(){
  /* Bäume aus der Nähe: Nadelreihen quer zum Ast (Ast hängt nach außen-unten), dunkle Lücken, feine Lichtkanten – statt glatter Flächen */
  if(m>1.5&&m<2.5&&d<30.0&&uSum.x<0.5){vec3 sd=cross(vec3(0.0,1.0,0.0),N);float ls=length(sd);if(ls>0.08){sd/=ls;vec3 al=cross(N,sd);float fn=1.0-smoothstep(12.0,30.0,d);
    float q=dot(vW,al)*36.0+vn(vW.xz*7.0+vW.y*5.0)*2.4,w=dot(vW,sd)*11.0,nd=abs(fract(q)-0.5)*2.0,tw=vn(vec2(w,q*0.21)),gp=smoothstep(0.62,0.82,vn(vec2(w*0.7,q*0.09)));
-   float nee=smoothstep(0.25,0.95,nd)*(0.55+0.45*tw),lum=dot(base,vec3(0.3,0.59,0.11)),k=fn*(1.0-smoothstep(0.62,0.85,lum))*(1.0-smoothstep(0.22,0.45,d*uPxA*36.0)); /* Nadelreihen nur, solange sie mehr als ~2 Pixel breit sind – sonst flimmern sie beim Kameraschwenk */
+   float nee=smoothstep(0.25,0.95,nd)*(0.55+0.45*tw),lum=dot(base,vec3(0.3,0.59,0.11)),k=fn*(1.0-smoothstep(0.62,0.85,lum))*(1.0-smoothstep(0.22,0.45,d*uPxA*36.0))*step(base.r*1.04,base.g); /* Nadelreihen nur, solange sie mehr als ~2 Pixel breit sind – sonst flimmern sie beim Kameraschwenk */
    base*=mix(1.0,(0.62+0.5*nee)*(1.0-0.35*gp),k);N=normalize(N+al*(nee-0.5)*0.35*k);}}
 #endif
  float snow=step(0.86,min(base.r,min(base.g,base.b)))*(1.0-step(0.01,vC.a));
@@ -3960,17 +3986,17 @@ function updateWall(){
 // tower: steel (Stahlstützen) | concrete (Betonturm) | cantilever (freitragender Anlauf mit Hohlkasten) | bergisel (schlanker Turm mit Café-Kopf)
 // top: hut (Holzhaus) | glass (Glaskubus) | deck (Aussichtsplattform) | cafe;  judge: classic | glass;  lift: Schrägaufzug neben dem Anlauf
 const VENUE={
- Innsbruck:{stand:{end:1,step:0.7,rows:1,len:80},coach:{clad:[0.74,0.74,0.73],bn:[0.75,0.07,0.1],h:6},lights:'one',jw:[0.82,0.83,0.84],tower:'bergisel',top:'cafe',judge:'glass'},
- Oslo:{stand:{end:1,rows:2,step:0.65,len:90},coach:{sz:-1,st:[0.9,0.91,0.93],bn:[0.7,0.08,0.1],roof:true,h:6.5},lights:'tall',tower:'cantilever',top:'deck',judge:'glass',lift:true,steel:[0.9,0.91,0.93]},
+ Innsbruck:{forest:{wall:2,open:0.42,birch:0.08},stand:{end:1,step:0.7,rows:1,len:80},coach:{clad:[0.74,0.74,0.73],bn:[0.75,0.07,0.1],h:6},lights:'one',jw:[0.82,0.83,0.84],tower:'bergisel',top:'cafe',judge:'glass'},
+ Oslo:{forest:{wall:3,open:0.4,birch:0.25},stand:{end:1,rows:2,step:0.65,len:90},coach:{sz:-1,st:[0.9,0.91,0.93],bn:[0.7,0.08,0.1],roof:true,h:6.5},lights:'tall',tower:'cantilever',top:'deck',judge:'glass',lift:true,steel:[0.9,0.91,0.93]},
  'Garmisch-Partenkirchen':{stand:{end:1,roof:1,rows:1,step:0.6},coach:{sz:-1,st:[0.86,0.87,0.9],bn:[0.08,0.25,0.6],roof:true,dx:-2},lights:'tall',tower:'cantilever',top:'glass',judge:'glass',lift:true,steel:[0.62,0.64,0.68]},
  Oberstdorf:{stand:{roof:-1,rows:1,len:95},coach:{st:[0.2,0.21,0.24],bn:[0.7,0.08,0.1],roof:true,h:6.2},lights:'tall',conc:[0.7,0.71,0.72],jw:[0.78,0.79,0.8],tower:'concrete',top:'glass',judge:'glass',lift:true},
- Lahti:{stand:{roof:1,rows:1,len:100},coach:{clad:[0.78,0.78,0.76],bn:[0.1,0.25,0.6],roof:true},lights:'tall',tower:'concrete',top:'deck',judge:'classic',conc:[0.78,0.78,0.76]},
- Lillehammer:{stand:{len:80},coach:{st:[0.42,0.28,0.17],bn:[0.7,0.08,0.1],roof:true},conc:[0.62,0.63,0.65],jw:[0.6,0.42,0.3],tower:'concrete',top:'glass',judge:'glass'},
- Sapporo:{stand:{roof:2,len:90},coach:{sz:-1,clad:[0.76,0.76,0.78],bn:[0.85,0.08,0.12],roof:true},lights:'tall',conc:[0.74,0.74,0.76],tower:'concrete',top:'glass',judge:'glass',lift:true},
+ Lahti:{forest:{wall:2,open:0.5,birch:0.45},stand:{roof:1,rows:1,len:100},coach:{clad:[0.78,0.78,0.76],bn:[0.1,0.25,0.6],roof:true},lights:'tall',tower:'concrete',top:'deck',judge:'classic',conc:[0.78,0.78,0.76]},
+ Lillehammer:{forest:{wall:3,open:0.38,birch:0.5},stand:{len:80},coach:{st:[0.42,0.28,0.17],bn:[0.7,0.08,0.1],roof:true},conc:[0.62,0.63,0.65],jw:[0.6,0.42,0.3],tower:'concrete',top:'glass',judge:'glass'},
+ Sapporo:{forest:{wall:4,open:0.34,birch:0.3},stand:{roof:2,len:90},coach:{sz:-1,clad:[0.76,0.76,0.78],bn:[0.85,0.08,0.12],roof:true},lights:'tall',conc:[0.74,0.74,0.76],tower:'concrete',top:'glass',judge:'glass',lift:true},
  Zakopane:{stand:{look:'schnee',rows:2,step:0.75,len:140},coach:{st:[0.45,0.3,0.18],bn:[0.85,0.1,0.15],h:5},lights:'tall',conc:[0.66,0.63,0.58],jw:[0.72,0.66,0.58],tower:'concrete',top:'hut',judge:'classic'},
  Wisła:{stand:{look:'holz',len:90},coach:{sz:-1,clad:[0.8,0.8,0.82],bn:[0.85,0.1,0.15]},conc:[0.68,0.69,0.71],jw:[0.85,0.86,0.88],tower:'concrete',top:'glass',judge:'glass'},
  'Titisee-Neustadt':{stand:{look:'holz',rows:1,len:100},coach:{sz:-1,st:[0.3,0.32,0.36],bn:[0.1,0.22,0.48],roof:true},tower:'concrete',top:'glass',judge:'classic'},
- 'Lake Placid':{tower:'concrete',top:'deck',judge:'glass',lift:true},
+ 'Lake Placid':{forest:{wall:3,open:0.4,birch:0.3},tower:'concrete',top:'deck',judge:'glass',lift:true},
  Willingen:{stand:{look:'schnee',rows:2,step:0.9,len:120},coach:{sz:-1,st:[0.62,0.1,0.1],bn:[0.1,0.1,0.12],h:6},lights:'tall',tower:'steel',top:'glass',judge:'glass'},
  Planica:{stand:{look:'schnee',rows:3,step:0.85,len:150},coach:{st:[0.16,0.34,0.24],bn:[0.12,0.45,0.25],h:7,dx:-3},lights:'tall',steel:[0.86,0.88,0.9],tower:'steel',top:'glass',judge:'glass'},
  Vikersund:{stand:{look:'schnee',rows:1,step:0.7,len:130},coach:{sz:-1,st:[0.2,0.21,0.24],bn:[0.1,0.14,0.32],h:7},tower:'steel',top:'glass',judge:'glass'},
@@ -3979,9 +4005,12 @@ const VENUE={
  Ruka:{side:-1,stand:{len:70},coach:{st:[0.94,0.95,0.97],bn:[0.1,0.25,0.6],h:6.5},tower:'steel',top:'hut',judge:'tall',lights:'tall',wood:[0.64,0.45,0.27],nets:true,hut:[0.56,0.1,0.08],treeSnow:0.72},
  Bischofshofen:{stand:{look:'schnee',rows:2,step:0.7,len:130},coach:{sz:-1,st:[0.42,0.28,0.17],bn:[0.75,0.07,0.1],roof:true},jw:[0.75,0.6,0.45],tower:'steel',top:'hut',judge:'glass'},
  Engelberg:{stand:{look:'holz',len:75},coach:{st:[0.4,0.27,0.16],bn:[0.75,0.06,0.08],roof:true,dx:-1.5},lights:'one',tower:'steel',top:'hut',judge:'classic'},
- Courchevel:{tower:'concrete',top:'glass',judge:'glass'},
- 'Park City':{tower:'concrete',top:'deck',judge:'glass'},
- Zhangjiakou:{tower:'cantilever',top:'deck',judge:'glass',steel:[0.85,0.86,0.9]},
+ Courchevel:{forest:{wall:3,open:0.42},tower:'concrete',top:'glass',judge:'glass'},
+ 'Park City':{forest:{wall:2,open:0.5},tower:'concrete',top:'deck',judge:'glass'},
+ Zhangjiakou:{forest:{wall:1,open:0.62},tower:'cantilever',top:'deck',judge:'glass',steel:[0.85,0.86,0.9]},
+ Falun:{forest:{wall:2,open:0.45,birch:0.4}},
+ Trondheim:{forest:{wall:3,open:0.36,birch:0.35}},
+ Hinterzarten:{forest:{wall:5,open:0.32,birch:0.12}},
 };
 function venueOf(hill){return Object.assign({tower:'steel',top:'hut',judge:'classic',lift:false},VENUE[hill&&hill.city]||{});}
 const KUL={
@@ -4463,11 +4492,15 @@ function* glBuildGen(hill){G3.lnKey=null;
   // Wald
   const PQ=GP();
   const mbT=new MBT(),mbTL=new MBT(),mbTN=new MBT(),TG=[],TGL=[],TGN=[];
-  const tree=(x,y,z,h,far,deco)=>{const g=R(),c=n?[0.03,0.07,0.055]:[0.025+g*0.025,0.085+g*0.045,0.055+g*0.025],tip=n?[0.3,0.34,0.42]:[0.55,0.62,0.6],w=0.26+R()*0.06;
+  const FOR=Object.assign({wall:5,open:0.32,birch:0},venueOf(hill).forest||{});G3.bir=[];if(hill.summer)FOR.birch=0; /* kahle Winterbirken passen nicht in den Sommer-Grand-Prix */ // Wald je Schanze: Dichte, Waldsaum, Birkenanteil
+  const tree=(x,y,z,h,far,deco)=>{const bir=FOR.birch>0&&R()<FOR.birch;if(bir){h*=0.9;(G3.bir||(G3.bir=[])).push([x,y,z,h]);}const g=R(),c=n?[0.03,0.07,0.055]:[0.025+g*0.025,0.085+g*0.045,0.055+g*0.025],tip=n?[0.3,0.34,0.42]:[0.55,0.62,0.6],w=0.26+R()*0.06;
     TR.push([x,y,z,h,h*w]);
     // Verschneiter Tannenbaum (3D-Modell, je nach Grafikstufe und Entfernung unterschiedlich fein)
     if(typeof TREE3D!=='undefined'){const rot=R()*6.283,tn=n?[0.4,0.44,0.56]:(g<0.33?[0.6,0.7,0.66]:g<0.66?[0.7,0.79,0.73]:[0.66,0.74,0.78]),v=0.8+R()*0.3,tint=[tn[0]*v,tn[1]*v,tn[2]*v],sy=h/TREE3D.h,sx=h*w/TREE3D.r,yb=y-h*0.03;
       const V=TREE3D.variants?['','b','c'][Math.floor(R()*3)]:''; // eigene Baum-Varianten gegen den „kopierten“ Wald
+      if(bir){const bt=[v*1.0,v*0.99,v*0.97],bsx=h*0.3/TREE3D.r;if(far||!PQ.spikes){mb.mat=2;treeMesh(mb,'bif'+V,x,yb,z,sy,bsx,rot,bt);mb.mat=0;return;}
+        {const i0=mbTL.i.length;mbTL.mat=2;treeMesh(mbTL,'bif'+V,x,yb,z,sy,bsx,rot,bt);mbTL.mat=0;TGL.push([x,z,i0,mbTL.i.length]);}
+        const iT=mbT.i.length;mbT.mat=2;treeMesh(mbT,(PQ.q>=2||deco?'bi':'bif')+V,x,yb,z,sy,bsx,rot,bt);mbT.mat=0;TG.push([x,z,iT,mbT.i.length]);return;}
       if(far||!PQ.spikes){mb.mat=2;treeMesh(mb,(far?'fern2':'fern')+V,x,yb,z,sy,sx,rot,tint);mb.mat=0;return;}
       {const i0=mbTL.i.length;mbTL.mat=2;treeMesh(mbTL,'fern'+V,x,yb,z,sy,sx,rot,tint);mbTL.mat=0;TGL.push([x,z,i0,mbTL.i.length]);}
       const iT=mbT.i.length;mbT.mat=2;treeMesh(mbT,(deco?'hi':(['q1','q1','q2','q3'][PQ.q]||'q2'))+V,x,yb,z,sy,sx,rot,tint);mbT.mat=0;TG.push([x,z,iT,mbT.i.length]);
@@ -4497,7 +4530,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   const yTopT=inrunHeightAt(-(hill.inrunL||100));
   let YW=0;for(let x=gx0+5;x<gx1-5;x+=PQ.tree)for(let d=-gz+5;d<gz-5;d+=PQ.tree){if((++YW&511)===0)yield 0.24+0.09*Math.min(1,(x-gx0)/(gx1-gx0));const jx=x+(R()-0.5)*4,jz=d+(R()-0.5)*4;
     if(jx>-6&&Math.abs(jz)<HW+6&&jx<xEnd+5)continue; if(dropT>30&&jx>xEnd+70&&Math.abs(jz)<140+jx*0.1)continue; if(NB.length&&(nbMask(NB,jx,jz)>0.12||NB.some(o=>jx>o.xT-15&&jx<o.xOut+25&&jz*Math.sign(o.zc)>HW&&Math.abs(jz)<Math.abs(o.zc)+o.w)))continue; if(jx<8&&Math.abs(jz)<22)continue; if(jx>sx0-8&&Math.abs(jz)<HW+30)continue;if(jx>xEnd-60&&jx<xEnd+90&&Math.abs(jz)<HW+3+ROWS*1.1+58)continue;if(VIL.length&&VIL.some(h=>Math.abs(h.x-jx)<14&&Math.abs(h.z-jz)<14))continue;if(jx>-16&&jx<-2&&jz>0===((venueOf(hill).side||1)>0)&&Math.abs(jz)<HW+11)continue; // Platz für Stadionbauten (TV-Compound, Fanzone, Parkplatz, Kameraplattform)
-    if(Math.abs(jz)<HW+16&&jx>-6)continue; if(vnoise(21,jx*0.015+jz*0.02)<0.32)continue;
+    if(Math.abs(jz)<HW+16&&jx>-6)continue; if(vnoise(21,jx*0.015+jz*0.02)<FOR.open)continue;
     let h=9+R()*12; if(jx<0&&Math.abs(jz)<40){const top=inrunHeightAt(jx), base=side(jx,jz); h=Math.min(10+R()*8,Math.max(5,top-base+4));}
     {const far=Math.abs(jz)>HW+60||jx<-80||jx>xEnd+80,ty=Math.abs(jx)<4?Math.min(side(jx,jz),side(jx-3,jz),side(jx+3,jz)):side(jx,jz); /* an der Kante x=0 springt das Gelände – Baum nicht in die Luft stellen */if(far&&(ty>yTopT-15||Math.abs(jz)>gz*0.7))continue; /* keine vereinzelten Bäume oben am Kamm – die wirkten wie halb geladen */
     tree(jx,ty,jz,h,far);}}
@@ -4505,7 +4538,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   yield 0.33;
   // Waldsaum: dichter, hoher Fichtenwald seitlich von Anlauf und Aufsprunghang – wie in den TV-Bildern (Oberstdorf, Planica, Vikersund)
   if(!hill.summer||true){const near=(x,z,d)=>TR.some(t=>Math.abs(t[0]-x)<d&&Math.abs(t[2]-z)<d),xs1=Math.min(sx0-10,xEnd-40),dz=PQ.q>=2?4.4:5.6;
-    for(const sgn of [1,-1])for(let x=-34+R()*2;x<xs1;x+=dz*(0.85+R()*0.3))for(let r=0;r<5;r++){const jx=x+(R()-0.5)*2.4,jz=sgn*(HW+17+r*dz*1.05+(R()-0.5)*2);
+    for(const sgn of [1,-1])for(let x=-34+R()*2;x<xs1;x+=dz*(0.85+R()*0.3))for(let r=0;r<FOR.wall;r++){const jx=x+(R()-0.5)*2.4,jz=sgn*(HW+17+r*dz*1.05+(R()-0.5)*2);
       if(Math.abs(jz)>gz-6||jx<gx0+5)continue;if(NB.length&&nbMask(NB,jx,jz)>0.12)continue;if(VIL.length&&VIL.some(h=>Math.abs(h.x-jx)<14&&Math.abs(h.z-jz)<14))continue;
       if(OB.some(o=>jx>o[0]-3&&jx<o[3]+3&&jz>o[2]-3&&jz<o[5]+3))continue;if(near(jx,jz,2.6))continue;
       const ty=Math.abs(jx)<4?Math.min(side(jx,jz),side(jx-3,jz),side(jx+3,jz)):side(jx,jz);let h=15+R()*11;if(jx<0){const top=inrunHeightAt(jx);h=Math.min(h,Math.max(9,top-ty+8));}
