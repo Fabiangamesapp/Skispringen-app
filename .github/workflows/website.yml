@@ -38,7 +38,7 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Version lesen (einzige Quelle: app/package.json)
+      - name: "Version lesen (einzige Quelle: app/package.json)"
         id: ver
         run: |
           V=$(node -p "require('./app/package.json').version")
