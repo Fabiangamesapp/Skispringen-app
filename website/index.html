@@ -41,6 +41,7 @@ header nav a:hover{opacity:1}
 /* Hero: das Spielbild mit der TV-Weitenanzeige als Schriftzug */
 .hero{position:relative;min-height:min(92vh,820px);display:flex;align-items:flex-end;overflow:hidden;background:var(--deep)}
 .hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+@media (max-aspect-ratio:4/5){.hero>img{object-position:66% 18%}}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,17,31,.55) 0%,rgba(8,17,31,0) 28%,rgba(8,17,31,.15) 55%,rgba(8,17,31,.92) 100%)}
 .board{position:relative;z-index:2;margin-bottom:clamp(32px,7vh,72px);display:inline-grid;grid-template-columns:8px auto;background:rgba(9,20,38,.9);border-radius:6px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .board::before{content:"";background:var(--suit)}
@@ -144,7 +145,7 @@ dialog::backdrop{background:rgba(8,17,31,.72)}
 
 <main id="top">
   <section class="hero">
-    <img src="img/jubel.jpg" alt="Spielszene: Springer landet nach 170 Metern in Planica, die TV-Anzeige zeigt Weite und Punkte">
+    <img src="img/hero.jpg" alt="Spielszene in Ultra Realistic: Springer im V-Stil vor blauem Himmel, dahinter Anlaufturm und Trainerturm" fetchpriority="high">
     <div class="wrap">
       <div class="board">
         <div class="in">
@@ -188,6 +189,7 @@ dialog::backdrop{background:rgba(8,17,31,.72)}
     <div class="wrap">
       <h2 id="shotsH">Aus dem Spiel</h2>
       <div class="strip">
+        <figure><img src="img/stadion.jpg" alt="Blick über den Springer hinunter ins volle Stadion" loading="lazy"><figcaption>Volles Stadion in Ultra Realistic</figcaption></figure>
         <figure><img src="img/anlauf.jpg" alt="Anlauf unter Flutlicht bei Nacht" loading="lazy"><figcaption>Nachtspringen unter Flutlicht</figcaption></figure>
         <figure><img src="img/flug.jpg" alt="Springer in der V-Haltung über dem Hang" loading="lazy"><figcaption>V-Stil steuern</figcaption></figure>
         <figure><img src="img/tv.jpg" alt="Seitliche TV-Kamera im Flug" loading="lazy"><figcaption>TV-Kameras</figcaption></figure>
