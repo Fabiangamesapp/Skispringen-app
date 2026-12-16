@@ -811,6 +811,14 @@ var TREE3D = (function () {
             const Rv = v(cx(mr * 0.98, a + hw), my - R * 0.06, cz(mr * 0.98, a + hw), edge);
             const Tp = v(cx(len, a + (r() - 0.5) * 0.08), baseY + lyY - dr, cz(len, a), tipc);
             tri(c0, M, Lv); tri(c0, Rv, M); tri(Lv, M, Tp); tri(M, Rv, Tp);
+            if (o.twig) { // Nahstufe: Seitenzweige wie bei einer echten Fichte – fein gezackte Silhouette statt glatter Astdreiecke
+              const pt = i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]], A0 = pt(c0), AM = pt(M), AT = pt(Tp), sx = -Math.sin(a), sz = Math.cos(a), fx = Math.cos(a), fz = Math.sin(a);
+              const on = f => f < 0.55 ? mix(A0, AM, f / 0.55) : mix(AM, AT, (f - 0.55) / 0.45);
+              for (let w = 0; w < o.twig; w++) { const f = 0.3 + w * (0.62 / Math.max(1, o.twig - 1)) + (r() - 0.5) * 0.05;
+                for (const sd of [-1, 1]) { const Q = on(f), tl = len * (0.17 - f * 0.07) * (0.85 + r() * 0.3), dz = len * 0.045;
+                  const b0 = v(Q[0] - fx * dz, Q[1] - R * 0.015, Q[2] - fz * dz, edge), b1 = v(Q[0] + fx * dz, Q[1] - R * 0.01, Q[2] + fz * dz, top);
+                  const tp = v(Q[0] + sx * sd * tl + fx * tl * 0.55, Q[1] - tl * (0.45 + r() * 0.15), Q[2] + sz * sd * tl + fz * tl * 0.55, mix(tipc, SNOW2, sn * 0.35));
+                  tri(b0, b1, tp); } } }
             if (!o.noUnder) { // Unterseite des Astes (etwas tiefer, kein Flimmern mit der Oberseite)
               const uc = o.soft ? mix(UND, SNOW2, o.soft) : UND, off = R * 0.045;
               const u0 = v(cx(0.02, a), baseY + lyY - R * 0.12, cz(0.02, a), uc), uL = v(P[Lv * 3], P[Lv * 3 + 1] - off, P[Lv * 3 + 2], uc), uR = v(P[Rv * 3], P[Rv * 3 + 1] - off, P[Rv * 3 + 2], uc), uT = v(P[Tp * 3], P[Tp * 3 + 1] - off * 0.4, P[Tp * 3 + 2], uc);
@@ -867,7 +875,7 @@ var TREE3D = (function () {
     return {p: new Float32Array(P), n: n8, c: new Uint8Array(C.map(x => Math.max(0, Math.min(255, Math.round(x))))), i: new Uint16Array(I), nv};
   }
   const LV = {hi: {tiers: 16, arms: 9, ridge: true, layers: 2, trunk: true}, q3: {tiers: 13, arms: 8, ridge: true, layers: 2, trunk: true}, q2: {tiers: 11, arms: 7, ridge: true, trunk: true},
-    q1: {tiers: 8, arms: 6, trunk: true}, fern: {tiers: 4, arms: 5, tip: 3, pale: 0.12}, fern2: {tiers: 3, arms: 4, tip: 3, pale: 0.1}};
+    q1: {tiers: 8, arms: 6, trunk: true}, nr: {tiers: 13, arms: 8, ridge: true, layers: 2, trunk: true, twig: 3}, fern: {tiers: 4, arms: 5, tip: 3, pale: 0.12}, fern2: {tiers: 3, arms: 4, tip: 3, pale: 0.1}};
   const out = {y0: Y0, h: H, r: RB, variants: 3}, cache = {};
   for (const [k, o] of Object.entries(LV)) ['', 'b', 'c'].forEach((sfx, i) => { cache[k + sfx] = build(Object.assign({seed: 7919 * (i + 1) + k.length * 101}, o)); out[k + sfx] = {}; });
   window.TREE_GEN = cache;
@@ -3325,7 +3333,7 @@ function glDrawChunks(sets,lodD){
   const pl=[];for(const [i,s] of [[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]])pl.push([m[3]+s*m[i],m[7]+s*m[4+i],m[11]+s*m[8+i],m[15]+s*m[12+i]]);
   const vis=[];
   for(const M of sets){if(!M||!M.chunks)continue;for(const c of M.chunks){let ok=true;for(const p of pl){if(p[0]*(p[0]>0?c.mx[0]:c.mn[0])+p[1]*(p[1]>0?c.mx[1]:c.mn[1])+p[2]*(p[2]>0?c.mx[2]:c.mn[2])+p[3]<0){ok=false;break;}}
-    if(ok){c.d=(c.c[0]-cam[0])**2+(c.c[1]-cam[1])**2+(c.c[2]-cam[2])**2;vis.push(c.lo!==undefined&&c.d>ld2&&c.lo?Object.assign(c.lo,{d:c.d}):c);}}}
+    if(ok){c.d=(c.c[0]-cam[0])**2+(c.c[1]-cam[1])**2+(c.c[2]-cam[2])**2;vis.push(c.nr&&c.d<2500?Object.assign(c.nr,{d:c.d}):c.lo!==undefined&&c.d>ld2&&c.lo?Object.assign(c.lo,{d:c.d}):c);}}} /* Waldstück nah an der Kamera: Bäume mit Seitenzweigen */
   vis.sort((a,b)=>a.d-b.d);
   gl.uniform1f(L.uNoFog,0);gl.uniform1f(L.uAlpha,1);
   for(const loc of [L.aP,L.aN,L.aC,L.aT,L.aS])if(loc>=0)gl.enableVertexAttribArray(loc);
@@ -3338,7 +3346,7 @@ function glDrawChunks(sets,lodD){
     gl.vertexAttribPointer(L.aP,3,gl.FLOAT,false,64,0);gl.vertexAttribPointer(L.aN,3,gl.FLOAT,false,64,12);gl.vertexAttribPointer(L.aC,4,gl.FLOAT,false,64,24);gl.vertexAttribPointer(L.aT,2,gl.FLOAT,false,64,40);if(L.aS>=0)gl.vertexAttribPointer(L.aS,4,gl.FLOAT,false,64,48);} /* gleicher GL-Zustand wie vorher nach dem letzten Block */
   G3.visC=vis.length;G3.visN=vis.reduce((s,c)=>s+c.n,0);
 }
-function glFree(m){if(!m)return;const gl=G3.gl;if(m.chunks){const VX=glVaoExt();m.chunks.forEach(c=>{gl.deleteBuffer(c.vbo);gl.deleteBuffer(c.ibo);if(c.vao&&VX)VX.deleteVertexArrayOES(c.vao);if(c.lo){gl.deleteBuffer(c.lo.vbo);gl.deleteBuffer(c.lo.ibo);if(c.lo.vao&&VX)VX.deleteVertexArrayOES(c.lo.vao);}});return;}[m.p,m.nb,m.c,m.t,m.i,m.s].forEach(b=>b&&gl.deleteBuffer(b));}
+function glFree(m){if(!m)return;const gl=G3.gl;if(m.chunks){const VX=glVaoExt();m.chunks.forEach(c=>{gl.deleteBuffer(c.vbo);gl.deleteBuffer(c.ibo);if(c.vao&&VX)VX.deleteVertexArrayOES(c.vao);for(const q of [c.lo,c.nr])if(q){gl.deleteBuffer(q.vbo);gl.deleteBuffer(q.ibo);if(q.vao&&VX)VX.deleteVertexArrayOES(q.vao);}});return;}[m.p,m.nb,m.c,m.t,m.i,m.s].forEach(b=>b&&gl.deleteBuffer(b));}
 function glDraw(m,opt){
   if(!m||!m.n)return;const gl=G3.gl,L=G3.locK;opt=opt||{};
   const at=(loc,b,sz)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,sz,gl.FLOAT,false,0,0);};
@@ -3367,7 +3375,7 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec3 vN;varying vec4 vC;varying vec2 vT;varying vec3 vW;varying vec4 vS;
-uniform vec3 uSun,uSunC,uSky,uGnd,uFog,uCam,uSkyTop,uSkyHor,uSA,uSB,uSC;uniform float uMist,uFogD,uNoFog,uAlpha,uSkyMode,uCloud,uNight,uTimeF,uStyle,uCheerF,uLampI,uWet;uniform sampler2D uTex,uTex2,uTex3,uSkyT,uGndT,uMT0,uMT1,uMT2;uniform vec4 uSkyPh,uSum;uniform vec3 uLP[NL];
+uniform vec3 uSun,uSunC,uSky,uGnd,uFog,uCam,uSkyTop,uSkyHor,uSA,uSB,uSC;uniform float uPxA,uMist,uFogD,uNoFog,uAlpha,uSkyMode,uCloud,uNight,uTimeF,uStyle,uCheerF,uLampI,uWet;uniform sampler2D uTex,uTex2,uTex3,uSkyT,uGndT,uMT0,uMT1,uMT2;uniform vec4 uSkyPh,uSum;uniform vec3 uLP[NL];
 vec3 skyPh(vec3 d,float b){float az=atan(d.z,d.x)*0.159155;float el=asin(clamp(d.y,-0.1,1.0))*57.29578;vec3 p=texture2D(uSkyT,vec2(fract(az+uSkyPh.z),clamp((90.0-el)/96.0,0.002,0.998)),b).rgb;
  float l=dot(p,vec3(0.299,0.587,0.114));return mix(vec3(l),p,1.22)*uSkyPh.y;}
 vec3 envC(vec3 R){
@@ -3468,7 +3476,7 @@ void main(){
  /* Bäume aus der Nähe: Nadelreihen quer zum Ast (Ast hängt nach außen-unten), dunkle Lücken, feine Lichtkanten – statt glatter Flächen */
  if(m>1.5&&m<2.5&&d<30.0&&uSum.x<0.5){vec3 sd=cross(vec3(0.0,1.0,0.0),N);float ls=length(sd);if(ls>0.08){sd/=ls;vec3 al=cross(N,sd);float fn=1.0-smoothstep(12.0,30.0,d);
    float q=dot(vW,al)*36.0+vn(vW.xz*7.0+vW.y*5.0)*2.4,w=dot(vW,sd)*11.0,nd=abs(fract(q)-0.5)*2.0,tw=vn(vec2(w,q*0.21)),gp=smoothstep(0.62,0.82,vn(vec2(w*0.7,q*0.09)));
-   float nee=smoothstep(0.25,0.95,nd)*(0.55+0.45*tw),lum=dot(base,vec3(0.3,0.59,0.11)),k=fn*(1.0-smoothstep(0.62,0.85,lum));
+   float nee=smoothstep(0.25,0.95,nd)*(0.55+0.45*tw),lum=dot(base,vec3(0.3,0.59,0.11)),k=fn*(1.0-smoothstep(0.62,0.85,lum))*(1.0-smoothstep(0.22,0.45,d*uPxA*36.0)); /* Nadelreihen nur, solange sie mehr als ~2 Pixel breit sind – sonst flimmern sie beim Kameraschwenk */
    base*=mix(1.0,(0.62+0.5*nee)*(1.0-0.35*gp),k);N=normalize(N+al*(nee-0.5)*0.35*k);}}
 #endif
  float snow=step(0.86,min(base.r,min(base.g,base.b)))*(1.0-step(0.01,vC.a));
@@ -3588,7 +3596,7 @@ function glProgram(vs,fs){const gl=G3.gl,v=glShader(gl.VERTEX_SHADER,vs),f=glSha
   const p=gl.createProgram();gl.attachShader(p,v);gl.attachShader(p,f);['aP','aN','aC','aT','aS'].forEach((k,i)=>gl.bindAttribLocation(p,i,k));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.log(gl.getProgramInfoLog(p));return null;}return p;}
 // Zwei Shader-Varianten: Szene (ohne Athleten-Materialien) und Athlet (ohne Szenen-Materialien).
 // Kürzere Shader laufen auf Handy-GPUs deutlich schneller. Uniforms werden per Name an das aktive Programm weitergereicht.
-const UNI=['uMT0','uMT1','uMT2','uSkyT','uSkyPh','uGndT','uSum','uMist','uTex3','uTime','uCheer','uVP','uSun','uSunC','uSky','uGnd','uFog','uCam','uFogD','uNoFog','uAlpha','uTex','uSkyTop','uSkyHor','uSkyMode','uCloud','uNight','uTimeF','uSA','uSB','uSC','uStyle','uFlutter','uOff','uYaw','uWind','uGust','uCamV','uTex2','uCheerF','uLampI','uLP','uWet'];
+const UNI=['uPxA','uMT0','uMT1','uMT2','uSkyT','uSkyPh','uGndT','uSum','uMist','uTex3','uTime','uCheer','uVP','uSun','uSunC','uSky','uGnd','uFog','uCam','uFogD','uNoFog','uAlpha','uTex','uSkyTop','uSkyHor','uSkyMode','uCloud','uNight','uTimeF','uSA','uSB','uSC','uStyle','uFlutter','uOff','uYaw','uWind','uGust','uCamV','uTex2','uCheerF','uLampI','uLP','uWet'];
 function glCompile(){
   const gl=G3.gl,P=GP();
   // Leistung: Die Szene läuft über eine Variante ohne „discard“. So können Handy-GPUs verdeckte Pixel früh verwerfen (Early-Z / Hidden Surface Removal).
@@ -4454,7 +4462,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   yield 0.24;
   // Wald
   const PQ=GP();
-  const mbT=new MBT(),mbTL=new MBT(),TG=[],TGL=[];
+  const mbT=new MBT(),mbTL=new MBT(),mbTN=new MBT(),TG=[],TGL=[],TGN=[];
   const tree=(x,y,z,h,far,deco)=>{const g=R(),c=n?[0.03,0.07,0.055]:[0.025+g*0.025,0.085+g*0.045,0.055+g*0.025],tip=n?[0.3,0.34,0.42]:[0.55,0.62,0.6],w=0.26+R()*0.06;
     TR.push([x,y,z,h,h*w]);
     // Verschneiter Tannenbaum (3D-Modell, je nach Grafikstufe und Entfernung unterschiedlich fein)
@@ -4462,7 +4470,9 @@ function* glBuildGen(hill){G3.lnKey=null;
       const V=TREE3D.variants?['','b','c'][Math.floor(R()*3)]:''; // eigene Baum-Varianten gegen den „kopierten“ Wald
       if(far||!PQ.spikes){mb.mat=2;treeMesh(mb,(far?'fern2':'fern')+V,x,yb,z,sy,sx,rot,tint);mb.mat=0;return;}
       {const i0=mbTL.i.length;mbTL.mat=2;treeMesh(mbTL,'fern'+V,x,yb,z,sy,sx,rot,tint);mbTL.mat=0;TGL.push([x,z,i0,mbTL.i.length]);}
-      const iT=mbT.i.length;mbT.mat=2;treeMesh(mbT,(deco?'hi':(['q1','q1','q2','q3'][PQ.q]||'q2'))+V,x,yb,z,sy,sx,rot,tint);mbT.mat=0;TG.push([x,z,iT,mbT.i.length]);return;}
+      const iT=mbT.i.length;mbT.mat=2;treeMesh(mbT,(deco?'hi':(['q1','q1','q2','q3'][PQ.q]||'q2'))+V,x,yb,z,sy,sx,rot,tint);mbT.mat=0;TG.push([x,z,iT,mbT.i.length]);
+      if(PQ.q>=2&&Math.abs(z)<HW+48){const iN=mbTN.i.length;mbTN.mat=2;treeMesh(mbTN,'nr'+V,x,yb,z,sy,sx,rot,tint);mbTN.mat=0;TGN.push([x,z,iN,mbTN.i.length]);} /* Nahstufe mit Seitenzweigen: nur Bäume an der Schanze, wo die Kameras nah herankommen */
+      return;}
     mb.mat=2;
     // Einfache Form (fern / niedrige Stufe) direkt in die Szene
     if(far||!PQ.spikes){const nt=far?3:PQ.tiers;if(!far)mb.box(x-0.18,y-0.5,z-0.18,x+0.18,y+h*0.08,z+0.18,[0.24,0.17,0.12]);
@@ -4593,7 +4603,8 @@ function* glBuildGen(hill){G3.lnKey=null;
   G3.stat=glUploadChunks(mb,55);glFree(G3.trees);G3.trees=null;mb.p=[];mb.n=[];mb.c=[];mb.t=[];mb.i=[];mb.s=[]; /* JS-Kopie sofort freigeben, bevor der Wald hochgeladen wird */
   yield 0.93;
   yield 0.95;
-  G3.treeN=TR.length;mbT.fin();mbTL.fin();if(mbT.i.length){const hi=glUploadChunks(mbT,55,TG),lo=glUploadChunks(mbTL,55,TGL),lm=new Map(lo.chunks.map(c=>[c.key,c]));for(const c of hi.chunks)c.lo=lm.get(c.key)||null;G3.trees=hi;}
+  G3.treeN=TR.length;mbT.fin();mbTL.fin();mbTN.fin();if(mbT.i.length){const hi=glUploadChunks(mbT,55,TG),lo=glUploadChunks(mbTL,55,TGL),lm=new Map(lo.chunks.map(c=>[c.key,c]));for(const c of hi.chunks)c.lo=lm.get(c.key)||null;
+    if(mbTN.i.length){const nr=glUploadChunks(mbTN,55,TGN),nm=new Map(nr.chunks.map(c=>[c.key,c]));for(const c of hi.chunks)c.nr=nm.get(c.key)||null;G3.treeNr=TGN.length;}G3.trees=hi;}
   // Himmel
   const sk=new MB();const ov=wxVis(hill).ov;const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);const top=mixc(n?hex3('#02060f'):hex3('#2e6db6'),n?hex3('#1b2230'):hex3('#9aa4b0'),ov),hor=mixc(n?hex3('#1a2944'):hex3('#d6e7f6'),n?hex3('#2a3240'):hex3('#d3d7dc'),ov);
   for(let i=0;i<12;i++)for(let a=0;a<48;a++){const e0=(i/12)*Math.PI/2-0.15,e1=((i+1)/12)*Math.PI/2-0.15,a0=a/48*Math.PI*2,a1=(a+1)/48*Math.PI*2,r=5000;
@@ -5674,8 +5685,7 @@ function glCamera(){
     eye=lerp3(fe,eye,w);ctr=lerp3(fc,ctr,w);fov=ff+(fov-ff)*w;up=[0,1,0];}
   if(window.CAMO&&J){const o=CAMO;eye=[J.px+o[0],J.py+o[1],o[2]];ctr=[J.px+o[3],J.py+o[4],o[6]||0];up=[0,1,0];fov=o[5]||0.5;}
   if(window.CAMA){const o=CAMA;eye=[o[0],o[1],o[2]];ctr=[o[3],o[4],o[5]];up=[0,1,0];fov=o[6]||0.8;}
-  // Kameramann-Gefühl: Teleobjektiv auf dem Stativ zittert minimal
-  if(J&&(VIEW!=='pov'||(typeof RP!=='undefined'&&RP))&&!window.CAMA){const t=G3.t,a=Math.max(0,0.75-fov)*0.05*Math.hypot(ctr[0]-eye[0],ctr[1]-eye[1],ctr[2]-eye[2])*0.1;ctr=[ctr[0]+a*(Math.sin(t*1.13)+0.5*Math.sin(t*2.71+1.0)),ctr[1]+a*(Math.sin(t*0.87+1.3)+0.5*Math.sin(t*3.1)),ctr[2]+a*0.6*Math.sin(t*1.57+0.4)];}
+  // (Stativ-Zittern entfernt: es ließ bei Tele-Einstellungen das ganze Bild samt Wald langsam schwanken)
   const P=m4persp(fov,W/H,0.12,9000),V=m4look(eye,ctr,up);G3.VP=m4mul(P,V);G3.cam=eye;G3.fov=fov;G3.camF=v3norm(v3sub(ctr,eye));
   G3.focus=Math.hypot(ctr[0]-eye[0],ctr[1]-eye[1],ctr[2]-eye[2]);G3.dofA=0 /* Tiefenunschärfe entfernt – Hintergrund bleibt scharf */;
 }
@@ -5790,7 +5800,7 @@ function glFrame(dt){
    gl.uniform3fv(L.uLP,arr);}
   gl.uniform1f(L.uWet,WV.wet||0);gl.uniform3fv(L.uFog,fog);gl.uniform1f(L.uFogD,n?0.0016*Math.min(WV.fogM,9):(dk?0.0008:0.00052)*WV.fogM);gl.uniform1f(L.uMist,n?0.25:(HILL&&HILL.wx==='nebel'?0.9:HILL&&HILL.wx==='schnee'?0.5:0.55));
   const cheer=typeof CER!=='undefined'&&CER?CER.cheer||0.3:J&&(J.phase==='landed')?Math.min(1,Math.max(0,J.t-0.6))*(J.celeb==='cheer'?1:J.celeb==='ok'?0.5:J.celeb==='sad'?0.04:0.15):0.12;
-  gl.uniform1f(L.uTime,G3.t);gl.uniform1f(L.uTimeF,G3.t%1000);gl.uniform1f(L.uCheer,cheer);gl.uniform1f(L.uCheerF,typeof CER!=='undefined'&&CER?cheer*0.7:J?(J.phase==='flight'?0.25:cheer):0.05);
+  gl.uniform1f(L.uTime,G3.t);if(L.uPxA)gl.uniform1f(L.uPxA,2*Math.tan((G3.fov||0.8)/2)/Math.max(1,gl.drawingBufferHeight));gl.uniform1f(L.uTimeF,G3.t%1000);gl.uniform1f(L.uCheer,cheer);gl.uniform1f(L.uCheerF,typeof CER!=='undefined'&&CER?cheer*0.7:J?(J.phase==='flight'?0.25:cheer):0.05);
   {const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);const mf=WV.mist?0.85:0;gl.uniform3fv(L.uSkyTop,mixc(mixc(n?hex3('#030812'):dk?[0.13,0.2,0.44]:[0.2,0.44,0.78],n?hex3('#1b2230'):dk?[0.34,0.32,0.42]:[0.58,0.62,0.68],ov),fog,mf));
    gl.uniform3fv(L.uSkyHor,mixc(mixc(n?hex3('#1c2a44'):dk?[1.0,0.58,0.36]:[0.8,0.88,0.96],n?hex3('#2a3240'):dk?[0.62,0.5,0.5]:[0.82,0.84,0.87],ov),fog,mf));gl.uniform1f(L.uCloud,n?0.25+ov*0.6:0.38+ov*0.55);gl.uniform1f(L.uNight,n?1:0);gl.uniform1f(L.uSkyMode,0);}
   {const SP=skyPhState(n,dk,WV);G3.skyPh=SP;gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,SP?SP.t:null);gl.uniform1i(L.uSkyT,3);gl.activeTexture(gl.TEXTURE0);
