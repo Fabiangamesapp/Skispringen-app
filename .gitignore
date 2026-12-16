@@ -4,3 +4,4 @@ app/ios/
 _site/
 *.jks
 *.keystore
+release-notes.md

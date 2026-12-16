@@ -37,3 +37,10 @@ Jede spätere Änderung (z. B. eine neue `app/www/index.html`) baut die APK neu 
 ## Vor dem Veröffentlichen beachten
 
 Eine öffentliche Website aus Deutschland braucht in der Regel ein **Impressum** und eine **Datenschutzerklärung** (mit echtem Namen und ladungsfähiger Anschrift). Beides ist in diesem Paket noch nicht enthalten.
+
+## Entwicklung, Version und Release
+
+- **Version:** nur in `app/package.json` → `"version"`. Der Build überträgt sie in die App (`versionName`, `versionCode` = MAJOR·1 000 000 + MINOR·1000 + PATCH), auf die Website und in den Cache-Namen des Service Workers (`scripts/stamp.mjs`, `scripts/android-config.mjs`, `scripts/site.mjs`).
+- **Neues Release:** Version erhöhen, Abschnitt in `app/CHANGELOG.md` ergänzen, pushen → GitHub Actions testet, baut APK + AAB, veröffentlicht die Website mit Prüfsummen und legt das Release `v<version>` an.
+- **Tests:** `node tests/run.mjs app/www` (braucht `playwright-core` und Google Chrome) – Punktewertung, Physik (reproduzierbar), Online-Prüfung, Offline-Start.
+- Weitere Unterlagen: [Modulplan](docs/MODULPLAN.md) · [Vertrieb: Release, Google Play, F-Droid](docs/VERTRIEB.md) · [Checkliste Gerätetest](docs/GERAETETEST.md)

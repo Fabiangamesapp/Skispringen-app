@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 6–11 (Auto Backup): nur die Spielstände sichern.
+     Das Spiel speichert alles im localStorage der WebView; Caches, Logs und Offline-Kopien werden nicht gesichert. -->
+<full-backup-content>
+    <include domain="root" path="app_webview/Default/Local Storage/" />
+</full-backup-content>

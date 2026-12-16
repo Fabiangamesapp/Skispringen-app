@@ -7179,11 +7179,82 @@ function mqOpen(url,cid,onMsg){return new Promise((res,rej)=>{let ws;try{ws=new 
       const h=buf[0],p=buf.slice(i,i+len);buf=buf.slice(i+len);
       if((h>>4)===2){if(!done){done=true;clearTimeout(to);if(p[1]===0)res(ws);else{try{ws.close();}catch(_){}rej('refused');}}}
       else if((h>>4)===3){const tl=(p[0]<<8)|p[1],topic=MQ_DEC.decode(p.slice(2,2+tl)),qos=(h>>1)&3,off=2+tl+(qos?2:0);try{onMsg(topic,MQ_DEC.decode(p.slice(off)));}catch(e){console.error(e);}}}};});}
-const MQ={use(){return {join:async(name)=>{
+// ===== Online-Sicherheit (öffentliche Vermittler sind für jeden lesbar) =====
+// Raumcode: 128 Zufallsbits + 1 Prüfzeichen (27 Zeichen, Crockford-Base32). Aus dem Code werden per SHA-256 abgeleitet:
+// die Raumkennung (der Code selbst erscheint nie im Netz) und ein AES-GCM-Schlüssel – Nachrichten sind verschlüsselt und fälschungssicher.
+const ONL_ALPH='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+function onlCheck(s){let k=0;for(let i=0;i<s.length;i++)k+=(i+1)*ONL_ALPH.indexOf(s[i]);return ONL_ALPH[k%31];} /* mod 31 (Primzahl): ein vertipptes Zeichen fällt praktisch immer auf */
+function onlNewCode(){const b=new Uint8Array(16);crypto.getRandomValues(b);let bits=0,val=0,out='';
+  for(let i=0;i<16;i++){val=((val<<8)|b[i])&0xffff;bits+=8;while(bits>=5){out+=ONL_ALPH[(val>>(bits-5))&31];bits-=5;}}
+  if(bits>0)out+=ONL_ALPH[(val<<(5-bits))&31];return out+onlCheck(out);}
+function onlNorm(s){return String(s||'').toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').replace(/[^0-9A-Z]/g,'').split('').filter(c=>ONL_ALPH.includes(c)).join('');}
+function onlCodeOk(c){return c.length===27&&onlCheck(c.slice(0,26))===c[26];}
+function onlFmt(c){return String(c||'').replace(/(.{4})(?=.)/g,'$1-');}
+const onlHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function onlDerive(code){const E=new TextEncoder(),room=onlHex(await crypto.subtle.digest('SHA-256',E.encode('fgski-room|'+code))).slice(0,32);
+  const kb=await crypto.subtle.digest('SHA-256',E.encode('fgski-key|'+code)),key=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['encrypt','decrypt']);return {room,key};}
+function onlB64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);}
+function onlUnB64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
+// Texte und Namen bereinigen: Steuer- und Richtungszeichen, spitze Klammern, Länge
+function onlStr(s,n){return String(s==null?'':s).normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069<>]/g,'').slice(0,n||200);}
+function onlName(s){return onlStr(s,48).replace(/\s+/g,' ').trim().slice(0,32)||'?';}
+const ONL_N=(v,a,b,def)=>{v=Number(v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):def;};
+// Allgemeine Prüfung: nur JSON-Grundtypen, begrenzte Tiefe/Größe, keine gefährlichen Schlüssel
+function onlSan(v,d,B){if(++B.n>3000||d>6)throw 0;if(v===null||typeof v==='boolean')return v;if(typeof v==='number')return Number.isFinite(v)?Math.max(-1e9,Math.min(1e9,v)):0;
+  if(typeof v==='string')return onlStr(v,400);if(Array.isArray(v)){if(v.length>80)throw 0;return v.map(x=>onlSan(x,d+1,B));}
+  if(typeof v==='object'){const o={};for(const k of Object.keys(v)){if(!/^[A-Za-z0-9_]{1,24}$/.test(k)||k==='__proto__'||k==='constructor'||k==='prototype')continue;o[k]=onlSan(v[k],d+1,B);}return o;}return null;}
+function onlSafe(v){try{return onlSan(v,0,{n:0});}catch(_){return undefined;}}
+const ONL_T=['jump','res','act'];
+function onlValid(P){const o=onlSafe(P);if(!o||typeof o!=='object'||Array.isArray(o))return null;
+  if(o.r!=='h'&&o.r!=='g')return null;if(o.v!==1)return null;if(typeof o.sid!=='string'||!/^[a-z0-9]{1,16}$/.test(o.sid))return null;
+  o.ack=Number.isInteger(o.ack)&&o.ack>=0?o.ack:0;
+  if(o.out!=null){const m=o.out;if(!m||typeof m!=='object'||!Number.isInteger(m.s)||m.s<1||!ONL_T.includes(m.t)||!m.d||typeof m.d!=='object'||Array.isArray(m.d))o.out=null;}
+  if(o.n!=null)o.n=onlName(o.n);
+  if(o.r==='h'&&o.st!=null){o.st=onlCleanSt(o.st);if(!o.st)delete o.st;}else delete o.st;
+  return o;}
+function onlCleanSt(T){if(!T||typeof T!=='object'||!T.p||typeof T.p!=='object')return null;const N=ONL_N,P=T.p,nat=x=>/^[A-Z]{3}$/.test(x)?x:'GER';
+  const st={};for(const [k] of STATS)st[k]=Math.round(N(P.stats&&P.stats[k],0,120,50));const cost={};for(const [k] of STATS)cost[k]=Math.round(N(P.cost&&P.cost[k],0,1e5,2));
+  const p={name:onlName(P.name),nat:nat(P.nat),stats:st,cost,tp:Math.round(N(P.tp,0,1e6,0)),money:Math.round(N(P.money,-1e9,1e9,0)),form:Math.round(N(P.form,-9,9,0)*10)/10,fat:Math.round(N(P.fat,0,100,0)),
+    inj:Math.round(N(P.inj,0,99,0)),ban:Math.round(N(P.ban,0,9,0)),suit:['std','knapp','limit'].includes(P.suit)?P.suit:'std',plan:!!P.plan,sp:P.sp==null?null:onlStr(P.sp,48),
+    offers:Array.isArray(P.offers)?P.offers.slice(0,3).map(o=>[onlStr(o&&o[0],48),Math.round(N(o&&o[1],0,1e8,0))]):null,rk:Math.round(N(P.rk,0,999,0)),pts:Math.round(N(P.pts,0,1e6,0)),
+    last:Array.isArray(P.last)?P.last.slice(0,5).map(h=>[onlStr(h&&h[0],48),h&&h[1]?Math.round(N(h[1],0,999,0)):0,onlStr(h&&h[2],24)]):[]};
+  const e=T.ev&&typeof T.ev==='object'?{city:onlStr(T.ev.city,48),hill:onlStr(T.ev.hill,64),HS:Math.round(N(T.ev.HS,0,300,0)),nat:nat(T.ev.nat),date:onlStr(T.ev.date,32),team:!!T.ev.team,wm:!!T.ev.wm,i:Math.round(N(T.ev.i,0,999,0)),n:Math.round(N(T.ev.n,0,999,0))}:null;
+  return {p,ev:e,season:Math.round(N(T.season,2000,2100,2026)),diff:onlStr(T.diff,16),wc:Array.isArray(T.wc)?T.wc.slice(0,10).map(x=>[onlName(x&&x[0]),nat(x&&x[1]),Math.round(N(x&&x[2],0,1e6,0))]):[],host:onlName(T.host),msg:onlStr(T.msg,200)};}
+// Sprungauftrag (Gastgeber → Gast): Schanzenwerte müssen plausibel sein, sonst wird der Auftrag verworfen
+function onlCleanJump(d){const N=ONL_N,R=(v,a,b)=>{v=Number(v);if(!Number.isFinite(v)||v<a||v>b)throw 0;return v;};
+  try{const E=d.ev||{},ev={city:onlStr(E.city,48),hill:onlStr(E.hill,64),nat:/^[A-Z]{3}$/.test(E.nat)?E.nat:'GER',K:R(E.K,15,260),HS:R(E.HS,15,280)};
+    for(const [k,a,b] of [['inrun',10,250],['v',30,130],['tl',1,15],['ta',3,20],['th',0.5,6],['beta',15,50],['ia',20,50],['drag',0,3]])if(E[k]!=null)ev[k]=R(E[k],a,b);
+    for(const k of ['flying','night','dusk','nh'])if(E[k]!=null)ev[k]=!!E[k];
+    const A=d.a||{},stats={};for(const [k] of STATS)stats[k]=N(A.stats&&A.stats[k],0,130,50);
+    const word=x=>/^[a-z]{1,16}$/.test(x)?x:null,judges=Array.isArray(d.judges)?onlSafe(d.judges.slice(0,5)):[];
+    return {id:Math.round(R(d.id,0,1e12)),ev,sky:word(d.sky)||'klar',wx:word(d.wx)||'ruhig',summer:!!d.summer,night:!!d.night,dusk:!!d.dusk,a:{name:onlName(A.name),nat:/^[A-Z]{3}$/.test(A.nat)?A.nat:'GER',stats},
+      w:N(d.w,-8,8,0),g:Math.round(R(d.g,1,99)),line:d.line==null?null:N(d.line,0,320,null),bib:Math.round(N(d.bib,0,999,0)),label:onlStr(d.label,80),
+      gi:{round:Math.round(N(d.gi&&d.gi.round,1,99,d.g)),jury:Math.round(N(d.gi&&d.gi.jury,1,99,d.g))},judges:judges||[],diff:(typeof DIFF!=='undefined'&&DIFF[d.diff])?d.diff:'mittel',
+      mu:d.mu==null?null:onlSafe(d.mu),suitLv:Math.round(N(d.suitLv,0,2,0)),toOff:N(d.toOff,-1,1,0),toK:N(d.toK,0,2,1),cw:d.cw==null?null:N(d.cw,-10,10,0),training:!!d.training};}catch(_){return null;}}
+// Ergebnis (Gast → Gastgeber): nur bekannte Felder, Zahlen in plausiblen Grenzen
+function onlCleanRes(d){const N=ONL_N;if(!Number.isFinite(Number(d.id))||!d.sc||typeof d.sc!=='object')return null;const s=onlSafe(d.sc);if(!s)return null;const o={};
+  const num={dist:[0,400],dp:[-200,300],wc:[-100,100],gp:[-100,100],total:[-200,700],gate:[0,99],wind:[-10,10]};
+  for(const [k,[a,b]] of Object.entries(num))if(s[k]!=null)o[k]=N(s[k],a,b,0);
+  for(const k of ['dsq','crash','tele','touch','coach','control'])if(s[k]!=null)o[k]=typeof s[k]==='object'?s[k]:!!s[k];
+  if(s.dsqTxt!=null)o.dsqTxt=onlStr(s.dsqTxt,160);for(const k of ['js','parts','inj'])if(s[k]!=null)o[k]=s[k];
+  if(o.js&&typeof o.js==='object')o.js.sum=N(o.js.sum,0,60,0);return {id:Number(d.id),sc:o};}
+function onlCleanAct(d){const k=d.k;if(k==='up'&&STATS.some(([x])=>x===d.s))return {k,s:d.s};if(k==='plan'&&['kraft','wind','sprung','reg'].includes(d.p))return {k,p:d.p};
+  if(k==='suit'&&['std','knapp','limit'].includes(d.s))return {k,s:d.s};if(k==='sp'&&Number.isInteger(d.i)&&d.i>=0&&d.i<3)return {k,i:d.i};return null;}
+// Mengenbegrenzung (Token-Eimer): schützt vor Nachrichtenfluten
+function onlRate(B,cap,per){const now=Date.now();if(B.t==null){B.t=now;B.k=cap;}B.k=Math.min(cap,B.k+(now-B.t)/1000*per);B.t=now;if(B.k<1)return false;B.k-=1;return true;}
+const MQ={use(){return {join:async(name,key)=>{if(!key)throw {code:'nokey'};
   const cid='fgski'+Math.random().toString(36).slice(2,12),base='fabiangames/skisprung/'+name+'/',me=cid,peers={},cbs=[];let ws=null,pres=null,hb=null,ping=null,closed=false,pkid=1;
   const emit=()=>{const now=Date.now(),L=Object.entries(peers).filter(([k,v])=>k!==me&&now-v.t<20000).map(([k,v])=>({sameTab:false,presence:v.p}));cbs.forEach(c=>{try{c.cb({peers:L});}catch(e){console.error(e);}});};
-  const onMsg=(topic,txt)=>{const id=topic.slice(base.length);if(!id||id===me)return;if(!txt){delete peers[id];emit();return;}let o;try{o=JSON.parse(txt);}catch(_){return;}if(!o||!o.p)return;if(Date.now()-(o.t||0)>60000)return;peers[id]={p:o.p,t:Date.now()};emit();};
-  const pub=(retain,txt)=>{if(!ws||ws.readyState!==1)return;ws.send(mqPkt(0x30|(retain?1:0),[...mqStr(base+me),...MQ_ENC.encode(txt)]));};
+  const RL={},RLall={},onMsg=(topic,txt)=>{const id=topic.slice(base.length);if(!/^fgski[a-z0-9]{6,12}$/.test(id)||id===me)return;
+    if(!txt||txt.length>65536)return; /* leere Nachrichten (Abmelden) zählen nicht – sonst könnte jeder Fremde einen Spieler „abmelden“; die Gegenseite gilt nach 20 s ohne Lebenszeichen als weg */
+    if(!peers[id]&&Object.keys(peers).length>=6)return;if(!onlRate(RLall,40,20)||!onlRate(RL[id]||(RL[id]={}),10,4))return;
+    let w;try{w=JSON.parse(txt);}catch(_){return;}if(!w||w.v!==2||typeof w.i!=='string'||typeof w.c!=='string'||w.i.length>24)return;
+    let iv,ct;try{iv=onlUnB64(w.i);ct=onlUnB64(w.c);}catch(_){return;}if(iv.length!==12)return;
+    crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:MQ_ENC.encode(topic)},key,ct).then(pt=>{let o;try{o=JSON.parse(MQ_DEC.decode(pt));}catch(_){return;}
+      if(!o||!o.p||typeof o.t!=='number'||Math.abs(Date.now()-o.t)>60000)return;peers[id]={p:o.p,t:Date.now()};emit();}).catch(()=>{}); /* falscher Schlüssel oder verändert: verwerfen */};
+  const send=(retain,body)=>{if(!ws||ws.readyState!==1)return;ws.send(mqPkt(0x30|(retain?1:0),[...mqStr(base+me),...MQ_ENC.encode(body)]));};
+  const pub=(retain,txt)=>{if(!txt){send(retain,'');return;}const iv=crypto.getRandomValues(new Uint8Array(12));
+    crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:MQ_ENC.encode(base+me)},key,MQ_ENC.encode(txt)).then(ct=>send(retain,JSON.stringify({v:2,i:onlB64(iv),c:onlB64(new Uint8Array(ct))}))).catch(()=>{});};
   const connect=async()=>{let last=null;for(const u of MQ_URLS){try{ws=await mqOpen(u,cid,onMsg);break;}catch(e){last=e;ws=null;}}if(!ws)throw {code:'offline:'+last};
     ws.send(mqPkt(0x82,[0,(pkid++)&255,...mqStr(base+'+'),0]));ws.onDrop=()=>{if(!closed)setTimeout(()=>{if(!closed)connect().then(()=>{if(pres)pub(true,JSON.stringify({p:pres,t:Date.now()}));}).catch(()=>{cbs.forEach(c=>c.err&&c.err({code:'offline'}));});},1500);};};
   await connect();
@@ -7199,11 +7270,12 @@ function onlPub(){if(!ONL.room)return;const o={r:ONL.role,v:1,sid:ONL.sid,ack:ON
   ONL.room.presence(o).catch(e=>{ONL.err=String(e&&e.code||e);});}
 function onlSend(t,d){ONL.outQ.push({s:++ONL.seq,t,d});if(ONL.outQ.length===1)onlPub();}
 async function onlStart(role,code){const R=await onlRoom();if(!R){ONL.err='none';return false;}
-  try{ONL.room=await R.join('ski-'+code);}catch(e){ONL.err=String(e&&e.code||e);ONL.room=null;return false;}
+  try{if(!(window.crypto&&crypto.subtle))throw {code:'nocrypto'};const DK=await onlDerive(code);ONL.room=await R.join('ski-'+DK.room,DK.key);}catch(e){ONL.err=String(e&&e.code||e);ONL.room=null;return false;}
   ONL.role=role;ONL.code=code;ONL.other=null;ONL.outQ=[];ONL.lastIn=0;ONL.osid=null;
   ONL.unsub.push(ONL.room.onPeers(ch=>onlPeers(ch.peers),e=>{ONL.err=e.code;onlUi();}));onlPub();return true;}
 async function onlStop(){try{for(const u of ONL.unsub)u();}catch(_){}ONL.unsub=[];if(ONL.room){try{await ONL.room.leave();}catch(_){}}Object.assign(ONL,{room:null,role:null,code:null,other:null,outQ:[],pend:null,st:null,forceLocal:false});}
-function onlPeers(peers){const want=ONL.role==='h'?'g':'h',o=peers.find(p=>!p.sameTab&&p.presence&&p.presence.r===want)||null;
+function onlPeers(peers){const want=ONL.role==='h'?'g':'h';let o=null; /* jede Präsenz wird geprüft und bereinigt; Unbekanntes wird verworfen */
+  for(const p of peers){if(p.sameTab||!p.presence)continue;const v=onlValid(p.presence);if(v&&v.r===want){o={sameTab:false,presence:v};break;}}
   const was=!!ONL.other;ONL.other=o;if(!o){if(was)onlUi();return;}const P=o.presence;
   if(P.sid!==ONL.osid){ONL.osid=P.sid;ONL.lastIn=0;} // Gegenseite neu geladen: Zählung neu beginnen
   let ch=false;while(ONL.outQ.length&&ONL.outQ[0].s<=(P.ack||0)){ONL.outQ.shift();ch=true;}
@@ -7212,7 +7284,7 @@ function onlPeers(peers){const want=ONL.role==='h'?'g':'h',o=peers.find(p=>!p.sa
   if(ch)onlPub();if(!was)onlUi();}
 function onlUi(){if(ONL.role==='g')onlGuestRender();else if(ONL.role==='h'){const c=$('#olCard');if(c){c.innerHTML=onlHubCard();onlHubBind();}}}
 // ---------- Gastgeber ----------
-async function onlHostStart(){const code=String(1000+Math.floor(Math.random()*9000));panel(`<h2>🌐 ${OL('Verbinde …','Connecting …')}</h2>`);
+async function onlHostStart(){if(!(window.crypto&&crypto.getRandomValues&&crypto.subtle)){ONL.err='nocrypto';return onlFail();}const code=onlNewCode();panel(`<h2>🌐 ${OL('Verbinde …','Connecting …')}</h2>`);
   const ok=await onlStart('h',code);hidePanel();if(!ok)return onlFail();onlState();hub();}
 function onlFail(){panel(`<h2>🌐 ${OL('Online nicht verfügbar','Online not available')}</h2><p class="sub">${OL('Keine Verbindung zum Online-Dienst. Prüft, ob beide Handys Internet haben, und versucht es gleich noch einmal. Bis dahin könnt ihr die 2-Spieler-Karriere abwechselnd an einem Handy spielen.','Could not reach the online service. Check that both phones are connected to the internet and try again. Meanwhile you can play the 2-player career taking turns on one phone.')}</p><button class="btn primary" id="olX">OK</button>`);$('#olX').onclick=()=>{hidePanel();if(S)hub();else menu();};}
 function onlRemote(n){return ONL.role==='h'&&onlOn()&&isDuo()&&n===S.duo.names[1]&&!ONL.forceLocal;}
@@ -7237,6 +7309,9 @@ function onlPanel(me,o,localFn){const C=COMP,id=++ONL.seq*1000+Math.floor(Math.r
     $('#olLoc').onclick=()=>{ONL.pend=null;ONL.forceLocal=true;hidePanel();localFn&&localFn();};};
   show();ONL.pendShow=show;}
 function onlHandle(t,d){
+  if(!ONL_T.includes(t)||!d||typeof d!=='object')return; /* unbekannte Nachrichtentypen ablehnen */
+  if(ONL.role==='h'){if(t==='jump')return;if(t==='act'){if(!onlRate(ONL.rlAct||(ONL.rlAct={}),8,2))return;d=onlCleanAct(d);if(!d)return;}if(t==='res'){d=onlCleanRes(d);if(!d)return;}}
+  else if(ONL.role==='g'){if(t!=='jump')return;d=onlCleanJump(d);if(!d)return;}
   if(ONL.role==='h'){
     if(t==='res'&&ONL.pend&&d&&d.id===ONL.pend.id){const me=ONL.pend.me;ONL.pend=null;const sc=d.sc;
       // Gelbe/Rote Karte nach Materialkontrolle gilt für Spieler 2
@@ -7255,16 +7330,21 @@ function onlAct(d){if(!isDuo()||!d)return;const n2=S.duo.names[1],EI=S.eventIdx;
 function onlHubCard(){if(!isDuo())return '';
   if(ONL.role!=='h'&&!onlAvail())return '';
   if(ONL.role!=='h')return `<div class="card mini"><span>🌐 ${OL('Spieler 2 auf einem anderen Handy spielen lassen','Let player 2 play on another phone')}</span><button class="btn" id="olH">${OL('Online verbinden','Connect online')}</button></div>`;
-  return `<div class="card olcard"><h3>🌐 Online · Code <b class="olcode">${ONL.code}</b></h3><p class="sub">${onlOn()?`✅ ${esc(S.duo.names[1])} ${OL('ist verbunden und springt auf dem eigenen Handy.','is connected and jumps on their own phone.')}`:`⏳ ${OL('Warte auf Spieler 2 – auf dem anderen Handy das Spiel öffnen, „Online beitreten“ wählen und diesen Code eingeben.','Waiting for player 2 – open the game on the other phone, choose "Join online" and enter this code.')}`}</p><button class="btn ghost" id="olStop">${OL('Trennen','Disconnect')}</button></div>`;}
-function onlHubBind(){if($('#olH'))$('#olH').onclick=onlHostStart;if($('#olStop'))$('#olStop').onclick=async()=>{await onlStop();hub();};ONL.forceLocal=false;if(ONL.role==='h')onlState();}
+  return `<div class="card olcard"><h3>🌐 Online · Code</h3><p><b class="olcode" style="font-size:15px;letter-spacing:1px;word-break:break-all;user-select:all">${onlFmt(ONL.code)}</b></p><div class="row"><button class="btn ghost" id="olCopy">${OL('Code kopieren','Copy code')}</button>${navigator.share?`<button class="btn ghost" id="olShare">${OL('Einladen','Invite')}</button>`:''}</div><p class="sub">${onlOn()?`✅ ${esc(S.duo.names[1])} ${OL('ist verbunden und springt auf dem eigenen Handy.','is connected and jumps on their own phone.')}`:`⏳ ${OL('Warte auf Spieler 2 – auf dem anderen Handy das Spiel öffnen, „Online beitreten“ wählen und diesen Code eingeben.','Waiting for player 2 – open the game on the other phone, choose "Join online" and enter this code.')}`}</p><button class="btn ghost" id="olStop">${OL('Trennen','Disconnect')}</button></div>`;}
+function onlInvite(){const u=location.protocol==='https:'&&!window.Capacitor?location.origin+location.pathname+'#duell='+ONL.code:'';return OL('Skisprung Weltcup – Online-Duell. Code: ','Ski Jumping World Cup – online duel. Code: ')+onlFmt(ONL.code)+(u?'\n'+u:'');}
+function onlHubBind(){if($('#olCopy'))$('#olCopy').onclick=()=>{try{navigator.clipboard.writeText(onlFmt(ONL.code)).then(()=>{$('#olCopy').textContent=OL('Kopiert ✓','Copied ✓');}).catch(()=>{});}catch(_){}};
+  if($('#olShare'))$('#olShare').onclick=()=>{navigator.share({text:onlInvite()}).catch(()=>{});};if($('#olH'))$('#olH').onclick=onlHostStart;if($('#olStop'))$('#olStop').onclick=async()=>{await onlStop();hub();};ONL.forceLocal=false;if(ONL.role==='h')onlState();}
 // ---------- Spieler 2 (Gast) ----------
-function onlJoinScreen(){$('#menu').innerHTML=`<h1>🌐 ${OL('Online beitreten','Join online')}</h1><p class="sub">${OL('Spieler 1 startet die 2-Spieler-Karriere und tippt im Hub auf „Online verbinden“. Gib hier den 4-stelligen Code ein.','Player 1 starts the 2-player career and taps "Connect online" in the hub. Enter the 4-digit code here.')}</p>
-  <div class="card"><label>Code<input id="olCode" inputmode="numeric" maxlength="4" placeholder="1234" style="font-size:28px;letter-spacing:8px;text-align:center"></label><p class="sub" id="olMsg"></p>
+function onlJoinScreen(){const pre=(()=>{const m=/[#&]duell=([0-9A-Za-z-]{20,60})/.exec(location.hash||'');return m?onlNorm(m[1]):'';})();
+  $('#menu').innerHTML=`<h1>🌐 ${OL('Online beitreten','Join online')}</h1><p class="sub">${OL('Spieler 1 startet die 2-Spieler-Karriere und tippt im Hub auf „Online verbinden“. Gib hier seinen Code ein (oder füge ihn ein) – Groß- und Kleinschreibung und Bindestriche sind egal.','Player 1 starts the 2-player career and taps "Connect online" in the hub. Enter (or paste) the code here – case and dashes do not matter.')}</p>
+  <div class="card"><label>Code<input id="olCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="48" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXX" value="${esc(onlFmt(pre))}" style="font-size:16px;letter-spacing:1px;text-align:center"></label><p class="sub" id="olMsg"></p>
   <div class="row"><button class="btn ghost" id="olB">${OL('Zurück','Back')}</button><button class="btn primary" id="olGo">${OL('Beitreten','Join')}</button></div></div>`;screen('menu');
-  $('#olB').onclick=menu;$('#olGo').onclick=async()=>{const c=($('#olCode').value||'').replace(/\D/g,'');if(c.length!==4){$('#olMsg').textContent=OL('Bitte 4 Ziffern eingeben.','Please enter 4 digits.');return;}
+  $('#olB').onclick=()=>{try{if(/duell=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);}catch(_){}menu();};$('#olGo').onclick=async()=>{const c=onlNorm($('#olCode').value);
+    if(!onlCodeOk(c)){$('#olMsg').textContent=c.length<27?OL('Der Code ist zu kurz – er hat 27 Zeichen.','The code is too short – it has 27 characters.'):OL('Der Code stimmt nicht – bitte auf Tippfehler prüfen.','The code is not valid – please check for typos.');return;}
+    if(!(window.crypto&&crypto.subtle)){$('#olMsg').textContent=OL('Dieses Gerät/dieser Browser unterstützt die sichere Verbindung nicht.','This device/browser does not support the secure connection.');return;}
     $('#olMsg').textContent=OL('Verbinde …','Connecting …');const ok=await onlStart('g',c);if(!ok)return onlFail();INMENU=false;onlGuestRender();};}
 function onlGuestRender(){if(ONL.role!=='g'||J||$('#panel').classList.contains('show'))return;const T=ONL.st,on=onlOn();
-  if(!T){$('#menu').innerHTML=`<h1>🌐 Online · Code ${esc(ONL.code||'')}</h1><p class="sub">${on?OL('Verbunden – warte auf die Karrieredaten …','Connected – waiting for career data …'):OL('Warte auf Spieler 1 …','Waiting for player 1 …')}</p><button class="btn ghost" id="olLeave">${OL('Verlassen','Leave')}</button>`;screen('menu');$('#olLeave').onclick=async()=>{await onlStop();menu();};return;}
+  if(!T){$('#menu').innerHTML=`<h1>🌐 Online</h1><p class="sub">Code ${esc(onlFmt(ONL.code||''))}</p><p class="sub">${on?OL('Verbunden – warte auf die Karrieredaten …','Connected – waiting for career data …'):OL('Warte auf Spieler 1 …','Waiting for player 1 …')}</p><button class="btn ghost" id="olLeave">${OL('Verlassen','Leave')}</button>`;screen('menu');$('#olLeave').onclick=async()=>{await onlStop();menu();};return;}
   const P=T.p,ev=T.ev,cost=v=>{const b=2+Math.pow(Math.max(0,v-50)/10,2)*1.6,t=v>85?1+Math.pow(v-85,2)/25:1;return Math.max(2,Math.round(b*t));};
   $('#menu').innerHTML=`<div class="hubhead"><div class="ava">${flag(P.nat)}</div><div class="who"><b>${esc(P.name)}</b><small>🌐 ${OL('Online mit','Online with')} ${esc(T.host)} · ${on?'✅':'⚠️ '+OL('getrennt','disconnected')} · ${OL('Saison','Season')} ${T.season}/${(T.season+1)%100}</small>
     <div class="chips"><span class="chip wcup">${OL('Weltcup','World Cup')}${P.rk?' · '+OL('Platz','rank')+' '+P.rk+' ('+P.pts+' P.)':''}</span><span class="chip">💶 ${euro(P.money)}</span>${P.sp?`<span class="chip">💼 ${esc(P.sp)}</span>`:''}</div></div><div class="tp">${P.tp}<small>TP</small></div></div>
@@ -7680,7 +7760,8 @@ function backdrop(){if(typeof G3==='undefined'||!G3.ok||PSET)return;
 const FG_LOGO=(px)=>`<img src="data:image/webp;base64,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" width="${px}" height="${px}" alt="" aria-hidden="true" style="border-radius:${Math.round(px*0.23)}px;flex:none">`; // Spiel-Logo: Springer im V-Stil vor Nachthimmel
 function bootDone(){const b=document.getElementById('boot');if(b&&!b.classList.contains('out')){b.classList.add('out');setTimeout(()=>b.remove(),700);}}
 function slotsUsed(){let c=0;for(let n=1;n<=SLOT_N;n++)if(slotInfo(n))c++;return c;}
-function menu(){setTheme(null);if(TUT)tutEnd();setTimeout(bootDone,450);
+function menu(){if(!menu.dl&&/[#&]duell=/.test(location.hash)){menu.dl=1;setTimeout(bootDone,450);return onlJoinScreen();} /* Einladungslink: direkt zum Beitreten */
+  setTheme(null);if(TUT)tutEnd();setTimeout(bootDone,450);
   J=null;HILL=null;COMP=null;hidePanel();INMENU=true;
   const has=!!S;
   $('#menu').innerHTML=`<div class="mm">
@@ -9130,5 +9211,17 @@ document.addEventListener('pointerdown',()=>{try{sndInit();spkUnlock();}catch(e)
   if(P.KeepAwake)P.KeepAwake.keepAwake().catch(()=>{});if(P.StatusBar)P.StatusBar.hide().catch(()=>{});
   // im Hintergrund nichts zeichnen (spart Akku); beim Zurückkehren normal weiter
   if(P.App)P.App.addListener('appStateChange',s=>{if(!s.isActive&&typeof setPause==='function'&&typeof PAUSED!=='undefined'&&!PAUSED&&document.querySelector('#pauseBtn.show'))setPause(true);});}}catch(e){}
- if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.Capacitor)navigator.serviceWorker.register('sw.js').catch(()=>{});})();
+ window.FG_BUILD='__BUILD_ID__',window.FG_VERSION='__APP_VERSION__'; /* beim Bauen gestempelt (scripts/stamp.mjs) */
+ if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.Capacitor){ /* localhost: für die automatischen Tests */
+  // Neue Version: der neue Service Worker wartet, bis der Spieler „Neu laden“ antippt – nie mitten im Sprung
+  const upd=reg=>{const w=reg.waiting;if(!w||document.getElementById('fgUpd'))return;
+    fetch('sw.js',{cache:'no-store'}).then(r=>r.text()).then(t=>{if(FG_BUILD.indexOf('__')<0&&t.indexOf(FG_BUILD)>=0)return; /* die Seite ist schon der neue Stand */
+      const show=()=>{if(typeof J!=='undefined'&&J&&!(typeof INMENU!=='undefined'&&INMENU)){setTimeout(show,4000);return;}
+        const d=document.createElement('div');d.id='fgUpd';d.setAttribute('role','status');
+        d.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);z-index:99999;background:#0f1c33;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 10px 8px 14px;font:600 14px system-ui,sans-serif;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.35)';
+        d.innerHTML=(typeof LANG!=='undefined'&&LANG==='en'?'New version available':'Neue Version verfügbar')+'<button style="font:700 13px system-ui;padding:6px 12px;border-radius:8px;border:0;background:#3a8dff;color:#fff">'+(typeof LANG!=='undefined'&&LANG==='en'?'Reload':'Neu laden')+'</button><button aria-label="x" style="font:700 15px system-ui;background:none;border:0;color:#9fb0c8">×</button>';
+        const [go,x]=d.querySelectorAll('button');go.onclick=()=>{try{typeof save==='function'&&typeof S!=='undefined'&&S&&save();}catch(_){}w.postMessage('skip');};x.onclick=()=>d.remove();document.body.appendChild(d);};show();}).catch(()=>{});};
+  let reloading=false;const hadCtl=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading||!hadCtl)return;reloading=true;location.reload();}); /* beim allerersten Besuch nicht neu laden */
+  navigator.serviceWorker.register('sw.js').then(reg=>{upd(reg);reg.addEventListener('updatefound',()=>{const n=reg.installing;if(n)n.addEventListener('statechange',()=>{if(n.state==='installed'&&navigator.serviceWorker.controller)upd(reg);});});
+    setInterval(()=>{reg.update().catch(()=>{});},30*60*1000);}).catch(()=>{});}})();
 </script></body></html>

@@ -1,4 +1,5 @@
-# Baut bei jeder Änderung automatisch die Android-App (APK) und veröffentlicht die Website mit Spiel, APK und ZIP auf GitHub Pages.
+# Baut bei jeder Änderung die Android-App (APK + AAB), testet das Spiel, veröffentlicht die Website auf GitHub Pages
+# und legt für jede neue Version (app/package.json → "version") ein GitHub-Release mit Prüfsummen an.
 # Besucher brauchen kein Konto – weder bei GitHub noch bei Claude.
 name: App bauen und Website veröffentlichen
 
@@ -9,8 +10,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -19,6 +18,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
     steps:
       - uses: actions/checkout@v7
 
@@ -37,16 +38,38 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      - name: Version lesen (einzige Quelle: app/package.json)
+        id: ver
+        run: |
+          V=$(node -p "require('./app/package.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "Version $V"
+
+      - name: Abhängigkeiten
+        working-directory: app
+        run: npm install --no-audit --no-fund
+
+      # Auslieferung verkleinern (Quelle im Repository bleibt lesbar), dann Version + Build-Hash stempeln
+      - name: Spiel vorbereiten (minifizieren, stempeln)
+        run: |
+          NODE_PATH=app/node_modules node scripts/minify.mjs app/www/index.html
+          node scripts/stamp.mjs app/www
+
+      - name: Tests (Punktewertung, Physik, Online-Prüfung, Offline-Start)
+        run: |
+          (cd app && npm install --no-save --no-audit --no-fund playwright-core@1)
+          NODE_PATH=app/node_modules CHROME=$(command -v google-chrome) node tests/run.mjs app/www
+
       - name: Android-Projekt aus dem Spiel erzeugen (Capacitor)
         working-directory: app
         run: |
-          npm install --no-audit --no-fund
           npx cap add android
           npx @capacitor/assets generate --android --assetPath resources || echo "Icons: Standard-Icons bleiben"
           cp android-extras/MainActivity.java android/app/src/main/java/de/fabiangames/skisprung/MainActivity.java
           npx cap sync android
+          node ../scripts/android-config.mjs android --strip-cordova
 
-      - name: APK bauen
+      - name: APK und AAB bauen und signieren
         working-directory: app/android
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -56,18 +79,23 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
             # Fester eigener Schlüssel: Updates lassen sich über die alte App installieren
-            ./gradlew assembleRelease --no-daemon
+            ./gradlew assembleRelease bundleRelease --no-daemon
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/fg.jks"
+            ALIAS=$(keytool -list -keystore "$RUNNER_TEMP/fg.jks" -storepass:env KS_PASS | awk -F, '/PrivateKeyEntry/{print $1; exit}')
             "$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
             "$BT/apksigner" sign --ks "$RUNNER_TEMP/fg.jks" --ks-pass env:KS_PASS --key-pass env:KS_PASS --out "$RUNNER_TEMP/Skisprung-Weltcup.apk" "$RUNNER_TEMP/aligned.apk"
+            # AAB für Google Play (mit demselben Schlüssel als Upload-Schlüssel signiert)
+            cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/Skisprung-Weltcup.aab"
+            jarsigner -keystore "$RUNNER_TEMP/fg.jks" -storepass:env KS_PASS -keypass:env KS_PASS -sigalg SHA256withRSA -digestalg SHA-256 "$RUNNER_TEMP/Skisprung-Weltcup.aab" "$ALIAS"
             rm -f "$RUNNER_TEMP/fg.jks"
           else
-            # Ohne Schlüssel-Secrets: Test-APK (installierbar, aber ein späteres Update muss die alte App vorher entfernen)
-            echo "::warning::Keine Schlüssel-Secrets gesetzt – es wird eine Debug-APK gebaut."
+            echo "::warning::Keine Schlüssel-Secrets gesetzt – es wird eine Debug-APK gebaut (kein AAB)."
             ./gradlew assembleDebug --no-daemon
             cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Skisprung-Weltcup.apk"
           fi
-          "$BT/apksigner" verify "$RUNNER_TEMP/Skisprung-Weltcup.apk"
+          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/Skisprung-Weltcup.apk" | head -3
+          # Version im fertigen APK prüfen
+          "$BT/aapt2" dump badging "$RUNNER_TEMP/Skisprung-Weltcup.apk" | head -1
 
       - name: Website zusammenstellen
         run: |
@@ -75,21 +103,54 @@ jobs:
           cp -r website/* _site/
           cp -r app/www/* _site/spielen/
           cp "$RUNNER_TEMP/Skisprung-Weltcup.apk" _site/Skisprung-Weltcup.apk
-          (cd app && zip -qr ../_site/download/Skisprung-Weltcup-App.zip www android-extras resources package.json capacitor.config.json ANLEITUNG.md)
+          (cd app && zip -qr ../_site/download/Skisprung-Weltcup-App.zip www android-extras resources package.json capacitor.config.json ANLEITUNG.md CHANGELOG.md)
+          node scripts/site.mjs _site "$RUNNER_TEMP/Skisprung-Weltcup.apk" $( [ -f "$RUNNER_TEMP/Skisprung-Weltcup.aab" ] && echo "$RUNNER_TEMP/Skisprung-Weltcup.aab" )
           touch _site/.nojekyll
           if grep -l '%%' _site/*.html; then echo "::error::Im Impressum/Datenschutz fehlen noch Angaben (Platzhalter %%…%%) – nicht veröffentlicht."; exit 1; fi
-          ls -la _site _site/download
+          cat _site/download/SHA256SUMS.txt
 
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
 
+      # Dateien für das Release an den nächsten Job weitergeben
+      - name: Release-Dateien sammeln
+        run: |
+          mkdir -p rel && cp "$RUNNER_TEMP"/Skisprung-Weltcup.apk _site/download/SHA256SUMS.txt release-notes.md rel/
+          [ -f "$RUNNER_TEMP/Skisprung-Weltcup.aab" ] && cp "$RUNNER_TEMP/Skisprung-Weltcup.aab" rel/ || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: rel/
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  # Neues GitHub-Release, sobald app/package.json eine neue Version hat (Tag v<version> gibt es noch nicht)
+  release:
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # nur dieser Job darf Tags und Releases anlegen
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+          path: rel
+      - name: Release anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.build.outputs.version }}
+        run: |
+          if gh release view "v$V" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "v$V gibt es schon – kein neues Release"; exit 0; fi
+          gh release create "v$V" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Skisprung Weltcup $V" --notes-file rel/release-notes.md rel/Skisprung-Weltcup.apk rel/SHA256SUMS.txt $( [ -f rel/Skisprung-Weltcup.aab ] && echo rel/Skisprung-Weltcup.aab )
