@@ -3790,7 +3790,7 @@ function teamBibInfo(b){const m=/^(\d+)-(\d+)$/.exec(String(b==null?'':b));if(!m
 function buildAtlas(hill){
   const c=document.createElement('canvas');c.width=1024;c.height=1024;const x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,1024,1024);
-  const ads=[['#0b4ea2','#fff',hill.city.toUpperCase()],['#e30613','#fff','SKI JUMPING'],['#111827','#ffcc33',hill.tag||'WELTCUP 2026/27'],['#ffffff','#0b4ea2','SKISPRUNG'],['#f2a20c','#111','HS '+hill.HS],['#16a34a','#fff','FLY HIGH'],['#7c3aed','#fff',/^OLYMPIA/.test(hill.tag||'')?'OLYMPIC GAMES':/^SKIFLUG-WM/.test(hill.tag||'')?'SKI FLYING WORLDS':/^WM/.test(hill.tag||'')?'WORLD CHAMPIONSHIPS':'WORLD CUP'] /* Banner passend zum Ereignis – vorher stand bei Olympia „WORLD CUP“ hinter dem Podest */,['#0f172a','#fff','SPEED']];
+  const ads=[['#0b4ea2','#fff',hill.city.toUpperCase()],['#e30613','#fff','SKI JUMPING'],['#111827','#ffcc33',hill.tag||'WELTCUP 2026/27'],['#ffffff','#0b4ea2','SKISPRUNG'],['#f2a20c','#111','HS '+hill.HS],['#16a34a','#fff','FLY HIGH'],['#7c3aed','#fff',/^OLYMPIA/.test(hill.tag||'')?'OLYMPIC GAMES':/^SKIFLUG-WM/.test(hill.tag||'')?'SKI FLYING WORLDS':/^WM/.test(hill.tag||'')?'WORLD CHAMPIONSHIPS':/WELTCUP|WORLD CUP/i.test(hill.tag||'WELTCUP')?String(hill.hill||hill.city||'SKI JUMPING').toUpperCase():'WORLD CUP'] /* steht schon „WELTCUP 2026/27“ daneben: statt doppeltem „WORLD CUP“ der Name der Schanze */ /* Banner passend zum Ereignis – vorher stand bei Olympia „WORLD CUP“ hinter dem Podest */,['#0f172a','#fff','SPEED']];
   ATL.banners=[];
   ads.forEach(([bg,fg,t],i)=>{const y=64+i*64;x.fillStyle=bg;x.fillRect(0,y,1024,60);x.fillStyle=fg;let fsz=44;x.font='900 44px system-ui,sans-serif';while(x.measureText(t).width>470&&fsz>22){fsz--;x.font=`900 ${fsz}px system-ui,sans-serif`;}x.textAlign='center';x.textBaseline='middle';
     for(let k=0;k<2;k++)x.fillText(t,256+k*512,y+31);ATL.banners.push([0,(y+2)/1024,1,(y+58)/1024]);});
@@ -4943,9 +4943,12 @@ function cerAthMesh(C,A){const mb=new MB(),look0=athleteLook(A.a),look=A.yellow?
           for(let k=0;k+1<T.length;k++){tw(R1,T[k],T[k+1]);mb.seg(T[k],add3(T[k],[0,0.012*s,sd*0.004*s]),0.0045*s,0.0015*s,gold);}
           tw(R2,R1,T[T.length-1]);tw(R2,T[T.length-1],P(-0.03,0.2,sd*0.13));mb.seg(R1,T[0],0.007*s,0.004*s,gold);}
         tw(P(-0.015,0.11,0),P(-0.045,0.045,-0.035),P(-0.045,0.045,0.035));}
-      else{
-      mb.cap([c[0],c[1]-0.02*s,c[2]],[c[0],c[1]+0.12*s,c[2]],0.02*s,0.014*s,gold,10);mb.sph([c[0],c[1]+0.2*s,c[2]],0.07*s,0.085*s,0.07*s,gold,0,14);
-      mb.cap([c[0],c[1]+0.27*s,c[2]],[c[0],c[1]+0.3*s,c[2]],0.082*s,0.082*s,gold,14);for(const sd of [1,-1])mb.cap([c[0],c[1]+0.25*s,c[2]+sd*0.07*s],[c[0],c[1]+0.17*s,c[2]+sd*0.12*s],0.01*s,0.01*s,gold,6);}}
+      else{ // Pokal als gedrehtes Profil: Fuß, schlanker Schaft mit Knauf, Kelch mit ausgestelltem Rand, zwei geschwungene Henkel (vorher Kugel auf Stiel)
+      const PR=[[-0.02,0.046],[-0.008,0.046],[0.0,0.034],[0.012,0.016],[0.05,0.011],[0.066,0.022],[0.08,0.012],[0.1,0.012],[0.125,0.03],[0.155,0.052],[0.19,0.066],[0.225,0.074],[0.255,0.084],[0.268,0.088]];
+      mb.tube(PR.map(([y])=>[c[0],c[1]+y*s,c[2]]),PR.map(([,r])=>[r*s,r*s]),gold,20,null,0);
+      mb.mat=7;mb.matW=0.5;mb.cap([c[0],c[1]+0.262*s,c[2]],[c[0],c[1]+0.266*s,c[2]],0.078*s,0.078*s,gold.map(v=>v*0.55),18);mb.matW=0.95; /* dunklere Innenseite des Kelchs */
+      for(const sd of [1,-1]){const H=[[0.235,0.072],[0.245,0.1],[0.232,0.122],[0.205,0.128],[0.178,0.112],[0.16,0.084],[0.152,0.06]].map(([y,z])=>[c[0],c[1]+y*s,c[2]+sd*z*s]);
+        mb.tube(H,H.map(()=>[0.007*s,0.007*s]),gold,8,null,0);}}}
     if(A.item==='medal'){const ch=add3(add3(lerp3(j.sc,j.pc,0.32),j.front,0.135),[0,0,0]),nk=add3(j.sc,j.hu,0.05);
       mb.mat=7;mb.matW=0.2;const rib=A.p===1?[0.85,0.12,0.16]:[0.12,0.3,0.7];for(const sd of [1,-1])mb.seg(add3(add3(nk,j.front,0.07),[0,0,sd*0.07]),add3(ch,[0,0.035,sd*0.012]),0.025,0.006,rib);
       mb.mat=7;mb.matW=0.95;mb.cap(add3(ch,j.front,-0.005),add3(ch,j.front,0.008),0.042,0.042,gold,16);}
@@ -5838,7 +5841,8 @@ function glFrame(dt){
   const hv=!!J&&!J.auto&&(J.phase==='inrun'||J.phase==='flight')&&!window.FREEZE;
   if(J&&!J.auto&&J.phase==='inrun'&&(J.t||0)<0.2&&G3.rsJ&&G3.rsJ<G3.rs)G3.rs=G3.rsJ; /* Auflösung vom letzten Flug gleich übernehmen */
   if(hv&&!qm0){G3.ha=(G3.ha||0)+dt;G3.hn=(G3.hn||0)+1;if(G3.ha>0.5){const f2=G3.hn/G3.ha,tg=Math.min(60,(typeof FR!=='undefined'&&FR.tgt)||60);if(f2<tg*0.92&&G3.rs>GQ.minRs){G3.rs=Math.max(GQ.minRs,G3.rs-0.07);G3.rsJ=Math.min(G3.rsJ||1,G3.rs);}G3.ha=0;G3.hn=0;}}else{G3.ha=0;G3.hn=0;}
-  if(G3.fa>1.2||emg){const fps=G3.fn/G3.fa,qm=qm0,lo=qm?26:44,hi=qm?29:57,fl=Math.min(GQ.minRs,0.6),r0=G3.rs;const calm=!hv&&!(J&&!J.auto&&(J.phase==='ready'&&J.light==='green'||((J.phase==='landed'||J.phase==='crash')&&(J.t||0)<3)));if(emg&&G3.rs>fl){G3.rs=Math.max(fl,G3.rs-0.15);G3.rsGood=0;G3.rsDn=G3.t;}else if(fps<lo&&G3.rs>GQ.minRs){G3.rs=Math.max(GQ.minRs,G3.rs-0.1);G3.rsGood=0;G3.rsDn=G3.t;}else if(fps>hi&&calm){G3.rsGood=(G3.rsGood||0)+1;const need=G3.t-(G3.rsDn||-1e9)<20?6:3;if(G3.rs<1&&G3.rsGood>=need){G3.rs=Math.min(1,G3.rs+0.05);G3.rsGood=0;}}else if(fps<=hi)G3.rsGood=0;
+  const cerS=typeof CER!=='undefined'&&!!CER; /* Siegerehrung: kein Spielgeschehen – Schärfe der Springer zählt mehr als volle Bildrate */
+  if(G3.fa>1.2||emg){const fps=G3.fn/G3.fa,qm=qm0,lo=cerS?20:qm?26:44,hi=cerS?24:qm?29:57,fl=cerS?0.9:Math.min(GQ.minRs,0.6),r0=G3.rs;const calm=!hv&&!(J&&!J.auto&&(J.phase==='ready'&&J.light==='green'||((J.phase==='landed'||J.phase==='crash')&&(J.t||0)<3)));if(emg&&G3.rs>fl){G3.rs=Math.max(fl,G3.rs-0.15);G3.rsGood=0;G3.rsDn=G3.t;}else if(fps<lo&&G3.rs>(cerS?0.9:GQ.minRs)){G3.rs=Math.max(cerS?0.9:GQ.minRs,G3.rs-0.1);G3.rsGood=0;G3.rsDn=G3.t;}else if(fps>hi&&calm){G3.rsGood=(G3.rsGood||0)+1;const need=G3.t-(G3.rsDn||-1e9)<20?6:3;if(G3.rs<1&&G3.rsGood>=need){G3.rs=Math.min(1,G3.rs+0.05);G3.rsGood=0;}}else if(fps<=hi)G3.rsGood=0;
     if(!hv&&G3.rsJ&&fps>hi)G3.rsJ=Math.min(1,G3.rsJ+0.02); /* Reserve: beim nächsten Sprung etwas mehr Auflösung probieren */
     benchTick(fps);
     if(!GFX_AUTO&&J&&!J.auto&&!window.FREEZE&&!(typeof PAUSED!=='undefined'&&PAUSED)&&!(typeof RP!=='undefined'&&RP)&&(J.phase==='inrun'||J.phase==='flight')){const S=G3.slowS||(G3.slowS={g:GFX,lo:0,ok:0,f:0,n:0,shown:{}});if(S.g!==GFX){S.g=GFX;S.lo=0;S.ok=0;S.f=0;S.n=0;}if(fps<27)S.lo++;else S.ok++;S.f+=fps;S.n++;}
@@ -8776,10 +8780,11 @@ function startCeremony(o){if(!cerOk()){o.back&&o.back();return;}
   hidePanel();showHud(false);prompt('',false);try{speechSynthesis.cancel();}catch(_){}
   const ath=[];o.places.forEach((L,pi)=>(L||[]).forEach((a,i)=>ath.push({a,p:pi+1,i,n:L.length,bib:o.bibs&&+o.bibs[a.name]<=72?+o.bibs[a.name]:null,yellow:!!(o.leader&&o.leader.name===a.name)})));
   o.leaderOn=!!(o.leader&&ath.some(A=>A.yellow));
+  if(typeof G3!=='undefined'){G3.rsCer=G3.rs;G3.rs=Math.max(G3.rs||1,0.95);G3.rsGood=0;}
   CER=Object.assign({},o,{ath,t:0,id:++CER_ID,fired:{},saveJ:J,cheer:0.35,shot:'wide0',focus:0,flagH:[0,0,0],flags:o.kind==='champ',medals:o.kind==='champ',T:cerTimes(o),conf:[],flash:[],pl:o.places.map(L=>L&&L[0]?L[0].nat:null),ce:null});
   J=null;cerLayout(CER);cerApply(CER);
   $('#gateSel').classList.remove('show');const ui=$('#cerUi');ui.classList.add('show');$('#cerNext').classList.remove('show');$('#cerSkip').classList.add('show');}
-function cerEnd(){const C=CER;if(!C)return;try{speechSynthesis.cancel();}catch(_){}hymnStop();cerFree();$('#cerUi').classList.remove('show');CER=null;J=C.saveJ;if(typeof TVC!=='undefined')TVC.reset=true;C.back&&C.back();}
+function cerEnd(){const C=CER;if(!C)return;if(typeof G3!=='undefined'&&G3.rsCer){G3.rs=G3.rsCer;G3.rsCer=0;}try{speechSynthesis.cancel();}catch(_){}hymnStop();cerFree();$('#cerUi').classList.remove('show');CER=null;J=C.saveJ;if(typeof TVC!=='undefined')TVC.reset=true;C.back&&C.back();}
 function cerSkip(){const C=CER;if(!C)return;try{speechSynthesis.cancel();}catch(_){}hymnStop();for(const k in C.T)if(k!=='end')C.fired[k]=true;C.fired.intro=true;C.conf=[];C.flash=[];C.flashOn=null;C.t=C.T.end;C.ce=null;cerApply(C);$('#cerNext').classList.add('show');$('#cerSkip').classList.remove('show');C.fired.end=true;}
 const cerNat=n=>{const t=(NAT[n]||['',''])[1];return LANG==='en'?tr(t):t;};
 function cerSay(key){const C=CER,ev=C.ev||{},en=LANG==='en',ol=ev.champ==='ol',L=C.places,nm=p=>L[p-1]&&L[p-1][0]?L[p-1][0].name:'',na=p=>L[p-1]&&L[p-1][0]?cerNat(L[p-1][0].nat):'';

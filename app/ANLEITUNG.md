@@ -1,4 +1,4 @@
-# Skisprung Weltcup – Android-App, STORE-VERSION (Stand 177)
+# Skisprung Weltcup – Android-App, STORE-VERSION (Stand 178)
 
 Die App ist eine **WebView-Hülle (Capacitor)** um dasselbe Spiel wie im Browser. Spielcode, Physik und Grafik sind identisch. Die App ergänzt nur, was ein Browser nicht darf.
 
