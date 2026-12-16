@@ -3987,8 +3987,8 @@ function updateWall(){
 // top: hut (Holzhaus) | glass (Glaskubus) | deck (Aussichtsplattform) | cafe;  judge: classic | glass;  lift: Schrägaufzug neben dem Anlauf
 const VENUE={
  Innsbruck:{forest:{wall:2,open:0.42,birch:0.08},stand:{end:1,step:0.7,rows:1,len:80},coach:{clad:[0.74,0.74,0.73],bn:[0.75,0.07,0.1],h:6},lights:'one',jw:[0.82,0.83,0.84],tower:'bergisel',top:'cafe',judge:'glass'},
- Oslo:{forest:{wall:3,open:0.4,birch:0.25},stand:{end:1,rows:2,step:0.65,len:90},coach:{sz:-1,st:[0.9,0.91,0.93],bn:[0.7,0.08,0.1],roof:true,h:6.5},lights:'tall',tower:'cantilever',top:'deck',judge:'glass',lift:true,steel:[0.9,0.91,0.93]},
- 'Garmisch-Partenkirchen':{stand:{end:1,roof:1,rows:1,step:0.6},coach:{sz:-1,st:[0.86,0.87,0.9],bn:[0.08,0.25,0.6],roof:true,dx:-2},lights:'tall',tower:'cantilever',top:'glass',judge:'glass',lift:true,steel:[0.62,0.64,0.68]},
+ Oslo:{forest:{wall:3,open:0.4,birch:0.25},stand:{end:1,rows:2,step:0.65,len:90},coach:{sz:-1,st:[0.9,0.91,0.93],bn:[0.7,0.08,0.1],roof:true,h:6.5},lights:'tall',tower:'cantilever',top:'deck',judge:'glass',lift:true,steel:[0.9,0.91,0.93],screen:{h:5,c:[0.86,0.88,0.92]}},
+ 'Garmisch-Partenkirchen':{stand:{end:1,roof:1,rows:1,step:0.6},coach:{sz:-1,st:[0.86,0.87,0.9],bn:[0.08,0.25,0.6],roof:true,dx:-2},lights:'tall',tower:'cantilever',top:'glass',judge:'glass',lift:true,steel:[0.62,0.64,0.68],screen:{h:3.2,c:[0.5,0.53,0.58]}},
  Oberstdorf:{stand:{roof:-1,rows:1,len:95},coach:{st:[0.2,0.21,0.24],bn:[0.7,0.08,0.1],roof:true,h:6.2},lights:'tall',conc:[0.7,0.71,0.72],jw:[0.78,0.79,0.8],tower:'concrete',top:'glass',judge:'glass',lift:true},
  Lahti:{forest:{wall:2,open:0.5,birch:0.45},stand:{roof:1,rows:1,len:100},coach:{clad:[0.78,0.78,0.76],bn:[0.1,0.25,0.6],roof:true},lights:'tall',tower:'concrete',top:'deck',judge:'classic',conc:[0.78,0.78,0.76]},
  Lillehammer:{forest:{wall:3,open:0.38,birch:0.5},stand:{len:80},coach:{st:[0.42,0.28,0.17],bn:[0.7,0.08,0.1],roof:true},conc:[0.62,0.63,0.65],jw:[0.6,0.42,0.3],tower:'concrete',top:'glass',judge:'glass'},
@@ -4399,6 +4399,14 @@ function* glBuildGen(hill){G3.lnKey=null;
     mb.mat=17;mb.ell([tx-4,T.y+10.2,0],[[1,0,0],[0,1,0],[0,0,1]],[15.25,1.4,8.75],n?[1,0.86,0.55]:[0.28,0.4,0.52],22,n?0.7:0);
     mb.mat=14;mb.box(tx-2.6,T.y+2,-2.6,tx+2.6,T.y+8,2.6,[0.72,0.73,0.75]);mb.mat=0;
   }
+  // Windschutzwand am Anlauf (Holmenkollen, Garmisch): hohe Stahl-Gitterwand auf der Talseite (−z), Rippen alle 4 m, Handlauf oben – die Kameras stehen auf der anderen Seite
+  if(VN.screen){const S=Object.assign({h:3.4,c:[0.84,0.86,0.9]},VN.screen),z=-2.75,ck=n?S.c.map(v=>v*0.45):S.c,cm=ck.map(v=>v*0.82),cr=ck.map(v=>v*0.62);mb.mat=15;
+    for(let k=8;k<ptsN-6;k+=2){const P0=fr(k),P1=fr(Math.min(ptsN,k+2)),band=(k/2)%2?1:0.97;
+      const H0=1.0+(S.h-1.0)*Math.min(1,Math.max(0,(k-40)/50)),H1=1.0+(S.h-1.0)*Math.min(1,Math.max(0,(k+2-40)/50)); /* unten am Trainerturm niedrig, damit die Trainer sichtbar bleiben */
+      for(const [h0,h1,c] of [[-0.2,1.0,ck],[1.0,S.h,cm.map(v=>v*band)]]){if(h0>0&&H0<1.05)continue;const e0=h0>0?H0:h1,e1=h0>0?H1:h1,a=at(P0,z,h0),b=at(P1,z,h0),c2=at(P1,z,e1),d=at(P0,z,e0);mb.q(a,b,c2,d,c);mb.q(b,a,d,c2,c);}
+      if(k%8===0){const p=at(P0,z,0),q=at(P0,z,H0+0.15);mb.seg([p[0],p[1],z+0.12],[q[0],q[1],z+0.12],0.09,0.09,cr);mb.seg([p[0],p[1],z-0.12],[q[0],q[1],z-0.12],0.09,0.09,cr);}
+      {const p=at(P0,z,H0+0.15),q=at(P1,z,H1+0.15);mb.seg(p,q,0.07,0.07,cr);}}
+    mb.mat=0;}
   // Schrägaufzug neben dem Anlauf: zwei Schienen auf Stützen, Kabine mit Fenstern
   if(VN.lift){const zL=-4.6;let prev=null;mb.mat=15;
     for(let k=8;k<=ptsN;k+=4){const A=fr(k),p=[A.x+A.nx*-1.4,A.y+A.ny*-1.4,zL];if(prev){for(const dz of [-0.55,0.55])mb.seg([prev[0],prev[1],prev[2]+dz],[p[0],p[1],p[2]+dz],0.14,0.14,[0.55,0.57,0.6]);}
