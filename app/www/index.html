@@ -4512,7 +4512,7 @@ function* glBuildGen(hill){G3.lnKey=null;
       if(far||!PQ.spikes){mb.mat=2;treeMesh(mb,(far?'fern2':'fern')+V,x,yb,z,sy,sx,rot,tint);mb.mat=0;return;}
       {const i0=mbTL.i.length;mbTL.mat=2;treeMesh(mbTL,'fern'+V,x,yb,z,sy,sx,rot,tint);mbTL.mat=0;TGL.push([x,z,i0,mbTL.i.length]);}
       const iT=mbT.i.length;mbT.mat=2;treeMesh(mbT,(deco?'hi':(['q1','q1','q2','q3'][PQ.q]||'q2'))+V,x,yb,z,sy,sx,rot,tint);mbT.mat=0;TG.push([x,z,iT,mbT.i.length]);
-      if(PQ.q>=2&&Math.abs(z)<HW+48){const iN=mbTN.i.length;mbTN.mat=2;treeMesh(mbTN,'nr'+V,x,yb,z,sy,sx,rot,tint);mbTN.mat=0;TGN.push([x,z,iN,mbTN.i.length]);} /* Nahstufe mit Seitenzweigen: nur Bäume an der Schanze, wo die Kameras nah herankommen */
+      if(PQ.q>=2&&Math.abs(z)<HW+48&&x>-34){const iN=mbTN.i.length;mbTN.mat=2;treeMesh(mbTN,'nr'+V,x,yb,z,sy,sx,rot,tint);mbTN.mat=0;TGN.push([x,z,iN,mbTN.i.length]);} /* Nahstufe mit Seitenzweigen: nur Bäume an der Schanze, wo die Kameras nah herankommen */
       return;}
     mb.mat=2;
     // Einfache Form (fern / niedrige Stufe) direkt in die Szene
@@ -4540,7 +4540,7 @@ function* glBuildGen(hill){G3.lnKey=null;
     if(jx>-6&&Math.abs(jz)<HW+6&&jx<xEnd+5)continue; if(dropT>30&&jx>xEnd+70&&Math.abs(jz)<140+jx*0.1)continue; if(NB.length&&(nbMask(NB,jx,jz)>0.12||NB.some(o=>jx>o.xT-15&&jx<o.xOut+25&&jz*Math.sign(o.zc)>HW&&Math.abs(jz)<Math.abs(o.zc)+o.w)))continue; if(jx<8&&Math.abs(jz)<22)continue; if(jx>sx0-8&&Math.abs(jz)<HW+30)continue;if(jx>xEnd-60&&jx<xEnd+90&&Math.abs(jz)<HW+3+ROWS*1.1+58)continue;if(VIL.length&&VIL.some(h=>Math.abs(h.x-jx)<14&&Math.abs(h.z-jz)<14))continue;if(jx>-16&&jx<-2&&jz>0===((venueOf(hill).side||1)>0)&&Math.abs(jz)<HW+11)continue; // Platz für Stadionbauten (TV-Compound, Fanzone, Parkplatz, Kameraplattform)
     if(Math.abs(jz)<HW+16&&jx>-6)continue; if(vnoise(21,jx*0.015+jz*0.02)<FOR.open)continue;
     let h=9+R()*12; if(jx<0&&Math.abs(jz)<40){const top=inrunHeightAt(jx), base=side(jx,jz); h=Math.min(10+R()*8,Math.max(5,top-base+4));}
-    {const far=Math.abs(jz)>HW+60||jx<-80||jx>xEnd+80,ty=Math.abs(jx)<4?Math.min(side(jx,jz),side(jx-3,jz),side(jx+3,jz)):side(jx,jz); /* an der Kante x=0 springt das Gelände – Baum nicht in die Luft stellen */if(far&&(ty>yTopT-15||Math.abs(jz)>gz*0.7))continue; /* keine vereinzelten Bäume oben am Kamm – die wirkten wie halb geladen */
+    {const far=Math.abs(jz)>HW+60||jx<-80||jx>xEnd+80,ty=Math.abs(jx)<4?Math.min(side(jx,jz),side(jx-3,jz),side(jx+3,jz)):side(jx,jz); /* an der Kante x=0 springt das Gelände – Baum nicht in die Luft stellen */if(far&&((ty>yTopT-15&&!(jx>-(hill.inrunL||100)-90&&jx<0&&ty<yTopT+30))||Math.abs(jz)>gz*0.7))continue; /* oben am Kamm weiter keine Einzelbäume – nur rund um den Anlaufturm darf der Wald bis über den Start reichen */ /* keine vereinzelten Bäume oben am Kamm – die wirkten wie halb geladen */
     tree(jx,ty,jz,h,far);}}
   // (die kleinen Christbäume am Hangrand wurden auf Wunsch wieder entfernt)
   yield 0.33;
@@ -4551,6 +4551,12 @@ function* glBuildGen(hill){G3.lnKey=null;
       if(OB.some(o=>jx>o[0]-3&&jx<o[3]+3&&jz>o[2]-3&&jz<o[5]+3))continue;if(near(jx,jz,2.6))continue;
       const ty=Math.abs(jx)<4?Math.min(side(jx,jz),side(jx-3,jz),side(jx+3,jz)):side(jx,jz);let h=15+R()*11;if(jx<0){const top=inrunHeightAt(jx);h=Math.min(h,Math.max(9,top-ty+8));}
       tree(jx,ty,jz,h,false);}}
+  // Waldsaum auch neben dem Anlauf bis hinauf zum Startturm (vorher stand der Turm auf einer kahlen Schneekuppe)
+  {const near=(x,z,d)=>TR.some(t=>Math.abs(t[0]-x)<d&&Math.abs(t[2]-z)<d),x0=-(hill.inrunL||100)*1.05,dz=PQ.q>=2?4.8:6.2;
+    for(const sgn of [1,-1])for(let x=x0;x<-34;x+=dz*(0.85+R()*0.3))for(let r=0;r<Math.min(3,FOR.wall);r++){const jx=x+(R()-0.5)*2.4,jz=sgn*(HW+22+r*dz*1.25+(R()-0.5)*2);
+      if(Math.abs(jz)>gz-6||jx<gx0+5)continue;if(NB.length&&nbMask(NB,jx,jz)>0.12)continue;if(VIL.length&&VIL.some(h=>Math.abs(h.x-jx)<14&&Math.abs(h.z-jz)<14))continue;
+      if(OB.some(o=>jx>o[0]-3&&jx<o[3]+3&&jz>o[2]-3&&jz<o[5]+3))continue;if(near(jx,jz,2.8))continue;if(jx>-16&&jx<-2&&jz>0===((venueOf(hill).side||1)>0)&&Math.abs(jz)<HW+11)continue;
+      const ty=side(jx,jz),top=inrunHeightAt(jx);if(ty>top+6)continue;tree(jx,ty,jz,13+R()*10,r>=1);}}
   // TV-Totale je Schanze: freie Sicht von der Seite auf Turm und Anlauf suchen (keine Bäume, Bauten oder Gelände im Weg) – zeigt, was die Schanze ausmacht
   try{const L=hill.inrunL||100,xt=-L*0.6,tg=[xt,inrunHeightAt(xt)-3,0],xK=hill.xAt(hill.K);let best=null;
     const gY=(x,z)=>Math.abs(z)<HW+2?(x>=0?hill.ground(x):-1e9):side(x,z);
