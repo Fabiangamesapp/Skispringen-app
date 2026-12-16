@@ -1843,6 +1843,9 @@ function aiJump(hill,a,wind,roundGate,gate){
 
 // ===== CANVAS & EINGABE =====
 const cv=$('#cv'), cx=cv.getContext('2d');
+// 2D-Ebene merkt sich, ob seit dem letzten Löschen gezeichnet wurde – eine leere Ebene wird nicht jedes Bild erneut gelöscht (und vom Browser nicht neu übertragen)
+let CXD=true;for(const k of ['fill','stroke','fillRect','strokeRect','fillText','strokeText','drawImage','putImageData']){const f=cx[k];cx[k]=function(...a){CXD=true;return f.apply(this,a);};}
+function cxClear(){if(!CXD&&!window.CXALL)return;cx.clearRect(0,0,W,H);CXD=false;}
 // HUD-Texte auf dem Canvas laufen ebenfalls über die Übersetzung (auf Deutsch ohne Wirkung)
 {const f=cx.fillText.bind(cx),st=cx.strokeText.bind(cx),me=cx.measureText.bind(cx);const ec=s=>/[\u2190-\u2BFF\uD83C-\uD83E]/.test(s)?emoClean(s):s; /* erst übersetzen, dann Emojis entfernen (ruhige TV-Grafik) */
   cx.fillText=(t,...a)=>f(ec(tr(String(t))),...a);cx.strokeText=(t,...a)=>st(ec(tr(String(t))),...a);cx.measureText=t=>me(ec(tr(String(t))));}
@@ -2939,7 +2942,8 @@ function glBuildStep(){
 function draw(){
   // gleiche Bildzeit wie die Physik (vom Bildtakt des Browsers): sonst folgt die Kamera mit leicht anderem Zeitschritt und der Springer zittert im Bild
   const now=performance.now(),dt=window.FDT!=null?window.FDT:Math.min(0.05,(now-lastDraw)/1000);lastDraw=now;window.FDT=null;
-  cx.clearRect(0,0,W,H);
+  cxClear();
+  if(G3.ok&&HILL&&G3.aaHave!=null&&G3.aaHave!==glWantAA())glRecreate();
   if(G3.ok&&HILL){if(G3.built!==HILL&&!glBuildStep())return;$('#gl').style.visibility='visible';glFrame(dt);glOverlay(dt);if(J)drawHud();if(typeof CER!=='undefined'&&CER)drawCer(dt);return;}
   if(G3.ok)$('#gl').style.visibility='hidden';
   if(!HILL){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0B1526');g.addColorStop(1,'#1B3054');cx.fillStyle=g;cx.fillRect(0,0,W,H);return;}
@@ -3607,15 +3611,27 @@ void main(){
  /* ferne Bäume verschwinden im Dunst wie der Hang darunter – sonst stehen dunkle Punkte im hellen Himmel */
  f=min(f,0.92);
  gl_FragColor=vec4(mix(col,uFog,f),uAlpha*ca);}`;
+function glWantAA(){try{if(localStorage.getItem('skisprung_msaa')==='1')return true;}catch(e){}return !GP().post||!!G3.aaForce;}
+const glAttrs=aa=>({antialias:aa,alpha:false,stencil:true,powerPreference:'high-performance'});
+function glListen(c){if(c._lostH)return;c._lostH=1;
+    c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(c._dead)return;G3.lost=true;G3.ok=false;G3.bg=null;},false);
+    c.addEventListener('webglcontextrestored',()=>{if(c._dead)return;try{GLSTAT.tex=0;GLSTAT.rbuf=0;glRestore();}catch(err){console.error('Grafik-Neustart',err);}},false);}
+// Neue Zeichenfläche mit anderer Kantenglättung: alte freigeben, alles neu aufbauen wie nach einem Kontextverlust
+function glRecreate(){const o=document.getElementById('gl');if(!o||!G3.gl||G3.lost)return false;const aa=glWantAA();
+  const c=o.cloneNode(false);let gl=null;try{gl=c.getContext('webgl',glAttrs(aa));}catch(e){}
+  if(!gl||!gl.getExtension('OES_element_index_uint')){G3.aaHave=aa;return false;}
+  const old=G3.gl;o._dead=1;o.parentNode.replaceChild(c,o);try{if(typeof A3!=='undefined'&&A3.ctx)A3.ctx.delete(old);}catch(e){}
+  try{const l=old.getExtension('WEBGL_lose_context');if(l)l.loseContext();}catch(e){}
+  G3.gl=gl;G3.aaHave=aa; /* gewünschter Zustand – meldet ein Gerät kein MSAA, wird trotzdem nicht ständig neu angelegt */GLSTAT.on=false;GLSTAT.tex=0;GLSTAT.rbuf=0;glMemTrack(gl);glListen(c);
+  glRestore();glStatOn(!!FPSON);G3.rs=1;G3.rsJ=null;return true;}
 function glInit(){
   const c=document.getElementById('gl');if(!c)return;
-  let gl=null;try{gl=c.getContext('webgl',{antialias:true,alpha:false,stencil:true,powerPreference:'high-performance'});}catch(e){}
+  const aa0=glWantAA();let gl=null;try{gl=c.getContext('webgl',glAttrs(aa0));}catch(e){}
   if(!gl||!gl.getExtension('OES_element_index_uint'))return;
-  G3.gl=gl;gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  G3.gl=gl;glMemTrack(gl);if(typeof FPSON!=='undefined'&&FPSON)glStatOn(true);gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+  G3.aaHave=aa0;
   G3.ok=glCompile();if(G3.ok&&typeof a3Init==='function')setTimeout(a3Init,150);
-  if(!c._lostH){c._lostH=1;
-    c.addEventListener('webglcontextlost',e=>{e.preventDefault();G3.lost=true;G3.ok=false;G3.bg=null;},false); /* preventDefault: der Browser darf den Kontext wiederherstellen */
-    c.addEventListener('webglcontextrestored',()=>{try{glRestore();}catch(err){console.error('Grafik-Neustart',err);}},false);}
+  glListen(c); /* preventDefault im Handler: der Browser darf den Kontext wiederherstellen */
 }
 // Nach einem Kontextverlust sind alle GL-Objekte ungültig: Zwischenspeicher leeren, Shader neu übersetzen, Texturen und Szene neu aufbauen
 function glRestore(){const gl=G3.gl;if(!gl||gl.isContextLost())return;
@@ -5852,7 +5868,7 @@ function glFrame(dt){
   if(G3.gfxPend&&(!J||J.phase==='ready'||(J.phase==='landed'&&J.t>3))){const nl=G3.gfxPend,up=G3.gfxUp;G3.gfxPend=null;G3.gfxUp=false;GFX=nl;if(GFX_AUTO){GFX_AUTO=false;try{localStorage.setItem('skisprung_gfx',nl);}catch(e){}} /* „Automatisch“ misst nur einmal und legt die Stufe dann fest – danach ändert sie sich nur noch, wenn man sie selbst ändert */if(!up)try{localStorage.setItem('skisprung_gfx_cap',nl);}catch(e){}glCompile();G3.built=null;G3.rs=1;G3.rsJ=null;
     if(typeof prompt==='function'&&J&&J.phase==='ready'){const T=typeof tr==='function'?tr:(x=>x);prompt(T(up?'⚙️ Grafik nach der Gerätemessung angepasst':'⚙️ Grafik automatisch gesenkt, damit es flüssig läuft')+' ('+T(GFX_LEVELS.find(l=>l[0]===nl)[1])+') · '+T('bleibt jetzt so – ändern unter Einstellungen'),true);}}
   const sc=Math.min(GQ.dpr,DPR||1)*G3.rs,c=gl.canvas,w=Math.round(W*sc),h=Math.round(H*sc);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
-  const usePost=!!(G3.pp&&postSize(w,h));
+  const usePost=!!(G3.pp&&postSize(w,h));if(GP().post&&!usePost&&!G3.aaForce&&!G3.aaHave){G3.aaForce=true;} /* Nachbearbeitung startet nicht: beim nächsten Bild wieder mit MSAA */
   const n=NIGHT();
   glCamera();
   const WV=wxVis(),ov=WV.ov;G3.ov=ov;G3.tw=(G3.tw||0)+dt*(typeof RP!=='undefined'&&RP?(RP.speed||1):1);
@@ -5932,7 +5948,7 @@ function glFrame(dt){
 }
 function proj3(x,y,z){const M=G3.VP;const X=M[0]*x+M[4]*y+M[8]*z+M[12],Y=M[1]*x+M[5]*y+M[9]*z+M[13],Wc=M[3]*x+M[7]*y+M[11]*z+M[15];if(Wc<0.15)return null;return [(X/Wc*0.5+0.5)*W,(0.5-Y/Wc*0.5)*H,Wc];}
 function glOverlay(dt){
-  cx.clearRect(0,0,W,H);const n=NIGHT();
+  cxClear();const n=NIGHT();
   G3.puffs=G3.puffs||[];
   if(J&&J.phase==='landed'&&J.t>2&&G3.mouth&&VIEW!=='pov'||J&&J.auto&&J.phase==='landed'&&J.t>2&&G3.mouth){G3.pt=(G3.pt||0)+dt;if(G3.pt>(J.celeb==='cheer'?0.7:1.3)){G3.pt=0;{const yw=(J.turn||0)*1.05*(J.turnDir||1),c=Math.cos(yw),s=Math.sin(yw),q=[G3.mouth[0]-J.px,G3.mouth[1],G3.mouth[2]];G3.puffs.push({p:[J.px+q[0]*c+q[2]*s,q[1],-q[0]*s+q[2]*c],t:0,v:[(0.35+Math.random()*0.2)*c,0.08,-(0.35)*s+(Math.random()-0.5)*0.15]});}}}
   if(!J)G3.puffs.length=0;
@@ -7606,10 +7622,28 @@ function gTick(dt){if(!GT.length)return;for(const x of GT.slice()){x.t-=dt;if(x.
 let ECO=(()=>{try{return localStorage.getItem('skisprung_eco')==='1';}catch(e){return false;}})();APP.classList.toggle('eco',ECO);
 // FPS-Anzeige zum Testen auf echten Geräten: Bilder pro Sekunde, mittlere und längste Bildzeit, Rechenzeit pro Bild
 let FPSON=(()=>{try{return localStorage.getItem('skisprung_fps')==='1';}catch(e){return false;}})();const FPSM={t:0,l:0,n:0,mx:0,js:0};
-function fpsShow(){const el=$('#fps');if(el)el.classList.toggle('on',FPSON);}fpsShow();
-function fpsTick(now,js){if(!FPSON)return;const fd=now-FPSM.l;FPSM.l=now;if(fd>0&&fd<400){FPSM.n++;FPSM.mx=Math.max(FPSM.mx,fd);FPSM.js+=js;}
+// Zähler für Zeichenaufrufe/Dreiecke: nur bei eingeschalteter Anzeige (sonst kein Mehraufwand)
+const GLSTAT={calls:0,tri:0,tex:0,rbuf:0,on:false,ring:new Float32Array(240),ri:0,rn:0};
+function glStatOn(on){let gl=null;try{gl=G3.gl;}catch(_){return;} /* G3 entsteht erst später im Skript */if(!gl||GLSTAT.on===on)return;GLSTAT.on=on;
+  if(on){const dE=gl.drawElements,dA=gl.drawArrays;gl._dE=dE;gl._dA=dA;
+    gl.drawElements=function(m,c,t,o){GLSTAT.calls++;if(m===4)GLSTAT.tri+=c/3;return dE.call(this,m,c,t,o);};
+    gl.drawArrays=function(m,f,c){GLSTAT.calls++;if(m===4)GLSTAT.tri+=c/3;return dA.call(this,m,f,c);};}
+  else if(gl._dE){gl.drawElements=gl._dE;gl.drawArrays=gl._dA;}}
+// Texturspeicher (Schätzung, 4 Byte/Pixel, Mipmaps +⅓): Buch geführt bei jedem Hochladen – das passiert nur beim Aufbau
+function glMemTrack(gl){if(gl._memT)return;gl._memT=1;const M=new WeakMap(),T=gl.texImage2D,G=gl.generateMipmap,D=gl.deleteTexture,RS=gl.renderbufferStorage,RB=new WeakMap(),DR=gl.deleteRenderbuffer;
+  const cur=()=>gl.getParameter(gl.TEXTURE_BINDING_2D);
+  gl.texImage2D=function(...a){const r=T.apply(this,a);try{if(a[1]===0&&a[0]===gl.TEXTURE_2D){const w=a.length>=9?a[3]:(a[5]&&(a[5].naturalWidth||a[5].videoWidth||a[5].width))||0,h=a.length>=9?a[4]:(a[5]&&(a[5].naturalHeight||a[5].videoHeight||a[5].height))||0,t=cur();
+    if(t){GLSTAT.tex-=M.get(t)||0;const b=w*h*4;M.set(t,b);GLSTAT.tex+=b;}}}catch(_){}return r;};
+  gl.generateMipmap=function(tg){const r=G.call(this,tg);try{const t=cur();if(t&&M.has(t)){const b=M.get(t),nb=Math.round(b*4/3);if(!t._mip){t._mip=1;M.set(t,nb);GLSTAT.tex+=nb-b;}}}catch(_){}return r;};
+  gl.deleteTexture=function(t){if(t&&M.has(t)){GLSTAT.tex-=M.get(t);M.delete(t);}return D.call(this,t);};
+  gl.renderbufferStorage=function(tg,f,w,h){const rb=gl.getParameter(gl.RENDERBUFFER_BINDING);if(rb){GLSTAT.rbuf-=RB.get(rb)||0;RB.set(rb,w*h*4);GLSTAT.rbuf+=w*h*4;}return RS.call(this,tg,f,w,h);};
+  gl.deleteRenderbuffer=function(rb){if(rb&&RB.has(rb)){GLSTAT.rbuf-=RB.get(rb);RB.delete(rb);}return DR.call(this,rb);};}
+try{if(/[?&#]debug=1/.test(location.search+location.hash)){FPSON=true;localStorage.setItem('skisprung_fps','1');}}catch(_){}
+function fpsShow(){const el=$('#fps');if(el)el.classList.toggle('on',FPSON);glStatOn(!!FPSON);}fpsShow();
+function fpsTick(now,js){if(!FPSON)return;if(!GLSTAT.on)glStatOn(true);const fd=now-FPSM.l;FPSM.l=now;if(fd>0&&fd<400){FPSM.n++;FPSM.mx=Math.max(FPSM.mx,fd);FPSM.js+=js;GLSTAT.ring[GLSTAT.ri]=fd;GLSTAT.ri=(GLSTAT.ri+1)%240;GLSTAT.rn=Math.min(240,GLSTAT.rn+1);}
   if(!FPSM.t)FPSM.t=now;if(now-FPSM.t>=500&&FPSM.n){const fps=FPSM.n*1000/(now-FPSM.t),el=$('#fps');
-    if(el){el.textContent=`${Math.round(fps)} FPS · ⌀ ${(1000/fps).toFixed(1).replace('.',',')} ms · max ${Math.round(FPSM.mx)} ms · JS ${(FPSM.js/FPSM.n).toFixed(1).replace('.',',')} ms · ${(GFX_LEVELS.find(l=>l[0]===GFX)||[0,GFX])[1]}${ECO?' · 🔋':''}${J&&!ECO?' · '+LG('Ziel ','target ')+(FR.tgt||60)+' / '+FR.hz+' Hz':''}${!J?' · Menü (gedrosselt)':''}`;el.style.color=!J?'#cfe3ff':fps>=Math.min(50,(FR.tgt||60)*0.85)?CBc('#3CCB8F'):fps>=28?'#D8B260':'#ff6b6b';}
+    const RA=Array.from(GLSTAT.ring.subarray(0,GLSTAT.rn)).sort((x,y)=>x-y),p95=RA.length?RA[Math.min(RA.length-1,Math.floor(RA.length*0.95))]:0,rmx=RA.length?RA[RA.length-1]:0; /* p95 und max über die letzten 240 Bilder */nf=Math.max(1,FPSM.n),dc=Math.round(GLSTAT.calls/nf),tk=Math.round(GLSTAT.tri/nf/1000),fbm=G3.gl?(()=>{const g=G3.gl,s=Math.max(1,g.getParameter(g.SAMPLES)||0);return g.drawingBufferWidth*g.drawingBufferHeight*8*(s>1?s+0.5:1);})():0,mb=Math.round((GLSTAT.tex+GLSTAT.rbuf+fbm)/1048576);GLSTAT.calls=0;GLSTAT.tri=0;
+    if(el){el.style.whiteSpace='pre';el.textContent=`${Math.round(fps)} FPS · ⌀ ${(1000/fps).toFixed(1).replace('.',',')} ms · p95 ${p95.toFixed(1).replace('.',',')} ms · max ${Math.round(rmx)} ms · JS ${(FPSM.js/FPSM.n).toFixed(1).replace('.',',')} ms\n${dc} Draws · ${tk}k △ · VRAM ${mb} MB${G3.gl&&G3.gl.getContextAttributes().antialias?' · MSAA':''} · ${Math.round((G3.rs||1)*100)} % · ${G3.gl?G3.gl.drawingBufferWidth+'×'+G3.gl.drawingBufferHeight:''} · ${(GFX_LEVELS.find(l=>l[0]===GFX)||[0,GFX])[1]}${ECO?' · 🔋':''}${J&&!ECO?' · '+LG('Ziel ','target ')+(FR.tgt||60)+' / '+FR.hz+' Hz':''}${!J?' · Menü (gedrosselt)':''}`;el.style.color=!J?'#cfe3ff':fps>=Math.min(50,(FR.tgt||60)*0.85)?CBc('#3CCB8F'):fps>=28?'#D8B260':'#ff6b6b';}
     FPSM.t=now;FPSM.n=0;FPSM.mx=0;FPSM.js=0;}}
 // ---------- Bildrate 120 / 90 / 60 ----------
 // Das Display bestimmt das Maximum (gemessen an den Bild-Aufrufen des Browsers). Im Spiel wird die höchste Stufe gehalten, die das Handy schafft:
@@ -7642,7 +7676,9 @@ let DTR=0;function dtSmooth(raw){const tg=(FR.tgt&&FR.tgt<=FR.hz+3?FR.tgt:FR.hz)
 // Hitze und Akku: meldet das Handy Erwärmung (App) oder ist der Akku fast leer (Browser), höchstens 60 Bilder/s – bei starker Hitze (ab „schwer“) 30
 let THERM=0,LOWBAT=false;window.setThermal=v=>{THERM=+v||0;if(typeof FR!=='undefined'){FR.tgt=0;FR.probe=null;}};
 try{if(navigator.getBattery)navigator.getBattery().then(b=>{const u=()=>{LOWBAT=!b.charging&&b.level<=0.15;};u();b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u);}).catch(()=>{});}catch(e){}
-function loop(now){const idle=!J&&!RP&&!CER,qm=GFX==='real'&&FPSMODE==='q',cap=ECO||THERM>=3?(idle?90:31):(idle?45:qm?31:0);frHz(now);
+let LOOPOFF=false;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LOOPOFF){LOOPOFF=false;last=performance.now();requestAnimationFrame(loop);}});
+function loop(now){if(document.hidden&&!window.FREEZE){LOOPOFF=true;return;} /* verdeckt: keine Bilder, kein Akku */const idle=!J&&!RP&&!CER,qm=GFX==='real'&&FPSMODE==='q',cap=ECO||THERM>=3?(idle?90:31):(idle?45:qm?31:0);frHz(now);
   if(!cap&&!idle&&!PAUSED&&!window.FREEZE&&frSkip(now)){requestAnimationFrame(loop);return;}
   {const S=G3.slowS;if(S&&S.g===GFX&&!GFX_AUTO&&!S.shown[GFX]&&S.lo>=4&&S.lo>S.ok*2&&GFX!=='niedrig'&&J&&!J.auto&&J.phase==='ready'){S.shown[GFX]=1;const f=S.f/S.n,ms=1000/f,L=['niedrig','mittel','hoch','ultra','real'];let rec=null,est=0;for(const k of L){if(L.indexOf(k)>=L.indexOf(GFX))break;const e=Math.min(60,Math.round(1000/(ms*GFX_COST[k]/GFX_COST[GFX])));if(e>=40){rec=k;est=e;}}
   if(rec)prompt('🐢 '+tr(GFX_LEVELS.find(l=>l[0]===GFX)[1])+': '+tr('auf diesem Gerät nur etwa')+' '+Math.round(f)+' '+tr('Bilder/s')+'. '+tr('Flüssig wäre')+' <b>'+tr(GFX_LEVELS.find(l=>l[0]===rec)[1])+'</b> ('+tr('geschätzt')+' ~'+est+' '+tr('Bilder/s')+') · '+tr('Einstellungen › Grafik'),true);}}
