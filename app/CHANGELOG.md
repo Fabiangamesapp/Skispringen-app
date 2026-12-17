@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.86.0
+
+- **Weniger Text im Bild:** Wer das Tutorial abgeschlossen hat, bekommt Hinweise am Start, in der Anfahrt und im Flug nur noch 2,5 s lang, kleiner und oben im Bild statt mitten über Springer und Schanze. Ergebnisse (Weite) bleiben wie bisher; für Neulinge (Tutorial nicht abgeschlossen) bleibt alles unverändert.
+
 ## 1.85.0
 
 - **Bäume mit Eigenverschattung (Hoch, Ultra, Ultra Realistic):** in die Baum-Vorlagen eingebacken – innen am Stamm und unter den Zweigen weniger Sonne und Himmelslicht, Spitzen voll hell. Vorher war jeder Baum überall gleich hell; jetzt mehr Tiefe zwischen den Zweig-Etagen. Kostet keine Rechenzeit je Bild (Wert steckt in den vorhandenen Eckpunktdaten).
