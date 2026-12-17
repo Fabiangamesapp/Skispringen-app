@@ -30,7 +30,7 @@ Nach dem Veröffentlichen liegt unter deiner Adresse:
 
    Diese beiden Dateien sind dein privater App-Schlüssel: **nicht ins Repository legen, nicht weitergeben, sicher aufbewahren.** Ohne sie baut der Ablauf eine Test-APK; die lässt sich installieren, aber jedes Update verlangt dann, die alte App vorher zu löschen.
 6. **Actions → „App bauen und Website veröffentlichen“ → Run workflow.** Nach etwa 5–10 Minuten ist alles online unter
-   https://fabiangamesapp.github.io/skispringen-app/
+   https://fabiangamesapp.github.io/Skispringen-app/ (Groß-/Kleinschreibung beachten)
 
 Jede spätere Änderung (z. B. eine neue `app/www/index.html`) baut die APK neu und aktualisiert die Website automatisch.
 

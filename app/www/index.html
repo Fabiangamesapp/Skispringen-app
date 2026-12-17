@@ -1949,9 +1949,15 @@ function gateUi(force){const el=$('#gateSel');if(!el)return;const R=J&&J.phase==
 // Balance: Werte über der Weltspitze bringen im Sprung nur noch abgeschwächt mehr (sonst gewinnt ein geübter Spieler mit 95+ fast jedes Springen).
 // Simuliert (perfekte Sprünge, ohne Form/Wind): alle Werte 99 → auf „Mittel“ etwa 65 % Siege (vorher ohne Grenze ~95 %, mit 88/0,4 ~40 %).
 const PCAP={leicht:[99,1],mittel:[96,0.88],schwer:[92,0.7],extrem:[88,0.55]}; // nur minimal stärker als ohne Grenze
+// Sprungstart: alles zurücksetzen, was sonst vom vorigen Sprung übrig bleibt – dasselbe, was ein Qualitätswechsel nebenbei zurücksetzt
+// (Render-Auflösung samt Mess-Zählern, Kamera-Glättung, Ego-Kamera-Wackeln, Mesh-Cache, Partikel, Bildzeit-Ausgleich).
+// Physik-Akkumulatoren (J.facc, J.ir) und Pose (J.pose, J.cr) hängen am neuen Sprung-Objekt J und beginnen ohnehin bei null.
+function jumpReset(){PV.shake=0;PV.roll=0;PART.length=0;try{DTR=0;}catch(_){}
+  if(typeof G3==='undefined')return;G3.dc=null;G3.dynDirty=true;G3.fovS=null;G3.panS=0;
+  G3.rs=1;G3.rsJ=null;G3.fa=0;G3.fn=0;G3.ha=0;G3.hn=0;G3.rsGood=0;G3.rsDn=null;}
 function physStats(st){const [c,d]=PCAP[(S&&S.diff)||window.ONL_DIFF||'mittel']||PCAP.mittel,o={};for(const k in st){const v=st[k];o[k]=typeof v==='number'&&v>c?Math.round((c+(v-c)*d)*10)/10:v;}return o;}
 function setupJump(athlete,wind,line,gate,meta){
-  PV.init=false;TVC.reset=true;
+  PV.init=false;TVC.reset=true;jumpReset();
   if(typeof COMP!=='undefined'&&COMP&&COMP.ev&&!COMP.introDone&&!(COMP.training&&!COMP.exhib)&&athlete&&!athlete.ai){COMP.introDone=1;introStart(COMP.ev);}
   if(athlete&&!athlete.ai&&athlete.stats&&!athlete.statsPh){athlete.statsRaw=athlete.stats;athlete.stats=physStats(athlete.stats);athlete.statsPh=1;}
   const suitLv=meta&&meta.suitLvO!=null?meta.suitLvO:(!athlete.ai&&S&&S.player&&athlete.name===S.player.name)?({knapp:1,limit:2}[S.player.suit]||0):0,suit=suitLv===2;
@@ -2931,6 +2937,8 @@ function glBuildStep(){
   if(G3.bg&&G3.bgHill!==HILL){G3.bg=null;G3.built=null;} /* Schanze wechselte mitten im Aufbau: neu beginnen */
   if(!G3.bg){let sg=null;try{sg=hillSig(HILL);}catch(e){}
     if(sg&&G3.builtSig===sg&&G3.builtHill&&G3.built===G3.builtHill){G3.built=HILL;G3.builtHill=HILL;G3.wallKey='';G3.lnKey=null;return true;}
+    if(GFX==='real'&&realBlocked()){G3.realAsk=null;setGfx('real'); /* gesperrt: setGfx stellt mit Hinweis auf Ultra */try{sg=hillSig(HILL);}catch(e){sg=null;}}
+    if(GFX==='real'){G3.rtry=1;G3.rtryN=0;try{localStorage.setItem('skisprung_realtry',realKey()+'|'+Date.now());}catch(_){}}
     G3.bg=glBuildGen(HILL);G3.bgHill=HILL;G3.bgSig=sg;G3.bgP=0;G3.builtSig=null;}
   const t0=performance.now();
   for(;;){const r=G3.bg.next();if(r.done){G3.bg=null;G3.builtSig=G3.bgSig;G3.builtHill=G3.built;return true;}if(typeof r.value==='number')G3.bgP=r.value;if(performance.now()-t0>40)break;}
@@ -3194,9 +3202,28 @@ function autoGfx(){const mem=navigator.deviceMemory||4,c=navigator.hardwareConcu
   const B=benchGet();if(B&&B.rec&&L.indexOf(B.rec)>=0)a=L.indexOf(B.rec)>3?'ultra':B.rec;
   // wenn das Gerät schon einmal zu langsam war: höchstens die damals gesenkte Stufe
   let cap=null;try{cap=localStorage.getItem('skisprung_gfx_cap');}catch(e){}const ci=L.indexOf(cap);return ci>=0&&ci<L.indexOf(a)?cap:a;}
+// Absturzschutz Ultra Realistic: Vor dem Szenenaufbau auf Ultra Realistic wird eine Marke gesetzt und nach 5 s fertig gezeichneter Szene
+// wieder entfernt. Beendet das Betriebssystem die Seite wegen Speichermangels (dabei läuft kein Code mehr), ist die Marke beim nächsten
+// Start noch da: dann Ultra statt Ultra Realistic – getrennt für normale Schanzen und Skiflugschanzen.
+(()=>{try{const m=localStorage.getItem('skisprung_realtry');if(!m)return;localStorage.removeItem('skisprung_realtry');const k=m.split('|')[0];
+  const L=(localStorage.getItem('skisprung_realcrash')||'').split(',').filter(Boolean);if(!L.includes(k))L.push(k);localStorage.setItem('skisprung_realcrash',L.join(','));
+  if(localStorage.getItem('skisprung_gfx')==='real')localStorage.setItem('skisprung_gfx','ultra');window.REALCRASH=k;}catch(_){}})();
+function realKey(){return typeof HILL!=='undefined'&&HILL&&HILL.flying?'flug':'normal';}
+function realBlocked(){if(typeof HILL==='undefined'||!HILL)return false;try{return (localStorage.getItem('skisprung_realcrash')||'').split(',').includes(realKey());}catch(_){return false;}}
+function realTryEnd(){if(typeof G3!=='undefined'){G3.rtry=0;G3.rtryN=0;}try{localStorage.removeItem('skisprung_realtry');}catch(_){}}
+function gfxNote(t){if(typeof J!=='undefined'&&J&&typeof prompt==='function'){prompt(t,true);return;}
+  try{const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99999;background:#0f1c33;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 14px;font:600 14px system-ui,sans-serif;max-width:92vw;text-align:center';
+    d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),7000);}catch(_){}}
+addEventListener('pagehide',()=>{if(typeof G3!=='undefined'&&G3.rtry)realTryEnd();}); /* normales Schließen ist kein Absturz */
 let GFX=(()=>{try{const v=localStorage.getItem('skisprung_gfx');if(v&&GFXP[v])return v;}catch(e){}return autoGfx();})(), GFX_AUTO=(()=>{try{return !localStorage.getItem('skisprung_gfx');}catch(e){return true;}})();
-const GP=()=>GFXP[GFX];
-function setGfx(l){if(l==='auto'){GFX=autoGfx();GFX_AUTO=true;try{localStorage.removeItem('skisprung_gfx');}catch(e){}}else{GFX=l;GFX_AUTO=false;try{localStorage.setItem('skisprung_gfx',l);}catch(e){}}
+// Ultra Realistic auf Skiflugschanzen: Wald- und Geländedichte wie Ultra (Geometrie dort sonst ~600 MB → Absturz auf Handys); Effekte, Schatten, Sichtweite bleiben Ultra Realistic
+const GFXP_REALFLY=Object.assign({},GFXP.real,{tree:GFXP.ultra.tree,tess:GFXP.ultra.tess,grid:GFXP.ultra.grid});
+const GP=()=>{if(GFX==='real'){let fl=false;try{fl=!!(HILL&&HILL.flying);}catch(_){}if(fl)return GFXP_REALFLY;}return GFXP[GFX];};
+function setGfx(l){if(l!=='real')realTryEnd();
+  if(l==='real'&&realBlocked()){const k=realKey();if(G3.realAsk===k){G3.realAsk=null;try{localStorage.setItem('skisprung_realcrash',(localStorage.getItem('skisprung_realcrash')||'').split(',').filter(x=>x&&x!==k).join(','));}catch(_){}}
+    else{G3.realAsk=k;l='ultra';gfxNote('⚙️ '+LG(k==='flug'?'Ultra Realistic ist auf diesem Gerät auf Skiflugschanzen zuletzt abgestürzt – Ultra bleibt. Nochmal wählen, um es trotzdem zu versuchen.':'Ultra Realistic ist auf diesem Gerät zuletzt abgestürzt – Ultra bleibt. Nochmal wählen, um es trotzdem zu versuchen.',
+      k==='flug'?'Ultra Realistic crashed on ski-flying hills on this device last time – staying on Ultra. Select it again to try anyway.':'Ultra Realistic crashed on this device last time – staying on Ultra. Select it again to try anyway.'));}}
+  if(l==='auto'){GFX=autoGfx();GFX_AUTO=true;try{localStorage.removeItem('skisprung_gfx');}catch(e){}}else{GFX=l;GFX_AUTO=false;try{localStorage.setItem('skisprung_gfx',l);}catch(e){}}
   if(G3.ok){glCompile();G3.built=null;G3.rs=1;G3.rsJ=null;}}
 const G3={ok:false,gl:null,prog:null,loc:{},stat:null,sky:null,dyn:null,fx:null,VP:null,cam:[0,0,0],built:null,tex:null,t:0};
 function v3sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
@@ -3614,7 +3641,7 @@ void main(){
 function glWantAA(){try{if(localStorage.getItem('skisprung_msaa')==='1')return true;}catch(e){}return !GP().post||!!G3.aaForce;}
 const glAttrs=aa=>({antialias:aa,alpha:false,stencil:true,powerPreference:'high-performance'});
 function glListen(c){if(c._lostH)return;c._lostH=1;
-    c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(c._dead)return;G3.lost=true;G3.ok=false;G3.bg=null;},false);
+    c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(c._dead)return;window.CTXN=(window.CTXN||0)+1; /* Zähler für den Benchmark */if(GFX==='real'&&document.visibilityState==='visible')G3.fallReq='Kontextverlust';G3.lost=true;G3.ok=false;G3.bg=null;},false);
     c.addEventListener('webglcontextrestored',()=>{if(c._dead)return;try{GLSTAT.tex=0;GLSTAT.rbuf=0;glRestore();}catch(err){console.error('Grafik-Neustart',err);}},false);}
 // Neue Zeichenfläche mit anderer Kantenglättung: alte freigeben, alles neu aufbauen wie nach einem Kontextverlust
 function glRecreate(){const o=document.getElementById('gl');if(!o||!G3.gl||G3.lost)return false;const aa=glWantAA();
@@ -3640,10 +3667,12 @@ function glRestore(){const gl=G3.gl;if(!gl||gl.isContextLost())return;
   try{if(typeof A3!=='undefined'&&A3.ctx)A3.ctx.delete(gl);}catch(e){}
   try{KIT.key=null;}catch(e){}try{SKTX.key=null;}catch(e){}
   gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-  G3.ok=glCompile();G3.lost=false;if(G3.ok&&typeof a3Init==='function')setTimeout(a3Init,150);}
+  const fr=G3.fallReq&&GFX==='real';if(fr){G3.fallReq=false;setGfx('ultra');} /* G3.ok ist hier false: setGfx setzt nur die Stufe */
+  G3.ok=glCompile();G3.lost=false;if(G3.ok&&typeof a3Init==='function')setTimeout(a3Init,150);
+  if(fr)try{prompt('⚙️ '+LG('Grafik neu gestartet – auf Ultra gestellt (zu wenig Grafikspeicher für Ultra Realistic)','Graphics restarted – switched to Ultra (not enough memory for Ultra Realistic)'),true);}catch(_){}}
 function glShader(t,s){const gl=G3.gl,o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){console.log(gl.getShaderInfoLog(o));return null;}return o;}
 function glProgram(vs,fs){const gl=G3.gl,v=glShader(gl.VERTEX_SHADER,vs),f=glShader(gl.FRAGMENT_SHADER,fs);if(!v||!f)return null;
-  const p=gl.createProgram();gl.attachShader(p,v);gl.attachShader(p,f);['aP','aN','aC','aT','aS'].forEach((k,i)=>gl.bindAttribLocation(p,i,k));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.log(gl.getProgramInfoLog(p));return null;}return p;}
+  const p=gl.createProgram();gl.attachShader(p,v);gl.attachShader(p,f);['aP','aN','aC','aT','aS'].forEach((k,i)=>gl.bindAttribLocation(p,i,k));gl.linkProgram(p);gl.deleteShader(v);gl.deleteShader(f); /* Shader hängen am Programm, werden mit ihm frei */if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.log(gl.getProgramInfoLog(p));gl.deleteProgram(p);return null;}return p;}
 // Zwei Shader-Varianten: Szene (ohne Athleten-Materialien) und Athlet (ohne Szenen-Materialien).
 // Kürzere Shader laufen auf Handy-GPUs deutlich schneller. Uniforms werden per Name an das aktive Programm weitergereicht.
 const UNI=['uPxA','uMT0','uMT1','uMT2','uSkyT','uSkyPh','uGndT','uSum','uMist','uTex3','uTime','uCheer','uVP','uSun','uSunC','uSky','uGnd','uFog','uCam','uFogD','uNoFog','uAlpha','uTex','uSkyTop','uSkyHor','uSkyMode','uCloud','uNight','uTimeF','uSA','uSB','uSC','uStyle','uFlutter','uOff','uYaw','uWind','uGust','uCamV','uTex2','uCheerF','uLampI','uLP','uWet'];
@@ -3668,9 +3697,19 @@ function glCompile(){
   G3.locK={};['aP','aN','aC','aT','aS'].forEach(k=>G3.locK[k]=G3.locS[k]>=0?G3.locS[k]:G3.locA[k]);for(const k of UNI){const t=G3.locS[k]||G3.locA[k]||{k};G3.locK[k]=t;G3.lname.set(t,k);}
   if(!gl._uw){gl._uw=1;for(const f of ['uniform1f','uniform2f','uniform3f','uniform4f','uniform3fv','uniform1i','uniformMatrix4fv']){const o=gl[f].bind(gl);gl['_'+f]=o;
     gl[f]=function(l,a,b,c,d){const k=l&&G3.lname&&G3.lname.get(l);if(k){if(G3.urec)G3.urec.push([f,k,a,b,c,d]);l=G3.loc[k];if(!l)return;}return o(l,a,b,c,d);};}}
-  postInit();G3.snowP=null;snowInit();G3.rainP=undefined;G3.fxP=undefined;lightFxInit();
+  glFreeFx();postInit();G3.snowP=null;snowInit();G3.rainP=undefined;G3.fxP=undefined;lightFxInit();
+  if(GP().real&&!G3.pp)G3.fallReq='Nachbearbeitung'; /* Ultra Realistic ohne Nachbearbeitung (Shader/Framebuffer fehlgeschlagen) */
   return true;
 }
+// Stufenwechsel: Render-Targets, Programme und Puffer der alten Stufe freigeben (vorher blieben sie bei jedem Wechsel liegen → Speicher lief voll)
+function glFreeFx(){const gl=G3.gl;if(!gl||gl.isContextLost())return;const P=G3.pp;
+  if(P){for(const k of ['sc','b1','b2','d1','d2','a1','a2'])if(P[k]){gl.deleteTexture(P[k].t);gl.deleteFramebuffer(P[k].f);}if(P.rb)gl.deleteRenderbuffer(P.rb);if(P.dt)gl.deleteTexture(P.dt);
+    for(const k of ['br','bl','co','dn','b4','ao'])if(P[k]&&P[k].p)gl.deleteProgram(P[k].p);if(P.qb)gl.deleteBuffer(P.qb);}
+  G3.pp=null;for(const k of ['snowP','rainP'])if(G3[k]&&G3[k].p){gl.deleteProgram(G3[k].p);gl.deleteBuffer(G3[k].b);}
+  if(G3.fxP){gl.deleteProgram(G3.fxP.b);gl.deleteProgram(G3.fxP.p);}}
+// Ultra Realistic → Ultra, wenn Speicher, Shader oder Framebuffer nicht reichen (einmal, mit kurzer Meldung)
+function gfxFallUltra(){const why=G3.fallReq;G3.fallReq=false;if(GFX!=='real')return;try{console.warn('Ultra Realistic → Ultra:',why);}catch(_){}setGfx('ultra');
+  try{prompt('⚙️ '+LG('Zu wenig Grafikspeicher für Ultra Realistic – Grafik auf Ultra gestellt','Not enough graphics memory for Ultra Realistic – switched to Ultra'),true);}catch(_){}}
 // Zuschauer-Variante mit discard kurz aktivieren: alle Uniforms dieses Bildes übertragen, danach die zwischendurch gesetzten zurückspielen
 function glUseD(on){const gl=G3.gl;if(!G3.progD||G3.curA!==false)return;
   if(!G3.dChk){G3.dChk=true;const pd=G3.progD;if(pd._sh)pd._sh.forEach(s=>gl.deleteShader(s));
@@ -3766,12 +3805,13 @@ function postSize(w,h){
   // Tiefe als Textur (für die Tiefenschärfe), sonst klassischer Tiefenpuffer
   if(P.dof){P.dt=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,P.dt);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.NEAREST],[gl.TEXTURE_MAG_FILTER,gl.NEAREST],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.DEPTH_STENCIL,w,h,0,gl.DEPTH_STENCIL,G3.dext.UNSIGNED_INT_24_8_WEBGL,null);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.TEXTURE_2D,P.dt,0);
-    if(gl.getError()||gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.TEXTURE_2D,null,0);gl.deleteTexture(P.dt);P.dt=null;P.dof=false;}}
+    const ge=gl.getError();if(ge===gl.OUT_OF_MEMORY)G3.oomE=1;if(ge||gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE){gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.TEXTURE_2D,null,0);gl.deleteTexture(P.dt);P.dt=null;P.dof=false;}}
   if(!P.dt){P.rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,P.rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_STENCIL,w,h);
   gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.RENDERBUFFER,P.rb);}
   P.ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
   P.bw=Math.max(4,w>>2);P.bh=Math.max(4,h>>2);P.b1=postTex(P.bw,P.bh);P.b2=postTex(P.bw,P.bh);if(P.dt){P.d1=postTex(P.bw,P.bh);P.d2=postTex(P.bw,P.bh);if(P.ao){P.aw=Math.max(4,w>>1);P.ah=Math.max(4,h>>1);P.a1=postTex(P.aw,P.ah);P.a2=postTex(P.aw,P.ah);}}
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(!P.ok)G3.pp=null;return P.ok;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(gl.getError()===gl.OUT_OF_MEMORY)G3.oomE=1; /* nur beim Neuanlegen, nicht jedes Bild */
+  if(GP().real&&(G3.oomE||!P.ok))G3.fallReq=G3.oomE?'Speicher':'Framebuffer';G3.oomE=0;if(!P.ok)G3.pp=null;return P.ok;
 }
 function postRun(w,h,speed){
   const gl=G3.gl,P=G3.pp,Q=GP();gl.disable(gl.DEPTH_TEST);
@@ -5823,7 +5863,7 @@ function dynPrep(GQ,n){
       C=G3.dc={J,key,age:0,px:J.px,py:J.py};}else C.age++;
     G3.dp={fid:G3.fid,pov,Ls,dx:J.px-C.px,dy:J.py-C.py,yaw:(J.turn||0)*1.05*(J.turnDir||1)};}
 // Gerätemessung beim ersten Spielen: 5 Sekunden echte Bildrate im Sprung, daraus die passende Stufe – danach als Vorschlag in den Grafik-Einstellungen
-function benchTick(fps){const B0=benchGet();if((B0&&!(B0.more&&GFX===B0.rec&&GFX!==B0.gfx))||!J||J.auto||window.FREEZE||(typeof PAUSED!=='undefined'&&PAUSED)||(typeof RP!=='undefined'&&RP))return;
+function benchTick(fps){if(BM)return; /* im Benchmark keine automatische Stufenwahl */const B0=benchGet();if((B0&&!(B0.more&&GFX===B0.rec&&GFX!==B0.gfx))||!J||J.auto||window.FREEZE||(typeof PAUSED!=='undefined'&&PAUSED)||(typeof RP!=='undefined'&&RP))return;
   if(J.phase!=='inrun'&&J.phase!=='flight'&&J.phase!=='landed'){return;}
   const M=G3.bm||(G3.bm={n:0,f:0,rs:0,g:GFX});if(M.g!==GFX){G3.bm=null;return;}M.n++;M.f+=fps;M.rs+=G3.rs;if(M.n<4)return;
   const f=M.f/M.n,rs=M.rs/M.n,ms=1000/f,base=ms/(GFX_COST[GFX]*(0.45+0.55*rs*rs)),L=['niedrig','mittel','hoch','ultra','real'];
@@ -5850,6 +5890,8 @@ function skyPhState(n,dk,WV){if(GP().q<1||window.NOPHOTO)return null;const s=(HI
   const mix=Math.min(0.92,{klar:0,wolken:0.05,schnee:0.3,starkschnee:0.6,nebel:0.75,regen:0.45}[s]||0)+(WV.mist?0.25:0);
   return {t,gain:{klar:1.0,wolken:0.97,schnee:0.95,starkschnee:0.9,nebel:0.95,regen:0.85}[s]||1,mix:Math.min(0.95,mix)};}
 function glFrame(dt){
+  if(G3.fallReq&&!G3.lost){gfxFallUltra();return;}
+  if(G3.rtry&&!G3.bg&&(G3.rtryN+=Math.min(dt,0.1))>=5)realTryEnd(); /* 5 s stabil gezeichnet: Absturzmarke entfernen */
   const gl=G3.gl;G3.t+=dt;G3.dt=dt;
   G3.rs=G3.rs||1;G3.fa=(G3.fa||0)+dt;G3.fn=(G3.fn||0)+1;
   const GQ=GP(),qm0=GQ.real&&FPSMODE==='q',emg=G3.fa>0.7&&G3.fn>=4&&G3.fn/G3.fa<(qm0?18:30)&&!window.FREEZE; /* mehrere langsame Bilder, kein einzelner Lade-Ruckler */
@@ -6757,6 +6799,7 @@ function a3ShFB(C,S){const gl=C.gl;if(C.sh&&C.sh.S===S)return C.sh;
   const rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,S,S);gl.bindRenderbuffer(gl.RENDERBUFFER,null);
   const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);
   const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+  if(gl.getError()===gl.OUT_OF_MEMORY&&typeof GP==='function'&&GP().real&&typeof G3!=='undefined')G3.fallReq='Schattenkarte';
   if(!ok){gl.deleteFramebuffer(fb);gl.deleteTexture(t);gl.deleteRenderbuffer(rb);C.shFail=true;return null;}
   return C.sh={fb,t,rb,S,key:null};}
 // Schattendurchgang vor dem eigentlichen Bild. list: [{e,off,yaw}]; S: Atlasgröße (0 = aus); sun: Lichtrichtung.
@@ -7623,14 +7666,14 @@ let ECO=(()=>{try{return localStorage.getItem('skisprung_eco')==='1';}catch(e){r
 // FPS-Anzeige zum Testen auf echten Geräten: Bilder pro Sekunde, mittlere und längste Bildzeit, Rechenzeit pro Bild
 let FPSON=(()=>{try{return localStorage.getItem('skisprung_fps')==='1';}catch(e){return false;}})();const FPSM={t:0,l:0,n:0,mx:0,js:0};
 // Zähler für Zeichenaufrufe/Dreiecke: nur bei eingeschalteter Anzeige (sonst kein Mehraufwand)
-const GLSTAT={calls:0,tri:0,tex:0,rbuf:0,on:false,ring:new Float32Array(240),ri:0,rn:0};
+const GLSTAT={calls:0,tri:0,bc:0,bt:0,tex:0,rbuf:0,on:false,ring:new Float32Array(240),ri:0,rn:0};
 function glStatOn(on){let gl=null;try{gl=G3.gl;}catch(_){return;} /* G3 entsteht erst später im Skript */if(!gl||GLSTAT.on===on)return;GLSTAT.on=on;
   if(on){const dE=gl.drawElements,dA=gl.drawArrays;gl._dE=dE;gl._dA=dA;
-    gl.drawElements=function(m,c,t,o){GLSTAT.calls++;if(m===4)GLSTAT.tri+=c/3;return dE.call(this,m,c,t,o);};
-    gl.drawArrays=function(m,f,c){GLSTAT.calls++;if(m===4)GLSTAT.tri+=c/3;return dA.call(this,m,f,c);};}
+    gl.drawElements=function(m,c,t,o){GLSTAT.calls++;GLSTAT.bc++;if(m===4){GLSTAT.tri+=c/3;GLSTAT.bt+=c/3;}return dE.call(this,m,c,t,o);};
+    gl.drawArrays=function(m,f,c){GLSTAT.calls++;GLSTAT.bc++;if(m===4){GLSTAT.tri+=c/3;GLSTAT.bt+=c/3;}return dA.call(this,m,f,c);};}
   else if(gl._dE){gl.drawElements=gl._dE;gl.drawArrays=gl._dA;}}
 // Texturspeicher (Schätzung, 4 Byte/Pixel, Mipmaps +⅓): Buch geführt bei jedem Hochladen – das passiert nur beim Aufbau
-function glMemTrack(gl){if(gl._memT)return;gl._memT=1;const M=new WeakMap(),T=gl.texImage2D,G=gl.generateMipmap,D=gl.deleteTexture,RS=gl.renderbufferStorage,RB=new WeakMap(),DR=gl.deleteRenderbuffer;
+function glMemTrack(gl){mdTrack(gl);if(gl._memT)return;gl._memT=1;const M=new WeakMap(),T=gl.texImage2D,G=gl.generateMipmap,D=gl.deleteTexture,RS=gl.renderbufferStorage,RB=new WeakMap(),DR=gl.deleteRenderbuffer;
   const cur=()=>gl.getParameter(gl.TEXTURE_BINDING_2D);
   gl.texImage2D=function(...a){const r=T.apply(this,a);try{if(a[1]===0&&a[0]===gl.TEXTURE_2D){const w=a.length>=9?a[3]:(a[5]&&(a[5].naturalWidth||a[5].videoWidth||a[5].width))||0,h=a.length>=9?a[4]:(a[5]&&(a[5].naturalHeight||a[5].videoHeight||a[5].height))||0,t=cur();
     if(t){GLSTAT.tex-=M.get(t)||0;const b=w*h*4;M.set(t,b);GLSTAT.tex+=b;}}}catch(_){}return r;};
@@ -7638,13 +7681,120 @@ function glMemTrack(gl){if(gl._memT)return;gl._memT=1;const M=new WeakMap(),T=gl
   gl.deleteTexture=function(t){if(t&&M.has(t)){GLSTAT.tex-=M.get(t);M.delete(t);}return D.call(this,t);};
   gl.renderbufferStorage=function(tg,f,w,h){const rb=gl.getParameter(gl.RENDERBUFFER_BINDING);if(rb){GLSTAT.rbuf-=RB.get(rb)||0;RB.set(rb,w*h*4);GLSTAT.rbuf+=w*h*4;}return RS.call(this,tg,f,w,h);};
   gl.deleteRenderbuffer=function(rb){if(rb&&RB.has(rb)){GLSTAT.rbuf-=RB.get(rb);RB.delete(rb);}return DR.call(this,rb);};}
+// ---------- Speicherdiagnose: nur bei ?debug=1 oder ?benchmark=1 (sonst keine Hüllen, kein Mehraufwand) ----------
+// Alle 60 gezeichneten Bilder ein Messpunkt: JS-Heap (performance.memory, nur Chromium) und eigene Zähler für WebGL-Buffer, -Texturen, -Programme.
+// Auswertung je Abschnitt (gleiche Stufe, gleicher Kontext, Menü/Spiel): Median erstes Drittel → letztes Drittel, auffällig über den Schwellen MD_LIM.
+function mdWanted(){try{return /[?&#](?:debug|benchmark)=1(?:&|$)/.test(location.search+location.hash);}catch(_){return false;}}
+function mdTrack(gl){if(gl._md||!mdWanted())return;const C=gl._md={buf:0,tex:0,prog:0,gen:(window.MDGEN=(window.MDGEN||0)+1)};
+  const w=(cn,dn,k)=>{const c=gl[cn],d=gl[dn];gl[cn]=function(){const o=c.call(this);if(o){o._mdG=C.gen;C[k]++;}return o;};
+    gl[dn]=function(o){if(o&&o._mdG===C.gen){o._mdG=0;C[k]--;}return d.call(this,o);};};
+  w('createBuffer','deleteBuffer','buf');w('createTexture','deleteTexture','tex');w('createProgram','deleteProgram','prog');
+  try{gl.canvas.addEventListener('webglcontextlost',()=>{C.buf=0;C.tex=0;C.prog=0;C.gen=window.MDGEN=(window.MDGEN||0)+1;},false);}catch(_){}} /* verlorene Objekte zählen nicht mehr */
+const MD_NA='nicht verfügbar',MD_LIM={heap_used_mb:[10,0.2],heap_total_mb:[10,0.2],buffer:[10,0.1],texturen:[10,0.1],programme:[2,0],textur_mb_geschaetzt:[8,0.1]};
+let MD=mdWanted()?{n:0,s:[],t0:0}:null;
+function mdFrame(now){const M=MD;if(++M.n%60)return;if(!M.t0)M.t0=now;
+  const pm=performance.memory,g=typeof G3!=='undefined'&&G3.gl,c=g&&g._md;
+  const s={t:(now-M.t0)/1000,f:M.n,heap_used_mb:pm?pm.usedJSHeapSize/1048576:null,heap_total_mb:pm?pm.totalJSHeapSize/1048576:null,
+    buffer:c?c.buf:null,texturen:c?c.tex:null,programme:c?c.prog:null,textur_mb_geschaetzt:GLSTAT.tex/1048576,g:GFX,gen:c?c.gen:0,m:J?'spiel':'menue',bg:!!(typeof G3!=='undefined'&&G3.bg)};
+  M.s.push(s);if(M.s.length>4000)M.s=M.s.filter((_,i)=>i%2===0||i===M.s.length-1);} /* begrenzt: ältere Punkte ausdünnen */
+function mdMed(A){const s=A.slice().sort((a,b)=>a-b);return s.length?s[s.length>>1]:null;}
+function mdEval(){const S=(MD?MD.s:[]).filter(x=>!x.bg),K=Object.keys(MD_LIM),segs=[];let cur=null;
+  for(const x of S){const key=x.g+'|'+x.gen+'|'+x.m;if(!cur||cur.key!==key){cur={key,g:x.g,m:x.m,s:[]};segs.push(cur);}cur.s.push(x);}
+  const flags=[];for(const sg of segs){if(sg.s.length<6)continue;const n=Math.floor(sg.s.length/3);
+    for(const k of K){const a=sg.s.slice(0,n).map(x=>x[k]).filter(v=>v!=null),b=sg.s.slice(-n).map(x=>x[k]).filter(v=>v!=null);if(!a.length||!b.length)continue;
+      const ma=mdMed(a),mb=mdMed(b),[abs,rel]=MD_LIM[k];if(mb-ma>abs&&mb-ma>ma*rel)flags.push({k,g:sg.g,m:sg.m,von:ma,bis:mb,t0:sg.s[0].t,t1:sg.s[sg.s.length-1].t});}}
+  const first=S[0],last=S[S.length-1],f=(v,d)=>v==null?MD_NA:v.toFixed(d),dp=k=>k.indexOf('mb')>=0?1:0;
+  const rows=K.map(k=>{const a=first&&first[k],b=last&&last[k],ok=a!=null&&b!=null;return [k,ok?f(a,dp(k)):MD_NA,ok?f(b,dp(k)):MD_NA,ok?((b-a>=0?'+':'')+(b-a).toFixed(dp(k))):MD_NA,ok?(flags.some(x=>x.k===k)?'ja':'nein'):MD_NA];});
+  return {rows,flags,segs:segs.length,n:S.length,dur:last?last.t:0};}
+function mdText(){if(!MD)return 'Speicherdiagnose aus (nur mit ?debug=1 oder ?benchmark=1)';const E=mdEval(),L=[`Speicherdiagnose · ${E.n} Messpunkte (alle 60 Bilder) · ${E.dur.toFixed(0)} s · ${E.segs} Abschnitte`,'Wert | Start | Ende | Differenz | auffällig'];
+  for(const r of E.rows)L.push(r.join(' | '));for(const x of E.flags)L.push(`⚠ ${x.k}: ${x.von.toFixed(1)} → ${x.bis.toFixed(1)} (${x.g}, ${x.m}, ${x.t0.toFixed(0)}–${x.t1.toFixed(0)} s)`);
+  if(!performance.memory)L.push('JS-Heap: '+MD_NA+' (performance.memory gibt es nur in Chromium)');return L.join('\n');}
+function mdLine(){const x=MD&&MD.s[MD.s.length-1];if(!x)return '';const a=MD.s.find(y=>!y.bg)||x,d=k=>x[k]==null||a[k]==null?'':'('+(x[k]-a[k]>=0?'+':'')+(x[k]-a[k]).toFixed(0)+')';
+  return `Heap ${x.heap_used_mb==null?MD_NA:x.heap_used_mb.toFixed(0)+' MB'+d('heap_used_mb')} · Buf ${x.buffer}${d('buffer')} · Tex ${x.texturen}${d('texturen')} · Prog ${x.programme}${d('programme')}${mdEval().flags.length?' · ⚠':''}`;}
+window.memReport=()=>mdText(); /* in der Konsole aufrufen: nichts wird von selbst ausgegeben */
 try{if(/[?&#]debug=1/.test(location.search+location.hash)){FPSON=true;localStorage.setItem('skisprung_fps','1');}}catch(_){}
 function fpsShow(){const el=$('#fps');if(el)el.classList.toggle('on',FPSON);glStatOn(!!FPSON);}fpsShow();
-function fpsTick(now,js){if(!FPSON)return;if(!GLSTAT.on)glStatOn(true);const fd=now-FPSM.l;FPSM.l=now;if(fd>0&&fd<400){FPSM.n++;FPSM.mx=Math.max(FPSM.mx,fd);FPSM.js+=js;GLSTAT.ring[GLSTAT.ri]=fd;GLSTAT.ri=(GLSTAT.ri+1)%240;GLSTAT.rn=Math.min(240,GLSTAT.rn+1);}
+function fpsTick(now,js){if(BM)bmFrame(now);if(MD)mdFrame(now);if(!FPSON)return;if(!GLSTAT.on)glStatOn(true);const fd=now-FPSM.l;FPSM.l=now;if(fd>0&&fd<400){FPSM.n++;FPSM.mx=Math.max(FPSM.mx,fd);FPSM.js+=js;GLSTAT.ring[GLSTAT.ri]=fd;GLSTAT.ri=(GLSTAT.ri+1)%240;GLSTAT.rn=Math.min(240,GLSTAT.rn+1);}
   if(!FPSM.t)FPSM.t=now;if(now-FPSM.t>=500&&FPSM.n){const fps=FPSM.n*1000/(now-FPSM.t),el=$('#fps');
     const RA=Array.from(GLSTAT.ring.subarray(0,GLSTAT.rn)).sort((x,y)=>x-y),p95=RA.length?RA[Math.min(RA.length-1,Math.floor(RA.length*0.95))]:0,rmx=RA.length?RA[RA.length-1]:0; /* p95 und max über die letzten 240 Bilder */nf=Math.max(1,FPSM.n),dc=Math.round(GLSTAT.calls/nf),tk=Math.round(GLSTAT.tri/nf/1000),fbm=G3.gl?(()=>{const g=G3.gl,s=Math.max(1,g.getParameter(g.SAMPLES)||0);return g.drawingBufferWidth*g.drawingBufferHeight*8*(s>1?s+0.5:1);})():0,mb=Math.round((GLSTAT.tex+GLSTAT.rbuf+fbm)/1048576);GLSTAT.calls=0;GLSTAT.tri=0;
-    if(el){el.style.whiteSpace='pre';el.textContent=`${Math.round(fps)} FPS · ⌀ ${(1000/fps).toFixed(1).replace('.',',')} ms · p95 ${p95.toFixed(1).replace('.',',')} ms · max ${Math.round(rmx)} ms · JS ${(FPSM.js/FPSM.n).toFixed(1).replace('.',',')} ms\n${dc} Draws · ${tk}k △ · VRAM ${mb} MB${G3.gl&&G3.gl.getContextAttributes().antialias?' · MSAA':''} · ${Math.round((G3.rs||1)*100)} % · ${G3.gl?G3.gl.drawingBufferWidth+'×'+G3.gl.drawingBufferHeight:''} · ${(GFX_LEVELS.find(l=>l[0]===GFX)||[0,GFX])[1]}${ECO?' · 🔋':''}${J&&!ECO?' · '+LG('Ziel ','target ')+(FR.tgt||60)+' / '+FR.hz+' Hz':''}${!J?' · Menü (gedrosselt)':''}`;el.style.color=!J?'#cfe3ff':fps>=Math.min(50,(FR.tgt||60)*0.85)?CBc('#3CCB8F'):fps>=28?'#D8B260':'#ff6b6b';}
+    if(el){el.style.whiteSpace='pre';el.textContent=`${Math.round(fps)} FPS · ⌀ ${(1000/fps).toFixed(1).replace('.',',')} ms · p95 ${p95.toFixed(1).replace('.',',')} ms · max ${Math.round(rmx)} ms · JS ${(FPSM.js/FPSM.n).toFixed(1).replace('.',',')} ms\n${dc} Draws · ${tk}k △ · VRAM ${mb} MB${G3.gl&&G3.gl.getContextAttributes().antialias?' · MSAA':''} · ${Math.round((G3.rs||1)*100)} % · ${G3.gl?G3.gl.drawingBufferWidth+'×'+G3.gl.drawingBufferHeight:''} · ${(GFX_LEVELS.find(l=>l[0]===GFX)||[0,GFX])[1]}${ECO?' · 🔋':''}${J&&!ECO?' · '+LG('Ziel ','target ')+(FR.tgt||60)+' / '+FR.hz+' Hz':''}${!J?' · Menü (gedrosselt)':''}${MD?'\n'+mdLine():''}`;el.style.color=!J?'#cfe3ff':fps>=Math.min(50,(FR.tgt||60)*0.85)?CBc('#3CCB8F'):fps>=28?'#D8B260':'#ff6b6b';}
     FPSM.t=now;FPSM.n=0;FPSM.mx=0;FPSM.js=0;}}
+// ---------- Benchmark (?benchmark=1): 30 s Anlauf am Balken, ein Sprung, Landung – Messwerte als CSV ----------
+// Misst nur: keine Änderung an Physik oder Bild. Der Springer wird wie im Test (tests/autoplay.js) gesteuert.
+// Bildzeit = Abstand zweier gezeichneter Bilder (requestAnimationFrame). Grafikspeicher ist eine Schätzung (wie Mess-Anzeige).
+const BM_ON=(()=>{try{return /[?&#]benchmark=1(?:&|$)/.test(location.search+location.hash);}catch(_){return false;}})();
+const BM_NA='nicht verfügbar',BM_RUN=30000,BM_LAND=4000,BM_MAX=180000;
+let BM=null;
+function bmStart(){if(!BM_ON||BM)return;
+  const H=exhibHills(),ev0=H.find(e=>e.K>=120&&e.K<130&&!e.flying)||H.find(e=>e.K>=100)||H[0];if(!ev0)return;
+  const ev=Object.assign({},ev0,{night:false,dusk:false});window.SKYF='klar';try{startComp(ev,true,true);}finally{window.SKYF=null;}
+  if(!J)return;J.redDur=1e9; /* Ampel bleibt rot, bis die 30 s Anlauf gemessen sind */
+  BM={ev,segs:[],cur:null,last:0,t0:0,go:false,ctx0:window.CTXN||0,done:false};}
+function bmSeg(name,now){const B=BM;if(B.cur)B.segs.push(B.cur);B.cur={name,t0:now,ft:[],dc:[],tri:[],rs:[],px:[],wh:'',vram:-1,gfx:new Set(),ctx0:window.CTXN||0,ctx:0};}
+function bmVram(){const g=G3.gl;if(!g)return -1;const s=Math.max(1,g.getParameter(g.SAMPLES)||0),fb=g.drawingBufferWidth*g.drawingBufferHeight*8*(s>1?s+0.5:1);return (GLSTAT.tex+GLSTAT.rbuf+fb)/1048576;}
+function bmFrame(now){const B=BM;if(!B||B.done)return;
+  if(!J||G3.bg||PAUSED||window.FREEZE||G3.lost){B.last=0;GLSTAT.bc=0;GLSTAT.bt=0;return;}
+  if(!GLSTAT.on)glStatOn(true);
+  if(!B.t0)B.t0=now;if(now-B.t0>BM_MAX){bmEnd(now,'Zeitlimit');return;}
+  const ph=J.phase;if(ph==='dsq'){bmEnd(now,'DSQ');return;}
+  const sg=ph==='ready'?'anlauf':ph==='inrun'||ph==='flight'?'sprung':ph==='landed'||ph==='crash'?'landung':null;
+  if(sg&&(!B.cur||B.cur.name!==sg))bmSeg(sg,now);
+  const C=B.cur;
+  if(C&&B.last){const fd=now-B.last;if(fd>0){const g=G3.gl;C.ft.push(fd);C.dc.push(GLSTAT.bc);C.tri.push(GLSTAT.bt);C.rs.push(G3.rs||1);
+    if(g){C.px.push(g.drawingBufferWidth*g.drawingBufferHeight);C.wh=g.drawingBufferWidth+'×'+g.drawingBufferHeight;}C.vram=Math.max(C.vram,bmVram());C.gfx.add(GFX);}}
+  if(C)C.ctx=(window.CTXN||0)-C.ctx0;
+  B.last=now;GLSTAT.bc=0;GLSTAT.bt=0;
+  // Steuerung wie tests/autoplay.js (Eingaben, keine Physik)
+  if(ph==='ready'){if(!B.go){J.redDur=1e9;if(C&&now-C.t0>=BM_RUN){B.go=true;J.redDur=J.lightT;}}
+    else if(J.light==='green'&&Math.abs(startPos()-0.5)<0.05){press();release();}}
+  else if(ph==='inrun'&&J.t>0.25&&toMoving()){press();release();}
+  else if(ph==='flight'){INPUT=0.15;if(J.st&&J.st.t>0.35&&landMoving()&&J.landPress===null)tryLand();}
+  else if(sg==='landung'&&now-C.t0>=BM_LAND)bmEnd(now,'');}
+function bmQ(A,p){if(!A.length)return BM_NA;const s=A.slice().sort((a,b)=>a-b);return s[Math.min(s.length-1,Math.max(0,Math.ceil(p*s.length)-1))];}
+function bmF(v,d){return typeof v==='number'&&isFinite(v)?v.toFixed(d):BM_NA;}
+function bmRow(C){const n=C.ft.length,sum=C.ft.reduce((a,b)=>a+b,0),avg=A=>A.length?A.reduce((a,b)=>a+b,0)/A.length:BM_NA,mx=A=>A.length?Math.max(...A):BM_NA,mn=A=>A.length?Math.min(...A):BM_NA;
+  const lv=[...C.gfx].map(k=>(GFX_LEVELS.find(l=>l[0]===k)||[0,k])[1]).join('/')||BM_NA;
+  return [C.name,lv,n,bmF(sum/1000,2),n?bmF(n*1000/sum,1):BM_NA,bmF(avg(C.ft),2),bmF(bmQ(C.ft,0.5),2),bmF(bmQ(C.ft,0.95),2),bmF(bmQ(C.ft,0.99),2),bmF(mx(C.ft),2),
+    bmF(avg(C.dc),1),bmF(mx(C.dc),0),bmF(avg(C.tri),0),bmF(mx(C.tri),0),C.wh||BM_NA,bmF(mn(C.rs),2),bmF(avg(C.rs),2),bmF(mx(C.rs),2),bmF(avg(C.px)/1e6,3),C.vram>=0?bmF(C.vram,1):BM_NA,C.ctx];}
+function bmDev(){const g=G3.gl,nav=navigator,o=[],put=(k,v)=>o.push([k,v===undefined||v===null||v===''?BM_NA:v]);let dbg=null;try{dbg=g&&g.getExtension('WEBGL_debug_renderer_info');}catch(_){}
+  const gp=k=>{try{return g?g.getParameter(k):null;}catch(_){return null;}},ver=window.FG_VERSION&&!/__/.test(window.FG_VERSION)?window.FG_VERSION:null;
+  put('app_version',ver);put('build',window.FG_BUILD&&!/__/.test(window.FG_BUILD)?window.FG_BUILD:null);put('zeitpunkt',new Date().toISOString());
+  put('user_agent',nav.userAgent);put('plattform',(nav.userAgentData&&nav.userAgentData.platform)||nav.platform);put('mobil',nav.userAgentData?String(!!nav.userAgentData.mobile):null);
+  put('app_nativ',(()=>{try{return window.Capacitor&&window.Capacitor.isNativePlatform?String(window.Capacitor.isNativePlatform()):null;}catch(_){return null;}})());
+  put('cpu_kerne',nav.hardwareConcurrency);put('geraetespeicher_gb',nav.deviceMemory);
+  put('bildschirm_px',(()=>{try{const f=document.createElement('iframe');f.style.display='none';document.body.appendChild(f);const sc=f.contentWindow.screen;f.remove();return sc&&sc.width?sc.width+'×'+sc.height:null;}catch(_){return null;}})()); /* window.screen ist von der Spielfunktion screen() überdeckt */put('pixelverhaeltnis',window.devicePixelRatio);put('fenster_css_px',innerWidth+'×'+innerHeight);
+  put('gpu_hersteller',dbg?gp(dbg.UNMASKED_VENDOR_WEBGL):null);put('gpu_renderer',dbg?gp(dbg.UNMASKED_RENDERER_WEBGL):null);put('webgl_renderer',g?gp(g.RENDERER):null);put('webgl_version',g?gp(g.VERSION):null);
+  put('max_texturgroesse',g?gp(g.MAX_TEXTURE_SIZE):null);put('msaa_samples',g?gp(g.SAMPLES):null);
+  put('display_hz_geschaetzt',FR&&FR.hz);put('bildrate_ziel',FR&&FR.tgt);put('akkusparen',String(!!ECO));
+  put('schanze',BM.ev.city+' '+(BM.ev.hill||'')+' HS'+BM.ev.HS);put('himmel',HILL&&HILL.sky);put('sprungweite_m',J&&J.dist!=null?J.dist:null);put('sturz',J?String(!!J.crash):null);
+  put('kontextverluste_gesamt',(window.CTXN||0)-BM.ctx0);put('bildzeit_methode','Abstand gezeichneter Bilder (requestAnimationFrame)');put('grafikspeicher_methode','Schätzung: Texturen + Puffer + Bildschirm-Puffer');
+  return o;}
+function bmCsv(dev,rows){const q=v=>{v=String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},L=[];
+  L.push('feld,wert');for(const [k,v] of dev)L.push(q(k)+','+q(v));L.push('');
+  L.push(['abschnitt','qualitaetsstufe','bilder','dauer_s','fps','bildzeit_avg_ms','bildzeit_p50_ms','bildzeit_p95_ms','bildzeit_p99_ms','bildzeit_max_ms','drawcalls_avg','drawcalls_max','dreiecke_avg','dreiecke_max','aufloesung_puffer','render_skala_min','render_skala_avg','render_skala_max','pufferpixel_avg_mio','grafikspeicher_geschaetzt_max_mb','kontextverluste'].join(','));
+  for(const r of rows)L.push(r.map(q).join(','));
+  if(MD){const E=mdEval();L.push('');L.push('speicher_wert,start,ende,differenz,auffaellig');for(const r of E.rows)L.push(r.map(q).join(','));
+    for(const x of E.flags)L.push(q('auffaellig: '+x.k)+','+x.von.toFixed(1)+','+x.bis.toFixed(1)+','+(x.bis-x.von).toFixed(1)+','+q(x.g+' '+x.m+' '+x.t0.toFixed(0)+'-'+x.t1.toFixed(0)+' s'));
+    L.push('');L.push('messpunkt_s,bild,heap_used_mb,heap_total_mb,buffer,texturen,programme,textur_mb_geschaetzt,stufe,modus');
+    for(const x of MD.s)L.push([x.t.toFixed(1),x.f,x.heap_used_mb==null?MD_NA:x.heap_used_mb.toFixed(1),x.heap_total_mb==null?MD_NA:x.heap_total_mb.toFixed(1),x.buffer==null?MD_NA:x.buffer,x.texturen==null?MD_NA:x.texturen,x.programme==null?MD_NA:x.programme,x.textur_mb_geschaetzt.toFixed(1),x.g,x.bg?'aufbau':x.m].map(q).join(','));}
+  return '\ufeff'+L.join('\r\n')+'\r\n';}
+function bmEnd(now,why){const B=BM;if(!B||B.done)return;B.done=true;if(B.cur)B.segs.push(B.cur);B.cur=null;
+  const all={name:'gesamt',ft:[],dc:[],tri:[],rs:[],px:[],wh:'',vram:-1,gfx:new Set(),ctx:0};
+  for(const C of B.segs){all.ft.push(...C.ft);all.dc.push(...C.dc);all.tri.push(...C.tri);all.rs.push(...C.rs);all.px.push(...C.px);all.vram=Math.max(all.vram,C.vram);C.gfx.forEach(x=>all.gfx.add(x));all.ctx+=C.ctx;if(C.wh)all.wh=C.wh;}
+  const rows=B.segs.map(bmRow).concat([bmRow(all)]),csv=bmCsv(bmDev(),rows);if(why)rows.forEach(r=>r[0]+=' ('+why+')');
+  window.BENCH_CSV=csv;try{console.log(csv);}catch(_){}bmShow(csv,rows,why);}
+function bmShow(csv,rows,why){const d=document.createElement('div'),fn='skisprung-benchmark-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.csv';
+  d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;background:#0f1c33;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 14px;font:13px system-ui,sans-serif;max-width:94vw;max-height:88vh;overflow:auto';
+  const h=rows.map(r=>`<tr><td>${esc(String(r[0]))}</td><td>${esc(String(r[4]))}</td><td>${esc(String(r[5]))}</td><td>${esc(String(r[7]))}</td><td>${esc(String(r[8]))}</td><td>${esc(String(r[9]))}</td></tr>`).join('');
+  d.innerHTML=`<b>📊 Benchmark${why?' · '+esc(why):''}</b><table style="border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums" cellpadding="3"><tr><th align="left">${LG('Abschnitt','Section')}</th><th>FPS</th><th>⌀ ms</th><th>p95</th><th>p99</th><th>max</th></tr>${h}</table>`+
+    `<div style="display:flex;gap:8px;flex-wrap:wrap"><button data-k="dl">${LG('CSV speichern','Save CSV')}</button><button data-k="cp">${LG('Kopieren','Copy')}</button><button data-k="re">${LG('Neu messen','Run again')}</button><button data-k="x">×</button></div>`;
+  d.querySelectorAll('button').forEach(b=>{b.style.cssText='font:700 13px system-ui;padding:7px 12px;border-radius:8px;border:0;background:#3a8dff;color:#fff';b.onclick=async e=>{e.stopPropagation();const k=b.dataset.k;
+    if(k==='dl'){const blob=new Blob([csv],{type:'text/csv'}),f=typeof File==='function'?new File([blob],fn,{type:'text/csv'}):null;
+      try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fn});return;}}catch(_){}
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+    else if(k==='cp'){try{await navigator.clipboard.writeText(csv);b.textContent='✓';}catch(_){b.textContent=BM_NA;}}
+    else if(k==='re')location.reload();else d.remove();};});
+  ['pointerdown','touchstart'].forEach(t=>d.addEventListener(t,e=>e.stopPropagation(),{passive:true}));document.body.appendChild(d);}
 // ---------- Bildrate 120 / 90 / 60 ----------
 // Das Display bestimmt das Maximum (gemessen an den Bild-Aufrufen des Browsers). Im Spiel wird die höchste Stufe gehalten, die das Handy schafft:
 // reicht es für 120 nicht, geht es auf 90, dann auf 60 (erst danach sinkt die Auflösung). Nach einer Weile wird die höhere Stufe erneut probiert.
@@ -9237,7 +9387,7 @@ function seasonEnd(){setTheme(null);othSync(true);
 
 // ===== START =====
 try{glInit();}catch(e){G3.ok=false;}
-resize();load();i18nApply();menu();requestAnimationFrame(loop);setTimeout(cloudInit,0);
+resize();load();i18nApply();menu();requestAnimationFrame(loop);if(window.REALCRASH)setTimeout(()=>gfxNote('⚙️ '+LG(window.REALCRASH==='flug'?'Das Spiel wurde auf einer Skiflugschanze mit Ultra Realistic beendet (zu wenig Speicher) – Grafik steht jetzt auf Ultra.':'Das Spiel wurde mit Ultra Realistic beendet (zu wenig Speicher) – Grafik steht jetzt auf Ultra.',window.REALCRASH==='flug'?'The game was closed on a ski-flying hill with Ultra Realistic (out of memory) – graphics now set to Ultra.':'The game was closed with Ultra Realistic (out of memory) – graphics now set to Ultra.')),1200);if(BM_ON)setTimeout(bmStart,800);setTimeout(cloudInit,0);
 {let a=null;try{a=sessionStorage.getItem('skisprung_after');sessionStorage.removeItem('skisprung_after');}catch(e){}if(a==='hub'&&S)hub();else if(a==='new'&&!S)create();}
 document.addEventListener('pointerdown',()=>{try{sndInit();spkUnlock();}catch(e){}},true);document.addEventListener('touchstart',()=>{try{sndInit();}catch(e){}},{capture:true,passive:true});
 

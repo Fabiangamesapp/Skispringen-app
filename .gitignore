@@ -5,3 +5,4 @@ _site/
 *.jks
 *.keystore
 release-notes.md
+tests/artifacts/

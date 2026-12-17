@@ -4,6 +4,15 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.81.0
+
+- **Absturz beim Wechsel auf Ultra Realistic behoben:** jeder Stufenwechsel ließ Render-Targets, Tiefentexturen, Framebuffer und Programme der alten Stufe im Grafikspeicher liegen. Sie werden jetzt freigegeben. Reicht der Speicher für Ultra Realistic trotzdem nicht (Speicher-, Framebuffer- oder Shaderfehler, Kontextverlust), schaltet das Spiel einmal auf Ultra und meldet das kurz.
+- **Absturzschutz Ultra Realistic (z. B. Planica):** Skiflugschanzen brauchen auf Ultra Realistic rund 600 MB Geometrie im Grafikspeicher (Ultra ~535 MB), dazu beim Aufbau bis ~780 MB Arbeitsspeicher – auf Handys beendet das System die Seite dann ohne Fehlermeldung. Auf Skiflugschanzen baut Ultra Realistic Wald und Gelände jetzt so dicht wie Ultra (Planica: 602 → 535 MB Geometrie, Aufbau beim Wechsel 783 → 594 MB Arbeitsspeicher); Effekte, Schatten und Sichtweite bleiben Ultra Realistic, normale Schanzen unverändert. Zusätzlich merkt sich das Spiel einen solchen Abbruch und startet danach auf Ultra, getrennt für Skiflug- und normale Schanzen; wer Ultra Realistic dort erneut wählt, kann es trotzdem versuchen.
+- **Rütteln ab dem zweiten Sprung (Ultra/Ultra Realistic):** jeder Sprung startet jetzt mit frischem Zustand wie der erste – Render-Auflösung samt Messzählern, Kamera-Glättung, Ego-Kamera-Wackeln, Partikel, Bildzeit-Ausgleich.
+- **Speicherdiagnose** (nur mit `?debug=1` oder `?benchmark=1`, sonst nicht aktiv): alle 60 Bilder JS-Heap (`performance.memory`, nur Chromium) und eigene Zähler für WebGL-Buffer, -Texturen, -Programme. Start/Ende/Differenz mit Kennzeichnung auffälligen Wachstums in der Mess-Anzeige, über `memReport()` in der Konsole und im Benchmark-CSV.
+- **Tests:** `tests/imgcmp.mjs` – verlustfreier Bildvergleich (Rohpixel, PNG) je Stufe mit drei festen Kameras und zehn Flugbildern, Toleranz einstellbar, bei Fehlschlag A/B/Differenz als PNG. `tests/memtest.mjs` – zehn Sprünge mit Stufenwechsel Hoch → Mittel → Ultra Realistic → Niedrig, dann fünf Minuten Menü.
+- **Benchmark-Modus** über `?benchmark=1`: freies Training auf fester Schanze bei klarem Himmel, 30 s Anlauf am Balken, ein automatischer Sprung, Landung (+4 s). Je Abschnitt und gesamt: Qualitätsstufe, Auflösung, FPS, Bildzeit Ø/p50/p95/p99/max, Zeichenaufrufe, Dreiecke, Grafikspeicher (geschätzt), Kontextverluste; dazu Geräteinfo. Export als CSV (Speichern/Teilen, Kopieren). Nicht ermittelbare Werte stehen als „nicht verfügbar“ in der Datei. Keine Änderung an Physik oder Bild.
+
 ## 1.80.0
 
 - **Mess-Anzeige erweitert** (Einstellungen › FPS-Anzeige oder `?debug=1`, standardmäßig aus): Bilder/s, Bildzeit Ø/p95/max, Zeichenaufrufe, Dreiecke, Grafikspeicher (Texturen + Puffer), Render-Auflösung.
