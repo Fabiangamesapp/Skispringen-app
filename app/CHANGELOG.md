@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.97.0
+
+- Absprung wie bei echten Springern: Knie und Hüfte strecken sich schon auf den letzten Metern des Schanzentischs. Die KI-Springer sind an der Kante zu 60 % gestreckt, dein Springer zu 35 % (mehr nicht, damit das Bild den richtigen Zeitpunkt nicht verrät). Vorher begann die ganze Streckung erst in der Luft und der Springer hing kurz in der Hocke über der Kante. Nur Darstellung – Physik und Wertung sind unverändert.
+
 ## 1.96.0
 
 - Handy-Ränder: Menüs, Wertungen, Kopfzeile, Ergebnisfenster und die Anzeigen im Sprung bleiben jetzt aus Kamera-Aussparung, abgerundeten Ecken und Home-Leiste heraus (vorher lagen z. B. Titel und Menüknöpfe im Querformat darunter). Im Hochformat (gedrehte Ansicht) werden die Ränder richtig umgerechnet.

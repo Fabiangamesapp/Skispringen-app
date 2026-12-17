@@ -2006,6 +2006,10 @@ function windAt(x){if(!J||!J.wp)return J?J.wind:0;const xe=HILL.xHSc||(HILL.xHSc
 function startPos(){if(!J||J.phase!=='ready'||J.light!=='green')return 0.5;if(J.stO==null)J.stO=performance.now();const u=((performance.now()-J.stO)/650)%2;return u<1?u:2-u;} /* Dreieckswelle 0…1…0 */
 function startInrun(){ J.phase='inrun'; J.t=0; J.rpf=[]; J.rpT=0; const q0=J.startQ!=null?Math.round(J.startQ*100):null;prompt((q0!=null?(q0>=90?'💪 Perfekter Start':q0>=70?'Guter Start':q0>=40?'Start etwas daneben':'Schwacher Start')+` <small>${q0} %</small><br>`:'')+'An der Kante <b>drücken</b> – dann Finger halten!',true); }
 const TO_SPAN=0.45;
+// Streckung auf dem Schanzentisch (nur Darstellung): KI kennt ihren Absprungzeitpunkt und streckt ab ~0,15 s davor bis 60 %;
+// beim Spieler beginnt sie erst kurz vor dem idealen Zeitpunkt und bleibt bei 35 %, bis er drückt (sonst würde das Bild den Zeitpunkt verraten)
+function preExt(){if(!J||J.phase!=='inrun'||J.tEdge==null)return 0;const au=J.auto&&J.auto.q!=null,tL=au?J.tEdge+0.02+(1-J.auto.q)*TO_SPAN*0.95:J.tEdge+0.02+(J.toOff||0),
+  pm=au?0.6:0.35,d=au?0.15:0.12,u=clamp((J.t-(tL-d))/d,0,1);return pm*u*u;}
 const toSpan=()=>TO_SPAN*(J&&!J.auto?dif().to*(J.toK||1):1);
 function takePct(dt){return clamp(1-Math.abs(dt-0.02-((J&&J.toOff)||0))/toSpan(),0,1);}
 function doTakeoff(){
@@ -2016,7 +2020,7 @@ function doTakeoff(){
 }
 function launchFlight(q,txt){
   vib(q>=0.8?22:14);
-  J.q=q; J.phase='flight'; J.t=0; J.st=launch(J.v0,takeoffVj(J.a.stats,Math.pow(q,toqx())),HILL.ta);
+  J.preX=preExt(); J.q=q; J.phase='flight'; J.t=0; J.st=launch(J.v0,takeoffVj(J.a.stats,Math.pow(q,toqx())),HILL.ta);
   J.b=(R()-0.5)*0.7*(1-q)+0.1; J.takeTxt=txt;
   J.vo=0;J.vq=0.5;J.vqS=0;J.vqN=0;J.voS=0;J.bP=J.b;J.voR=1.6+1.7*q; // V-Stellung öffnet nach gutem Absprung schneller; Flugruhe startet neutral
   J.ak=aeroK(J.a.stats,HILL); if(J.suitLv) J.ak.kL*=1+0.01*J.suitLv;
@@ -2551,7 +2555,7 @@ function autoStep(dt){
   const rp=J.auto;
   if(J.phase==='ready'){J.lightT+=dt;if(J.light==='red'&&J.lightT>J.redDur){J.light='green';J.lightT=0;}if(J.light==='green'&&J.lightT>0.9){J.phase='inrun';J.t=0;}return true;}
   if(J.phase==='inrun'&&J.t>=J.tEdge+0.02+(1-rp.q)*TO_SPAN*0.95){
-    J.q=rp.q;J.phase='flight';J.t=0;J.st=launch(J.v0,takeoffVj(J.a.stats,rp.q),HILL.ta);J.st.b=rp.e;J.b=rp.e;J.ak=aeroK(J.a.stats,HILL);J.acc=0;J.px=0;J.py=0;return true;}
+    J.preX=preExt();J.q=rp.q;J.phase='flight';J.t=0;J.st=launch(J.v0,takeoffVj(J.a.stats,rp.q),HILL.ta);J.st.b=rp.e;J.b=rp.e;J.ak=aeroK(J.a.stats,HILL);J.acc=0;J.px=0;J.py=0;return true;}
   if(J.phase==='flight'){J.acc+=dt;const h=1/200;
     while(J.acc>=h){J.acc-=h;const st=J.st;flightStep(st,HILL,J.ak,rp.wind,h);const hag=st.y-HILL.ground(st.x);
       if(J.landPress===null&&hag<rp.landH&&st.t>0.8&&landNear(st,HILL)){J.landPress=hag;J.landT=st.t;}
@@ -4967,15 +4971,18 @@ function jointsTV(){
       // Abstoßen vom Balken: Hände drücken kurz nach vorne-unten, dann gleiten sie in die Hocke nach hinten
       if(J.t<0.45){const pu=Math.sin(J.t/0.45*Math.PI),f=[Math.cos(th),Math.sin(th),0],nn=[-Math.sin(th),Math.cos(th),0];for(const i of [0,1]){o.ha[i]=add3(add3(o.ha[i],f,0.14*pu),nn,-0.08*pu);o.el[i]=add3(o.el[i],f,0.06*pu);}}
       // kleine Ausgleichsbewegungen in der Hocke
-      const sw=Math.sin(J.t*2.3)*0.008*w,nx=-Math.sin(th),ny=Math.cos(th);for(const k of ['sc','hd'])o[k]=add3(o[k],[nx,ny,0],sw);for(const i of [0,1]){o.el[i]=add3(o.el[i],[nx,ny,0],sw);o.ha[i]=add3(o.ha[i],[nx,ny,0],sw*1.5);}}}
+      const sw=Math.sin(J.t*2.3)*0.008*w,nx=-Math.sin(th),ny=Math.cos(th);for(const k of ['sc','hd'])o[k]=add3(o[k],[nx,ny,0],sw);for(const i of [0,1]){o.el[i]=add3(o.el[i],[nx,ny,0],sw);o.ha[i]=add3(o.ha[i],[nx,ny,0],sw*1.5);}
+      // Absprung beginnt wie bei echten Springern schon auf dem Tisch: Knie und Hüfte strecken sich in den letzten Metern vor der Kante
+      const px=preExt();if(px>0){o=lerpJ(o,mk('takeoff',th+0.4,th),px);pose=px>0.3?'takeoff':'crouch';}}}
   else if(J.phase==='flight'){
     const va=Math.atan2(J.st.vy,J.st.vx),tt=J.tRk===J.st.t&&J.tR!=null?J.tR:J.st.t,k=tt<0.3?sstep(0,0.3,tt):1;
     th=va+(0.5+J.b*0.18)*k;tb=va+(0.53+J.b*0.4)*k+(1-k)*0.4+ /* Absprung: Oberkörper verlässt den Tisch schon nach vorn gestreckt (vorher 43° über der Flugbahn – wirkte wie Aufstehen) */flyStyle(J.a).body*sstep(0.3,0.9,tt); // Körper liegt wie bei echten Springern etwas über den Ski (ca. 2° steiler als die Ski) statt flach auf ihnen – Skispitzen ragen vor den Helm
     // …
-    if(tt<0.16){const u=tt/0.16,e=1-Math.pow(1-u,3);o=lerpJ(mk('crouch',va,va),mk('takeoff',tb,th),e);pose='takeoff';
+    const p0=clamp(J.preX||0,0,0.8),T0=p0>0?Math.max(0.1,0.16*(1-0.45*p0)):0.16; /* nach Vorstreckung auf dem Tisch: restliche Streckung kürzer, gleiche Geschwindigkeit am Übergang */
+    if(tt<T0){const u=tt/T0,e=1-Math.pow(1-u,3);o=lerpJ(mk('crouch',va,va),mk('takeoff',tb,th),p0+(1-p0)*e);pose='takeoff';
       // Hüfte schiebt nach vorn-oben, Arme bleiben eng am Körper
       const nn=[-Math.sin(tb),Math.cos(tb),0],pk=Math.sin(u*Math.PI)*0.05;for(const k of ['pc','sc','hd'])o[k]=add3(o[k],nn,pk);for(const i of [0,1])o.hp[i]=add3(o.hp[i],nn,pk);}
-    else if(tt<0.55){o=lerpJ(mk('takeoff',tb,th),mk('fly',tb,th),sstep(0.16,0.55,tt));pose=tt<0.3?'takeoff':'fly';}
+    else if(tt<0.55){o=lerpJ(mk('takeoff',tb,th),mk('fly',tb,th),sstep(T0,0.55,tt));pose=tt<0.3?'takeoff':'fly';}
     else{o=mk('fly',tb,th);pose='fly';
       // Feinkorrekturen im Flug (Arme/Kopf)
       const q=Math.sin(tt*3.1)*0.012;for(const i of [0,1])o.ha[i]=add3(o.ha[i],[0,q*(i?1:-1),0]);
