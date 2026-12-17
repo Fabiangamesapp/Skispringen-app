@@ -3389,11 +3389,11 @@ function glUploadChunks(mb,cell,groups){
 // OES_vertex_array_object (fast überall vorhanden); ohne die Erweiterung bleibt alles beim bisherigen Weg
 function glVaoExt(){const gl=G3.gl;if(!gl)return null;if(G3.vaoGL!==gl){G3.vaoGL=gl;G3.vaoX=null;try{G3.vaoX=gl.getExtension('OES_vertex_array_object');}catch(e){}}return G3.vaoX;}
 function glDrawChunks(sets,lodD){
-  const gl=G3.gl,L=G3.locK,m=G3.VP,cam=G3.cam,ld2=(lodD||1e9)**2;
+  const gl=G3.gl,L=G3.locK,m=G3.VP,cam=G3.cam,ld2=(lodD||1e9)**2,md2=ld2*0.3; /* mittlere Baumstufe ab ~55 % der LOD-Entfernung */
   const pl=[];for(const [i,s] of [[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]])pl.push([m[3]+s*m[i],m[7]+s*m[4+i],m[11]+s*m[8+i],m[15]+s*m[12+i]]);
   const vis=[];
   for(const M of sets){if(!M||!M.chunks)continue;for(const c of M.chunks){let ok=true;for(const p of pl){if(p[0]*(p[0]>0?c.mx[0]:c.mn[0])+p[1]*(p[1]>0?c.mx[1]:c.mn[1])+p[2]*(p[2]>0?c.mx[2]:c.mn[2])+p[3]<0){ok=false;break;}}
-    if(ok){c.d=(c.c[0]-cam[0])**2+(c.c[1]-cam[1])**2+(c.c[2]-cam[2])**2;vis.push(c.nr&&c.d<2500?Object.assign(c.nr,{d:c.d}):c.lo!==undefined&&c.d>ld2&&c.lo?Object.assign(c.lo,{d:c.d}):c);}}} /* Waldstück nah an der Kamera: Bäume mit Seitenzweigen */
+    if(ok){c.d=(c.c[0]-cam[0])**2+(c.c[1]-cam[1])**2+(c.c[2]-cam[2])**2;vis.push(c.nr&&c.d<2500?Object.assign(c.nr,{d:c.d}):c.lo!==undefined&&c.d>ld2&&c.lo?Object.assign(c.lo,{d:c.d}):c.md&&c.d>md2?Object.assign(c.md,{d:c.d}):c);}}} /* Waldstück nah an der Kamera: Bäume mit Seitenzweigen */
   vis.sort((a,b)=>a.d-b.d);
   gl.uniform1f(L.uNoFog,0);gl.uniform1f(L.uAlpha,1);
   for(const loc of [L.aP,L.aN,L.aC,L.aT,L.aS])if(loc>=0)gl.enableVertexAttribArray(loc);
@@ -3431,7 +3431,7 @@ function drawInst(c,L){const gl=G3.gl,X=G3.instX;gl.uniform1f(L.uInst,1);gl.unif
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,P.ibo);X.drawElementsInstancedANGLE(gl.TRIANGLES,P.n,gl.UNSIGNED_SHORT,0,g.cnt);if(GLSTAT.on){GLSTAT.calls++;GLSTAT.bc++;GLSTAT.tri+=P.n/3*g.cnt;GLSTAT.bt+=P.n/3*g.cnt;}}
   for(let j=0;j<3;j++){X.vertexAttribDivisorANGLE(5+j,0);gl.disableVertexAttribArray(5+j);}
   if(L.aT>=0)gl.enableVertexAttribArray(L.aT);if(L.aS>=0)gl.enableVertexAttribArray(L.aS);gl.uniform1f(L.uInst,0);}
-function glFree(m){if(!m)return;const gl=G3.gl;if(m.chunks){const VX=glVaoExt();m.chunks.forEach(c=>{if(c.inst){for(const q of [c,c.lo,c.nr])if(q&&q.I)q.I.forEach(g=>gl.deleteBuffer(g.b));return;}gl.deleteBuffer(c.vbo);gl.deleteBuffer(c.ibo);if(c.vao&&VX)VX.deleteVertexArrayOES(c.vao);for(const q of [c.lo,c.nr])if(q){gl.deleteBuffer(q.vbo);gl.deleteBuffer(q.ibo);if(q.vao&&VX)VX.deleteVertexArrayOES(q.vao);}});return;}[m.p,m.nb,m.c,m.t,m.i,m.s].forEach(b=>b&&gl.deleteBuffer(b));}
+function glFree(m){if(!m)return;const gl=G3.gl;if(m.chunks){const VX=glVaoExt();m.chunks.forEach(c=>{if(c.inst){for(const q of [c,c.lo,c.nr,c.md])if(q&&q.I)q.I.forEach(g=>gl.deleteBuffer(g.b));return;}gl.deleteBuffer(c.vbo);gl.deleteBuffer(c.ibo);if(c.vao&&VX)VX.deleteVertexArrayOES(c.vao);for(const q of [c.lo,c.nr])if(q){gl.deleteBuffer(q.vbo);gl.deleteBuffer(q.ibo);if(q.vao&&VX)VX.deleteVertexArrayOES(q.vao);}});return;}[m.p,m.nb,m.c,m.t,m.i,m.s].forEach(b=>b&&gl.deleteBuffer(b));}
 function glDraw(m,opt){
   if(!m||!m.n)return;const gl=G3.gl,L=G3.locK;opt=opt||{};
   const at=(loc,b,sz)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,sz,gl.FLOAT,false,0,0);};
@@ -4596,7 +4596,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   const PQ=GP();
   const mbT=new MBT(),mbTL=new MBT(),mbTN=new MBT(),TG=[],TGL=[],TGN=[];
   // Instancing (ANGLE_instanced_arrays): jedes Baummodell liegt nur einmal im Grafikspeicher, je Baum nur Position/Größe/Drehung/Farbton (48 Byte statt ~2 000 Ecken)
-  const TI=!!G3.instX&&!window.NOINST&&typeof TREE3D!=='undefined',IT=[],ITL=[],ITN=[],ITF=[],ti=(L,k,x,y,z,sy,s,rot,tn)=>L.push([k,x,y,z,sy,s,Math.cos(rot),Math.sin(rot),tn[0],tn[1],tn[2]]);
+  const TI=!!G3.instX&&!window.NOINST&&typeof TREE3D!=='undefined',IT=[],ITL=[],ITN=[],ITF=[],ITM=[],MIDK=GP().q>=3?{q3:'q2',hi:'q3'}:{}, /* mittlere Entfernung: nur Ultra/Ultra Realistic (q3 → q2 sichtbar gleich; auf Hoch wäre q2 → q1 sichtbar gröber) */ti=(L,k,x,y,z,sy,s,rot,tn)=>L.push([k,x,y,z,sy,s,Math.cos(rot),Math.sin(rot),tn[0],tn[1],tn[2]]);
   const FOR=Object.assign({wall:5,open:0.32,birch:0},venueOf(hill).forest||{});G3.bir=[];if(hill.summer)FOR.birch=0; /* kahle Winterbirken passen nicht in den Sommer-Grand-Prix */ // Wald je Schanze: Dichte, Waldsaum, Birkenanteil
   const tree=(x,y,z,h,far,deco)=>{const bir=FOR.birch>0&&R()<FOR.birch;if(bir){h*=0.9;(G3.bir||(G3.bir=[])).push([x,y,z,h]);}const g=R(),c=n?[0.03,0.07,0.055]:[0.025+g*0.025,0.085+g*0.045,0.055+g*0.025],tip=n?[0.3,0.34,0.42]:[0.55,0.62,0.6],w=0.26+R()*0.06;
     TR.push([x,y,z,h,h*w]);
@@ -4604,11 +4604,11 @@ function* glBuildGen(hill){G3.lnKey=null;
     if(typeof TREE3D!=='undefined'){const rot=R()*6.283,tn=n?[0.4,0.44,0.56]:(g<0.33?[0.6,0.7,0.66]:g<0.66?[0.7,0.79,0.73]:[0.66,0.74,0.78]),v=0.8+R()*0.3,tint=[tn[0]*v,tn[1]*v,tn[2]*v],sy=h/TREE3D.h,sx=h*w/TREE3D.r,yb=y-h*0.03;
       const V=TREE3D.variants?['','b','c'][Math.floor(R()*3)]:''; // eigene Baum-Varianten gegen den „kopierten“ Wald
       if(bir){const bt=[v*1.0,v*0.99,v*0.97],bsx=h*0.3/TREE3D.r;if(far||!PQ.spikes){if(TI){ti(ITF,'bif'+V,x,yb,z,sy,bsx,rot,bt);return;}mb.mat=2;treeMesh(mb,'bif'+V,x,yb,z,sy,bsx,rot,bt);mb.mat=0;return;}
-        if(TI){ti(ITL,'bif'+V,x,yb,z,sy,bsx,rot,bt);ti(IT,(PQ.q>=2||deco?'bi':'bif')+V,x,yb,z,sy,bsx,rot,bt);return;}
+        if(TI){ti(ITL,'bif'+V,x,yb,z,sy,bsx,rot,bt);ti(IT,(PQ.q>=2||deco?'bi':'bif')+V,x,yb,z,sy,bsx,rot,bt);ti(ITM,(PQ.q>=2||deco?'bi':'bif')+V,x,yb,z,sy,bsx,rot,bt);return;}
         {const i0=mbTL.i.length;mbTL.mat=2;treeMesh(mbTL,'bif'+V,x,yb,z,sy,bsx,rot,bt);mbTL.mat=0;TGL.push([x,z,i0,mbTL.i.length]);}
         const iT=mbT.i.length;mbT.mat=2;treeMesh(mbT,(PQ.q>=2||deco?'bi':'bif')+V,x,yb,z,sy,bsx,rot,bt);mbT.mat=0;TG.push([x,z,iT,mbT.i.length]);return;}
       if(far||!PQ.spikes){if(TI){ti(ITF,(far?'fern2':'fern')+V,x,yb,z,sy,sx,rot,tint);return;}mb.mat=2;treeMesh(mb,(far?'fern2':'fern')+V,x,yb,z,sy,sx,rot,tint);mb.mat=0;return;}
-      if(TI){ti(ITL,'fern'+V,x,yb,z,sy,sx,rot,tint);ti(IT,(deco?'hi':(['q1','q1','q2','q3'][PQ.q]||'q2'))+V,x,yb,z,sy,sx,rot,tint);if(PQ.q>=2&&Math.abs(z)<HW+48&&x>-34)ti(ITN,'nr'+V,x,yb,z,sy,sx,rot,tint);return;}
+      if(TI){ti(ITL,'fern'+V,x,yb,z,sy,sx,rot,tint);const fk=deco?'hi':(['q1','q1','q2','q3'][PQ.q]||'q2');ti(IT,fk+V,x,yb,z,sy,sx,rot,tint);ti(ITM,(MIDK[fk]||fk)+V,x,yb,z,sy,sx,rot,tint);if(MIDK[fk])ITM.red=1; /* mittlere Stufe für mittlere Entfernung */if(PQ.q>=2&&Math.abs(z)<HW+48&&x>-34)ti(ITN,'nr'+V,x,yb,z,sy,sx,rot,tint);return;}
       {const i0=mbTL.i.length;mbTL.mat=2;treeMesh(mbTL,'fern'+V,x,yb,z,sy,sx,rot,tint);mbTL.mat=0;TGL.push([x,z,i0,mbTL.i.length]);}
       const iT=mbT.i.length;mbT.mat=2;treeMesh(mbT,(deco?'hi':(['q1','q1','q2','q3'][PQ.q]||'q2'))+V,x,yb,z,sy,sx,rot,tint);mbT.mat=0;TG.push([x,z,iT,mbT.i.length]);
       if(PQ.q>=2&&Math.abs(z)<HW+48&&x>-34){const iN=mbTN.i.length;mbTN.mat=2;treeMesh(mbTN,'nr'+V,x,yb,z,sy,sx,rot,tint);mbTN.mat=0;TGN.push([x,z,iN,mbTN.i.length]);} /* Nahstufe mit Seitenzweigen: nur Bäume an der Schanze, wo die Kameras nah herankommen */
@@ -4766,8 +4766,8 @@ function* glBuildGen(hill){G3.lnKey=null;
   yield 0.93;
   yield 0.95;
   G3.treeN=TR.length;glFree(G3.treesF);G3.treesF=TI&&ITF.length?instChunks(ITF,TREE_SNOW):null; /* ferne und einfache Bäume ebenfalls als Instanzen */
-  if(TI&&IT.length){const sn=TREE_SNOW,hi=instChunks(IT,sn),lo=instChunks(ITL,sn),nr=instChunks(ITN,sn),lm=new Map(lo.chunks.map(c=>[c.key,c])),nm=new Map(nr.chunks.map(c=>[c.key,c]));
-    for(const c of hi.chunks){c.lo=lm.get(c.key)||null;if(ITN.length)c.nr=nm.get(c.key)||null;}if(ITN.length)G3.treeNr=ITN.length;G3.trees=hi;}
+  if(TI&&IT.length){const sn=TREE_SNOW,hi=instChunks(IT,sn),lo=instChunks(ITL,sn),nr=instChunks(ITN,sn),md=ITM.red&&!window.NOMID?instChunks(ITM,sn):null,lm=new Map(lo.chunks.map(c=>[c.key,c])),nm=new Map(nr.chunks.map(c=>[c.key,c])),mm=md?new Map(md.chunks.map(c=>[c.key,c])):null;
+    for(const c of hi.chunks){c.lo=lm.get(c.key)||null;if(ITN.length)c.nr=nm.get(c.key)||null;if(mm)c.md=mm.get(c.key)||null;}if(ITN.length)G3.treeNr=ITN.length;G3.trees=hi;}
   mbT.fin();mbTL.fin();mbTN.fin();if(mbT.i.length){const hi=glUploadChunks(mbT,55,TG),lo=glUploadChunks(mbTL,55,TGL),lm=new Map(lo.chunks.map(c=>[c.key,c]));for(const c of hi.chunks)c.lo=lm.get(c.key)||null;
     if(mbTN.i.length){const nr=glUploadChunks(mbTN,55,TGN),nm=new Map(nr.chunks.map(c=>[c.key,c]));for(const c of hi.chunks)c.nr=nm.get(c.key)||null;G3.treeNr=TGN.length;}G3.trees=hi;}
   // Himmel

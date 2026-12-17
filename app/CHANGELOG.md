@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.83.0
+
+- **Ultra/Ultra Realistic: mittlere Detailstufe für Bäume.** Bäume in mittlerer Entfernung (ab etwa 55 % der Detail-Entfernung) nutzen das Modell von „Hoch“ statt des Ultra-Modells; ganz nah und weit weg bleibt alles wie bisher. Gemessen (Software-Grafik, Ruka, nur relativ aussagekräftig): 7–24 % weniger Dreiecke je Bild, Bildzeit 7–20 % kürzer (z. B. Flug 318 → 293 ms, Anlauf 295 → 272 ms). Bildvergleich: Abweichungen nur an Baumkanten in mittlerer Entfernung. Auf Hoch wäre der gleiche Schritt sichtbar gröber – dort unverändert.
+- **Neues Messwerkzeug `tests/perfphase.mjs`:** Bildrate, 1%-Low, Bildzeit, CPU-Zeit, Draw Calls und Dreiecke je Spielphase (Menü, Start, Anlauf, Absprung, Flug, Landung, Siegerehrung) mit Aufwärmsprung; GPU-Auslastung und Temperatur sind im Browser nicht messbar und werden als „nicht verfügbar“ ausgegeben.
+
 ## 1.82.0
 
 - **Schanzen brauchen 80–85 % weniger Grafikspeicher, ohne sichtbaren Unterschied:** Bäume werden nicht mehr einzeln als Geometrie kopiert, sondern pro Baumart einmal hochgeladen und per Instancing (WebGL `ANGLE_instanced_arrays`) an jede Stelle gezeichnet, mit Lage, Drehung, Größe und Farbton je Baum wie bisher. Gemessen auf Ultra Realistic: Planica 535 → 83 MB, Oberstdorf 405 → 72 MB, Garmisch-Partenkirchen 543 → 114 MB, Willingen 531 → 81 MB. Bildvergleich gegen 1.81.0: nur Kantenpixel der Bäume weichen ab (unter 0,2 % der Pixel mehr als 8 von 255).
