@@ -2931,7 +2931,7 @@ let lastDraw=performance.now();
 // Der Aufbau ist deterministisch (fester Zufall je Ort) – das Ergebnis wäre identisch, nur die Wartezeit entfällt.
 function hillSig(h){const sk={inrunCache:1,fogXc:1};let s='';for(const k of Object.keys(h).sort()){if(sk[k])continue;const v=h[k];if(typeof v==='function')continue;
   s+=k+'='+(ArrayBuffer.isView(v)?Array.prototype.join.call(v,','):JSON.stringify(v))+';';}
-  return s+'|fx'+(h.fogXc||0)+'|'+GFX+'|'+LANG+'|'+(window.NOFAN3D?1:0)+(window.NOSTAD?1:0)+(window.NOHQMT?1:0)+'|'+(typeof FD!=='undefined'?FD:'');}
+  return s+'|fx'+(h.fogXc||0)+'|'+GFX+'|'+LANG+'|'+(window.NOFAN3D?1:0)+(window.NOFANI?1:0)+(window.NOSTAD?1:0)+(window.NOHQMT?1:0)+'|'+(typeof FD!=='undefined'?FD:'');}
 // Szene bauen: höchstens ~40 ms pro Bild, danach weiter im nächsten Bild (das Spiel bleibt bedienbar). true = Szene fertig
 function glBuildStep(){
   if(G3.bg&&G3.bgHill!==HILL){G3.bg=null;G3.built=null;} /* Schanze wechselte mitten im Aufbau: neu beginnen */
@@ -3393,7 +3393,7 @@ function glDrawChunks(sets,lodD){
   const pl=[];for(const [i,s] of [[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]])pl.push([m[3]+s*m[i],m[7]+s*m[4+i],m[11]+s*m[8+i],m[15]+s*m[12+i]]);
   const vis=[];
   for(const M of sets){if(!M||!M.chunks)continue;for(const c of M.chunks){let ok=true;for(const p of pl){if(p[0]*(p[0]>0?c.mx[0]:c.mn[0])+p[1]*(p[1]>0?c.mx[1]:c.mn[1])+p[2]*(p[2]>0?c.mx[2]:c.mn[2])+p[3]<0){ok=false;break;}}
-    if(ok){c.d=(c.c[0]-cam[0])**2+(c.c[1]-cam[1])**2+(c.c[2]-cam[2])**2;vis.push(c.nr&&c.d<2500?Object.assign(c.nr,{d:c.d}):c.lo!==undefined&&c.d>ld2&&c.lo?Object.assign(c.lo,{d:c.d}):c.md&&c.d>md2?Object.assign(c.md,{d:c.d}):c);}}} /* Waldstück nah an der Kamera: Bäume mit Seitenzweigen */
+    if(ok){c.d=(c.c[0]-cam[0])**2+(c.c[1]-cam[1])**2+(c.c[2]-cam[2])**2;vis.push(c.nr&&c.d<2500?Object.assign(c.nr,{d:c.d}):c.lo!==undefined&&c.d>(c.ld2||ld2)&&c.lo?Object.assign(c.lo,{d:c.d}):c.md&&c.d>md2?Object.assign(c.md,{d:c.d}):c);}}} /* Waldstück nah an der Kamera: Bäume mit Seitenzweigen */
   vis.sort((a,b)=>a.d-b.d);
   gl.uniform1f(L.uNoFog,0);gl.uniform1f(L.uAlpha,1);
   for(const loc of [L.aP,L.aN,L.aC,L.aT,L.aS])if(loc>=0)gl.enableVertexAttribArray(loc);
@@ -3413,14 +3413,28 @@ function treeProto(k){const P=G3.tproto||(G3.tproto={}),kk=k+'|'+TREE_SMOOTH;if(
   const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
   const ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(d.i),gl.STATIC_DRAW);
   return P[kk]={vbo,ibo,n:d.i.length,R,y0,y1};}
+// Zuschauer-Vorlagen für Instancing: 24 Fans aus derselben Bauanleitung wie die bisherigen 3D-Fans (eigener, fester Zufall), dazu je eine Fern-Vorlage (Rumpf + Kopf, 24 Dreiecke)
+function fanProtos(night){const key='fanP'+(night?'N':''),C=G3.tproto||(G3.tproto={});if(C[key])return C[key];const out=[],RP=rng(424242),F=G3.fans3dFn;if(!F)return out;
+  const reg=(k,M,fix)=>{const nv=M.nv!==undefined?M.nv:M.p.length/3,v=new Float32Array(nv*10);let R=0,y0=1e9,y1=-1e9;
+    for(let i=0;i<nv;i++){const x=M.p[i*3]-fix[0],y=M.p[i*3+1]-fix[1],z=M.p[i*3+2]-fix[2];v.set([x,y,z,M.n[i*3],M.n[i*3+1],M.n[i*3+2],M.c[i*4],M.c[i*4+1],M.c[i*4+2],M.s[i*4+3]>=1.5?2:0],i*10);
+      const r=Math.hypot(x,z);if(r>R)R=r;if(y<y0)y0=y;if(y>y1)y1=y;}
+    const gl=G3.gl,VX=glVaoExt();if(VX)VX.bindVertexArrayOES(null);const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
+    const ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(M.i),gl.STATIC_DRAW);C[k+'|'+TREE_SMOOTH]={vbo,ibo,n:M.i.length,R,y0,y1};};
+  for(let q=0,guard=0;q<24&&guard<400;guard++){const M=new MB();let nc=0,jk=null,leg=null;const oc=M.cap.bind(M);M.cap=(a,b,r0,r1,c,sg)=>{if(nc===0)leg=a;if(nc===2)jk=c;nc++;return oc(a,b,r0,r1,c,sg);};
+    F(M,-0.3,0.21,0,0,1,night,RP);if(!leg||!M.i.length)continue;const fix=[leg[0]+0.09,leg[1]-0.1,leg[2]];let up=false,top=null,ty=-1e9;
+    for(let i=0;i<M.p.length/3;i++){const yy=M.p[i*3+1];if(M.s[i*4+3]>=1.5&&yy-fix[1]>1.75)up=true;if(M.s[i*4+3]<1.5&&yy>ty){ty=yy;top=[M.c[i*4],M.c[i*4+1],M.c[i*4+2]];}}
+    const k='fan'+(night?'N':'')+q,l='fanl'+(night?'N':'')+q;reg(k,M,fix);
+    const L=new MB();L.mat=32;L.matW=0;L.box(-0.19,0.1,-0.12,0.19,1.38,0.12,jk);L.box(-0.11,1.38,-0.1,0.11,1.66,0.1,top||jk);if(up){L.matW=2;for(const sd of [-1,1])L.box(sd*0.27-0.05,1.2,-0.05,sd*0.27+0.05,1.85,0.05,jk);}
+    reg(l,L,[0,0,0]);out.push({k,l,up,jk});q++;}
+  return C[key]=out;}
 // Bäume in dieselben räumlichen Blöcke wie bisher (gleiche Schlüssel, damit Nah-/Fernstufe wie vorher wechseln); je Block und Modell ein Instanz-Puffer
-function instChunks(L,snow){const gl=G3.gl,cell=55,bk=new Map();
+function instChunks(L,snow,cell0){const gl=G3.gl,cell=cell0||55,bk=new Map();
   for(const t of L){const x=t[1],z=t[3],far=Math.abs(x-60)>480||Math.abs(z)>480,cs=far?700:cell,key=(far?5e7:0)+(Math.floor(x/cs)+2000)*4000+Math.floor(z/cs)+2000;let g=bk.get(key);if(!g)bk.set(key,g=[]);g.push(t);}
   const chunks=[];let tot=0;const VX=glVaoExt();if(VX)VX.bindVertexArrayOES(null);
   for(const [key,T] of bk){const by=new Map(),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];let n=0;
     for(const t of T){const P=treeProto(t[0]);let a=by.get(t[0]);if(!a)by.set(t[0],a=[]);a.push(t);const r=P.R*t[5],lo=[t[1]-r,t[2]+P.y0*t[4],t[3]-r],hi=[t[1]+r,t[2]+P.y1*t[4],t[3]+r];
       for(let q=0;q<3;q++){if(lo[q]<mn[q])mn[q]=lo[q];if(hi[q]>mx[q])mx[q]=hi[q];}}
-    const I=[];for(const [k,a] of by){const P=treeProto(k),f=new Float32Array(a.length*12);a.forEach((t,i)=>{const o=i*12;f[o]=t[1];f[o+1]=t[2];f[o+2]=t[3];f[o+3]=t[5];f[o+4]=t[6];f[o+5]=t[7];f[o+6]=t[4];f[o+8]=t[8];f[o+9]=t[9];f[o+10]=t[10];});
+    const I=[];for(const [k,a] of by){const P=treeProto(k),f=new Float32Array(a.length*12);a.forEach((t,i)=>{const o=i*12;f[o]=t[1];f[o+1]=t[2];f[o+2]=t[3];f[o+3]=t[5];f[o+4]=t[6];f[o+5]=t[7];f[o+6]=t[4];f[o+7]=t[11]||0;f[o+8]=t[8];f[o+9]=t[9];f[o+10]=t[10];f[o+11]=t[12]||0;});
       const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);I.push({p:P,b,cnt:a.length});n+=P.n*a.length;}
     chunks.push({key,inst:true,I,n,snow,mn:mn.map(v=>v-2.5),mx:mx.map(v=>v+2.5),c:[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2],d:0});tot+=n;}
   return {chunks,n:tot};}
@@ -3444,9 +3458,10 @@ varying vec3 vN;varying vec4 vC;varying vec2 vT;varying vec3 vW;varying vec4 vS;
 void main(){vec3 aP=aP0,aN=aN0;vec4 aC=aC0,aS=aS0;vec2 aT=aT0;
  if(uInst>0.5){vec3 q=aP0;aP=vec3(aQ0.x+(q.x*aQ1.x-q.z*aQ1.y)*aQ0.w,aQ0.y+q.y*aQ1.z,aQ0.z+(q.x*aQ1.y+q.z*aQ1.x)*aQ0.w); /* Baum-Instanz: gleiche Rechnung wie treeMesh() */
   vec3 m=vec3(aN0.x/aQ0.w,aN0.y/aQ1.z,aN0.z/aQ0.w);float nl=length(m);if(nl<=0.0)nl=1.0;aN=vec3((m.x*aQ1.x-m.z*aQ1.y)/nl,m.y/nl,(m.x*aQ1.y+m.z*aQ1.x)/nl);
-  vec3 c=aC0.rgb*aQ2.rgb;if(uTSnow<=0.0){float L=(c.r+c.g+c.b)/3.0;if(L>0.5){float k=0.78+0.22*(1.0-min(1.0,(L-0.5)/0.4));c*=vec3(k,k*1.01,k*0.99);}}
+  vec3 c=aC0.rgb*aQ2.rgb;if(aQ1.w>0.5){aC=vec4(c,0.0);aT=vec2(0.001);aS=vec4(1.0,1.0,aQ1.w,aC0.a+aQ2.w);} /* Zuschauer-Instanz: Material und Jubel-Phase je Instanz */
+  else{if(uTSnow<=0.0){float L=(c.r+c.g+c.b)/3.0;if(L>0.5){float k=0.78+0.22*(1.0-min(1.0,(L-0.5)/0.4));c*=vec3(k,k*1.01,k*0.99);}}
   else{float k=uTSnow*clamp(m.y/nl*0.9+0.35,0.0,1.0),l=(aQ2.r+aQ2.g+aQ2.b)/3.0;c+=(vec3(0.93,0.95,0.99)*l-c)*k;}
-  aC=vec4(c,0.0);aT=vec2(0.001);aS=vec4(1.0,1.0,2.0,aC0.a);}
+  aC=vec4(c,0.0);aT=vec2(0.001);aS=vec4(1.0,1.0,2.0,aC0.a);}}
  vec3 p=aP+uOff;vec3 nn=aN;
  if(aS.z>12.5&&aS.z<13.5&&aN.y>0.5){float sg=aN.z;vec2 pv=vec2(p.x-aN.x,p.z),dc=uCamV.xz-pv;float th=atan(-dc.x*sg,dc.y*sg),r=sign(th)*clamp((abs(th)-0.5)*1.3,0.0,1.2);
    float c=cos(r),s=sin(r);p.x=pv.x+aN.x*c;p.z=pv.y+aN.x*s;nn=vec3(-sg*s,0.0,sg*c);}
@@ -3693,7 +3708,7 @@ function glInit(){
 }
 // Nach einem Kontextverlust sind alle GL-Objekte ungültig: Zwischenspeicher leeren, Shader neu übersetzen, Texturen und Szene neu aufbauen
 function glRestore(){const gl=G3.gl;if(!gl||gl.isContextLost())return;
-  for(const k of ['prog','progA','progD','locS','locA','locD','locK','pp','snowP','rainP','fxP','crowdTex','glass','nets','flags','flagTex','paint','crowd','beamB','ptsB','anim','trees','stat','sky','dyn','sh','sh2','skyT','gT','matT','mk','gb','bl','tex','skyPh','dc','dp','vaoGL','vaoX','lname','built','builtHill','builtSig','bg','bgHill','urec','ln','lnG','lnKey','wallKey','curA','dChk','tproto','instX','treesF'])delete G3[k];
+  for(const k of ['prog','progA','progD','locS','locA','locD','locK','pp','snowP','rainP','fxP','crowdTex','glass','nets','flags','flagTex','paint','crowd','beamB','ptsB','anim','trees','stat','sky','dyn','sh','sh2','skyT','gT','matT','mk','gb','bl','tex','skyPh','dc','dp','vaoGL','vaoX','lname','built','builtHill','builtSig','bg','bgHill','urec','ln','lnG','lnKey','wallKey','curA','dChk','tproto','instX','treesF','fans'])delete G3[k];
   G3.loc={};G3.built=null;G3.marksDirty=true;delete G3.dext;gl.getExtension('OES_element_index_uint'); /* Erweiterungen müssen nach dem Neustart erneut aktiviert werden */
   try{if(typeof A3!=='undefined'&&A3.ctx)A3.ctx.delete(gl);}catch(e){}
   try{KIT.key=null;}catch(e){}try{SKTX.key=null;}catch(e){}
@@ -4259,9 +4274,9 @@ function* kulisseBuildGen(mb,hill,K,n,ctx){const {cx0,cy0,xEnd,gx0,gx1,gz,side,c
 function glBuild(hill){const g=glBuildGen(hill);while(!g.next().done);}
 function* glBuildGen(hill){G3.lnKey=null;
   if(!G3.ok)return;
-  if(G3.built===hill)return; G3.built=null;glFree(G3.stat);glFree(G3.sky);glFree(G3.trees);G3.trees=null;glFree(G3.treesF);G3.treesF=null; /* alte Szene sofort frei: kleinere Spitze beim Wechsel */TREE_SNOW=(hill&&!hill.summer&&venueOf(hill).treeSnow)||0;
+  if(G3.built===hill)return; G3.built=null;glFree(G3.stat);glFree(G3.sky);glFree(G3.trees);G3.trees=null;glFree(G3.treesF);G3.treesF=null;glFree(G3.fans);G3.fans=null; /* alte Szene sofort frei: kleinere Spitze beim Wechsel */TREE_SNOW=(hill&&!hill.summer&&venueOf(hill).treeSnow)||0;
   buildAtlas(hill);buildCrowdTex();G3.wallKey='';
-  const R=rng(hashStr(hill.city)), n=!!hill.night, mb=new MBS(), ANIM=new MB();G3.pal=hillPal(hill);
+  const R=rng(hashStr(hill.city)), n=!!hill.night, mb=new MBS(), ANIM=new MB();const R0=R;G3.pal=hillPal(hill);
   const sEnd=Math.min(hill.S[hill.N]-5,hill.HS+125), xEnd=hill.xAt(sEnd), xHS=hill.xAt(hill.HS);
   const KU0=kulOf(hill),dropT=Math.min(70,Math.max(0,KU0.drop-40)),sOut=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);};
   const core=x=>x>=0?hill.ground(Math.min(x,xEnd))-(dropT&&x>xEnd+70?dropT*sOut((x-xEnd-70)/150):0):terrain(x);
@@ -4531,9 +4546,22 @@ function* glBuildGen(hill){G3.lnKey=null;
   // Tribünen + Publikum im Auslauf
   // Vorderste Reihe ab Grafik „hoch“: echte 3D-Fans (Jacke, Mütze, Schal, teils Arme hoch) statt gemalter Fläche; sie wippen und jubeln per Shader (Material 32)
   const FAN3D=GP().q>=2&&!window.NOFAN3D;
+  // Zuschauer als Instanzen (ANGLE_instanced_arrays): 24 fertige 3D-Fans liegen einmal im Grafikspeicher, je Platz nur Lage/Größe/Jubel-Phase.
+  // Dadurch passen mehr Reihen echte 3D-Fans hinein (Hoch 3 statt 2, Ultra 5 statt 4, Ultra Realistic 7 statt 4); dahinter bleiben die gemalten Reihen.
+  // Platz, Größe, Armhaltung und Jackenfarbe kommen aus demselben Zufallsstrom wie bisher (Probelauf ohne Geometrie), damit die Szene sonst gleich bleibt.
+  const FANI=FAN3D&&!!G3.instX&&!window.NOFANI,F3R0=GP().q>=3?4:2,F3R=FANI?(GP().real?7:GP().q>=3?5:3):F3R0,FI=[],FIL=[],RX=rng(hashStr(hill.city+'|fans+'));
+  const fanInst=(xs,x1,y,zz,sgn,RR)=>{const PR=fanProtos(n),rec=[];
+    const ST={_m:0,_w:0,cur:null,set mat(v){this._m=v;if(v===32){this.cur={nc:0,arm:false,ph:0};rec.push(this.cur);}},get mat(){return this._m},
+      set matW(v){this._w=v;const f=this.cur;if(!f)return;if(v>=1.5){f.arm=true;f.ph=v-2;}else if(v>0)f.ph=v;},get matW(){return this._w},
+      cap(a,b,r0,r1,c){const f=this.cur;if(!f)return;if(f.nc===0){f.x=a[0]+0.09;f.y=a[1]-0.1;f.z=a[2];f.hip=b[1]-0.02;}else if(f.nc===2&&!f.arm)f.jk=c;if(f.arm&&f.up===undefined)f.up=b[1]>a[1]+0.1;f.nc++;},box(){},sph(){}};
+    fans3d(ST,xs,x1,y,zz,sgn,n,RR);
+    for(const f of rec){if(f.x===undefined)continue;const hg=Math.max(0.85,Math.min(1.15,(f.hip-f.y)/0.82)),jk=f.jk||[0.2,0.2,0.2];let best=null,bd=1e9;
+      for(const P of PR){if(P.up!==!!f.up)continue;const d=(P.jk[0]-jk[0])**2+(P.jk[1]-jk[1])**2+(P.jk[2]-jk[2])**2;if(d<bd){bd=d;best=P;}}
+      if(!best)best=PR[0];const cs=sgn>0?1:-1;
+      FI.push([best.k,f.x,f.y,f.z,hg,1,cs,0,1,1,1,32,f.ph]);FIL.push([best.l,f.x,f.y,f.z,hg,1,cs,0,1,1,1,32,f.ph]);}};
   const FJ=[[0.07,0.08,0.1],[0.1,0.11,0.14],[0.13,0.15,0.2],[0.08,0.12,0.22],[0.2,0.21,0.24],[0.3,0.31,0.34],[0.16,0.13,0.12],[0.12,0.18,0.14],[0.06,0.06,0.07],[0.24,0.26,0.3],[0.62,0.1,0.12],[0.12,0.24,0.52],[0.86,0.87,0.89],[0.78,0.42,0.1],[0.14,0.36,0.22],[0.45,0.12,0.24]]; // Winterjacken: überwiegend dunkel, einzelne kräftige Farben
   const FS=[[0.93,0.76,0.64],[0.86,0.66,0.52],[0.72,0.52,0.38],[0.55,0.38,0.27],[0.96,0.82,0.72]],FH=[[0.8,0.1,0.1],[0.95,0.95,0.97],[0.1,0.2,0.6],[0.1,0.1,0.12],[0.9,0.7,0.1],[0.15,0.5,0.25]];
-  const fans3d=(M,xa,xb,y,zz,sgn,night)=>{const dk=night?0.42:1,cm=c=>c.map(v=>v*dk);
+  const fans3d=(M,xa,xb,y,zz,sgn,night,RR)=>{const R=RR||R0;const dk=night?0.42:1,cm=c=>c.map(v=>v*dk);
     for(let x=xa+0.3;x<xb-0.2;x+=0.52+R()*0.12){if(R()<0.08)continue;const ph=R()*0.99,xx=x+(R()-0.5)*0.08,z=zz+(R()-0.5)*0.12,hgt=0.92+R()*0.16,jk=cm(FJ[R()<0.6?Math.floor(R()*10):10+Math.floor(R()*(FJ.length-10))]).map(v=>v*0.85),sk=cm(FS[Math.floor(R()*FS.length)]),ht=cm(FH[Math.floor(R()*FH.length)]);
       // runde Körperformen statt Kästen: Beine, taillierte Jacke, Schultern, Hals, Kopf mit Augenpartie, Strickmütze mit Umschlag, Arme mit Handschuhen
       const hw=0.2+R()*0.05,hip=y+0.82*hgt,sh=y+1.4*hgt,pc=cm(R()<0.7?[0.1,0.11,0.14]:[0.2,0.22,0.28]),gv=cm(R()<0.6?[0.08,0.08,0.09]:jk.map(v=>v*0.6)),fz=-sgn;M.mat=32;M.matW=ph;
@@ -4549,6 +4577,7 @@ function* glBuildGen(hill){G3.lnKey=null;
       for(const sd of [-1,1]){const a=[xx+sd*hw*0.95,sh-0.04,z],el=up?[xx+sd*(hw+0.1),sh+0.26,z+fz*0.02]:[xx+sd*(hw+0.05),hip+0.22,z+fz*0.06],b=up?[xx+sd*(hw+0.13),sh+0.56,z+fz*0.04]:[xx+sd*0.07,hip+0.3,z+fz*0.2];
         M.cap(a,el,0.085,0.078,jk,6);M.cap(el,b,0.078,0.068,jk,6);M.sph(b,0.062,0.066,0.056,gv,0,5);}
       M.mat=0;M.matW=0;}};
+  G3.fans3dFn=fans3d; /* für die Zuschauer-Vorlagen (fanProtos) */
   // Tribünen je Ort: Länge, Zahl/Steilheit der Reihen, Bauart (Beton, Holz, Naturhang im Schnee), Dach, Arena-Bogen am Auslaufende
   const VS=Object.assign({len:110,rows:0,step:0.5,look:'beton',roof:0,end:0,off:12},venueOf(hill).stand||{});
   const sx0=hill.xAt(hill.HS+VS.off), sx1=Math.min(xEnd+60,sx0+VS.len);
@@ -4558,7 +4587,7 @@ function* glBuildGen(hill){G3.lnKey=null;
       for(let xs=sx0;xs<sx1;xs+=6){const b=core(xs+3);ob(xs,b-1.5,z0,xs+6,b+r*STEP+1.6,z1,r===ROWS-1?0.5:0.2);mb.mat=14;mb.box(xs,b-1.5,Math.min(z0,z1),xs+6,b+r*STEP+0.5,Math.max(z0,z1),stCol);mb.mat=0;
         // Zuschauerreihe: senkrechte Fläche mit gemalten Menschen (Alpha-Test), Streifen zufällig, Jubelbild per Shader
         const y=b+r*STEP+0.5,zz=z0+sgn*0.42,x1=xs+6,u0=xs/24.5,u1=x1/24.5,st=Math.floor(R()*3),ph=R()*0.99;
-        if(FAN3D&&r<(GP().q>=3?4:2))fans3d(mb,xs,x1,y,zz,sgn,n); /* Ultra: auch die zweite Reihe als echte 3D-Fans */else CQ.push([r,xs,x1,y,zz,u0,u1,st+ph,sgn]);}}
+        if(FAN3D&&r<F3R){if(FANI)fanInst(xs,x1,y,zz,sgn,r<F3R0?R:RX);else fans3d(mb,xs,x1,y,zz,sgn,n);} /* Ultra: auch die zweite Reihe als echte 3D-Fans; mit Instancing weitere Reihen (eigener Zufall, damit der Rest der Szene gleich bleibt) */else CQ.push([r,xs,x1,y,zz,u0,u1,st+ph,sgn]);}}
     // Geländer vor der ersten Reihe
     const zf=sgn*(HW+2.85);mb.mat=15;for(let xs=sx0;xs<sx1;xs+=2){const b=core(xs);mb.seg([xs,b+1.05,zf],[Math.min(sx1,xs+2),core(Math.min(sx1,xs+2))+1.05,zf],0.05,0.05,[0.7,0.72,0.76]);mb.seg([xs,b,zf],[xs,b+1.05,zf],0.04,0.04,[0.6,0.62,0.66]);}mb.mat=0;}
   // Tribünendach (Haupttribüne): Stützen hinten, schräges Dach über die oberen Reihen, Blende in Ortsfarbe
@@ -4765,6 +4794,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   G3.stat=glUploadChunks(mb,55);glFree(G3.trees);G3.trees=null;mb.p=[];mb.n=[];mb.c=[];mb.t=[];mb.i=[];mb.s=[]; /* JS-Kopie sofort freigeben, bevor der Wald hochgeladen wird */
   yield 0.93;
   yield 0.95;
+  glFree(G3.fans);G3.fans=null;if(FI.length){const hi=instChunks(FI,0,80),lo=instChunks(FIL,0,80), /* große Blöcke: weniger Zeichenaufrufe (je Block und Vorlage einer) */lm=new Map(lo.chunks.map(c=>[c.key,c]));for(const c of hi.chunks){c.lo=lm.get(c.key)||null;c.ld2=Math.min(GP().lod,90)**2;}G3.fans=hi; /* Fans ab ~90 m als einfache Figur: dort unter ~20 Pixel hoch */G3.fanN=FI.length;}
   G3.treeN=TR.length;glFree(G3.treesF);G3.treesF=TI&&ITF.length?instChunks(ITF,TREE_SNOW):null; /* ferne und einfache Bäume ebenfalls als Instanzen */
   if(TI&&IT.length){const sn=TREE_SNOW,hi=instChunks(IT,sn),lo=instChunks(ITL,sn),nr=instChunks(ITN,sn),md=ITM.red&&!window.NOMID?instChunks(ITM,sn):null,lm=new Map(lo.chunks.map(c=>[c.key,c])),nm=new Map(nr.chunks.map(c=>[c.key,c])),mm=md?new Map(md.chunks.map(c=>[c.key,c])):null;
     for(const c of hi.chunks){c.lo=lm.get(c.key)||null;if(ITN.length)c.nr=nm.get(c.key)||null;if(mm)c.md=mm.get(c.key)||null;}if(ITN.length)G3.treeNr=ITN.length;G3.trees=hi;}
@@ -5985,7 +6015,7 @@ function glFrame(dt){
   matTexBind(L);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,G3.tex);gl.uniform1i(L.uTex,0);
   // Himmel (folgt der Kamera)
   gl.depthMask(false);const VPs=G3.VP;const T=new Float32Array(VPs);T[12]+=VPs[0]*G3.cam[0]+VPs[4]*G3.cam[1]+VPs[8]*G3.cam[2];T[13]+=VPs[1]*G3.cam[0]+VPs[5]*G3.cam[1]+VPs[9]*G3.cam[2];T[14]+=VPs[2]*G3.cam[0]+VPs[6]*G3.cam[1]+VPs[10]*G3.cam[2];T[15]+=VPs[3]*G3.cam[0]+VPs[7]*G3.cam[1]+VPs[11]*G3.cam[2];
-  gl.depthMask(true);glDrawChunks([G3.stat,G3.trees,G3.treesF],GP().lod);
+  gl.depthMask(true);glDrawChunks([G3.stat,G3.trees,G3.treesF,G3.fans],GP().lod);
   gl.depthMask(false);T[2]=T[3];T[6]=T[7];T[10]=T[11];T[14]=T[15];gl.depthFunc(gl.LEQUAL); /* z = w: der Himmel liegt exakt auf der hinteren Ebene und füllt nur noch freie Pixel */
   gl.uniformMatrix4fv(L.uVP,false,T);gl.uniform1f(L.uSkyMode,1);glDraw(G3.sky,{noFog:true});gl.uniform1f(L.uSkyMode,0);gl.uniformMatrix4fv(L.uVP,false,G3.VP);gl.depthFunc(gl.LESS);gl.depthMask(true);
   if(G3.marksDirty||G3.mkN!==!!n){G3.marksDirty=false;G3.mkN=!!n;if(G3.mk){glFree(G3.mk);G3.mk=null;}if((G3.marks||[]).length){const mm=buildMarks();if(mm.i.length)G3.mk=glUpload(mm,true);}}

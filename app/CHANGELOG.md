@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.84.0
+
+- **Mehr echte 3D-Zuschauer auf den Tribünen:** Hoch 3 statt 2 Reihen, Ultra 5 statt 4, Ultra Realistic 7 statt 4 (dahinter weiter die gemalten Reihen). Die Fans werden per Instancing gezeichnet: 24 Vorlagen aus derselben Bauanleitung wie bisher liegen einmal im Grafikspeicher, je Platz nur Lage, Größe, Armhaltung, Blickrichtung und Jubel-Phase. Platz, Größe, Armhaltung und Jackenfarbe kommen aus demselben Zufall wie vorher; Wald und übrige Szene bleiben gleich (Bildvergleich: Abweichungen nur auf den Tribünen, 0,15–0,9 % der Pixel).
+- **Fans ab ~90 m als einfache Figur** (Rumpf, Kopf, Arme; dort unter ~20 Pixel hoch). Vorher wurden alle 3D-Fans immer voll gezeichnet.
+- Gemessen (Software-Grafik, Ruka, nur relativ aussagekräftig), Bildzeit: Hoch Anlauf 174 → 142 ms, Flug 200 → 183 ms, Landung 242 → 229 ms; Ultra Anlauf 272 → 227 ms, Flug 293 → 248 ms, Landung 323 → 292 ms. Dafür rund 60–140 Zeichenaufrufe mehr je Bild. Grafikspeicher Ultra Realistic: Planica 84 → 35 MB, Garmisch 114 → 78 MB, alle Schanzen jetzt 35–79 MB.
+
 ## 1.83.0
 
 - **Ultra/Ultra Realistic: mittlere Detailstufe für Bäume.** Bäume in mittlerer Entfernung (ab etwa 55 % der Detail-Entfernung) nutzen das Modell von „Hoch“ statt des Ultra-Modells; ganz nah und weit weg bleibt alles wie bisher. Gemessen (Software-Grafik, Ruka, nur relativ aussagekräftig): 7–24 % weniger Dreiecke je Bild, Bildzeit 7–20 % kürzer (z. B. Flug 318 → 293 ms, Anlauf 295 → 272 ms). Bildvergleich: Abweichungen nur an Baumkanten in mittlerer Entfernung. Auf Hoch wäre der gleiche Schritt sichtbar gröber – dort unverändert.
