@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.96.0
+
+- Handy-Ränder: Menüs, Wertungen, Kopfzeile, Ergebnisfenster und die Anzeigen im Sprung bleiben jetzt aus Kamera-Aussparung, abgerundeten Ecken und Home-Leiste heraus (vorher lagen z. B. Titel und Menüknöpfe im Querformat darunter). Im Hochformat (gedrehte Ansicht) werden die Ränder richtig umgerechnet.
+- Ergebnisfenster im Querformat beginnt unter der Kopfzeile – Kamera- und Pausenknopf bleiben sichtbar.
+- Schanzen-Infokarte weicht dem Hinweis auch im Hochformat richtig aus (vorher überlagerten sich beide).
+- „8,6 P.“ im Ergebnistitel bricht nicht mehr mitten auseinander.
+
 ## 1.95.0
 
 - Spielstand: Die einmalige Namensumstellung aus 1.88 lief bei neuen Karrieren beim ersten Laden noch einmal mit. Nachwuchsspringer, die zufällig wie ein alter Name hießen, wurden dabei auf bestehende Springer umbenannt und überschrieben deren Werte. Neue Karrieren sind jetzt von Anfang an markiert, und umbenannt wird nur noch, wenn der Spielstand wirklich überwiegend alte Namen enthält.
