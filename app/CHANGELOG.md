@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.90.0
+
+- **Ganze Tribünen mit 3D-Zuschauern (Hoch, Ultra, Ultra Realistic):** auch die hinteren Reihen sind jetzt echte 3D-Fans (Instanzen) statt gemalter Streifen – schräg von der Seite (Landungskamera) wirkten die gemalten Reihen wie Karten im Regal. Fahnen bleiben wie bisher. Ohne Instancing und auf Niedrig/Mittel unverändert.
+- Gemessen (Software-Grafik, Ruka, Hoch, Schwankung ±10 %): Dreiecke Landung 372k → 560k (1.88: 618k), Ultra 509k → 729k (1.88: 890k). Bildzeit gegenüber 1.89: Start 74 → 59 ms, Anlauf 182 → 166 ms, Flug 165 → 175 ms, Landung 193 → 225 ms. Grafikspeicher Planica (Ultra Realistic) 33 → 32 MB.
+
 ## 1.89.0
 
 - **Neue Fichten aus Zweig-Karten (Hoch, Ultra, Ultra Realistic):** statt großer glatter Flächen jetzt Stamm und 16 Etagen hängender Zweige (Nahstufe 18), Umriss und Nadeln im Shader ausgeschnitten, Schnee liegt auf der Oberseite der Zweige und hängt an den Rändern über, darunter grüne Nadeln. Funktioniert bei Tag, Nacht (Flutlicht) und im Sommer (grün, ohne Schnee). Niedrig/Mittel und Geräte ohne Instancing behalten die bisherigen Bäume; Fernstufe unverändert.

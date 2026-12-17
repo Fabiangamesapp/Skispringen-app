@@ -4638,7 +4638,8 @@ function* glBuildGen(hill){G3.lnKey=null;
       for(let xs=sx0;xs<sx1;xs+=6){const b=core(xs+3);ob(xs,b-1.5,z0,xs+6,b+r*STEP+1.6,z1,r===ROWS-1?0.5:0.2);mb.mat=14;mb.box(xs,b-1.5,Math.min(z0,z1),xs+6,b+r*STEP+0.5,Math.max(z0,z1),stCol);mb.mat=0;
         // Zuschauerreihe: senkrechte Fläche mit gemalten Menschen (Alpha-Test), Streifen zufällig, Jubelbild per Shader
         const y=b+r*STEP+0.5,zz=z0+sgn*0.42,x1=xs+6,u0=xs/24.5,u1=x1/24.5,st=Math.floor(R()*3),ph=R()*0.99;
-        if(FAN3D&&r<F3R){if(FANI)fanInst(xs,x1,y,zz,sgn,r<F3R0?R:RX);else fans3d(mb,xs,x1,y,zz,sgn,n);} /* Ultra: auch die zweite Reihe als echte 3D-Fans; mit Instancing weitere Reihen (eigener Zufall, damit der Rest der Szene gleich bleibt) */else CQ.push([r,xs,x1,y,zz,u0,u1,st+ph,sgn]);}}
+        if(FANI&&r>=F3R&&!window.NOFANALL){fanInst(xs,x1,y,zz,sgn,RX);CQ.push([r,xs,x1,y,zz,u0,u1,st+ph,sgn,1]);} /* 1.90: auch die hinteren Reihen als 3D-Fans (Instanzen); Eintrag bleibt für die Fahnen, wird aber nicht mehr gemalt */
+        else if(FAN3D&&r<F3R){if(FANI)fanInst(xs,x1,y,zz,sgn,r<F3R0?R:RX);else fans3d(mb,xs,x1,y,zz,sgn,n);} /* Ultra: auch die zweite Reihe als echte 3D-Fans; mit Instancing weitere Reihen (eigener Zufall, damit der Rest der Szene gleich bleibt) */else CQ.push([r,xs,x1,y,zz,u0,u1,st+ph,sgn]);}}
     // Geländer vor der ersten Reihe
     const zf=sgn*(HW+2.85);mb.mat=15;for(let xs=sx0;xs<sx1;xs+=2){const b=core(xs);mb.seg([xs,b+1.05,zf],[Math.min(sx1,xs+2),core(Math.min(sx1,xs+2))+1.05,zf],0.05,0.05,[0.7,0.72,0.76]);mb.seg([xs,b,zf],[xs,b+1.05,zf],0.04,0.04,[0.6,0.62,0.66]);}mb.mat=0;}
   // Tribünendach (Haupttribüne): Stützen hinten, schräges Dach über die oberen Reihen, Blende in Ortsfarbe
@@ -4831,7 +4832,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   // Zuschauerreihen: je Zuschauer ein eigener Streifen (Schnitt mittig zwischen zwei Personen), der sich im Shader leicht zur Kamera dreht –
   // so wirken die gemalten Fans auch von schräg hinten (Verfolgerkamera) wie Menschen statt wie dünne Farbstriche
   {const mc=new MB();mc.mat=13;CQ.sort((a,b)=>b[0]-a[0]);const PX=G3.crowdPX,UM=1024/24.5;
-   for(const [r,xs,x1,y,zz,u0,u1,sp,sgn] of CQ){const cs=PX&&PX[Math.floor(sp)],p0=xs*UM,p1=x1*UM,cut=[p0];
+   for(const [r,xs,x1,y,zz,u0,u1,sp,sgn,no3] of CQ){if(no3)continue;const cs=PX&&PX[Math.floor(sp)],p0=xs*UM,p1=x1*UM,cut=[p0];
      if(cs&&cs.length>2){for(let k=Math.floor(p0/1024)-1;k<=Math.floor(p1/1024)+1;k++)for(let i=0;i<cs.length;i++){const a=cs[i]+k*1024,b=(i+1<cs.length?cs[i+1]:cs[0]+1024)+k*1024,m=(a+b)/2;if(m>p0+3&&m<p1-3)cut.push(m);}}
      else for(let q=p0+19;q<p1-3;q+=19)cut.push(q);
      cut.push(p1);cut.sort((a,b)=>a-b);
