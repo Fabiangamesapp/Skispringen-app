@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.85.0
+
+- **Bäume mit Eigenverschattung (Hoch, Ultra, Ultra Realistic):** in die Baum-Vorlagen eingebacken – innen am Stamm und unter den Zweigen weniger Sonne und Himmelslicht, Spitzen voll hell. Vorher war jeder Baum überall gleich hell; jetzt mehr Tiefe zwischen den Zweig-Etagen. Kostet keine Rechenzeit je Bild (Wert steckt in den vorhandenen Eckpunktdaten).
+- **Gemalte Zuschauerreihen schräg von der Seite:** jede Figur dreht sich jetzt ganz zur Kamera (vorher erst ab 29° Blickwinkel und nur teilweise). Schräg wirkten die Reihen wie Karten im Regal mit Lücken dazwischen; jetzt überlappen sich die Figuren wie eine dichte Menge. Von vorn praktisch unverändert.
+- Verworfen nach Bildprüfung: Schneestruktur auf den Zweigen (in TV-Bildern durch die Tiefenunschärfe unsichtbar, hätte nur Rechenzeit gekostet).
+
 ## 1.84.1
 
 - **Rütteln im Flug behoben:** Die Pose des Springers – und damit Helmkamera und Springer-Modell – kam im Flug aus dem rohen Physikzustand (fester 240-Hz-Takt), nicht aus der zwischen zwei Schritten weitergeführten Position. Bei 60 und 120 Bildern/s fiel das nicht auf (genau 4 bzw. 2 Schritte je Bild), bei jeder anderen Bildrate (z. B. 45, 50 oder 90, etwa wenn das Handy warm wird oder die Grafik viel zu tun hat) sprang das Bild je Bild um bis zu einen Physikschritt (~11 cm). Gemessen bei 45 Bildern/s: Kamera-Ruck im Flug (Median) 110,8 → 3,3 mm, Springer auf dem Bildschirm 6,2 → 0,17 Pixel. Auch Landevorbereitung, Absprung-Haltung und V-Öffnung laufen jetzt mit der weitergeführten Zeit (Spitzen 37 → 23 mm).
