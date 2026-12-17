@@ -14,7 +14,7 @@ try {
   await pg.evaluate(START); ok(await built(pg), 'Szene Hoch gebaut');
   const r1 = await jump(), r2 = await jump();
   ok(r1 && r2, 'zwei Sprünge hintereinander', JSON.stringify([r1, r2]));
-  ok(r2 && r2.rs === 1 && r2.rsJ === null, 'Sprungstart: Render-Auflösung und Zähler zurückgesetzt', JSON.stringify(r2));
+  ok(r2 && r2.rs === (r2.rsJ || 1), 'Sprungstart: Render-Auflösung = gelernte Auflösung des vorigen Sprungs (kein Neustart bei 100 %)', JSON.stringify(r2));
   // Wechsel hin und zurück: danach gleiche Objektzahl wie vorher (nichts bleibt liegen)
   const hin = async () => { await pg.evaluate(() => { setGfx('ultra'); }); await built(pg); await pg.evaluate(() => { setGfx('hoch'); }); await built(pg); await pg.evaluate(() => __step(5)); return cnt(); };
   const a = await hin(), b = await hin(), b2 = await hin(); /* erster Wechsel legt Nachgeladenes an; danach darf nichts mehr wachsen */

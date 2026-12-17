@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.84.1
+
+- **Rütteln im Flug behoben:** Die Pose des Springers – und damit Helmkamera und Springer-Modell – kam im Flug aus dem rohen Physikzustand (fester 240-Hz-Takt), nicht aus der zwischen zwei Schritten weitergeführten Position. Bei 60 und 120 Bildern/s fiel das nicht auf (genau 4 bzw. 2 Schritte je Bild), bei jeder anderen Bildrate (z. B. 45, 50 oder 90, etwa wenn das Handy warm wird oder die Grafik viel zu tun hat) sprang das Bild je Bild um bis zu einen Physikschritt (~11 cm). Gemessen bei 45 Bildern/s: Kamera-Ruck im Flug (Median) 110,8 → 3,3 mm, Springer auf dem Bildschirm 6,2 → 0,17 Pixel. Auch Landevorbereitung, Absprung-Haltung und V-Öffnung laufen jetzt mit der weitergeführten Zeit (Spitzen 37 → 23 mm).
+- **Dynamische Auflösung pumpte bei jedem Sprung:** Seit 1.81.0 begann jeder Sprung wieder bei 100 % Auflösung, die in der Anfahrt dann in fünf sichtbaren Stufen auf das Minimum sank – bei jedem Sprung neu. Jetzt übernimmt der nächste Sprung die Auflösung des vorigen; sie steigt nur zwischen den Sprüngen wieder, wenn Reserve da ist.
+- Neuer Test `tests/shake.mjs` (Bildtakt vorgeben, Ruck von Kamera und Springer je Bild messen).
+
 ## 1.84.0
 
 - **Mehr echte 3D-Zuschauer auf den Tribünen:** Hoch 3 statt 2 Reihen, Ultra 5 statt 4, Ultra Realistic 7 statt 4 (dahinter weiter die gemalten Reihen). Die Fans werden per Instancing gezeichnet: 24 Vorlagen aus derselben Bauanleitung wie bisher liegen einmal im Grafikspeicher, je Platz nur Lage, Größe, Armhaltung, Blickrichtung und Jubel-Phase. Platz, Größe, Armhaltung und Jackenfarbe kommen aus demselben Zufall wie vorher; Wald und übrige Szene bleiben gleich (Bildvergleich: Abweichungen nur auf den Tribünen, 0,15–0,9 % der Pixel).

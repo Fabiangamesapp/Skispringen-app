@@ -1950,11 +1950,11 @@ function gateUi(force){const el=$('#gateSel');if(!el)return;const R=J&&J.phase==
 // Simuliert (perfekte Sprünge, ohne Form/Wind): alle Werte 99 → auf „Mittel“ etwa 65 % Siege (vorher ohne Grenze ~95 %, mit 88/0,4 ~40 %).
 const PCAP={leicht:[99,1],mittel:[96,0.88],schwer:[92,0.7],extrem:[88,0.55]}; // nur minimal stärker als ohne Grenze
 // Sprungstart: alles zurücksetzen, was sonst vom vorigen Sprung übrig bleibt – dasselbe, was ein Qualitätswechsel nebenbei zurücksetzt
-// (Render-Auflösung samt Mess-Zählern, Kamera-Glättung, Ego-Kamera-Wackeln, Mesh-Cache, Partikel, Bildzeit-Ausgleich).
+// (Mess-Zähler der Render-Auflösung – die Auflösung selbst übernimmt der nächste Sprung –, Kamera-Glättung, Ego-Kamera-Wackeln, Mesh-Cache, Partikel, Bildzeit-Ausgleich).
 // Physik-Akkumulatoren (J.facc, J.ir) und Pose (J.pose, J.cr) hängen am neuen Sprung-Objekt J und beginnen ohnehin bei null.
 function jumpReset(){PV.shake=0;PV.roll=0;PART.length=0;try{DTR=0;}catch(_){}
   if(typeof G3==='undefined')return;G3.dc=null;G3.dynDirty=true;G3.fovS=null;G3.panS=0;
-  G3.rs=1;G3.rsJ=null;G3.fa=0;G3.fn=0;G3.ha=0;G3.hn=0;G3.rsGood=0;G3.rsDn=null;}
+  G3.rs=G3.rsJ||1;G3.fa=0;G3.fn=0;G3.ha=0;G3.hn=0;G3.rsGood=0;G3.rsDn=null;} /* Auflösung des vorigen Sprungs beibehalten (G3.rsJ): vorher begann jeder Sprung bei 100 % und sank in der Anfahrt in fünf sichtbaren Stufen auf das Minimum – bei jedem Sprung erneut */
 function physStats(st){const [c,d]=PCAP[(S&&S.diff)||window.ONL_DIFF||'mittel']||PCAP.mittel,o={};for(const k in st){const v=st[k];o[k]=typeof v==='number'&&v>c?Math.round((c+(v-c)*d)*10)/10:v;}return o;}
 function setupJump(athlete,wind,line,gate,meta){
   PV.init=false;TVC.reset=true;jumpReset();
@@ -2098,7 +2098,7 @@ function stepJump(dt){
       if(J.fwdT>0.35){ crashAir(); return; }
       if(J.st.y-HILL.ground(J.st.x)<=0){ touchdown(); return; }
     }
-    {const ex=Math.max(0,Math.min(h,J.facc||0));J.px=J.st.x+J.st.vx*ex;J.py=Math.max(HILL.ground(J.px),J.st.y+J.st.vy*ex);} /* Darstellung zwischen zwei Physikschritten weiterführen – kein Zittern bei 90/120 Hz */
+    {const ex=Math.max(0,Math.min(h,J.facc||0));J.px=J.st.x+J.st.vx*ex;J.py=Math.max(HILL.ground(J.px),J.st.y+J.st.vy*ex);J.tR=J.st.t+ex;J.tRk=J.st.t;} /* auch die Flugzeit für die Pose weiterführen (tR) */ /* Darstellung zwischen zwei Physikschritten weiterführen – kein Zittern bei 90/120 Hz */
     J.v=Math.hypot(J.st.vx,J.st.vy);
     if(J.nB%6===0) J.trail.push([J.px,J.py]);
   } else if(J.phase==='crash'&&J.cr){J.t+=dt;crashStep(dt);
@@ -3005,16 +3005,17 @@ function athletePose(){
     P.fx=J.phase==='inrun'&&J.s>=J.Lg?0:p[0];P.fy=J.phase==='inrun'&&J.s>=J.Lg?0:p[1];
     P.th=a;P.tipD=0.16;P.tailD=0.16;const rd=J.phase==='ready';P.cam=rd?[0.12,1.0]:[0.45,0.72];P.look=rd?a-0.62:a-0.3;P.camFrame=a; /* Helmkamera wie bei echten Springern: auf dem Balken Blick auf Ski und Spur, in der Hocke tief über den Skispitzen */
   } else if(J.phase==='flight'){
-    const va=Math.atan2(J.st.vy,J.st.vx), k=Math.min(1,J.st.t/0.35), r=J.landPress!==null?(J.st.landR||0):0;
+    const tR=J.tRk===J.st.t&&J.tR!=null?J.tR:J.st.t; /* Darstellungszeit zwischen zwei Physikschritten (Wiederholung: Zustand direkt) – sonst wächst Pose/Kamera je Bild um 5 oder 6 Schritte ungleichmäßig */
+    const va=Math.atan2(J.st.vy,J.st.vx), k=Math.min(1,tR/0.35), r=J.landPress!==null?(J.tRk===J.st.t&&J.landT!=null?clamp((tR-J.landT)/0.25,0,1):(J.st.landR||0)):0;
     const thF=va+(0.5+J.b*0.18)*k, tbF=va+(0.26+J.b*0.4)*k+(1-k)*0.75;
-    P.fx=J.st.x;P.fy=J.st.y;
+    P.fx=J.px;P.fy=J.py; /* geglättete Position (zwischen zwei Physikschritten weitergeführt) – vorher roher Physikzustand: Kopfkamera und Springer-Modell sprangen bei Bildraten, die nicht in 240 aufgehen (z. B. 45, 50, 90 Bilder/s), je Bild um bis zu einen Schritt (~11 cm) */
     P.th=thF*(1-r)+(va+0.32)*r; const tb=tbF*(1-r)+(P.th+1.25)*r;
     // V-Stellung: Ski öffnen sich kurz nach dem Absprung weich (nicht schlagartig), im Flug zittern die Spitzen leicht im Luftstrom
-    const kv=J.vo!=null?clamp(J.vo,0,1):sstep(0.05,0.6,J.st.t),fl=0; /* Ski ruhig – das Vibrieren der Spitzen sah wie Zittern aus */
+    const kv=J.vo!=null?clamp(J.vo,0,1):sstep(0.05,0.6,tR),fl=0; /* Ski ruhig – das Vibrieren der Spitzen sah wie Zittern aus */
     P.tipD=(0.16+0.5*kv*flyStyle(J.a).vW+fl)*(1-r)+0.17*r; P.tailD=(0.16-0.1*kv)*(1-r)+0.17*r; /* V wie bei Prevc & Co.: Füße ca. 60 cm auseinander, Skienden fast zusammen, ~26° Öffnung */
     const al=0.25*(1-r)+0.2*r, pe=0.95*(1-r)+1.4*r;
     P.cx=P.fx+Math.cos(tb)*al-Math.sin(tb)*pe; P.cy=P.fy+Math.sin(tb)*al+Math.cos(tb)*pe;
-    const sl=-Math.atan(HILL.slope(Math.max(0,J.st.x+18)));
+    const sl=-Math.atan(HILL.slope(Math.max(0,J.px+18)));
     P.look=(P.th-0.72)*(1-r)+(sl-0.5)*r; /* im Flug blickt der Springer auf den Aufsprunghang – Horizont im oberen Bilddrittel */
   } else {
     const th=-Math.atan(HILL.slope(J.px));P.fx=J.px;P.fy=HILL.ground(J.px);P.th=th;P.tipD=0.17;P.tailD=0.17;
