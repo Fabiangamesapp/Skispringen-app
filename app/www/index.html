@@ -1008,7 +1008,7 @@ function flightStep(st,hill,ak,wind,dt){
   // Seitenwind: wer nicht dagegenhält, liegt schief in der Luft – das V trägt dann ungleichmäßig (weniger Auftrieb, mehr Widerstand)
   if(st.rl){const r2=st.rl*st.rl;lp*=1-0.04*r2;dp*=1+0.025*r2;}
   // Wind folgt dem Hang: Aufwind strömt schräg von unten an und hebt den Springer (Anteil je Schanze kalibriert)
-  const sa=Math.atan(hill.slope(Math.max(0,st.x))), rvx=st.vx+wind*Math.cos(sa), rvy=st.vy-wind*Math.sin(sa)*(hill.kv||0), V=Math.hypot(rvx,rvy);
+  const sa=Math.atan(hill.slope(Math.max(0,st.x))), rvx=st.vx+wind*Math.cos(sa), rvy=st.vy-wind*Math.sin(sa)*(wind<0&&hill.kvT!=null?hill.kvT:(hill.kv||0)), V=Math.hypot(rvx,rvy);
   const kL=ak.kL*lp*early*(st.vk||1), kD=ak.kD*dp*(st.vd||1);
   const ax=-kD*V*rvx + kL*V*(-rvy), ay=-kD*V*rvy + kL*V*rvx - G;
   st.vx+=ax*dt; st.vy+=ay*dt; st.x+=st.vx*dt; st.y+=st.vy*dt; st.t+=dt;
@@ -1043,6 +1043,10 @@ function calibrate(hill){
   const tW=hill.windHead/hill.meter, b0=simHeadless(hill,REF,{q:0.92,e:0.12,v0:vT}).dist;
   lo=-0.3;hi=1.8;for(let i=0;i<22;i++){const m=(lo+hi)/2;hill.kv=m;const d=simHeadless(hill,REF,{q:0.92,e:0.12,v0:vT,wind:1}).dist-b0;if(d<tW)lo=m;else hi=m;}
   hill.kv=(lo+hi)/2;
+  // 4) Rückenwind ebenso: 1 m/s kostet so viele Meter, wie die FIS-Regel gutschreibt (Faktor 1,21) – vorher nur über den Aufwind eingestellt,
+  //    auf Skiflugschanzen kostete Rückenwind dadurch doppelt so viel, wie die Windpunkte ausgleichen (Planica: 1,5 m/s = −37 m statt ≈ −19 m)
+  {const tT=hill.windTail/hill.meter,f=m=>{hill.kvT=m;return simHeadless(hill,REF,{q:0.92,e:0.12,v0:vT,wind:-1}).dist-b0+tT;};let a=-2,b=3;const fa=f(a),fb=f(b);
+   if(fa*fb<0){for(let i=0;i<24;i++){const m=(a+b)/2,fm=f(m);if((fm<0)===(fa<0))a=m;else b=m;}hill.kvT=(a+b)/2;}else hill.kvT=Math.abs(fa)<Math.abs(fb)?a:b;}
   hill.inrunCache={};
   return hill;
 }
