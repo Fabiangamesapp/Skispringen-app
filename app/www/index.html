@@ -4949,8 +4949,8 @@ function jointsTV(){
       // kleine Ausgleichsbewegungen in der Hocke
       const sw=Math.sin(J.t*2.3)*0.008*w,nx=-Math.sin(th),ny=Math.cos(th);for(const k of ['sc','hd'])o[k]=add3(o[k],[nx,ny,0],sw);for(const i of [0,1]){o.el[i]=add3(o.el[i],[nx,ny,0],sw);o.ha[i]=add3(o.ha[i],[nx,ny,0],sw*1.5);}}}
   else if(J.phase==='flight'){
-    const va=Math.atan2(J.st.vy,J.st.vx),k=J.st.t<0.35?J.st.t/0.35:1,tt=J.st.t;
-    th=va+(0.5+J.b*0.18)*k;tb=va+(0.53+J.b*0.4)*k+(1-k)*0.75+flyStyle(J.a).body*sstep(0.3,0.9,tt); // Körper liegt wie bei echten Springern etwas über den Ski (ca. 2° steiler als die Ski) statt flach auf ihnen – Skispitzen ragen vor den Helm
+    const va=Math.atan2(J.st.vy,J.st.vx),tt=J.tRk===J.st.t&&J.tR!=null?J.tR:J.st.t,k=tt<0.3?sstep(0,0.3,tt):1;
+    th=va+(0.5+J.b*0.18)*k;tb=va+(0.53+J.b*0.4)*k+(1-k)*0.4+ /* Absprung: Oberkörper verlässt den Tisch schon nach vorn gestreckt (vorher 43° über der Flugbahn – wirkte wie Aufstehen) */flyStyle(J.a).body*sstep(0.3,0.9,tt); // Körper liegt wie bei echten Springern etwas über den Ski (ca. 2° steiler als die Ski) statt flach auf ihnen – Skispitzen ragen vor den Helm
     // …
     if(tt<0.16){const u=tt/0.16,e=1-Math.pow(1-u,3);o=lerpJ(mk('crouch',va,va),mk('takeoff',tb,th),e);pose='takeoff';
       // Hüfte schiebt nach vorn-oben, Arme bleiben eng am Körper
@@ -4982,7 +4982,7 @@ function jointsTV(){
   else{th=-Math.atan(HILL.slope(J.px));tb=th;const lt=J.t,tele=J.landPress!==null,tw=tele?sstep(0,0.15,lt):0;
     let A=tele?lerpJ(mk('land',th,th),mk('tele',th,th),tw):mk('land',th,th);pose=tele?'tele':'land';
     // Jubel mit Bewegungsaufnahme beginnt gleich nach dem Landestoß (noch in der Ausfahrt), alles andere wie bisher nach dem Abschwingen
-    const early=J.celeb==='cheer'&&MC_ON()&&!J.crash,a0=early?0.75:1.8,a1=early?1.0:2.5;
+    const early=J.celeb==='cheer'&&MC_ON()&&!J.crash,a0=early?0.75:1.1,a1=early?1.0:1.8; /* Telemark wie im echten Sprung ~1 s halten, dann aufrichten (vorher bis 1,8 s tief im Ausfallschritt) */
     if(lt>a0){const fin=J.celeb==='cheer'?'cheer':J.celeb==='sad'?'sad':J.celeb==='meh'?'meh':(lt>3.3?'wave':'stand');
       const mcK=MC_ON()?mcFor(J.a,fin,J.crash):null,mcT=lt-(fin==='wave'?3.3:a1);
       const mkF=f=>mcK?mk(mcPose(mcK,mcT,true),th,th):f==='meh'?lerpJ(mk('stand',th,th),mk('sad',th,th),0.5):mk(f,th,th);

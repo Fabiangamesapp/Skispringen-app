@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.92.0
+
+- **Absprung echter:** der Oberkörper verlässt den Tisch schon nach vorn gestreckt (Start 23° statt 43° über der Flugbahn) und legt sich in 0,3 s weich in die Flughaltung – vorher wirkte der Absprung wie ein Aufstehen. Läuft mit der zwischen zwei Physikschritten weitergeführten Zeit (kein Rütteln, Test bei 45 Bildern/s bestanden).
+- **Telemark und Ausfahrt:** Telemark wird wie im echten Sprung ca. 1 s gehalten, dann richtet sich der Springer bis 1,8 s auf (vorher bis 1,8 s tief im Ausfallschritt, aufrecht erst nach 2,5 s). Physik und Bewertung unverändert – nur die Darstellung.
+
 ## 1.91.0
 
 - **Siegerehrung: echte Sponsorenwand.** Statt drei riesiger, greller Bandenreihen über die ganze Rückwand jetzt eine dunkle Wand mit kleinen, versetzt wiederholten Logos wie bei echten Weltcup-Siegerehrungen.
