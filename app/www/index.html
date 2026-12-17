@@ -1654,7 +1654,7 @@ let BAK_KEY='skisprung_sicherungen_v1'+slotSfx(SLOT);
 function bakList(k){try{return JSON.parse(localStorage.getItem(k||BAK_KEY)||'[]')||[];}catch(e){return [];}}
 // Übersicht eines Platzes ohne ihn zu laden (Name, Nation, Saison, Liga, Schwierigkeit, zuletzt gespielt)
 function slotInfo(n){let t=null;try{t=localStorage.getItem('skisprung_karriere_v1'+slotSfx(n));}catch(e){}if(!t)return null;
-  try{const o=JSON.parse(t);if(!o||!o.player)return null;return {name:o.player.name,nat:o.player.nat,season:o.season||2026,tier:o.tier,diff:o.diff,gen:o.gen,t:o.savedAt||0,duo:!!o.duo,ev:o.eventIdx||0};}catch(e){return {bad:1};}}
+  try{const o=JSON.parse(t);if(!o||!o.player)return null;return {name:o.player.name,nat:o.player.nat,season:o.season||2026,tier:o.tier,diff:o.diff,gen:o.gen,t:o.savedAt||0,duo:!!o.duo,ev:o.eventIdx||0,end:!!o.ended};}catch(e){return {bad:1};}}
 // Platz wechseln: neu laden, damit keine Daten des anderen Spielstands im Speicher bleiben (Kader, Kalender, Wettkampf)
 function slotSwitch(n,after){if(n<1||n>SLOT_N)return;try{save();}catch(e){}try{localStorage.setItem('skisprung_slot',String(n));if(after)sessionStorage.setItem('skisprung_after',after);}catch(e){}location.reload();}
 function slotDelete(n){const k='skisprung_karriere_v1'+slotSfx(n),bk='skisprung_sicherungen_v1'+slotSfx(n);let t=null;try{t=localStorage.getItem(k);}catch(e){}if(!t)return;
@@ -1668,7 +1668,7 @@ function slotsScreen(){INMENU=true;const fmtD=t=>t?new Date(t).toLocaleDateStrin
     if(i.bad)return `<div class="slot"><div class="slotH"><small>Platz ${n}</small></div><b class="slotN">Spielstand beschädigt</b><p class="sub l">Über „Spielen“ wird die letzte automatische Sicherung geladen.</p><div class="slotA"><button class="btn" data-splay="${n}">Spielen</button><button class="btn ghost" data-sdel="${n}">Löschen</button></div></div>`;
     return `<div class="slot${cur?' cur':''}"><div class="slotH"><small>Platz ${n}</small>${cur?'<span class="pst eq">Aktiv</span>':''}</div>
       <b class="slotN"><span class="slotF">${flag(i.nat)}</span><span>${esc(i.name)}</span></b>
-      <p class="slotM">Saison ${i.season}/${(i.season+1)%100} · ${i.tier==='wc'?'Weltcup':'Continental Cup'} · ${(DIFF[i.diff]||DIFF.mittel).n}${i.gen==='w'?' · Damen':''}${i.duo?' · 2 Spieler':''}</p>
+      <p class="slotM">Saison ${i.season}/${(i.season+1)%100} · ${i.tier==='wc'?'Weltcup':'Continental Cup'} · ${(DIFF[i.diff]||DIFF.mittel).n}${i.gen==='w'?' · Damen':''}${i.duo?' · 2 Spieler':''}${i.end?' · 🏁 '+LG('Karriere beendet','Career ended'):''}</p>
       <p class="sub l slotT">${i.t?'Zuletzt gespielt am '+fmtD(i.t):''}</p>
       <div class="slotA"><button class="btn${cur?' primary':''}" data-splay="${n}">${cur?'Fortsetzen':'Spielen'}</button><button class="btn ghost" data-sdel="${n}" aria-label="Platz ${n} löschen">Löschen</button></div></div>`;};
   $('#menu').innerHTML=`<div class="shead"><button class="sback" id="slBack" aria-label="Zurück">‹</button><h1>Spielstände</h1></div><p class="sub l slotI">Bis zu ${SLOT_N} Karrieren gleichzeitig – jede mit eigenem Athleten, eigener Saison und eigenen automatischen Sicherungen.</p><div class="slots">${Array.from({length:SLOT_N},(_,k)=>card(k+1)).join('')}</div>`;
@@ -8110,7 +8110,7 @@ function menu(){if(!menu.dl&&/[#&]duell=/.test(location.hash)){menu.dl=1;setTime
   <div class="mmHero"><div class="fgMark">${FG_LOGO(22)}FabianGames</div><h1 class="mmT">Skisprung</h1><div class="mmS">Weltcup 2026/27</div><i class="kbar"></i>
     <p class="mmP">Echte Schanzen, ausgedachte Springer, echtes Regelwerk – und dein eigener Athlet auf dem Weg an die Spitze.</p></div>
   <div class="mmNav">
-  ${has?`<button class="btn primary mmCont" id="mCont"><span>Karriere fortsetzen<small>${esc(S.player.name)} · Platz ${SLOT} · Saison ${S.season}/${(S.season+1)%100}</small></span><b class="mmFlag">${flag(S.player.nat)}</b></button>`:''}
+  ${has?`<button class="btn primary mmCont" id="mCont"><span>${S.ended?LG('Karriere ansehen','View career'):'Karriere fortsetzen'}<small>${esc(S.player.name)} · Platz ${SLOT} · ${S.ended?'🏁 '+LG('Karriere beendet','Career ended')+' '+S.ended.to+'/'+String((S.ended.to+1)%100).padStart(2,'0'):`Saison ${S.season}/${(S.season+1)%100}`}</small></span><b class="mmFlag">${flag(S.player.nat)}</b></button>`:''}
   <button class="btn ${has||!tutDone()?'':'primary'}" id="mNew">${has||slotsUsed()>0?'Spielstände':'Neue Karriere'}${has||slotsUsed()>0?`<small>${slotsUsed()} von ${SLOT_N} Plätzen belegt · neue Karriere starten</small>`:''}</button>
   <button class="btn" id="mEx">Einzelwettkampf<small>K70 bis K200 · Wetter, Tageszeit und Wind frei wählbar</small></button>
   <button class="btn ${!has&&!tutDone()?'primary':''}" id="mTut">🎓 Tutorial: dein erster Sprung<small>${tutDone()?'Steuerung Schritt für Schritt mit Zeitlupe':'Neu hier? Hier lernst du Absprung, Flug und Landung'}</small></button>
@@ -8283,7 +8283,7 @@ function hofSeason(){
   return {s:S.season,wc:Object.entries(S.wc).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([n,p])=>[n,natOf(n),p]),t:top(S.tour),fl:top(S.fly),ch,wins,pod,me:S.player.name,done:S.eventIdx>=EVENTS.length};
 }
 function hofData(){
-  const live=hofSeason(),arch=S.hof||[],me=S.player.name,nat={},T={},W={},WG={},PG={};
+  const live=S.ended?{s:S.season,wc:[],t:null,fl:null,ch:[],wins:{},pod:{},me:S.player.name,done:true}:hofSeason(),arch=S.hof||[],me=S.player.name,nat={},T={},W={},WG={},PG={};
   const nt=(n,x)=>{if(n&&x&&!nat[n])nat[n]=x;};
   const add=(n,x,k)=>{if(!n)return;nt(n,x);const t=T[n]=T[n]||{wc:0,t:0,fl:0,g:0};t[k]++;};
   for(const h of HOF0.concat(arch)){if(h.wc[0])add(h.wc[0][0],h.wc[0][1],'wc');if(h.t)add(h.t[0],h.t[1],'t');if(h.fl)add(h.fl[0],h.fl[1],'fl');for(const c of h.ch)if(c[2]!=='T')add(c[3],c[4],'g');}
@@ -8301,7 +8301,7 @@ function showHof(tab){
     const L=Object.entries(D.T).map(([n,t])=>[n,t,t.wc+t.t+t.fl+t.g]).sort((a,b)=>b[2]-a[2]||b[1].wc-a[1].wc||b[1].g-a[1].g||(D.W[b[0]]||0)-(D.W[a[0]]||0));
     const mine=D.T[me],mi=L.findIndex(x=>x[0]===me);
     html+=`<div class="card"><h3>👤 Deine Bilanz</h3><div class="goal"><span>Titel</span><span class="num">${mine?ic(mine):'–'}</span></div><div class="goal"><span>Weltcupsiege · Podestplätze</span><span class="num">${D.WG[me]||0} · ${D.PG[me]||0}</span></div>${mi>=0?`<div class="goal"><span>Platz in der Titel-Rangliste</span><span class="num">${mi+1}.</span></div>`:''}</div>
-    <div class="card"><h3>Meiste Titel seit 2016/17</h3><p class="sub">🏆 Gesamtweltcup · 🦅 Neujahrstournee · 🪂 Skiflug-Weltcup · 🥇 Einzel-Gold bei WM, Winterspiele, Skiflug-WM</p>
+    ${legCard()}<div class="card"><h3>Meiste Titel seit 2016/17</h3><p class="sub">🏆 Gesamtweltcup · 🦅 Neujahrstournee · 🪂 Skiflug-Weltcup · 🥇 Einzel-Gold bei WM, Winterspiele, Skiflug-WM</p>
     ${L.slice(0,20).map(([n,t,s],i)=>row(i+1,n,ic(t),s)).join('')}${mi>=20?row(mi+1,me,ic(L[mi][1]),L[mi][2]):''}</div>`;
   }else if(tab==='siege'){
     const L=Object.entries(D.W).sort((a,b)=>b[1]-a[1]),mi=L.findIndex(x=>x[0]===me);
@@ -9374,6 +9374,7 @@ function guideCard(){if(!S||isDuo())return '';const g=S.gd||(S.gd={});if(g.hide)
 function guideBind(){const h=$('#gHide');if(h)h.onclick=()=>{(S.gd||(S.gd={})).hide=1;save();hub();};const t=document.querySelector('[data-gtut]');if(t)t.onclick=()=>tutStart();}
 function hub(){INMENU=false;setTimeout(backdrop,0);setTimeout(bootDone,300);
   J=null;HILL=null;COMP=null;hidePanel();$('#list').classList.remove('show');
+  if(S.ended) return careerEnd();
   if(S.eventIdx>=EVENTS.length) return seasonEnd();
   const EI=S.eventIdx, ev=EVENTS[EI], P=S.player, wr=rankOf(S.wc,P.name), cr=rankOf(S.coc,P.name), rec=S.hillRec[ev.hill], pb=S.pb[ev.hill], CR=S.career;
   const wx=evWeather(EI), sky=evSky(EI), coc=S.tier==='coc', tn=S.trainEv===EI?S.trainN:0, fm2=formMod();
@@ -9501,6 +9502,40 @@ function showCalendar(g){g=typeof g==='string'?g:(S.gen||'m');if(g!==(S.gen||'m'
     return `<div class="calrow ${cur?'cur':''} ${done?'done':''}"><span class="rk">${k+1}</span><span class="nm"><b>${flag(e.nat)} ${esc(e.city)}${e.team?' 👥':''}${e.wm?' '+champIco(e):''}</b><small>${e.date?e.date+' · ':''}${esc(e.hill)} · HS ${e.HS}${evTags(e)}</small></span><span class="ds">${done?res+(w?`<small>Sieg: ${flag(w[1])} ${esc(String(w[0]).split(' ').slice(-1)[0])}</small>`:''):cur?'<b>als Nächstes</b>':''}</span></div>`;}).join(''));
   L.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>showCalendar(b.dataset.g));
 }
+// ===== KARRIEREENDE =====
+// Freiwillig am Saisonende. Die Bilanz wird zusätzlich außerhalb des Spielstands gespeichert („Deine Karrieren“), damit sie auch nach einer neuen Karriere auf demselben Platz bleibt.
+const LEG_KEY='skisprung_karrieren';
+function legList(){try{const a=JSON.parse(localStorage.getItem(LEG_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function legTitle(x){const t=x.t||{},T=(t.wc||0)+(t.t||0)+(t.fl||0)+(t.g||0);
+  return T>=3||x.wins>=25?LG('Legende des Skispringens','Ski jumping legend'):t.wc?LG('Gesamtweltcupsieger','Overall World Cup winner'):T?LG('Titelträger','Champion'):x.wins>=5?LG('Seriensieger im Weltcup','Serial World Cup winner'):x.wins?LG('Weltcupsieger','World Cup winner'):x.pod?LG('Podestspringer','Podium jumper'):x.best&&x.best<=30?LG('Weltcupspringer','World Cup jumper'):LG('Continental-Cup-Springer','Continental Cup jumper');}
+function careerSum(){const P=S.player,C=S.career,D=hofData(),me=P.name,se=C.seasons||[],wcS=se.filter(x=>x.tier==='wc'&&x.rank);
+  let bd=0,bh='';for(const h in S.pb||{})if(S.pb[h]>bd){bd=S.pb[h];bh=h;}
+  const m={g:0,s:0,b:0};for(const x of C.medals||[])if(x.place===1)m.g++;else if(x.place===2)m.s++;else if(x.place===3)m.b++;
+  const x={name:me,nat:P.nat,gen:S.gen||'m',from:se.length?se[0].season:S.season,to:S.season,n:se.length||1,age:P.age,wins:C.wins||0,pod:C.pod||0,top10:C.top10||0,events:C.events||0,
+    t:D.T[me]||{wc:0,t:0,fl:0,g:0},best:wcS.length?Math.min(...wcS.map(y=>y.rank)):null,bd,bh,med:m,money:Math.round(P.money||0),slot:SLOT,at:Date.now(),seasons:se.map(y=>[y.season,y.tier,y.rank||0,y.wins||0,Math.round(y.pts||0)])};
+  x.title=legTitle(x);return x;}
+function careerRetire(){if(isDuo()||S.ended)return careerEnd();const P=S.player;
+  // letzte Saison abschließen wie beim Saisonwechsel (Wertung ins Archiv, Saisonbilanz), aber ohne neue Saison zu beginnen
+  if(S.eventIdx>=EVENTS.length){const me=rankOf(S.wc,P.name),coc=S.tier==='coc',cme=rankOf(S.coc,P.name);
+    (S.hof=S.hof||[]).push(hofSeason());
+    S.career.seasons.push({season:S.season,rank:coc?cme:me,tier:S.tier,wins:EVENTS.filter((e,k)=>(S.evRes[P.name]||{})[k]&&S.evRes[P.name][k][0]===1).length,pts:S.wc[P.name]||0});}
+  S.ended=careerSum();news(`🏁 ${P.name} ${flag(P.nat)} beendet mit ${P.age} Jahren die Karriere`);
+  try{const L=legList().filter(y=>!(y.name===S.ended.name&&y.from===S.ended.from&&y.slot===S.ended.slot));L.unshift(S.ended);localStorage.setItem(LEG_KEY,JSON.stringify(L.slice(0,30)));}catch(e){}
+  save();careerEnd(true);}
+const tIco=t=>[['wc','🏆'],['t','🦅'],['fl','🪂'],['g','🥇']].filter(([k])=>t&&t[k]).map(([k,i])=>`${i}${t[k]>1?'×'+t[k]:''}`).join(' ');
+const legSea=s=>s+'/'+String((s+1)%100).padStart(2,'0');
+function legCard(skip){const L=legList().filter(x=>!skip||!(x.name===skip.name&&x.from===skip.from&&x.slot===skip.slot));if(!L.length)return '';
+  return `<div class="card"><h3>🌟 ${LG('Deine Karrieren','Your careers')}</h3>${L.slice(0,10).map(x=>`<div class="goal"><span>${flag(x.nat)} ${esc(x.name)}<small style="display:block;opacity:.75">${legSea(x.from)}–${legSea(x.to)} · ${esc(x.title)}</small></span><span class="num">${tIco(x.t)||''} ${x.wins} ${LG('Siege','wins')}</span></div>`).join('')}</div>`;}
+function careerEnd(fresh){INMENU=true;setTheme(null);J=null;HILL=null;COMP=null;hidePanel();$('#list').classList.remove('show');
+  const x=S.ended,M=x.med||{},row=(l,v)=>`<div class="goal"><span>${l}</span><span class="num">${v}</span></div>`,tierL=t=>t==='wc'?'Weltcup':'Continental Cup';
+  $('#menu').innerHTML=`<h1>🏁 ${LG('Karriereende','Career end')}</h1>
+  <div class="card"><h3>${flag(x.nat)} ${esc(x.name)}</h3><p class="sub">${legSea(x.from)} – ${legSea(x.to)} · ${x.n} ${x.n===1?LG('Saison','season'):LG('Saisons','seasons')} · ${LG(`mit ${x.age} Jahren`,`aged ${x.age}`)}</p><p class="rank"><b>${esc(x.title)}</b></p>${fresh?`<p class="sub">${LG('Danke für die Sprünge! Die Bilanz bleibt in der Hall of Fame unter „Deine Karrieren“.','Thanks for the jumps! Your record stays in the Hall of Fame under “Your careers”.')}</p>`:''}</div>
+  <div class="card"><h3>${LG('Bilanz','Record')}</h3>${row(LG('Weltcupsiege · Podestplätze','World Cup wins · podiums'),x.wins+' · '+x.pod)}${row(LG('Top 10 · Weltcup-Springen','Top 10 · World Cup events'),x.top10+' · '+x.events)}${row(LG('Beste Gesamtweltcup-Platzierung','Best overall World Cup rank'),x.best?x.best+'.':'–')}${row(LG('Titel','Titles'),tIco(x.t)||'–')}${row(LG('Medaillen','Medals'),M.g+M.s+M.b?`🥇${M.g} 🥈${M.s} 🥉${M.b}`:'–')}${x.bd?row(LG('Weitester Sprung','Longest jump'),fm(x.bd)+' m'+(x.bh?' · '+esc(x.bh):'')):''}${row(LG('Kontostand','Bank balance'),euro(x.money))}</div>
+  <div class="card"><h3>${LG('Saison für Saison','Season by season')}</h3>${(x.seasons||[]).map(([s0,t,r,w,p])=>row(legSea(s0)+' · '+tierL(t),(r?r+'.':'–')+(w?' · '+w+'× 🥇':'')+' · '+p+' '+LG('Pkt.','pts'))).join('')||'<p class="sub">–</p>'}</div>
+  ${legCard(x)}
+  <button class="btn primary" id="ceNew">${LG('Neue Karriere starten','Start a new career')}</button><button class="btn" id="ceH">🏛️ Hall of Fame</button><button class="btn ghost" id="ceM">${LG('Hauptmenü','Main menu')}</button>`;
+  screen('menu');backdrop();$('#menu').scrollTop=0;
+  $('#ceH').onclick=()=>showHof('titel');$('#ceM').onclick=menu;$('#ceNew').onclick=()=>{panel(`<h2>${LG('Neue Karriere','New career')}</h2><p>${LG(`Auf Platz ${SLOT} ersetzt die neue Karriere die beendete von <b>${esc(x.name)}</b> – ihre Bilanz bleibt unter „Deine Karrieren“. Du kannst auch einen anderen Platz nehmen.`,`On slot ${SLOT} the new career replaces the finished one of <b>${esc(x.name)}</b> – its record stays under “Your careers”. You can also pick another slot.`)}</p><div class="row"><button class="btn" id="pN">${LG('Anderer Platz','Other slot')}</button><button class="btn primary" id="pY">${LG(`Auf Platz ${SLOT}`,`On slot ${SLOT}`)}</button></div>`);$('#pN').onclick=()=>{hidePanel();slotsScreen();};$('#pY').onclick=()=>{hidePanel();create();};};}
 function seasonEnd(){setTheme(null);othSync(true);
   const P=S.player, me=rankOf(S.wc,P.name), coc=S.tier==='coc', cme=rankOf(S.coc,P.name);
   const tr=Object.entries(S.tour).sort((a,b)=>b[1]-a[1]), ra=Object.entries(S.raw).sort((a,b)=>b[1]-a[1]), fl=Object.entries(S.fly).sort((a,b)=>b[1]-a[1]), wc=Object.entries(S.wc).sort((a,b)=>b[1]-a[1]);
@@ -9518,8 +9553,9 @@ function seasonEnd(){setTheme(null);othSync(true);
   ${ageCard}
   ${lines.map(t=>`<p class="sub" style="color:#4be38a">${t}</p>`).join('')}
   <p class="sub">Saisonbonus: +${bonus} TP${mBonus?' · +'+euro(mBonus):''}${wcHit?` · Ziel Gesamtweltcup: +${goalWc.tp} TP, +${euro(goalWc.money)}`:''} · Sommerpause: Müdigkeit zurückgesetzt, du wirst ${P.age+1}.${Object.values(P.staff||{}).some(v=>v>0)?' · 👥 Die Verträge deiner Betreuer laufen aus – im Shop neu einstellen.':''}</p>
-  <button class="btn primary" id="sN">Nächste Saison starten</button><button class="btn" id="sH">🏛️ Hall of Fame</button><button class="btn ghost" id="sM">Hauptmenü</button>`;
-  $('#sH').onclick=()=>showHof('saisons');$('#sSt').onclick=()=>showStandings(coc?'coc':'wc');if($('#sSt2'))$('#sSt2').onclick=()=>showStandings('wc',othGen());
+  ${!isDuo()&&P.age>=(P.dAge||99)+2?`<p class="sub" style="color:#ffb86b">${LG(`Mit ${P.age} Jahren denken viele Springer ans Aufhören – du kannst hier deine Karriere beenden oder noch eine Saison dranhängen.`,`At ${P.age} many jumpers think about retiring – you can end your career here or go for one more season.`)}</p>`:''}
+  <button class="btn primary" id="sN">Nächste Saison starten</button><button class="btn" id="sH">🏛️ Hall of Fame</button>${isDuo()?'':`<button class="btn" id="sR">🏁 ${LG('Karriere beenden','Retire')}</button>`}<button class="btn ghost" id="sM">Hauptmenü</button>`;
+  $('#sH').onclick=()=>showHof('saisons');if($('#sR'))$('#sR').onclick=()=>{panel(`<h2>${LG('Karriere beenden?','End your career?')}</h2><p>${LG(`<b>${esc(P.name)}</b> hört nach dieser Saison mit ${P.age} Jahren auf. Du bekommst einen Rückblick auf deine ganze Karriere, sie bleibt in „Deine Karrieren“ in der Hall of Fame.`,`<b>${esc(P.name)}</b> retires after this season aged ${P.age}. You get a look back at your whole career, and it stays in “Your careers” in the Hall of Fame.`)}</p><p class="sub">${LG('Danach kann diese Karriere nicht weitergespielt werden.','This career cannot be continued afterwards.')}</p><div class="row"><button class="btn" id="pN">${LG('Weitermachen','Keep going')}</button><button class="btn primary" id="pY">${LG('Karriere beenden','Retire')}</button></div>`);$('#pN').onclick=hidePanel;$('#pY').onclick=()=>{hidePanel();careerRetire();};};$('#sSt').onclick=()=>showStandings(coc?'coc':'wc');if($('#sSt2'))$('#sSt2').onclick=()=>showStandings('wc',othGen());
   screen('menu');save();
   $('#sN').onclick=()=>{
     // persönlicher Saisonabschluss – bei der 2-Spieler-Karriere für beide Spieler

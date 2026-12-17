@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.98.0
+
+- Karriereende: Am Saisonende kann die Karriere beendet werden (mit Nachfrage). Ab etwa zwei Jahren nach Beginn des Leistungsabbaus weist das Spiel darauf hin. Danach gibt es einen Rückblick: Siege, Podeste, Top 10, beste Gesamtweltcup-Platzierung, Titel, Medaillen, weitester Sprung, jede Saison einzeln und einen Ehrentitel (vom Continental-Cup-Springer bis zur Legende des Skispringens).
+- „Deine Karrieren“ in der Hall of Fame: Beendete Karrieren bleiben dort, auch wenn auf demselben Platz eine neue Karriere beginnt. Im Hauptmenü und bei den Spielständen ist eine beendete Karriere markiert.
+- Bei der 2-Spieler-Karriere gibt es das Karriereende noch nicht.
+
 ## 1.97.0
 
 - Absprung wie bei echten Springern: Knie und Hüfte strecken sich schon auf den letzten Metern des Schanzentischs. Die KI-Springer sind an der Kante zu 60 % gestreckt, dein Springer zu 35 % (mehr nicht, damit das Bild den richtigen Zeitpunkt nicht verrät). Vorher begann die ganze Streckung erst in der Luft und der Springer hing kurz in der Hocke über der Kante. Nur Darstellung – Physik und Wertung sind unverändert.
