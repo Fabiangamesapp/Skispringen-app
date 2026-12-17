@@ -3400,16 +3400,41 @@ function glDrawChunks(sets,lodD){
   gl.uniform1f(L.uNoFog,0);gl.uniform1f(L.uAlpha,1);
   for(const loc of [L.aP,L.aN,L.aC,L.aT,L.aS])if(loc>=0)gl.enableVertexAttribArray(loc);
   const VX=glVaoExt(),L5=L.aP===0&&L.aN===1&&L.aC===2&&L.aT===3&&(L.aS===4||L.aS<0);let lastV=null;
-  for(const c of vis){if(c.inst){if(lastV){VX.bindVertexArrayOES(null);lastV=null;}drawInst(c,L);continue;}if(c.vao&&VX&&L5){VX.bindVertexArrayOES(c.vao);lastV=c;gl.drawElements(gl.TRIANGLES,c.n,c.it,0);continue;}
+  const cutL=[];for(const c of vis){if(c.inst){if(lastV){VX.bindVertexArrayOES(null);lastV=null;}drawInst(c,L,false);if(c.I.some(g=>g.p.cut))cutL.push(c);continue;}if(c.vao&&VX&&L5){VX.bindVertexArrayOES(c.vao);lastV=c;gl.drawElements(gl.TRIANGLES,c.n,c.it,0);continue;}
     if(lastV){VX.bindVertexArrayOES(null);lastV=null;}gl.bindBuffer(gl.ARRAY_BUFFER,c.vbo);gl.vertexAttribPointer(L.aP,3,gl.FLOAT,false,64,0);gl.vertexAttribPointer(L.aN,3,gl.FLOAT,false,64,12);
     gl.vertexAttribPointer(L.aC,4,gl.FLOAT,false,64,24);gl.vertexAttribPointer(L.aT,2,gl.FLOAT,false,64,40);if(L.aS>=0)gl.vertexAttribPointer(L.aS,4,gl.FLOAT,false,64,48);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,c.ibo);gl.drawElements(gl.TRIANGLES,c.n,c.it,0);}
   if(lastV){VX.bindVertexArrayOES(null);gl.bindBuffer(gl.ARRAY_BUFFER,lastV.vbo);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,lastV.ibo);
     gl.vertexAttribPointer(L.aP,3,gl.FLOAT,false,64,0);gl.vertexAttribPointer(L.aN,3,gl.FLOAT,false,64,12);gl.vertexAttribPointer(L.aC,4,gl.FLOAT,false,64,24);gl.vertexAttribPointer(L.aT,2,gl.FLOAT,false,64,40);if(L.aS>=0)gl.vertexAttribPointer(L.aS,4,gl.FLOAT,false,64,48);} /* gleicher GL-Zustand wie vorher nach dem letzten Block */
+  if(cutL.length){const VX2=glVaoExt();if(VX2)VX2.bindVertexArrayOES(null);glUseD(true);for(const c of cutL)drawInst(c,L,true);glUseD(false);} /* Zweig-Karten: eigenes Programm mit discard, erst nach allem Undurchsichtigen */
   G3.visC=vis.length;G3.visN=vis.reduce((s,c)=>s+c.n,0);
 }
 // Baummodell (einmal je Kontext): Ecken lokal (x, y−Fuß, z), Normale, Farbe + Höhenanteil – genau die Werte, die treeMesh() je Baum kopiert hat
-function treeProto(k){const P=G3.tproto||(G3.tproto={}),kk=k+'|'+TREE_SMOOTH;if(P[kk])return P[kk];const gl=G3.gl,d=treeDec(k),A=treePre(k),n=d.nv,v=new Float32Array(n*10);let R=0,y0=1e9,y1=-1e9;
+// Fichten aus Zweig-Karten (Hoch/Ultra/Ultra Realistic mit Instancing): Stamm + Etagen von schmalen, hängenden Zweigflächen, Nadeln und Schnee im Shader (Material 36, ausgeschnitten).
+// cd = normale Stufe (16 Etagen, je 7 Zweige), cdn = Nahstufe (18 Etagen, je 8 Zweige). Maße wie TREE3D (Höhe h, Radius r), damit die Instanz-Skalierung gleich bleibt.
+function cardProto(k){const C=G3.tproto||(G3.tproto={}),kk=k+'|'+TREE_SMOOTH;if(C[kk])return C[kk];
+  const near=/^cdn/.test(k),vr=k.slice(near?3:2),R0=rng(hashStr('cardtree'+k)),H=TREE3D.h,RM=TREE3D.r,v=[],I=[];
+  const put=(p,n,c,u,w,ao)=>{v.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],0.001+Math.min(1,Math.max(0,p[1]/H))*0.998+2*Math.round(Math.max(0.3,Math.min(1,ao))*20),u,w);return v.length/12-1;};
+  // Stamm (wird nicht ausgeschnitten: u < 0)
+  const bark=[0.26,0.19,0.14],tr=RM*0.024;for(let i=0;i<6;i++){const a0=i/6*6.283,a1=(i+1)/6*6.283,b=v.length/12;
+    for(const [a,y,r] of [[a0,0,tr],[a1,0,tr],[a1,H*0.9,tr*0.25],[a0,H*0.9,tr*0.25]])put([Math.cos(a)*r,y,Math.sin(a)*r],[Math.cos(a),0,Math.sin(a)],bark,-1,0,0.6);I.push(b,b+1,b+2,b,b+2,b+3);}
+  const NW=near?18:16,NC=near?8:7,G=[0.2,0.31,0.22].map(x=>x*(0.92+R0()*0.16)),ga=2.39996;let az=R0()*6.283;
+  for(let wI=0;wI<NW;wI++){const t=wI/(NW-1),y=H*(0.1+0.86*t)+(R0()-0.5)*H*0.012,rr=RM*Math.pow(1-t*0.97,0.92)*(0.9+R0()*0.2)*(1-0.12*Math.sin(t*7+R0()));
+    for(let cI=0;cI<NC;cI++){const a=az+cI/NC*6.283+(R0()-0.5)*0.5,len=rr*(0.85+R0()*0.3),dx=Math.cos(a),dz=Math.sin(a),px=-dz,pz=dx,wd=len*(0.44+0.14*(1-t)),dr=len*(0.32+0.12*R0()); /* Hängen unter der Schneelast */
+      const P=u=>{const L=len*u,dy=-dr*u*u;return [dx*L,y+dy+u*len*0.04,dz*L];},b=v.length/12;
+      for(let q=0;q<=2;q++){const u=q/2,c=P(u),dd=q<2?(()=>{const a2=P(u+0.5),r=[a2[0]-c[0],a2[1]-c[1],a2[2]-c[2]];return r;})():(()=>{const a2=P(0.5),r=[c[0]-a2[0],c[1]-a2[1],c[2]-a2[2]];return r;})();
+        const n=v3norm(v3cross([px,0,pz],dd)),nn=n[1]<0?n.map(x=>-x):n,hw=wd*(1-u*0.55),ao=0.5+0.5*u*(0.7+0.3*t);
+        put([c[0]+px*hw,c[1],c[2]+pz*hw],nn,G,u,-1,ao);put([c[0]-px*hw,c[1],c[2]-pz*hw],nn,G,u,1,ao);}
+      I.push(b,b+1,b+3,b,b+3,b+2,b+2,b+3,b+5,b+2,b+5,b+4);}
+    az+=ga;}
+  // Spitze: zwei gekreuzte, aufrechte Karten
+  for(const a of [0,1.571]){const b=v.length/12,dx=Math.cos(a)*RM*0.09,dz=Math.sin(a)*RM*0.09,n=[-Math.sin(a),0.3,Math.cos(a)];
+    put([-dx,H*0.86,-dz],n,G,0,-1,0.8);put([dx,H*0.86,dz],n,G,0,1,0.8);put([-dx*0.1,H*1.0,-dz*0.1],n,G,1,-1,1);put([dx*0.1,H*1.0,dz*0.1],n,G,1,1,1);I.push(b,b+1,b+3,b,b+3,b+2);}
+  const F=new Float32Array(v);let R=0,y0=1e9,y1=-1e9;for(let i=0;i<F.length;i+=12){const r=Math.hypot(F[i],F[i+2]);if(r>R)R=r;if(F[i+1]<y0)y0=F[i+1];if(F[i+1]>y1)y1=F[i+1];}
+  const gl=G3.gl,VX=glVaoExt();if(VX)VX.bindVertexArrayOES(null);const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,F,gl.STATIC_DRAW);
+  const ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);
+  return C[kk]={vbo,ibo,n:I.length,R,y0,y1,uv:true,cut:true,mat:36};}
+function treeProto(k){if(/^cd/.test(k))return cardProto(k);const P=G3.tproto||(G3.tproto={}),kk=k+'|'+TREE_SMOOTH;if(P[kk])return P[kk];const gl=G3.gl,d=treeDec(k),A=treePre(k),n=d.nv,v=new Float32Array(n*10);let R=0,y0=1e9,y1=-1e9;
   for(let i=0;i<n*10;i++)v[i]=A[i];for(let i=0;i<n;i++){const r=Math.hypot(A[i*10],A[i*10+2]),y=A[i*10+1];if(r>R)R=r;if(y<y0)y0=y;if(y>y1)y1=y;}
   /* Eigenverschattung (gebacken, nur Instanzen): innen am Stamm und unter den Zweigen dunkler, Spitzen hell – vorher war der Baum überall gleich hell beleuchtet.
      Gespeichert im ganzzahligen Teil des 10. Werts (Höhenanteil bleibt der Nachkommateil); Vertex-Shader entpackt. */
@@ -3444,13 +3469,14 @@ function instChunks(L,snow,cell0){const gl=G3.gl,cell=cell0||55,bk=new Map();
   for(const [key,T] of bk){const by=new Map(),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];let n=0;
     for(const t of T){const P=treeProto(t[0]);let a=by.get(t[0]);if(!a)by.set(t[0],a=[]);a.push(t);const r=P.R*t[5],lo=[t[1]-r,t[2]+P.y0*t[4],t[3]-r],hi=[t[1]+r,t[2]+P.y1*t[4],t[3]+r];
       for(let q=0;q<3;q++){if(lo[q]<mn[q])mn[q]=lo[q];if(hi[q]>mx[q])mx[q]=hi[q];}}
-    const I=[];for(const [k,a] of by){const P=treeProto(k),f=new Float32Array(a.length*12);a.forEach((t,i)=>{const o=i*12;f[o]=t[1];f[o+1]=t[2];f[o+2]=t[3];f[o+3]=t[5];f[o+4]=t[6];f[o+5]=t[7];f[o+6]=t[4];f[o+7]=t[11]||0;f[o+8]=t[8];f[o+9]=t[9];f[o+10]=t[10];f[o+11]=t[12]||0;});
+    const I=[];for(const [k,a] of by){const P=treeProto(k),f=new Float32Array(a.length*12);a.forEach((t,i)=>{const o=i*12;f[o]=t[1];f[o+1]=t[2];f[o+2]=t[3];f[o+3]=t[5];f[o+4]=t[6];f[o+5]=t[7];f[o+6]=t[4];f[o+7]=t[11]||P.mat||0;f[o+8]=t[8];f[o+9]=t[9];f[o+10]=t[10];f[o+11]=t[12]||0;});
       const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);I.push({p:P,b,cnt:a.length});n+=P.n*a.length;}
     chunks.push({key,inst:true,I,n,snow,mn:mn.map(v=>v-2.5),mx:mx.map(v=>v+2.5),c:[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2],d:0});tot+=n;}
   return {chunks,n:tot};}
-function drawInst(c,L){const gl=G3.gl,X=G3.instX;gl.uniform1f(L.uInst,1);gl.uniform1f(L.uTSnow,c.snow||0);
+function drawInst(c,L,cut){const gl=G3.gl,X=G3.instX;cut=!!cut;if(!c.I.some(g=>!!g.p.cut===cut))return;gl.uniform1f(L.uInst,1);gl.uniform1f(L.uTSnow,c.snow||0);
   if(L.aT>=0){gl.disableVertexAttribArray(L.aT);gl.vertexAttrib2f(L.aT,0.001,0.001);}if(L.aS>=0){gl.disableVertexAttribArray(L.aS);gl.vertexAttrib4f(L.aS,1,1,2,0);}
-  for(const g of c.I){const P=g.p;gl.bindBuffer(gl.ARRAY_BUFFER,P.vbo);gl.vertexAttribPointer(L.aP,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(L.aN,3,gl.FLOAT,false,40,12);gl.vertexAttribPointer(L.aC,4,gl.FLOAT,false,40,24);
+  for(const g of c.I){const P=g.p;if(!!P.cut!==cut)continue;const st=P.uv?48:40;gl.bindBuffer(gl.ARRAY_BUFFER,P.vbo);gl.vertexAttribPointer(L.aP,3,gl.FLOAT,false,st,0);gl.vertexAttribPointer(L.aN,3,gl.FLOAT,false,st,12);gl.vertexAttribPointer(L.aC,4,gl.FLOAT,false,st,24);
+    if(L.aT>=0){if(P.uv){gl.enableVertexAttribArray(L.aT);gl.vertexAttribPointer(L.aT,2,gl.FLOAT,false,48,40);}else{gl.disableVertexAttribArray(L.aT);gl.vertexAttrib2f(L.aT,0.001,0.001);}}
     gl.bindBuffer(gl.ARRAY_BUFFER,g.b);for(let j=0;j<3;j++){gl.enableVertexAttribArray(5+j);gl.vertexAttribPointer(5+j,4,gl.FLOAT,false,48,j*16);X.vertexAttribDivisorANGLE(5+j,1);}
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,P.ibo);X.drawElementsInstancedANGLE(gl.TRIANGLES,P.n,gl.UNSIGNED_SHORT,0,g.cnt);if(GLSTAT.on){GLSTAT.calls++;GLSTAT.bc++;GLSTAT.tri+=P.n/3*g.cnt;GLSTAT.bt+=P.n/3*g.cnt;}}
   for(let j=0;j<3;j++){X.vertexAttribDivisorANGLE(5+j,0);gl.disableVertexAttribArray(5+j);}
@@ -3468,7 +3494,8 @@ varying vec3 vN;varying vec4 vC;varying vec2 vT;varying vec3 vW;varying vec4 vS;
 void main(){vec3 aP=aP0,aN=aN0;vec4 aC=aC0,aS=aS0;vec2 aT=aT0;
  if(uInst>0.5){vec3 q=aP0;aP=vec3(aQ0.x+(q.x*aQ1.x-q.z*aQ1.y)*aQ0.w,aQ0.y+q.y*aQ1.z,aQ0.z+(q.x*aQ1.y+q.z*aQ1.x)*aQ0.w); /* Baum-Instanz: gleiche Rechnung wie treeMesh() */
   vec3 m=vec3(aN0.x/aQ0.w,aN0.y/aQ1.z,aN0.z/aQ0.w);float nl=length(m);if(nl<=0.0)nl=1.0;aN=vec3((m.x*aQ1.x-m.z*aQ1.y)/nl,m.y/nl,(m.x*aQ1.y+m.z*aQ1.x)/nl);
-  vec3 c=aC0.rgb*aQ2.rgb;if(aQ1.w>0.5){aC=vec4(c,0.0);aT=vec2(0.001);aS=vec4(1.0,1.0,aQ1.w,aC0.a+aQ2.w);} /* Zuschauer-Instanz: Material und Jubel-Phase je Instanz */
+  vec3 c=aC0.rgb*aQ2.rgb;if(aQ1.w>35.5&&aQ1.w<36.5){float ag=floor(aC0.a*0.5),ao=ag>0.5?ag/20.0:1.0;aC=vec4(c,0.0);aT=aT0;aS=vec4(mix(0.45,1.0,ao),ao,36.0,uTSnow);} /* Zweig-Karte: Texturkoordinaten bleiben, Schneemenge geht an den Fragment-Shader */
+  else if(aQ1.w>0.5){aC=vec4(c,0.0);aT=vec2(0.001);aS=vec4(1.0,1.0,aQ1.w,aC0.a+aQ2.w);} /* Zuschauer-Instanz: Material und Jubel-Phase je Instanz */
   else{if(uTSnow<=0.0){float L=(c.r+c.g+c.b)/3.0;if(L>0.5){float k=0.78+0.22*(1.0-min(1.0,(L-0.5)/0.4));c*=vec3(k,k*1.01,k*0.99);}}
   else{float k=uTSnow*clamp(m.y/nl*0.9+0.35,0.0,1.0),l=(aQ2.r+aQ2.g+aQ2.b)/3.0;c+=(vec3(0.93,0.95,0.99)*l-c)*k;}
   float ag=floor(aC0.a*0.5),ao=ag>0.5?ag/20.0:1.0;aC=vec4(c,0.0);aT=vec2(0.001);aS=vec4(mix(0.45,1.0,ao),ao,2.0,aC0.a-ag*2.0);}} /* Eigenverschattung: Sonne und Umgebungslicht im Bauminneren gedämpft */
@@ -3546,6 +3573,20 @@ void main(){
   gl_FragColor=vec4(mix(col,uFog,(1.0-smoothstep(0.0,0.06,e))*0.6),1.0);return;}
  #endif
  vec3 N=normalize(vN);if(!gl_FrontFacing)N=-N;vec3 base=vC.rgb*texture2D(uTex,vT).rgb;
+#if ATH==0
+ if(vS.z>35.5&&vS.z<36.5){float dd=length(vW-uCam),px=dd*uPxA;
+  if(vT.x<-0.5)base=vC.rgb; /* Stamm */
+  else{float u=vT.x,w=abs(vT.y),fz=clamp(px*6.0,0.0,1.0); /* Fransen nur, solange sie größer als ein paar Pixel sind – sonst flimmern sie */
+   float sh0=(1.0-pow(u,1.7))*0.92+0.08,fr=(0.5+0.5*sin(u*64.0+vT.y*2.0))*0.22*(1.0-fz)+0.05;
+#ifndef NODISC
+   if(w>sh0*(1.0-fr)||(u>0.97&&w>0.12))discard;
+#endif
+   float nd=abs(fract(u*26.0+w*5.0)-0.5)*2.0,nd2=vn(vec2(u*36.0,vT.y*9.0));vec3 g=vC.rgb*(0.62+0.38*nd*(1.0-fz*0.7))*(0.85+0.3*nd2);
+   vec3 nu=normalize(vN);if(nu.y<0.0)nu=-nu;bool top=dot(uCam-vW,nu)>0.0;N=top?nu:-nu; /* Oberseite = die nach oben zeigende Seite, egal wie das Dreieck gedreht ist */
+   float up=smoothstep(0.05,0.55,nu.y)*(top?1.0:0.0),cl=vn(vec2(u*7.0,vT.y*3.0)+vW.xz*0.7),core=1.0-smoothstep(0.25+0.35*cl,0.85,w/sh0);
+   float sn=clamp(vS.w*up*(0.35+0.85*core)*(0.65+0.5*cl),0.0,1.0);if(!top)sn=max(sn,vS.w*smoothstep(0.55,0.9,cl+0.25*(1.0-w))*0.55*smoothstep(0.0,0.25,nu.y)); /* von unten: überhängende Schneeklumpen an den Zweigen */vec3 sw=vec3(0.93,0.95,0.99)*(0.82+0.18*cl);
+   base=mix(g,sw,sn);}}
+#endif
  vec3 V=normalize(uCam-vW);float d=length(vW-uCam);float m=vS.z;float ao=vS.y;float gw=vS.w;bool ath=m>3.5&&m<11.5;float ca=1.0;if((m>27.5&&m<30.5)||(m>31.5&&m<32.5))base=vC.rgb;
  if(m>23.5&&m<24.5){float ff=1.0-exp(-d*uFogD*1.4);gl_FragColor=vec4(mix(mix(vec3(1.0),vC.rgb,uAlpha),vec3(1.0),min(ff,1.0)),1.0);return;}
  if(m>21.5&&m<22.5){base=vC.rgb*texture2D(uTex3,vT).rgb;}
@@ -4635,7 +4676,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   const PQ=GP();
   const mbT=new MBT(),mbTL=new MBT(),mbTN=new MBT(),TG=[],TGL=[],TGN=[];
   // Instancing (ANGLE_instanced_arrays): jedes Baummodell liegt nur einmal im Grafikspeicher, je Baum nur Position/Größe/Drehung/Farbton (48 Byte statt ~2 000 Ecken)
-  const TI=!!G3.instX&&!window.NOINST&&typeof TREE3D!=='undefined',IT=[],ITL=[],ITN=[],ITF=[],ITM=[],MIDK=GP().q>=3?{q3:'q2',hi:'q3'}:{}, /* mittlere Entfernung: nur Ultra/Ultra Realistic (q3 → q2 sichtbar gleich; auf Hoch wäre q2 → q1 sichtbar gröber) */ti=(L,k,x,y,z,sy,s,rot,tn)=>L.push([k,x,y,z,sy,s,Math.cos(rot),Math.sin(rot),tn[0],tn[1],tn[2]]);
+  const TI=!!G3.instX&&!window.NOINST&&typeof TREE3D!=='undefined',IT=[],ITL=[],ITN=[],ITF=[],ITM=[],CARD=TI&&PQ.q>=2&&!!G3.progD&&!window.NOCARD&&!(hill&&hill.summer&&false),MIDK=GP().q>=3?{q3:'q2',hi:'q3'}:{}, /* mittlere Entfernung: nur Ultra/Ultra Realistic (q3 → q2 sichtbar gleich; auf Hoch wäre q2 → q1 sichtbar gröber) */ti=(L,k,x,y,z,sy,s,rot,tn)=>L.push([k,x,y,z,sy,s,Math.cos(rot),Math.sin(rot),tn[0],tn[1],tn[2]]);
   const FOR=Object.assign({wall:5,open:0.32,birch:0},venueOf(hill).forest||{});G3.bir=[];if(hill.summer)FOR.birch=0; /* kahle Winterbirken passen nicht in den Sommer-Grand-Prix */ // Wald je Schanze: Dichte, Waldsaum, Birkenanteil
   const tree=(x,y,z,h,far,deco)=>{const bir=FOR.birch>0&&R()<FOR.birch;if(bir){h*=0.9;(G3.bir||(G3.bir=[])).push([x,y,z,h]);}const g=R(),c=n?[0.03,0.07,0.055]:[0.025+g*0.025,0.085+g*0.045,0.055+g*0.025],tip=n?[0.3,0.34,0.42]:[0.55,0.62,0.6],w=0.26+R()*0.06;
     TR.push([x,y,z,h,h*w]);
@@ -4647,7 +4688,7 @@ function* glBuildGen(hill){G3.lnKey=null;
         {const i0=mbTL.i.length;mbTL.mat=2;treeMesh(mbTL,'bif'+V,x,yb,z,sy,bsx,rot,bt);mbTL.mat=0;TGL.push([x,z,i0,mbTL.i.length]);}
         const iT=mbT.i.length;mbT.mat=2;treeMesh(mbT,(PQ.q>=2||deco?'bi':'bif')+V,x,yb,z,sy,bsx,rot,bt);mbT.mat=0;TG.push([x,z,iT,mbT.i.length]);return;}
       if(far||!PQ.spikes){if(TI){ti(ITF,(far?'fern2':'fern')+V,x,yb,z,sy,sx,rot,tint);return;}mb.mat=2;treeMesh(mb,(far?'fern2':'fern')+V,x,yb,z,sy,sx,rot,tint);mb.mat=0;return;}
-      if(TI){ti(ITL,'fern'+V,x,yb,z,sy,sx,rot,tint);const fk=deco?'hi':(['q1','q1','q2','q3'][PQ.q]||'q2');ti(IT,fk+V,x,yb,z,sy,sx,rot,tint);ti(ITM,(MIDK[fk]||fk)+V,x,yb,z,sy,sx,rot,tint);if(MIDK[fk])ITM.red=1; /* mittlere Stufe für mittlere Entfernung */if(PQ.q>=2&&Math.abs(z)<HW+48&&x>-34)ti(ITN,'nr'+V,x,yb,z,sy,sx,rot,tint);return;}
+      if(TI){ti(ITL,'fern'+V,x,yb,z,sy,sx,rot,tint);const fk=CARD?'cd':deco?'hi':(['q1','q1','q2','q3'][PQ.q]||'q2');ti(IT,fk+V,x,yb,z,sy,sx,rot,tint);ti(ITM,(MIDK[fk]||fk)+V,x,yb,z,sy,sx,rot,tint);if(MIDK[fk])ITM.red=1; /* mittlere Stufe für mittlere Entfernung */if(PQ.q>=2&&Math.abs(z)<HW+48&&x>-34)ti(ITN,(CARD?'cdn':'nr')+V,x,yb,z,sy,sx,rot,tint);return;}
       {const i0=mbTL.i.length;mbTL.mat=2;treeMesh(mbTL,'fern'+V,x,yb,z,sy,sx,rot,tint);mbTL.mat=0;TGL.push([x,z,i0,mbTL.i.length]);}
       const iT=mbT.i.length;mbT.mat=2;treeMesh(mbT,(deco?'hi':(['q1','q1','q2','q3'][PQ.q]||'q2'))+V,x,yb,z,sy,sx,rot,tint);mbT.mat=0;TG.push([x,z,iT,mbT.i.length]);
       if(PQ.q>=2&&Math.abs(z)<HW+48&&x>-34){const iN=mbTN.i.length;mbTN.mat=2;treeMesh(mbTN,'nr'+V,x,yb,z,sy,sx,rot,tint);mbTN.mat=0;TGN.push([x,z,iN,mbTN.i.length]);} /* Nahstufe mit Seitenzweigen: nur Bäume an der Schanze, wo die Kameras nah herankommen */

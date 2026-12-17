@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.89.0
+
+- **Neue Fichten aus Zweig-Karten (Hoch, Ultra, Ultra Realistic):** statt großer glatter Flächen jetzt Stamm und 16 Etagen hängender Zweige (Nahstufe 18), Umriss und Nadeln im Shader ausgeschnitten, Schnee liegt auf der Oberseite der Zweige und hängt an den Rändern über, darunter grüne Nadeln. Funktioniert bei Tag, Nacht (Flutlicht) und im Sommer (grün, ohne Schnee). Niedrig/Mittel und Geräte ohne Instancing behalten die bisherigen Bäume; Fernstufe unverändert.
+- Weniger Dreiecke (Software-Grafik, Ruka): Hoch Flug 745k → 626k, Landung 618k → 372k; Ultra Flug 1 071k → 661k, Landung 890k → 509k. Grafikspeicher Planica (Ultra Realistic) 35 → 33 MB.
+- Bildzeit Hoch (Software-Grafik, nur Richtung; Messungen schwanken ±10 %): Flug 183 → 165 ms, Landung 229 → 193 ms, Start 83 → 74 ms; **langsamer**: Anlauf 142 → 167–182 ms, Absprung 441 → 483 ms, Menü 39 → 57 ms, Siegerehrung 130 → 155–172 ms (ausgeschnittene Zweige nah an der Kamera kosten Pixel-Arbeit). Die dynamische Auflösung gleicht das auf schwächeren Geräten aus.
+
 ## 1.88.0
 
 - **Namen deutlicher verfremdet:** Vorname leicht abgewandelt, beim Nachnamen bleibt nur der Anfang, dazu eine zum Land passende Endung (z. B. Doman Praluz, Steffen Kreber, Ryoyu Kobazawa, Halvar Egner Granedal). Spielstände aus 1.87.0 und älter werden beim Laden umgestellt.
