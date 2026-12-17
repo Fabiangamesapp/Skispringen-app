@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.91.0
+
+- **Siegerehrung: echte Sponsorenwand.** Statt drei riesiger, greller Bandenreihen über die ganze Rückwand jetzt eine dunkle Wand mit kleinen, versetzt wiederholten Logos wie bei echten Weltcup-Siegerehrungen.
+- **Landung und Telemark näher dran (TV-Kamera):** Kamera bei der Landung ca. 10 m statt 16 m vom Springer, der Springer erscheint etwa 1,6-mal so groß; der Übergang aus dem Flugbild springt weniger.
+- Test-Werkzeug `tests/perfphase.mjs`: Siegerehrung bekommt die Springer im richtigen Format (vorher blieb die Szene im Test bei 3 s stehen; die Siegerehrungs-Werte früherer Messungen waren dadurch nicht aussagekräftig).
+
 ## 1.90.0
 
 - **Ganze Tribünen mit 3D-Zuschauern (Hoch, Ultra, Ultra Realistic):** auch die hinteren Reihen sind jetzt echte 3D-Fans (Instanzen) statt gemalter Streifen – schräg von der Seite (Landungskamera) wirkten die gemalten Reihen wie Karten im Regal. Fahnen bleiben wie bisher. Ohne Instancing und auf Niedrig/Mittel unverändert.

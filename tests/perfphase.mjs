@@ -53,7 +53,7 @@ for (const lv of LEVELS) {
       await pg.evaluate(() => { if (typeof RP !== 'undefined' && RP && typeof rpEnd === 'function') try { rpEnd(); } catch (_) {} });
     }
     // Siegerehrung
-    const cer = await pg.evaluate(() => { try { const L = (typeof ATHLETES !== 'undefined' ? ATHLETES : []).slice(0, 3);
+    const cer = await pg.evaluate(() => { try { const L = (typeof ATHLETES !== 'undefined' ? ATHLETES : []).slice(0, 3).map(a => ({ name: a[0], nat: a[1] }));
         startCeremony({ places: [[L[0]], [L[1]], [L[2]]], totals: [300, 290, 280], ev: (typeof COMP !== 'undefined' && COMP && COMP.ev) || (J && J.ev) || exhibHills()[0], kind: 'wc', back: () => {} });
         if (!CER) return 'nicht gestartet'; __step(60, 1000 / 15); GLSTAT.bc = 0; GLSTAT.bt = 0; __ph('siegerehrung', 60); return 'ok'; } catch (e) { return 'Fehler ' + e.message; } });
     console.log(`${lv}: Siegerehrung ${cer}`);
