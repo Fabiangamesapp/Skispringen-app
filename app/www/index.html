@@ -4948,6 +4948,21 @@ function mcPose(k,t,loop){const C=MOCAP[k];if(!C)return POSES.stand;if(k==='chee
   const i=Math.floor(f),w=f-i,a=i*23,b=Math.min(n-1,i+1)*23,v=j=>d[a+j]+(d[b+j]-d[a+j])*w;
   return {an:POSES.stand.an,kn:[[v(6),v(7)],[v(8),v(9)]],hp:[v(0),v(1)],sh:[v(2),v(3)],hd:[v(4),v(5)],el:[[v(10),v(11),v(12)],[v(13),v(14),v(15)]],ha:[[v(16),v(17),v(18)],[v(19),v(20),v(21)]],tilt:Math.min(1.95,v(22)+0.2),mc:true};} // Aufnahme-Kopf etwas nach vorn neigen, sonst zieht das Gesicht unter dem Helm nach hinten weg
 function mcFor(a,fin,crash){const h=a&&a.name?a.name.length+a.name.charCodeAt(0):0;return fin==='cheer'?(h%2?'cheerA':'cheerB'):fin==='sad'?(crash||h%2?'angry':'sad'):fin==='meh'?'sad':fin==='wave'?'wave':fin==='clap'?'clap':null;}
+// Arme beim Überblenden zweier Haltungen um die Schulter schwenken statt geradlinig: sonst läuft die Hand beim Heben oder Senken der Arme
+// durch die Schulter, das Arm-IK verliert die Richtung und der Arm schlägt in wenigen Bildern um (sah nach Jubel/Pokal wie ein Zucken aus)
+function slerp3(a,b,w){const c=Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])),th=Math.acos(c);if(th<1e-3)return lerp3(a,b,w);const s=Math.sin(th),ka=Math.sin((1-w)*th)/s,kb=Math.sin(w*th)/s;return [a[0]*ka+b[0]*kb,a[1]*ka+b[1]*kb,a[2]*ka+b[2]*kb];}
+// Punkt um die Schulter s von pa nach pb schwenken (Richtung kugelförmig, Abstand linear); große Wege (unten ↔ oben) laufen vorn-seitlich herum,
+// aufgeteilt nach Winkel, damit der Arm gleichmäßig schnell bleibt
+function armPt(s,pa,pb,w,fr,sd){if(!(w>0))return pa;if(w>=1)return pb;const a=v3sub(pa,s),b=v3sub(pb,s),la=Math.hypot(a[0],a[1],a[2]),lb=Math.hypot(b[0],b[1],b[2]);if(la<0.03||lb<0.03)return lerp3(pa,pb,w);
+  const na=[a[0]/la,a[1]/la,a[2]/la],nb=[b[0]/lb,b[1]/lb,b[2]/lb],c=na[0]*nb[0]+na[1]*nb[1]+na[2]*nb[2];let d;
+  if(c<-0.2){const m=v3norm(add3(fr,[0,0,sd*0.45])),an=(x,y)=>Math.acos(Math.max(-1,Math.min(1,x[0]*y[0]+x[1]*y[1]+x[2]*y[2]))),t1=an(na,m),t2=an(m,nb),w0=t1/Math.max(1e-3,t1+t2);
+    d=w<w0?slerp3(na,m,w/w0):slerp3(m,nb,(w-w0)/Math.max(1e-3,1-w0));}else d=slerp3(na,nb,w);
+  return add3(s,d,la+(lb-la)*w);}
+const armFr=o=>{const sp=v3norm(v3sub(o.sc,o.pc));return [sp[1],-sp[0],0];};
+function armBlend(A,B,w,o){if(!(w>0&&w<1))return o;const fr=armFr(o);
+  for(const i of [0,1]){const sd=i?-1:1,z=[0,0,sd*0.19],sA=add3(A.sc,z),sB=add3(B.sc,z),s0=add3(o.sc,z);
+    for(const k of ['el','ha']){const r=armPt([0,0,0],v3sub(A[k][i],sA),v3sub(B[k][i],sB),w,fr,sd);o[k][i]=add3(s0,r);}}
+  return o;}
 function jointsTV(){
   const look=athleteLook(J.a),HS_=look.hgt,P=J.pose,fz=P&&P.vis?Math.abs(skiZ(P,0)):0.16;
   const ox=J.px,oy=J.py+(J.phase==='crash'&&!J.cr?Math.abs(Math.sin(J.t*8))*0.6:0)+0.05;
@@ -4962,7 +4977,7 @@ function jointsTV(){
     o.el=[0,1].map(i=>{const e=arm(D.el,i);return L(e[0],e[1],fU,(i?-1:1)*e[2]);});
     o.ha=[0,1].map(i=>{const e=arm(D.ha,i);return L(e[0],e[1],fU,(i?-1:1)*e[2]);});
     return o;};
-  const lerpJ=(A,B,w)=>{if(w<=0)return A;if(w>=1)return B;const o={tilt:A.tilt+(B.tilt-A.tilt)*w};for(const k of ['an','kn','hp','el','ha'])o[k]=[0,1].map(i=>lerp3(A[k][i],B[k][i],w));for(const k of ['pc','sc','hd'])o[k]=lerp3(A[k],B[k],w);return o;};
+  const lerpJ=(A,B,w)=>{if(w<=0)return A;if(w>=1)return B;const o={tilt:A.tilt+(B.tilt-A.tilt)*w};for(const k of ['an','kn','hp','el','ha'])o[k]=[0,1].map(i=>lerp3(A[k][i],B[k][i],w));for(const k of ['pc','sc','hd'])o[k]=lerp3(A[k],B[k],w);return armBlend(A,B,w,o);};
   let th,tb,o,pose;
   if(J.phase==='ready'||J.phase==='inrun'){
     const a=(J.phase==='inrun'&&J.s<J.Lg)?inrunPos(HILL,J.s,J.Lg)[2]:(J.phase==='ready'?inrunPos(HILL,0,J.Lg)[2]:HILL.ta/DEG);th=-a*DEG;tb=th;
@@ -5020,8 +5035,8 @@ function jointsTV(){
     // Spitzensprung: beide Arme weit nach oben (V), im Takt kräftig nachgestoßen, dazu leichtes Federn in den Knien – endet vor dem Abschnallen
     if(lt>a1&&J.celeb==='cheer'&&!J.crash){const S1=J.stopT,k=sstep(a1,a1+0.4,lt)*(S1!=null?1-sstep(S1,S1+0.6,lt):1);
       if(k>0){const ph=(lt-a1)*5.2,pm=0.5-0.5*Math.cos(ph),C={};for(const kk of ['pc','sc','hd'])C[kk]=A[kk];
-        const up=[0,1,0],sc=A.sc;for(const i of [0,1]){const sd=i?-1:1,tH=add3(sc,[0.06+0.05*pm,0.5+0.12*pm,sd*(0.34+0.04*pm)]),tE=add3(sc,[0.05,0.22+0.06*pm,sd*0.3]);
-          A.ha[i]=lerp3(A.ha[i],tH,k);A.el[i]=lerp3(A.el[i],tE,k);}
+        const up=[0,1,0],sc=A.sc,fr=armFr(A);for(const i of [0,1]){const sd=i?-1:1,tH=add3(sc,[0.06+0.05*pm,0.5+0.12*pm,sd*(0.34+0.04*pm)]),tE=add3(sc,[0.05,0.22+0.06*pm,sd*0.3]),sh=add3(sc,[0,0,sd*0.19]);
+          A.ha[i]=armPt(sh,A.ha[i],tH,k,fr,sd);A.el[i]=armPt(sh,A.el[i],tE,k,fr,sd);}
         const dip=0.05*pm*k;for(const kk of ['pc','sc','hd'])A[kk]=add3(A[kk],[0,-dip,0]);for(const i of [0,1]){A.hp[i]=add3(A.hp[i],[0,-dip,0]);A.kn[i]=add3(A.kn[i],[dip*0.6,-dip*0.5,0]);A.el[i]=add3(A.el[i],[0,-dip,0]);A.ha[i]=add3(A.ha[i],[0,-dip,0]);}}}
     if(J.turnT>0&&!J.crash){const tT=J.turnT,k=sstep(0,0.25,tT)*(1-sstep(0.75,1.25,tT)),sd=-(J.turnDir||1);
       if(k>0){const lean=[-0.05*k,-0.13*k,sd*0.17*k],hip=[-0.04*k,-0.13*k,sd*0.07*k];
@@ -5054,7 +5069,7 @@ function jointsTV(){
        A=lerpJ(A,C,bd);pose='bend';}
      if(pw>0){const B=mk('skis',th,th),up=(J.celeb==='cheer'||J.celeb==='ok')&&S0!=null?sstep(S0+2.4,S0+2.9,lt)*(1-sstep(S0+4.3,S0+4.9,lt))*(J.celeb==='cheer'?1:0.7):0;
        {const pu=J.celeb==='cheer'?(0.5-0.5*Math.cos((lt-(S0||0))*4.2))*0.06*sstep(0,0.6,lt-(S0||0)):0,hy=0.5*up+pu*(1-up),ey=0.3*up+pu*0.5*(1-up); /* weich überblendet – keine Sprünge mehr zwischen Wippen und Hochstemmen */
-        if(hy>0)for(const i of [0,1]){B.ha[i]=add3(B.ha[i],[0,hy,0]);B.el[i]=add3(B.el[i],[0,ey,0]);}}
+        if(hy>0)for(const i of [0,1]){B.ha[i]=add3(B.ha[i],[0.2*up,hy,0]);B.el[i]=add3(B.el[i],[0.12*up,ey,0]);}}
        A=lerpJ(A,B,pw);if(pw>0.5)pose='skis';}}
     o=A;o.bootP=[0,0.26*tw*(1-sstep(1.8,2.5,lt))];
     // Landestoß: kurz in die Knie federn
@@ -5126,7 +5141,7 @@ function cerJoints(a,ox,oy,pA,pB,w,at){const look=athleteLook(a),HS_=look.hgt;
     o.an=[0,1].map(i=>L(D.an[i][0],D.an[i][1],0,(i?-1:1)*0.12));o.kn=[0,1].map(i=>L(D.kn[i][0],D.kn[i][1],0,(i?-1:1)*0.11));
     o.hp=[0,1].map(i=>L(D.hp[0],D.hp[1],0,(i?-1:1)*0.095));o.pc=L(D.hp[0],D.hp[1],0,0);o.sc=L(D.sh[0],D.sh[1],0,0);o.hd=L(D.hd[0],D.hd[1],0,0);
     o.el=[0,1].map(i=>{const e=arm(D.el,i);return L(e[0],e[1],0,(i?-1:1)*e[2]);});o.ha=[0,1].map(i=>{const e=arm(D.ha,i);return L(e[0],e[1],0,(i?-1:1)*e[2]);});return o;};
-  let o=mk(pA);if(pB&&w>0){const b=mk(pB),k=Math.min(1,w);o.tilt+=(b.tilt-o.tilt)*k;for(const q of ['an','kn','hp','el','ha'])o[q]=[0,1].map(i=>lerp3(o[q][i],b[q][i],k));for(const q of ['pc','sc','hd'])o[q]=lerp3(o[q],b[q],k);}
+  let o=mk(pA);if(pB&&w>0){const b=mk(pB),k=Math.min(1,w),A0={sc:o.sc,el:o.el,ha:o.ha};o.tilt+=(b.tilt-o.tilt)*k;for(const q of ['an','kn','hp','el','ha'])o[q]=[0,1].map(i=>lerp3(o[q][i],b[q][i],k));for(const q of ['pc','sc','hd'])o[q]=lerp3(o[q],b[q],k);armBlend(A0,b,k,o);}
   o.th=0;o.tb=0;o.pose='stand';o.L=L;o.sh=[0,1].map(i=>add3(o.sc,[0,0,(i?-1:1)*0.19]));
   {const dn=v3norm(v3sub(o.sc,o.hd));o.hd=add3(o.hd,dn,0.04);}
   o.spine=v3norm(v3sub(o.sc,o.pc));o.front=[o.spine[1],-o.spine[0],0];o.hf=v3norm(rot2(o.spine,-o.tilt));o.hu=v3norm(rot2(o.hf,Math.PI/2));return o;}
@@ -5134,8 +5149,8 @@ function cerJoints(a,ox,oy,pA,pB,w,at){const look=athleteLook(a),HS_=look.hgt;
 function cerAthMesh(C,A){const mb=new MB(),look0=athleteLook(A.a),look=A.yellow?Object.assign({},look0,{bib:[1,0.85,0.1]}):look0,Ly=C.lay;
   const sJ=J,lb0=G3.lowBody;J={a:A.a,phase:'landed',crash:false,turn:1,celeb:A.celeb||'ok',t:A.at||0,bib:A.bib};G3.lowBody=GP().q<1; // auch bei Team-Ehrungen das echte 3D-Modell (nur Grafik „niedrig“ nutzt die einfache Figur)
   try{const mcA=MC_ON(),j=cerJoints(A.a,A.x,A.y,A.pose,A.pose2,A.w||0,mcA?(A.at||0):null);
-    if(A.bounce&&!(mcA&&(A.pose==='cheer'||A.pose==='wave'))){const b=Math.abs(Math.sin(A.at*7))*0.12;for(const i of [0,1]){j.ha[i]=add3(j.ha[i],[0,b,0]);j.el[i]=add3(j.el[i],[0,b*0.6,0]);}}
-    if(A.waveA&&!mcA){j.ha[0]=add3(j.ha[0],[0,0,Math.sin(A.at*6)*0.12]);}
+    if((A.bA||0)>0.01&&!(mcA&&(A.pose==='cheer'||A.pose==='wave'))){const b=(0.5-0.5*Math.cos(A.at*7))*0.11*A.bA;for(const i of [0,1]){j.ha[i]=add3(j.ha[i],[0,b,0]);j.el[i]=add3(j.el[i],[0,b*0.6,0]);}}
+    if((A.wA||0)>0.01&&!mcA){j.ha[0]=add3(j.ha[0],[0,0,Math.sin(A.at*6)*0.12*A.wA]);}
     if(A.bib&&ATL.bibs[A.bib]){j.bibUV=ATL.bibs[A.bib];j.bibN=A.bib;}G3.a3cer=true;try{buildBody(mb,j,look);}finally{G3.a3cer=false;}
     const gold=[[0.98,0.8,0.3],[0.84,0.86,0.9],[0.82,0.52,0.28]][A.p-1];mb.mat=7;mb.matW=0.95;
     if(A.item==='trophy'||A.item==='trophyDown'){let c;if(A.item==='trophy')c=add3(lerp3(j.ha[0],j.ha[1],0.5),[0,0.02,0]);else c=[A.x+0.34,A.y+0.1,0.0];
@@ -7983,7 +7998,9 @@ function frAdapt(now){FR.wn++;if(!FR.wt)FR.wt=now;const el=now-FR.wt;if(el<1000)
 // gleichmäßige Bildzeit: liegt ein Bild nahe am erwarteten Takt, wird genau der Takt verwendet; der Rest wird langsam nachgeholt (keine Zeitdrift)
 let DTR=0;function dtSmooth(raw){const tg=(FR.tgt&&FR.tgt<=FR.hz+3?FR.tgt:FR.hz)||60,p=1/tg;if(raw>p*0.7&&raw<p*1.3){DTR+=raw-p;const c=Math.max(-p*0.2,Math.min(p*0.2,DTR*0.15));DTR-=c;return p+c;}DTR=0;return raw;}
 // Hitze und Akku: meldet das Handy Erwärmung (App) oder ist der Akku fast leer (Browser), höchstens 60 Bilder/s – bei starker Hitze (ab „schwer“) 30
-let THERM=0,LOWBAT=false;window.setThermal=v=>{THERM=+v||0;if(typeof FR!=='undefined'){FR.tgt=0;FR.probe=null;}};
+let THERM=0,LOWBAT=false;window.setThermal=v=>{const o=THERM;THERM=+v||0;if(typeof FR!=='undefined'){FR.tgt=0;FR.probe=null;}
+  /* sichtbar machen, warum es gerade weniger Bilder sind (sonst wirkt die Drosselung wie ein Ruckeln des Spiels) */
+  try{if(THERM>=3&&o<3)gfxNote('🌡️ '+LG('Handy sehr warm – Bildrate auf 30 begrenzt, bis es abgekühlt ist.','Phone very warm – frame rate limited to 30 until it cools down.'));else if(THERM>=2&&o<2&&typeof FR!=='undefined'&&FR.hz>65)gfxNote('🌡️ '+LG('Handy warm – höchstens 60 Bilder/s, bis es abgekühlt ist.','Phone warm – at most 60 frames/s until it cools down.'));else if(THERM<2&&o>=2)gfxNote('🌡️ '+LG('Handy wieder abgekühlt – volle Bildrate.','Phone cooled down – full frame rate.'));}catch(e){}};
 try{if(navigator.getBattery)navigator.getBattery().then(b=>{const u=()=>{LOWBAT=!b.charging&&b.level<=0.15;};u();b.addEventListener('levelchange',u);b.addEventListener('chargingchange',u);}).catch(()=>{});}catch(e){}
 let LOOPOFF=false;
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&LOOPOFF){LOOPOFF=false;last=performance.now();requestAnimationFrame(loop);}});
@@ -9245,6 +9262,7 @@ function cerApply(C){const t=C.t,T=C.T,Ly=C.lay,xb=Ly.x-1.3,xt=Ly.x+0.05;
     if(t>=T.sk){skis='hold';pose='skis';if(item==='trophy')item='trophyDown';celeb=A.p===1?'cheer':'ok';}
     if(T.ld&&t>=T.ld&&A.yellow){waveA=false;celeb='cheer';}
     if(A.cur!==pose){A.from=A.cur||pose;A.cur=pose;A.tf=t;}const bw=Math.min(1,(t-A.tf)/0.35);
+    {const dtA=Math.max(0,Math.min(0.1,t-(A.lt==null?t:A.lt))),ap=(v,g)=>v+(g-v)*Math.min(1,dtA*7);A.lt=t;A.bA=ap(A.bA||0,bounce?1:0);A.wA=ap(A.wA||0,waveA?1:0);} /* Wippen/Winken weich ein- und ausblenden */
     Object.assign(A,{x,y,pose:bw<1?A.from:pose,pose2:bw<1?pose:null,w:bw<1?bw*bw*(3-2*bw):0,item,skis,celeb,bounce,waveA,at:t+A.p*0.37+A.i*0.21,eagle:C.kind==='tour'&&/Vierschanzen/.test(C.tourName||'')&&A.p===1});}
   // Kamera
   let shot='wide',fz=0,fp=0;

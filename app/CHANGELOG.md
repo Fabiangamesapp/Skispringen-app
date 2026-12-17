@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.100.0
+
+- Arme nach der Landung und auf dem Podest: Beim Heben und Senken liefen die Hände geradlinig durch die Schulter – das Arm-IK verlor dabei die Richtung und der Arm schlug in wenigen Bildern um (bis 33° pro Bild). Jetzt schwenken die Arme um die Schulter, bei großen Wegen vorn-seitlich herum. Betrifft Jubel nach der Landung, Bücken zur Bindung, Ski hochstemmen, Pokal heben und Winken bei der Siegerehrung.
+- Siegerehrung: Wippen mit dem Pokal weich statt mit Knick, Wippen und Winken werden ein- und ausgeblendet statt schlagartig.
+- Android-App: Wird die Bildrate wegen Hitze gedrosselt (Android meldet „mittel“/„stark“), erscheint jetzt ein Hinweis – vorher wirkte die gewollte Drosselung wie Ruckeln.
+
 ## 1.99.0
 
 - Nach dem Karriereende geht es weiter:
