@@ -7012,9 +7012,10 @@ function athEditor(mode){
     <div class="pane"><h1>${mode==='new'?'Dein Athlet':'Athlet bearbeiten'}</h1><div class="seg tabs" id="edTabs"></div><div id="edBody"></div></div></div>
     <div class="foot"><button class="btn ghost" id="${mode==='new'?'cBack':'edBack'}">${mode==='new'?'Zurück':'Abbrechen'}</button><button class="btn primary" id="${mode==='new'?'cGo':'edGo'}">${mode==='new'?'Karriere starten':'Speichern'}</button></div>`;
   el.classList.add('show');
+  if(mode==='new'&&SUCC&&S){const D=ED.D;D.succ=true;D.gen=S.gen||'m';D.diff=S.diff||'mittel';D.name='';D.face=Object.assign(cp(a3FacePar('Nachfolger'+Math.random(),D.nat,D.gen==='w')),{beard:'glatt'});D.hgt=D.gen==='w'?0.94:1;$('#athEd h1').textContent=LG('Neuer Springer','New jumper');}
   if(mode==='new'&&DUO_NEW&&DUO_NEW.step===2){const D=ED.D;D.p2=true;D.gen=DUO_NEW.gen;D.diff=DUO_NEW.diff;D.name='';D.face=Object.assign(cp(a3FacePar('Zweiter'+Math.random(),D.nat,D.gen==='w')),{beard:'glatt'});D.hgt=D.gen==='w'?0.94:1;D.offers=edOffers();$('#athEd h1').textContent=tr('Spieler 2');}
   edFoot();
-  $(mode==='new'?'#cBack':'#edBack').onclick=()=>{edClose();if(mode==='new')menu();};
+  $(mode==='new'?'#cBack':'#edBack').onclick=()=>{const sc=ED.D&&ED.D.succ;edClose();if(mode==='new'){if(sc){SUCC=null;careerEnd();}else menu();}};
   $(mode==='new'?'#cGo':'#edGo').onclick=edFinish;
   $('#edGup').onclick=()=>{ED.D.gup=ED.D.gup?0:1;edDraw();};
   $('#edZoom').onclick=()=>{ED.D.zoom=ED.D.zoom?0:1;$('#edZoom').textContent=ED.D.zoom?'🔍 Ganz':'🔍 Nah';edDraw();};
@@ -7033,13 +7034,15 @@ const edPal=(grp,cur)=>edSw(grp,ED_PAL.map(c=>[c,c]),cur?edHex(cur):'',c=>c);
 function edBody(){const D=ED.D,f=D.face,k=D.kit,B=$('#edBody');let h='';
   if(D.tab==='profil'){
     if(D.mode==='new'){const opts=Object.entries(NAT).map(([c,v])=>`<option value="${c}" ${c===D.nat?'selected':''}>${v[0]} ${v[1]}</option>`).join('');
-      if(D.p2)h+=`<p class="rank">👥 ${tr('Spieler 2')} – ${tr('gemeinsame Karriere mit')} <b>${esc(DUO_NEW.n1)}</b> (${D.gen==='w'?(LANG==='en'?'Women':'Damen'):(LANG==='en'?'Men':'Herren')}, ${esc(DIFF[DUO_NEW.diff].n)})</p>`;
+      if(D.succ)h+=`<p class="rank">🌍 ${LG(`Gleiche Welt wie ${esc(S.player.name)} – Saison ${legSea(S.season+1)}`,`Same world as ${esc(S.player.name)} – season ${legSea(S.season+1)}`)}</p>`;
+      else if(D.p2)h+=`<p class="rank">👥 ${tr('Spieler 2')} – ${tr('gemeinsame Karriere mit')} <b>${esc(DUO_NEW.n1)}</b> (${D.gen==='w'?(LANG==='en'?'Women':'Damen'):(LANG==='en'?'Men':'Herren')}, ${esc(DIFF[DUO_NEW.diff].n)})</p>`;
       else{h+=`<label>${LANG==='en'?'Players':'Spieler'}<div class="seg" id="edDuo"><button data-du2="0" class="${D.duo?'':'on'}">👤 ${tr('1 Spieler')}</button><button data-du2="1" class="${D.duo?'on':''}">👥 ${tr('2 Spieler')}</button></div></label>${D.duo?`<p class="sub">${tr('Zwei eigene Springer im selben Weltcup – ihr springt abwechselnd am selben Handy. Jeder hat eigene Werte, TP, Geld und Sponsor. Beide starten direkt im Weltcup.')}</p>`:''}`;
       h+=`<label>Weltcup<div class="seg" id="edGen"><button data-g="m" class="${D.gen!=='w'?'on':''}">Herren</button><button data-g="w" class="${D.gen==='w'?'on':''}">Damen</button></div></label>`;}
-      h+=`<label>Name<input id="cName" maxlength="24" placeholder="${D.gen==='w'?'z. B. Erika Musterfrau':'z. B. Max Mustermann'}" value="${esc(D.name)}"></label><label>Nation<select id="cNat">${opts}</select></label>${D.p2?'':`<label>Schwierigkeit${difSeg(D.diff)}</label>`}`;}
+      h+=`<label>Name<input id="cName" maxlength="24" placeholder="${D.gen==='w'?'z. B. Erika Musterfrau':'z. B. Max Mustermann'}" value="${esc(D.name)}"></label><label>Nation<select id="cNat">${opts}</select></label>${D.p2||D.succ?'':`<label>Schwierigkeit${difSeg(D.diff)}</label>`}`;}
     h+=`<h3>Körpergröße: <span id="edHg">${Math.round(178*D.hgt)} cm</span></h3><input type="range" id="edHgt" min="${D.gen==='w'?0.885:0.955}" max="${D.gen==='w'?0.985:1.045}" step="0.005" value="${D.hgt}">
       <p class="sub">Größere Springer dürfen nach FIS-Regel längere Ski fahren (max. 145 % der Körpergröße), kleinere sind im Flug kompakter.</p>`;
-    if(D.mode==='new'&&(D.duo||D.p2))h+=`<p class="sub">${tr('Bei der 2-Spieler-Karriere startet ihr beide direkt im Weltcup (alle Werte 68) und steigt nicht ab.')}</p>`;
+    if(D.mode==='new'&&D.succ)h+=`<p class="sub">${LG('Dein neuer Springer startet mit 19 Jahren im Continental Cup (alle Werte 55) – mit denselben Konkurrenten, Rekorden und derselben Hall of Fame.','Your new jumper starts aged 19 in the Continental Cup (all ratings 55) – with the same rivals, records and Hall of Fame.')}</p>`;
+    else if(D.mode==='new'&&(D.duo||D.p2))h+=`<p class="sub">${tr('Bei der 2-Spieler-Karriere startet ihr beide direkt im Weltcup (alle Werte 68) und steigt nicht ab.')}</p>`;
     else if(D.mode==='new')h+=`<p class="sub">Du startest als Weltcup-Neuling (alle Werte 55) und musst dich erst einmal für die Wettkämpfe qualifizieren. Mit Trainingspunkten verbesserst du Anlauf, Absprung, Flugsystem, Stabilität und Landung.</p>`;}
   else if(D.tab==='gesicht'){
     h+=`<h3>Hautton</h3>${edSw('sk',ED_SKIN,f.skin,edSkinCss)}<h3>Haare & Brauen</h3>${edSw('hr',ED_HAIR,f.hair,x=>edLinCss(A3HAIR[x]))}
@@ -7135,6 +7138,9 @@ function shopDraw(){const cv=ED.sCv;if(!cv||!cv.isConnected||typeof S==='undefin
   const h=$('#shopPvH');if(h)h.textContent=r==='na'?'':r==='load'?'3D-Modell lädt …':'Zum Drehen ziehen';if(r==='load')setTimeout(shopDraw,300);
   if(r==='na'){const sv=$('#shopSvg');if(sv)sv.style.display='';cv.style.display='none';}}
 function edFinish(){const D=ED.D;
+  if(D.mode==='new'&&D.succ){const n=(D.name||'').trim();
+    if(!n||n===S.player.name||nameTaken(n)){const i=$('#cName');if(i){i.focus();i.style.borderColor='#F0675E';}prompt(n?tr('Dieser Name ist schon vergeben – bitte einen anderen wählen.'):LG('Bitte einen Namen eingeben.','Please enter a name.'),true);setTimeout(()=>prompt('',false),2200);return;}
+    SUCC=null;edClose();careerSuccessor({name:n,nat:D.nat,stats:{anlauf:55,absprung:55,flug:55,stabil:55,landung:55},tp:20,suit:'std',face:D.face,hgt:D.hgt,kit:Object.assign({helm:'nat',lens:-1,glove:-1},D.kit)},'coc',D.sponsor);return;}
   if(D.mode==='new'&&D.p2){let n=(D.name||'').trim()||'Partner';const P1=S.player;
     if(n===P1.name||ATHLETES.some(a=>a[0]===n)){const i=$('#cName');if(i){i.focus();i.style.borderColor='#F0675E';}const t=$('#edHint')||$('#edBody');prompt(tr('Dieser Name ist schon vergeben – bitte einen anderen wählen.'),true);setTimeout(()=>prompt('',false),2200);return;}
     const p2={name:n,nat:D.nat,stats:{anlauf:55,absprung:55,flug:55,stabil:55,landung:55},tp:20,suit:'std',face:D.face,hgt:D.hgt,kit:Object.assign({helm:'nat',lens:-1,glove:-1},D.kit)};
@@ -9503,6 +9509,40 @@ function showCalendar(g){g=typeof g==='string'?g:(S.gen||'m');if(g!==(S.gen||'m'
   L.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>showCalendar(b.dataset.g));
 }
 // ===== KARRIEREENDE =====
+const CB_LOSS=5;let SUCC=null;
+// Welt in die nächste Saison (Altern, Rücktritte, Nachwuchs, Kalender) – ohne den persönlichen Teil des Spielers
+function worldNextSeason(){applyAgePlan();S.season++;S.eventIdx=0;S.wc={};S.tour={};S.raw={};S.fly={};S.coc={};S.natTeam={};S.wmRes={};S.teamRes={};S.evRes={};S.winners={};S.wx={};S.sky={};setCal(S.season);seasonRoll();}
+// persönlicher Neustart der Saison (wie beim normalen Saisonwechsel)
+function playerSeasonReset(rk){const P=S.player;S.cocN=0;S.history=[];S.goals=genGoals(rk);S.sponsor=null;S.offers=null;P.staff={};P.fat=10;P.form=(P.form||0)*0.5;P.inj=0;P.yc=0;P.ban=0;}
+// alter Springer zieht sich zurück, ein anderer übernimmt in derselben Welt
+function careerSuccessor(P,tier,sponsor){const old=S.player;(S.retNat=S.retNat||{})[old.name]=old.nat;worldNextSeason();
+  P.money=0;S.player=P;S.tier=tier||'coc';S.ended=null;S.career=null;S.pb={};S.ach={};S.trainEv=-1;S.trainN=0;S.lastRank=null;S.goals=null;S.pf=null;S.dnq=0;S.planEv=-1;
+  careerDefaults();ensureAges();playerSeasonReset(null);if(sponsor){S.sponsor=sponsor;news(`💼 ${P.name} unterschreibt bei ${sponsor.name}`);}
+  news(`👤 ${P.name} ${flag(P.nat)} übernimmt – die Karriere von ${old.name} ist Geschichte`);save();hub();}
+function takeoverPick(){const AP=agePlan(),gone=new Set(AP.ret.map(x=>x.n)),L=ATHLETES.filter(a=>!gone.has(a[0])).map(a=>[a[0],a[1],S.ratings[a[0]]||a[2],ageOf(a[0])]).sort((a,b)=>b[2]-a[2]);
+  const html=`<p class="sub">${LG(`Ab Saison ${legSea(S.season+1)} spielst du mit diesem Springer weiter – mit seinen Werten, seinem Alter und seiner Liga. Wer nach dieser Saison aufhört, fehlt in der Liste.`,`From season ${legSea(S.season+1)} you play on with this jumper – with his ratings, age and league. Jumpers retiring after this season are not listed.`)}</p>`+
+    L.map(([n,nat,r,ag])=>`<button class="btn" data-tk="${esc(n)}" style="text-align:left">${flag(nat)} ${esc(n)}<small>${ag} ${LG('J.','y')} · ${S.lg&&S.lg[n]==='wc'?'Weltcup':'Continental Cup'} · ${LG('Stärke','Rating')} ${Math.round(r)}</small></button>`).join('');
+  const O=overlay('🎽 '+LG('Springer übernehmen','Take over a jumper'),html);
+  O.querySelectorAll('[data-tk]').forEach(b=>b.onclick=()=>{const n=b.dataset.tk;O.classList.remove('show');careerTakeover(n);});}
+function careerTakeover(n){const a=ATHLETES.find(x=>x[0]===n);if(!a)return;const r=S.ratings[n]||a[2],tier=S.lg&&S.lg[n]==='wc'?'wc':'coc';
+  // Welt erst weiterdrehen (er ist nicht unter den Rücktritten), dann aus dem KI-Feld nehmen
+  const P={name:n,nat:a[1],stats:aiStats(n,r,S.season),tp:20,suit:'std',age:ageOf(n)+1,dAge:S.decl&&S.decl[n]||null};
+  const old=S.player;(S.retNat=S.retNat||{})[old.name]=old.nat;worldNextSeason();
+  const i=ATHLETES.findIndex(x=>x[0]===n);if(i>=0)ATHLETES.splice(i,1);S.roster=ATHLETES.map(x=>x.slice());if(S.lg){delete S.lg[n];quotaSquad();}if(S.af)delete S.af[n];if(S.ainj)delete S.ainj[n];
+  P.age=Math.max(17,P.age||19);
+  P.money=0;S.player=P;S.tier=tier;S.ended=null;S.career=null;S.pb={};S.ach={};S.trainEv=-1;S.trainN=0;S.lastRank=null;S.goals=null;S.pf=null;S.dnq=0;S.planEv=-1;
+  careerDefaults();ensureAges();playerSeasonReset(null);news(`🎽 Du springst ab jetzt als ${n} ${flag(a[1])} weiter`);save();hub();}
+// Comeback: eine Saison Pause (die Welt springt ohne dich), dann zwei Jahre älter und mit Trainingsrückstand zurück
+function careerComeback(){if(!S.ended||isDuo())return;const P=S.player;worldNextSeason();const sea=S.season,N=EVENTS.length;
+  const box=$('#menu');box.innerHTML=`<h1>🔄 ${LG('Pausensaison','Season off')}</h1><div class="card"><p class="rank" id="cbT">${LG(`Saison ${legSea(sea)} läuft ohne dich …`,`Season ${legSea(sea)} goes on without you …`)}</p><p class="sub" id="cbN">0 / ${N}</p></div>`;screen('menu');
+  const step=()=>{for(let k=0;k<3&&S.eventIdx<N;k++){const EI=S.eventIdx,ev=EVENTS[EI];try{ev.team?simTeamAI(ev,EI):simEventAI(ev,EI);}catch(e){}nextEvent();}
+    const t=$('#cbN');if(t)t.textContent=S.eventIdx+' / '+N;if(S.eventIdx<N){setTimeout(step,0);return;}
+    const w=Object.entries(S.wc).sort((a,b)=>b[1]-a[1])[0];(S.hof=S.hof||[]).push(hofSeason());worldNextSeason();
+    P.age+=2;ensureAges();for(let y=1;y>=0;y--){const ag=P.age-y;if(ag>=P.dAge){const d=ag-P.dAge;for(const k in P.stats)P.stats[k]=Math.max(40,P.stats[k]-Math.min(3,1+Math.floor(d/2)));}}
+    for(const k in P.stats)P.stats[k]=Math.max(40,P.stats[k]-CB_LOSS);
+    playerSeasonReset(null);S.lastRank=null;S.ended=null;S.comeback=(S.comeback||0)+1;
+    news(`🔄 Comeback! ${P.name} ${flag(P.nat)} kehrt mit ${P.age} Jahren zurück${w?` – Gesamtweltcupsieger ${legSea(sea)}: ${w[0]}`:''}`);save();hub();};
+  setTimeout(step,30);}
 // Freiwillig am Saisonende. Die Bilanz wird zusätzlich außerhalb des Spielstands gespeichert („Deine Karrieren“), damit sie auch nach einer neuen Karriere auf demselben Platz bleibt.
 const LEG_KEY='skisprung_karrieren';
 function legList(){try{const a=JSON.parse(localStorage.getItem(LEG_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
@@ -9533,9 +9573,14 @@ function careerEnd(fresh){INMENU=true;setTheme(null);J=null;HILL=null;COMP=null;
   <div class="card"><h3>${LG('Bilanz','Record')}</h3>${row(LG('Weltcupsiege · Podestplätze','World Cup wins · podiums'),x.wins+' · '+x.pod)}${row(LG('Top 10 · Weltcup-Springen','Top 10 · World Cup events'),x.top10+' · '+x.events)}${row(LG('Beste Gesamtweltcup-Platzierung','Best overall World Cup rank'),x.best?x.best+'.':'–')}${row(LG('Titel','Titles'),tIco(x.t)||'–')}${row(LG('Medaillen','Medals'),M.g+M.s+M.b?`🥇${M.g} 🥈${M.s} 🥉${M.b}`:'–')}${x.bd?row(LG('Weitester Sprung','Longest jump'),fm(x.bd)+' m'+(x.bh?' · '+esc(x.bh):'')):''}${row(LG('Kontostand','Bank balance'),euro(x.money))}</div>
   <div class="card"><h3>${LG('Saison für Saison','Season by season')}</h3>${(x.seasons||[]).map(([s0,t,r,w,p])=>row(legSea(s0)+' · '+tierL(t),(r?r+'.':'–')+(w?' · '+w+'× 🥇':'')+' · '+p+' '+LG('Pkt.','pts'))).join('')||'<p class="sub">–</p>'}</div>
   ${legCard(x)}
-  <button class="btn primary" id="ceNew">${LG('Neue Karriere starten','Start a new career')}</button><button class="btn" id="ceH">🏛️ Hall of Fame</button><button class="btn ghost" id="ceM">${LG('Hauptmenü','Main menu')}</button>`;
+  <div class="card"><h3>${LG('Wie geht es weiter?','What next?')}</h3>
+  ${x.age<=44?`<button class="btn primary" id="ceCb">🔄 ${LG('Comeback nach einem Jahr Pause','Comeback after a year off')}<small>${LG(`Die Saison ${legSea(x.to+1)} läuft ohne dich, dann kehrst du mit ${x.age+2} Jahren zurück – alle Werte −${CB_LOSS}`,`Season ${legSea(x.to+1)} goes on without you, then you return aged ${x.age+2} – all ratings −${CB_LOSS}`)}</small></button>`:''}
+  <button class="btn${x.age<=44?'':' primary'}" id="ceSucc">👤 ${LG('Mit neuem Springer weitermachen','Continue with a new jumper')}<small>${LG(`Gleiche Welt, ab Saison ${legSea(x.to+1)} · Start im Continental Cup`,`Same world, from season ${legSea(x.to+1)} · starts in the Continental Cup`)}</small></button>
+  <button class="btn" id="ceTk">🎽 ${LG('Springer aus dem Feld übernehmen','Take over a jumper from the field')}<small>${LG('Ein Talent oder einen Star mit seinen Werten weiterspielen','Play on with a talent or a star and his ratings')}</small></button>
+  <button class="btn ghost" id="ceNew">${LG('Neue Karriere in neuer Welt','New career in a new world')}</button></div>
+  <button class="btn" id="ceH">🏛️ Hall of Fame</button><button class="btn ghost" id="ceM">${LG('Hauptmenü','Main menu')}</button>`;
   screen('menu');backdrop();$('#menu').scrollTop=0;
-  $('#ceH').onclick=()=>showHof('titel');$('#ceM').onclick=menu;$('#ceNew').onclick=()=>{panel(`<h2>${LG('Neue Karriere','New career')}</h2><p>${LG(`Auf Platz ${SLOT} ersetzt die neue Karriere die beendete von <b>${esc(x.name)}</b> – ihre Bilanz bleibt unter „Deine Karrieren“. Du kannst auch einen anderen Platz nehmen.`,`On slot ${SLOT} the new career replaces the finished one of <b>${esc(x.name)}</b> – its record stays under “Your careers”. You can also pick another slot.`)}</p><div class="row"><button class="btn" id="pN">${LG('Anderer Platz','Other slot')}</button><button class="btn primary" id="pY">${LG(`Auf Platz ${SLOT}`,`On slot ${SLOT}`)}</button></div>`);$('#pN').onclick=()=>{hidePanel();slotsScreen();};$('#pY').onclick=()=>{hidePanel();create();};};}
+  $('#ceH').onclick=()=>showHof('titel');$('#ceM').onclick=menu;if($('#ceCb'))$('#ceCb').onclick=careerComeback;$('#ceSucc').onclick=()=>{SUCC=1;athEditor('new');};$('#ceTk').onclick=takeoverPick;$('#ceNew').onclick=()=>{panel(`<h2>${LG('Neue Karriere','New career')}</h2><p>${LG(`Auf Platz ${SLOT} ersetzt die neue Karriere die beendete von <b>${esc(x.name)}</b> – ihre Bilanz bleibt unter „Deine Karrieren“. Du kannst auch einen anderen Platz nehmen.`,`On slot ${SLOT} the new career replaces the finished one of <b>${esc(x.name)}</b> – its record stays under “Your careers”. You can also pick another slot.`)}</p><div class="row"><button class="btn" id="pN">${LG('Anderer Platz','Other slot')}</button><button class="btn primary" id="pY">${LG(`Auf Platz ${SLOT}`,`On slot ${SLOT}`)}</button></div>`);$('#pN').onclick=()=>{hidePanel();slotsScreen();};$('#pY').onclick=()=>{hidePanel();create();};};}
 function seasonEnd(){setTheme(null);othSync(true);
   const P=S.player, me=rankOf(S.wc,P.name), coc=S.tier==='coc', cme=rankOf(S.coc,P.name);
   const tr=Object.entries(S.tour).sort((a,b)=>b[1]-a[1]), ra=Object.entries(S.raw).sort((a,b)=>b[1]-a[1]), fl=Object.entries(S.fly).sort((a,b)=>b[1]-a[1]), wc=Object.entries(S.wc).sort((a,b)=>b[1]-a[1]);
@@ -9568,7 +9613,7 @@ function seasonEnd(){setTheme(null);othSync(true);
       if(coc&&cme&&cme<=5){S.tier='wc';news(`${P.name} steigt über die COC-Gesamtwertung in den Weltcup auf`);unlock('promo');}
       S.lastRank=me;rkOf[n]=me;if(n!==H[0]&&S.pf){const a=S.pf;a.lv=gauss()*FORM.lv;a.tr=gauss()*FORM.trend;a.b*=0.5;a.s=0;a.sn=0;}}
     duoAct(H[0]);
-    applyAgePlan();S.season++;S.eventIdx=0;S.wc={};S.tour={};S.raw={};S.fly={};S.coc={};S.natTeam={};S.wmRes={};S.teamRes={};S.evRes={};S.winners={};S.wx={};S.sky={};setCal(S.season);seasonRoll();
+    worldNextSeason();
     for(const n of H){duoAct(n);const P=S.player;
       S.cocN=0;S.history=[];S.goals=genGoals(rkOf[n]);S.sponsor=null;S.offers=null;P.staff={};P.fat=10;P.form=P.form*0.5;P.age++;P.inj=0;P.yc=0;P.ban=0;
       // Alterung: jeder hat sein eigenes Alter, ab dem es abwärts geht – der Abbau wird von Jahr zu Jahr stärker

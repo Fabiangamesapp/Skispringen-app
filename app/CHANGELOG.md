@@ -4,6 +4,14 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.99.0
+
+- Nach dem Karriereende geht es weiter:
+  - 🔄 Comeback nach einem Jahr Pause: Die nächste Saison läuft ohne dich (mit Fortschrittsanzeige), dann kehrst du zwei Jahre älter zurück – alle Werte −5, dazu der normale Altersabbau. Liga bleibt erhalten.
+  - 👤 Mit neuem Springer weitermachen: eigener neuer Springer (Editor) in derselben Welt – gleiche Konkurrenten, Rekorde und Hall of Fame, Start mit 19 im Continental Cup.
+  - 🎽 Springer aus dem Feld übernehmen: einen KI-Springer mit seinen Werten, seinem Alter und seiner Liga weiterspielen (wer nach der Saison aufhört, steht nicht zur Wahl).
+  - Neue Karriere in neuer Welt wie bisher.
+
 ## 1.98.0
 
 - Karriereende: Am Saisonende kann die Karriere beendet werden (mit Nachfrage). Ab etwa zwei Jahren nach Beginn des Leistungsabbaus weist das Spiel darauf hin. Danach gibt es einen Rückblick: Siege, Podeste, Top 10, beste Gesamtweltcup-Platzierung, Titel, Medaillen, weitester Sprung, jede Saison einzeln und einen Ehrentitel (vom Continental-Cup-Springer bis zur Legende des Skispringens).
