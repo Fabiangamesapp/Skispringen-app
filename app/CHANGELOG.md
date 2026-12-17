@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.88.0
+
+- **Namen deutlicher verfremdet:** Vorname leicht abgewandelt, beim Nachnamen bleibt nur der Anfang, dazu eine zum Land passende Endung (z. B. Doman Praluz, Steffen Kreber, Ryoyu Kobazawa, Halvar Egner Granedal). Spielstände aus 1.87.0 und älter werden beim Laden umgestellt.
+
 ## 1.87.0
 
 - **Namen näher an den echten Springern (Web- und Store-Version):** Vorname wie im echten Weltcup, im Nachnamen ist ein Vokal anders (z. B. Domen Pravc, Ryoyu Kobayeshi, Stefan Kreft, Andreas Wellingar) – 274 Springerinnen und Springer. Bestehende Spielstände werden beim ersten Laden automatisch umgestellt (Wertungen, Weltcup-Stand, Verlauf).
