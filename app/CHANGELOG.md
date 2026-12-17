@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.95.0
+
+- Spielstand: Die einmalige Namensumstellung aus 1.88 lief bei neuen Karrieren beim ersten Laden noch einmal mit. Nachwuchsspringer, die zufällig wie ein alter Name hießen, wurden dabei auf bestehende Springer umbenannt und überschrieben deren Werte. Neue Karrieren sind jetzt von Anfang an markiert, und umbenannt wird nur noch, wenn der Spielstand wirklich überwiegend alte Namen enthält.
+
 ## 1.94.0
 
 - **Windpunkte fair bei Rückenwind:** die Windwirkung war je Schanze nur für Aufwind auf die FIS-Regel eingestellt. Auf Skiflugschanzen kostete Rückenwind dadurch doppelt so viele Meter, wie die Windpunkte ausgleichen (Planica, 1,5 m/s Rückenwind: −37 m, im Schnitt −18,6 Punkte gegenüber Windstille). Jetzt wird auch Rückenwind je Schanze auf die FIS-Regel (Faktor 1,21) eingestellt. Simulation (je 240 Sprünge der Top 30): Planica Rückenwind/Windstille/Aufwind 197,4 / 194,9 / 197,9 Punkte (vorher 176,3 / 194,9 / 197,9), Ruka 131,7 / 132,3 / 132,0, Falun 119,8 / 120,2 / 120,8. Bei Windstille keine Änderung.
