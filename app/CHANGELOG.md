@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.93.0
+
+- **Stabile Bildrate auf Ultra Realistic (Auswertung Bildschirmaufnahme iPhone 14 Pro Max):** Ultra lief durchgehend mit 59,9 Bildern/s, Ultra Realistic schwankte zwischen 22 und 60 (Mittel 49–53), weil die Stufe ab Werk auf „Qualität“ stand (Auflösung bleibt, Bildrate darf bis ~26 fallen). Jetzt ab Werk „Bildrate“: Ziel 60 Bilder/s, die Auflösung passt sich an. Wer „Qualität“ ausdrücklich gewählt hat, behält es.
+- **Empfehlung „★“ ehrlicher:** Ultra Realistic galt schon ab 33 Bildern/s als passend (andere Stufen ab ~57). Jetzt gilt für alle Stufen die gleiche Grenze. Die automatische „eine Stufe höher probieren“-Markierung heißt jetzt „★ Zum Testen“ statt „★ Empfohlen“; erst nach der Messung auf der höheren Stufe gibt es eine Empfehlung. Ältere Gerätemessungen werden verworfen und neu gemacht.
+
 ## 1.92.0
 
 - **Absprung echter:** der Oberkörper verlässt den Tisch schon nach vorn gestreckt (Start 23° statt 43° über der Flugbahn) und legt sich in 0,3 s weich in die Flughaltung – vorher wirkte der Absprung wie ein Aufstehen. Läuft mit der zwischen zwei Physikschritten weitergeführten Zeit (kein Rütteln, Test bei 45 Bildern/s bestanden).
