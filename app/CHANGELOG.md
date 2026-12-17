@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.82.0
+
+- **Schanzen brauchen 80–85 % weniger Grafikspeicher, ohne sichtbaren Unterschied:** Bäume werden nicht mehr einzeln als Geometrie kopiert, sondern pro Baumart einmal hochgeladen und per Instancing (WebGL `ANGLE_instanced_arrays`) an jede Stelle gezeichnet, mit Lage, Drehung, Größe und Farbton je Baum wie bisher. Gemessen auf Ultra Realistic: Planica 535 → 83 MB, Oberstdorf 405 → 72 MB, Garmisch-Partenkirchen 543 → 114 MB, Willingen 531 → 81 MB. Bildvergleich gegen 1.81.0: nur Kantenpixel der Bäume weichen ab (unter 0,2 % der Pixel mehr als 8 von 255).
+- **Ultra Realistic auf Skiflugschanzen wieder mit vollem Wald:** die Reduzierung aus 1.81.0 ist nicht mehr nötig und gilt nur noch auf Geräten ohne Instancing.
+- **Berge feiner (Ultra/Ultra Realistic):** das Gelände hat auf Ultra 1,5× und auf Ultra Realistic 2× so viele Stützpunkte, teilt sich dabei aber die Eckpunkte benachbarter Flächen. Dadurch bleibt der Speicher trotz feinerer Hänge etwa gleich. Hoch/Mittel/Niedrig unverändert.
+- Wechsel der Grafikstufe behält die Baum-Vorlagen im Grafikspeicher, statt sie neu anzulegen.
+
 ## 1.81.0
 
 - **Absturz beim Wechsel auf Ultra Realistic behoben:** jeder Stufenwechsel ließ Render-Targets, Tiefentexturen, Framebuffer und Programme der alten Stufe im Grafikspeicher liegen. Sie werden jetzt freigegeben. Reicht der Speicher für Ultra Realistic trotzdem nicht (Speicher-, Framebuffer- oder Shaderfehler, Kontextverlust), schaltet das Spiel einmal auf Ultra und meldet das kurz.
