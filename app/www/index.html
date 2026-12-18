@@ -3214,8 +3214,8 @@ const GFX_LEVELS=[['niedrig','Niedrig','Für ältere Handys: einfache Bäume, ke
 const GFXP={niedrig:{dpr:1,q:0,post:0,tree:7.2,tiers:3,spikes:0,rows:6,heads:0,shadow:0,minRs:0.6,tess:0.7,grid:1,lod:80},
   mittel:{dpr:1.5,q:1,post:0,tree:5.9,tiers:4,spikes:8,rows:9,heads:1,shadow:1,minRs:0.55,tess:1,grid:1,lod:105},
   hoch:{dpr:2,q:2,post:1,tree:5.0,tiers:5,spikes:10,rows:9,heads:1,shadow:1,minRs:0.6,tess:1.25,grid:1.2,lod:150},
-  ultra:{dpr:3,q:3,post:2,tree:4.4,tiers:6,spikes:12,rows:12,heads:1,shadow:1,minRs:0.65,tess:1.6,grid:1.45,lod:210},
-  real:{dpr:3,q:3,post:2,real:1,tree:4.0,tiers:6,spikes:12,rows:12,heads:1,shadow:1,get minRs(){return typeof FPSMODE!=='undefined'&&FPSMODE==='f'?0.65:0.8;},tess:1.8,grid:1.55,lod:250}}; /* Ultra Realistic im Modus „Bildrate“: Auflösung darf wie bei Ultra bis 65 % sinken, damit 60 Bilder/s gehalten werden (vorher bei 80 % Schluss – auf dem iPhone 14 Pro Max Einbrüche bis 22 Bilder/s); „Qualität“ bleibt bei 80 % */
+  ultra:{dpr:3,q:3,post:2,tree:4.9,tiers:6,spikes:12,rows:12,heads:1,shadow:1,minRs:0.65,tess:1.6,grid:1.45,lod:210},
+  real:{dpr:3,q:3,post:2,real:1,tree:4.6,tiers:6,spikes:12,rows:12,heads:1,shadow:1,get minRs(){return typeof FPSMODE!=='undefined'&&FPSMODE==='f'?0.65:0.8;},tess:1.8,grid:1.55,lod:250}}; /* Ultra Realistic im Modus „Bildrate“: Auflösung darf wie bei Ultra bis 65 % sinken, damit 60 Bilder/s gehalten werden (vorher bei 80 % Schluss – auf dem iPhone 14 Pro Max Einbrüche bis 22 Bilder/s); „Qualität“ bleibt bei 80 % */
 // Relativer Rechenaufwand je Stufe (aus den gemessenen Dreiecken und Effekten) – für die Gerätemessung
 const GFX_COST={niedrig:1,mittel:1.6,hoch:2.9,ultra:4.4,real:6.0};
 // Ultra Realistic: Qualität (30 Bilder/s, Auflösung bleibt hoch) oder Bildrate (60 Bilder/s, Auflösung sinkt bei Bedarf)
@@ -4221,9 +4221,9 @@ const VENUE={
  Vikersund:{stand:{look:'schnee',rows:1,step:0.7,len:130},coach:{sz:-1,st:[0.2,0.21,0.24],bn:[0.1,0.14,0.32],h:7},tower:'steel',top:'glass',judge:'glass'},
  // Ruka (nach Referenzfotos): schlanker hoher Richterturm oben rechts am Hang, große schräge Windnetz-Rahmen neben dem Vorbau, Holzbanden am Landehang,
  // rote Holzhütte unten rechts, Bäume dick mit Schnee beladen (Tykky), hohe Flutlichtmasten
- Ruka:{side:-1,stand:{len:70},coach:{st:[0.94,0.95,0.97],bn:[0.1,0.25,0.6],h:6.5},tower:'steel',top:'hut',judge:'tall',lights:'tall',wood:[0.64,0.45,0.27],nets:true,hut:[0.56,0.1,0.08],treeSnow:0.72},
- Bischofshofen:{stand:{look:'schnee',rows:2,step:0.7,len:130},coach:{sz:-1,st:[0.42,0.28,0.17],bn:[0.75,0.07,0.1],roof:true},jw:[0.75,0.6,0.45],tower:'steel',top:'hut',judge:'glass'},
- Engelberg:{stand:{look:'holz',len:75},coach:{st:[0.4,0.27,0.16],bn:[0.75,0.06,0.08],roof:true,dx:-1.5},lights:'one',tower:'steel',top:'hut',judge:'classic'},
+ Ruka:{forest:{wall:3,open:0.48,birch:0.12},side:-1,stand:{len:70},coach:{st:[0.94,0.95,0.97],bn:[0.1,0.25,0.6],h:6.5},tower:'steel',top:'hut',judge:'tall',lights:'tall',wood:[0.64,0.45,0.27],nets:true,hut:[0.56,0.1,0.08],treeSnow:0.72},
+ Bischofshofen:{forest:{wall:3,open:0.42},stand:{look:'schnee',rows:2,step:0.7,len:130},coach:{sz:-1,st:[0.42,0.28,0.17],bn:[0.75,0.07,0.1],roof:true},jw:[0.75,0.6,0.45],tower:'steel',top:'hut',judge:'glass'},
+ Engelberg:{forest:{wall:3,open:0.42},stand:{look:'holz',len:75},coach:{st:[0.4,0.27,0.16],bn:[0.75,0.06,0.08],roof:true,dx:-1.5},lights:'one',tower:'steel',top:'hut',judge:'classic'},
  Courchevel:{forest:{wall:3,open:0.42},tower:'concrete',top:'glass',judge:'glass'},
  'Park City':{forest:{wall:2,open:0.5},tower:'concrete',top:'deck',judge:'glass'},
  Zhangjiakou:{forest:{wall:1,open:0.62},tower:'cantilever',top:'deck',judge:'glass',steel:[0.85,0.86,0.9]},
@@ -4736,8 +4736,8 @@ function* glBuildGen(hill){G3.lnKey=null;
   const mbT=new MBT(),mbTL=new MBT(),mbTN=new MBT(),TG=[],TGL=[],TGN=[];
   // Instancing (ANGLE_instanced_arrays): jedes Baummodell liegt nur einmal im Grafikspeicher, je Baum nur Position/Größe/Drehung/Farbton (48 Byte statt ~2 000 Ecken)
   const TI=!!G3.instX&&!window.NOINST&&typeof TREE3D!=='undefined',IT=[],ITL=[],ITN=[],ITF=[],ITM=[],CARD=TI&&PQ.q>=2&&!!G3.progD&&!window.NOCARD&&!(hill&&hill.summer&&false),MIDK=GP().q>=3?{q3:'q2',hi:'q3'}:{}, /* mittlere Entfernung: nur Ultra/Ultra Realistic (q3 → q2 sichtbar gleich; auf Hoch wäre q2 → q1 sichtbar gröber) */ti=(L,k,x,y,z,sy,s,rot,tn)=>L.push([k,x,y,z,sy,s,Math.cos(rot),Math.sin(rot),tn[0],tn[1],tn[2]]);
-  const FOR=Object.assign({wall:5,open:0.32,birch:0},venueOf(hill).forest||{});G3.bir=[];if(hill.summer)FOR.birch=0; /* kahle Winterbirken passen nicht in den Sommer-Grand-Prix */ // Wald je Schanze: Dichte, Waldsaum, Birkenanteil
-  const tree=(x,y,z,h,far,deco)=>{const bir=FOR.birch>0&&R()<FOR.birch;if(bir){h*=0.9;(G3.bir||(G3.bir=[])).push([x,y,z,h]);}const g=R(),c=n?[0.03,0.07,0.055]:[0.025+g*0.025,0.085+g*0.045,0.055+g*0.025],tip=n?[0.3,0.34,0.42]:[0.55,0.62,0.6],w=0.26+R()*0.06;
+  const FOR=Object.assign({wall:4,open:0.36,birch:0},venueOf(hill).forest||{});const TWF=PQ.q>=3?1.07:1; /* Ultra/Ultra Realistic: Bäume etwas weiter auseinander (Leistung), dafür minimal breiter – der Wald wirkt gleich dicht */G3.bir=[];if(hill.summer)FOR.birch=0; /* kahle Winterbirken passen nicht in den Sommer-Grand-Prix */ // Wald je Schanze: Dichte, Waldsaum, Birkenanteil
+  const tree=(x,y,z,h,far,deco)=>{const bir=FOR.birch>0&&R()<FOR.birch;if(bir){h*=0.9;(G3.bir||(G3.bir=[])).push([x,y,z,h]);}const g=R(),c=n?[0.03,0.07,0.055]:[0.025+g*0.025,0.085+g*0.045,0.055+g*0.025],tip=n?[0.3,0.34,0.42]:[0.55,0.62,0.6],w=(0.26+R()*0.06)*TWF;
     TR.push([x,y,z,h,h*w]);
     // Verschneiter Tannenbaum (3D-Modell, je nach Grafikstufe und Entfernung unterschiedlich fein)
     if(typeof TREE3D!=='undefined'){const rot=R()*6.283,tn=n?[0.4,0.44,0.56]:(g<0.33?[0.6,0.7,0.66]:g<0.66?[0.7,0.79,0.73]:[0.66,0.74,0.78]),v=0.8+R()*0.3,tint=[tn[0]*v,tn[1]*v,tn[2]*v],sy=h/TREE3D.h,sx=h*w/TREE3D.r,yb=y-h*0.03;

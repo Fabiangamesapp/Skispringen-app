@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.106.0
+
+- Wald realistischer und schneller: Auf Ultra/Ultra Realistic stehen die Bäume etwas weiter auseinander (4,9 statt 4,4 m bzw. 4,6 statt 4,0 m), dafür minimal breiter, sodass der Wald gleich dicht wirkt. Der Waldsaum neben dem Hang hat standardmäßig 4 statt 5 Reihen. Ruka (lockerer Nordwald am Fjell), Bischofshofen und Engelberg bekommen weniger Wald, wie in echt.
+- Gezählt: 20–38 % weniger Bäume je Schanze (z. B. Oberstdorf 3 973 → 3 035, Ruka 4 155 → 2 587). Gemessen (Software-Grafik, Ultra, eigene Sicht): Anlauf −7 %, Flug −10 % Bildzeit.
+
 ## 1.105.0
 
 - Ruckeln ab dem zweiten Sprung behoben: Zwischen den Sprüngen (Ergebnisse, Wiederholung – wenig zu zeichnen) stiegen Auflösung und Bildrate (bis 120) wieder an. Der nächste Sprung begann dadurch zu hoch, lief 2–3 s mit ~40 Bildern/s, bis beides wieder gesenkt war. Jetzt gelten Auflösung und Bildrate, die im letzten Sprung gehalten wurden, schon ab dem Balken; mehr Auflösung wird nur nach einem ganzen Sprung ohne Absenkung vorsichtig probiert (+4 %). In der Simulation (120-Hz-Handy, 20 s Ergebnisbildschirm) laufen Sprung 2 und 3 jetzt von Anfang an mit 60 statt 40 Bildern/s.
