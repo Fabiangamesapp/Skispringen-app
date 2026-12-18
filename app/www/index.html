@@ -7979,7 +7979,7 @@ function fpsTick(now,js){if(BM)bmFrame(now);if(MD)mdFrame(now);if(!FPSON)return;
 // ---------- Benchmark (?benchmark=1): 30 s Anlauf am Balken, ein Sprung, Landung – Messwerte als CSV ----------
 // Misst nur: keine Änderung an Physik oder Bild. Der Springer wird wie im Test (tests/autoplay.js) gesteuert.
 // Bildzeit = Abstand zweier gezeichneter Bilder (requestAnimationFrame). Grafikspeicher ist eine Schätzung (wie Mess-Anzeige).
-const BM_ON=(()=>{try{return /[?&#]benchmark=1(?:&|$)/.test(location.search+location.hash);}catch(_){return false;}})();
+let BM_ON=(()=>{try{return /[?&#]benchmark=1(?:&|$)/.test(location.search+location.hash);}catch(_){return false;}})();
 const BM_NA='nicht verfügbar',BM_RUN=30000,BM_LAND=4000,BM_MAX=180000;
 let BM=null;
 function bmStart(){if(!BM_ON||BM)return;
@@ -8068,7 +8068,7 @@ function bmShow(csv,rows,why,PT){const d=document.createElement('div'),fn='skisp
       try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:fn});return;}}catch(_){}
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
     else if(k==='cp'){try{await navigator.clipboard.writeText(csv);b.textContent='✓';}catch(_){b.textContent=BM_NA;}}
-    else if(k==='re')location.reload();else d.remove();};});
+    else if(k==='re'){d.remove();BM=null;bmStart();}else d.remove();};});
   ['pointerdown','touchstart'].forEach(t=>d.addEventListener(t,e=>e.stopPropagation(),{passive:true}));document.body.appendChild(d);}
 // ---------- Bildrate 120 / 90 / 60 ----------
 // Das Display bestimmt das Maximum (gemessen an den Bild-Aufrufen des Browsers). Im Spiel wird die höchste Stufe gehalten, die das Handy schafft:
@@ -8287,6 +8287,7 @@ function settings(back){back=back||menu;const re=()=>settings(back);
     ${row('mFr','Bildrate',frLabel(),'Display '+FR.hz+' Hz'+(FPST==='auto'&&FR.hz>65?' · '+LG('passt sich an','adapts'):''))}
     ${row('mEco','Akkusparen',ECO?'An':'Aus',ECO?'30 Bilder/s':tr('volle Bildrate'))}
     ${row('mFps','FPS-Anzeige',FPSON?'An':'Aus','zum Testen am Gerät')}
+    ${row('mBench',LG('Leistung messen','Measure performance'),'▶',LG('ca. 1 Minute – ein Sprung läuft von selbst, danach Tabelle zum Screenshot','about 1 minute – one jump runs by itself, then a table to screenshot'))}
     ${row('mRp','Zeitlupe',RPLAY?'An':'Aus')}</section>
   <section class="sgroup"><h3>Ton</h3>
     ${row('mSnd','Ton',SND.on?'An':'Aus')}
@@ -8308,6 +8309,7 @@ function settings(back){back=back||menu;const re=()=>settings(back);
   $('#mGfx').onclick=()=>gfxPanel(re);
   $('#mFr').onclick=()=>{const o=['auto','120','90','60'].filter(v=>v==='auto'||v==='60'||(+v<=FR.hz+3&&Math.abs(FR.hz/+v-Math.round(FR.hz/+v))<0.04)),i=o.indexOf(FPST);frSet(o[(i+1)%o.length]);re();};
   $('#mEco').onclick=()=>{ECO=!ECO;APP.classList.toggle('eco',ECO);try{localStorage.setItem('skisprung_eco',ECO?'1':'0');}catch(_){}re();};
+  if($('#mBench'))$('#mBench').onclick=()=>{BM_ON=true;BM=null;bmStart();if(!BM)gfxNote('⚠️ '+LG('Messung konnte nicht starten.','Measurement could not start.'));}; /* Benchmark ohne ?benchmark=1 – auch in der App */
   $('#mFps').onclick=()=>{FPSON=!FPSON;FPSM.t=0;try{localStorage.setItem('skisprung_fps',FPSON?'1':'0');}catch(_){}fpsShow();re();};
   $('#mRp').onclick=()=>{RPLAY=!RPLAY;try{localStorage.setItem('skisprung_rp',RPLAY?'1':'0');}catch(_){}re();};
   $('#mSnd').onclick=()=>{sndSet(!SND.on);re();};$('#mMus').onclick=()=>{musSetOn(!MUS.on);re();};{const sl=$('#mMusV');if(sl)sl.oninput=()=>{musSetVol(sl.value/100);$('#mMusVt').textContent=sl.value+' %';};}

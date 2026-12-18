@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.108.0
+
+- Einstellungen › „Leistung messen“: startet den Benchmark direkt im Spiel (auch in der App, ohne `?benchmark=1`). Ein Sprung läuft von selbst, danach erscheinen die Tabellen (Bildzeit je Abschnitt und was jedes Bildteil kostet) zum Screenshot, Speichern oder Kopieren. „Neu messen“ startet die Messung erneut, ohne die Seite neu zu laden.
+
 ## 1.107.0
 
 - Oberflächen-Details (Schnee, Pistenrillen, Beton, Fels, Wolken, Anzug) gibt es jetzt in zwei gleich aussehenden Varianten: wie bisher pro Pixel gerechnet oder aus einer vorberechneten Rausch-Textur gelesen („eingebacken“ – eine Texturabfrage statt vier Zufallswerten je Aufruf). Welche schneller ist, hängt vom Grafikchip ab. Deshalb misst das Spiel auf Hoch, Ultra und Ultra Realistic einmal je Gerät und Stufe am Balken beide Varianten (~1 s) und behält die schnellere. Das Bild bleibt praktisch gleich.
