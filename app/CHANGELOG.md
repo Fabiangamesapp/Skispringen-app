@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.109.0
+
+- Leistung messen: Die Teile-Tabelle misst jetzt je 6 Bilder am Stück (3 Runden, bester Wert) statt einzelner Bilder. iPhones geben die Zeit nur auf 1 ms genau aus – die Werte waren dadurch ±2 ms ungenau (daher auch negative „Ersparnisse“). Jetzt ~0,2 ms genau.
+
 ## 1.108.0
 
 - Einstellungen › „Leistung messen“: startet den Benchmark direkt im Spiel (auch in der App, ohne `?benchmark=1`). Ein Sprung läuft von selbst, danach erscheinen die Tabellen (Bildzeit je Abschnitt und was jedes Bildteil kostet) zum Screenshot, Speichern oder Kopieren. „Neu messen“ startet die Messung erneut, ohne die Seite neu zu laden.
