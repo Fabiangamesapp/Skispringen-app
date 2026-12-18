@@ -8005,7 +8005,7 @@ function bmFrame(now){const B=BM;if(!B||B.done)return;
   if(ph==='ready'){if(!B.go){J.redDur=1e9;if(C&&now-C.t0>=BM_RUN){B.go=true;J.redDur=J.lightT;}}
     else if(J.light==='green'&&Math.abs(startPos()-0.5)<0.05){press();release();}}
   else if(ph==='inrun'&&J.t>0.25&&toMoving()){press();release();}
-  else if(ph==='flight'){INPUT=0.15;if(J.st&&J.st.t>0.35&&landMoving()&&J.landPress===null)tryLand();}
+  else if(ph==='flight'){INPUT=clamp((0.35+(J.noise||0)+(J.gP||0))/1.1,-1,1); /* wie ein Spieler gegen Böen halten (fester Wert stürzte bei Böen nach vorne) */if(J.st&&J.st.t>0.35&&landMoving()&&ttiNow()<=LAND_C+0.03&&J.landPress===null)tryLand();} /* Telemark im idealen Moment (vorher beim frühesten möglichen → fast immer Sturz) */
   if(sg==='landung'&&now-C.t0>=BM_LAND&&(B.parts||{}).Auslauf!==undefined)bmEnd(now,'');
   // Teile-Analyse: einmal je Abschnitt dasselbe Bild mit und ohne einzelne Teile zeichnen, zwei Runden, je Variante der kleinere Wert (nur im Benchmark, das Spiel steht dabei ~3 s)
   const pk=ph==='inrun'&&J.t>1.2?'Anlauf':ph==='flight'&&J.st&&J.st.t>1.5?'Flug':sg==='landung'&&C&&now-C.t0>1500?'Auslauf':null;

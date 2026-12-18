@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.110.0
+
+- Leistung messen: Der automatische Springer stürzte fast immer. Er setzte den Telemark im frühestmöglichen Moment (Landung 4 % → Sturz) und hielt im Flug einen festen Wert statt gegen Böen zu steuern. Jetzt Telemark im idealen Moment und Flughaltung wie ein Spieler: Test-Sprung 100 m, Landung 97 %, kein Sturz. So wird auch der Auslauf normal gemessen.
+
 ## 1.109.0
 
 - Leistung messen: Die Teile-Tabelle misst jetzt je 6 Bilder am Stück (3 Runden, bester Wert) statt einzelner Bilder. iPhones geben die Zeit nur auf 1 ms genau aus – die Werte waren dadurch ±2 ms ungenau (daher auch negative „Ersparnisse“). Jetzt ~0,2 ms genau.
