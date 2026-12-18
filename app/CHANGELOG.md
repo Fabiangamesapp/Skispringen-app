@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.105.0
+
+- Ruckeln ab dem zweiten Sprung behoben: Zwischen den Sprüngen (Ergebnisse, Wiederholung – wenig zu zeichnen) stiegen Auflösung und Bildrate (bis 120) wieder an. Der nächste Sprung begann dadurch zu hoch, lief 2–3 s mit ~40 Bildern/s, bis beides wieder gesenkt war. Jetzt gelten Auflösung und Bildrate, die im letzten Sprung gehalten wurden, schon ab dem Balken; mehr Auflösung wird nur nach einem ganzen Sprung ohne Absenkung vorsichtig probiert (+4 %). In der Simulation (120-Hz-Handy, 20 s Ergebnisbildschirm) laufen Sprung 2 und 3 jetzt von Anfang an mit 60 statt 40 Bildern/s.
+- Am Balken zählt die Szene wie Anfahrt und Flug (gleich aufwendig), die Auflösung steigt dort nicht mehr.
+- Hitze (App): Beim Abkühlen springt die Bildrate nicht mehr schlagartig auf 120 zurück (ruckelte mitten im Sprung), sondern wird vorsichtig wieder hochprobiert.
+
 ## 1.104.0
 
 - Benchmark (`?benchmark=1`) misst jetzt zusätzlich, was am eigenen Gerät wie viel kostet: In Anlauf, Flug und Auslauf wird dasselbe Bild einmal komplett und je einmal ohne Landschaft/Bauten, Bäume, 3D-Zuschauer, Springer-Schatten, Nachbearbeitung und mit 30 % weniger Auflösung gezeichnet (zwei Runden, synchron gemessen). Die Tabelle steht im Ergebnisfenster und in der CSV. Damit lässt sich gezielt dort sparen, wo das Handy wirklich Zeit verliert.
