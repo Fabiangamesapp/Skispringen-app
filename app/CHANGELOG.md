@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.104.0
+
+- Benchmark (`?benchmark=1`) misst jetzt zusätzlich, was am eigenen Gerät wie viel kostet: In Anlauf, Flug und Auslauf wird dasselbe Bild einmal komplett und je einmal ohne Landschaft/Bauten, Bäume, 3D-Zuschauer, Springer-Schatten, Nachbearbeitung und mit 30 % weniger Auflösung gezeichnet (zwei Runden, synchron gemessen). Die Tabelle steht im Ergebnisfenster und in der CSV. Damit lässt sich gezielt dort sparen, wo das Handy wirklich Zeit verliert.
+- Geprüft und verworfen: automatisch vereinfachte entfernte Kulisse (Häuser, Gelände) – 57 % weniger Dreiecke in den fernen Blöcken, aber keine messbar kürzere Bildzeit.
+
 ## 1.103.0
 
 - Zuschauer im Auslauf schneller: Figuren werden je Block von vorn nach hinten gezeichnet (die vorderen verdecken die hinteren früh, die Grafikkarte spart sich das Ausmalen verdeckter Figuren), Rückseiten der geschlossenen Figuren werden nicht mehr gezeichnet, und Kugeln sind einheitlich ausgerichtet. Gemessen (Ultra, eigene Sicht, Auslauf, Software-Grafik): Bildzeit −19 %. Bild unverändert.
