@@ -7971,7 +7971,7 @@ function mdLine(){const x=MD&&MD.s[MD.s.length-1];if(!x)return '';const a=MD.s.f
 window.memReport=()=>mdText(); /* in der Konsole aufrufen: nichts wird von selbst ausgegeben */
 try{if(/[?&#]debug=1/.test(location.search+location.hash)){FPSON=true;localStorage.setItem('skisprung_fps','1');}}catch(_){}
 function fpsShow(){const el=$('#fps');if(el)el.classList.toggle('on',FPSON);glStatOn(!!FPSON);}fpsShow();
-function fpsTick(now,js){if(BM)bmFrame(now);if(MD)mdFrame(now);if(!FPSON)return;if(!GLSTAT.on)glStatOn(true);const fd=now-FPSM.l;FPSM.l=now;if(fd>0&&fd<400){FPSM.n++;FPSM.mx=Math.max(FPSM.mx,fd);FPSM.js+=js;GLSTAT.ring[GLSTAT.ri]=fd;GLSTAT.ri=(GLSTAT.ri+1)%240;GLSTAT.rn=Math.min(240,GLSTAT.rn+1);}
+function fpsTick(now,js){if(BM)bmFrame(now,js);if(MD)mdFrame(now);if(!FPSON)return;if(!GLSTAT.on)glStatOn(true);const fd=now-FPSM.l;FPSM.l=now;if(fd>0&&fd<400){FPSM.n++;FPSM.mx=Math.max(FPSM.mx,fd);FPSM.js+=js;GLSTAT.ring[GLSTAT.ri]=fd;GLSTAT.ri=(GLSTAT.ri+1)%240;GLSTAT.rn=Math.min(240,GLSTAT.rn+1);}
   if(!FPSM.t)FPSM.t=now;if(now-FPSM.t>=500&&FPSM.n){const fps=FPSM.n*1000/(now-FPSM.t),el=$('#fps');
     const RA=Array.from(GLSTAT.ring.subarray(0,GLSTAT.rn)).sort((x,y)=>x-y),p95=RA.length?RA[Math.min(RA.length-1,Math.floor(RA.length*0.95))]:0,rmx=RA.length?RA[RA.length-1]:0; /* p95 und max über die letzten 240 Bilder */nf=Math.max(1,FPSM.n),dc=Math.round(GLSTAT.calls/nf),tk=Math.round(GLSTAT.tri/nf/1000),fbm=G3.gl?(()=>{const g=G3.gl,s=Math.max(1,g.getParameter(g.SAMPLES)||0);return g.drawingBufferWidth*g.drawingBufferHeight*8*(s>1?s+0.5:1);})():0,mb=Math.round((GLSTAT.tex+GLSTAT.rbuf+fbm)/1048576);GLSTAT.calls=0;GLSTAT.tri=0;
     if(el){el.style.whiteSpace='pre';el.textContent=`${Math.round(fps)} FPS · ⌀ ${(1000/fps).toFixed(1).replace('.',',')} ms · p95 ${p95.toFixed(1).replace('.',',')} ms · max ${Math.round(rmx)} ms · JS ${(FPSM.js/FPSM.n).toFixed(1).replace('.',',')} ms\n${dc} Draws · ${tk}k △ · VRAM ${mb} MB${G3.gl&&G3.gl.getContextAttributes().antialias?' · MSAA':''} · ${Math.round((G3.rs||1)*100)} % · ${G3.gl?G3.gl.drawingBufferWidth+'×'+G3.gl.drawingBufferHeight:''} · ${(GFX_LEVELS.find(l=>l[0]===GFX)||[0,GFX])[1]}${ECO?' · 🔋':''}${J&&!ECO?' · '+LG('Ziel ','target ')+(FR.tgt||60)+' / '+FR.hz+' Hz':''}${!J?' · Menü (gedrosselt)':''}${MD?'\n'+mdLine():''}`;el.style.color=!J?'#cfe3ff':fps>=Math.min(50,(FR.tgt||60)*0.85)?CBc('#3CCB8F'):fps>=28?'#D8B260':'#ff6b6b';}
@@ -7986,30 +7986,43 @@ function bmStart(){if(!BM_ON||BM)return;
   const H=exhibHills(),ev0=H.find(e=>e.K>=120&&e.K<130&&!e.flying)||H.find(e=>e.K>=100)||H[0];if(!ev0)return;
   const ev=Object.assign({},ev0,{night:false,dusk:false});window.SKYF='klar';try{startComp(ev,true,true);}finally{window.SKYF=null;}
   if(!J)return;J.redDur=1e9; /* Ampel bleibt rot, bis die 30 s Anlauf gemessen sind */
-  BM={ev,segs:[],cur:null,last:0,t0:0,go:false,ctx0:window.CTXN||0,done:false};}
-function bmSeg(name,now){const B=BM;if(B.cur)B.segs.push(B.cur);B.cur={name,t0:now,ft:[],dc:[],tri:[],rs:[],px:[],wh:'',vram:-1,gfx:new Set(),ctx0:window.CTXN||0,ctx:0};}
+  BM={ev,segs:[],cur:null,last:0,t0:0,go:false,ctx0:window.CTXN||0,done:false,jn:1,pause:0,spk:[],res:[],lastJs:0};}
+function bmSeg(name,now){const B=BM;if(B.cur)B.segs.push(B.cur);B.cur={name,t0:now,ft:[],dc:[],tri:[],rs:[],px:[],js:[],wh:'',vram:-1,gfx:new Set(),ctx0:window.CTXN||0,ctx:0};}
 function bmVram(){const g=G3.gl;if(!g)return -1;const s=Math.max(1,g.getParameter(g.SAMPLES)||0),fb=g.drawingBufferWidth*g.drawingBufferHeight*8*(s>1?s+0.5:1);return (GLSTAT.tex+GLSTAT.rbuf+fb)/1048576;}
-function bmFrame(now){const B=BM;if(!B||B.done)return;
+const BM_RUN2=8000,BM_PAUSE=6000; /* zwei Sprünge hintereinander: dazwischen Ergebnis-Bildschirm wie beim Spielen, zweiter Sprung nach 8 s am Balken */
+function bmFrame(now,js){const B=BM;if(!B||B.done)return;
+  if(B.pause){bmPause(now,js);return;}
   if(!J||G3.bg||PAUSED||window.FREEZE||G3.lost){B.last=0;GLSTAT.bc=0;GLSTAT.bt=0;return;}
   if(!GLSTAT.on)glStatOn(true);
   if(!B.t0)B.t0=now;if(now-B.t0>BM_MAX){bmEnd(now,'Zeitlimit');return;}
   const ph=J.phase;if(ph==='dsq'){bmEnd(now,'DSQ');return;}
-  const sg=ph==='ready'?'anlauf':ph==='inrun'||ph==='flight'?'sprung':ph==='landed'||ph==='crash'?'landung':null;
-  if(sg&&(!B.cur||B.cur.name!==sg))bmSeg(sg,now);
+  const sg0=ph==='ready'?'anlauf':ph==='inrun'||ph==='flight'?'sprung':ph==='landed'||ph==='crash'?'landung':null,sg=sg0;const sgn=sg0?(RP?'wiederholung':sg0)+' '+B.jn:null;
+  if(sgn&&(!B.cur||B.cur.name!==sgn))bmSeg(sgn,now);
   const C=B.cur;
-  if(C&&B.last){const fd=now-B.last;if(fd>0){const g=G3.gl;C.ft.push(fd);C.dc.push(GLSTAT.bc);C.tri.push(GLSTAT.bt);C.rs.push(G3.rs||1);
+  if(C&&B.last){const fd=now-B.last;if(fd>0){const g=G3.gl;C.ft.push(fd);C.dc.push(GLSTAT.bc);C.tri.push(GLSTAT.bt);C.rs.push(G3.rs||1);C.js.push(B.lastJs);bmSpike(C.name,fd,now);
     if(g){C.px.push(g.drawingBufferWidth*g.drawingBufferHeight);C.wh=g.drawingBufferWidth+'×'+g.drawingBufferHeight;}C.vram=Math.max(C.vram,bmVram());C.gfx.add(GFX);}}
   if(C)C.ctx=(window.CTXN||0)-C.ctx0;
-  B.last=now;GLSTAT.bc=0;GLSTAT.bt=0;
+  B.last=now;B.lastJs=js||0;GLSTAT.bc=0;GLSTAT.bt=0;
   // Steuerung wie tests/autoplay.js (Eingaben, keine Physik)
-  if(ph==='ready'){if(!B.go){J.redDur=1e9;if(C&&now-C.t0>=BM_RUN){B.go=true;J.redDur=J.lightT;}}
+  if(ph==='ready'){if(!B.go){J.redDur=1e9;if(C&&now-C.t0>=(B.jn>1?BM_RUN2:BM_RUN)){B.go=true;J.redDur=J.lightT;}}
     else if(J.light==='green'&&Math.abs(startPos()-0.5)<0.05){press();release();}}
   else if(ph==='inrun'&&J.t>0.25&&toMoving()){press();release();}
   else if(ph==='flight'){INPUT=clamp((0.35+(J.noise||0)+(J.gP||0))/1.1,-1,1); /* wie ein Spieler gegen Böen halten (fester Wert stürzte bei Böen nach vorne) */if(J.st&&J.st.t>0.35&&landMoving()&&ttiNow()<=LAND_C+0.03&&J.landPress===null)tryLand();} /* Telemark im idealen Moment (vorher beim frühesten möglichen → fast immer Sturz) */
-  if(sg==='landung'&&now-C.t0>=BM_LAND&&(B.parts||{}).Auslauf!==undefined)bmEnd(now,'');
+  if(sg==='landung'&&now-C.t0>=BM_LAND&&(B.parts||{})['Auslauf '+B.jn]!==undefined){B.res.push((J.dist!=null?J.dist+' m':'?')+(J.crash?' (Sturz)':''));
+    if(B.jn>=2){bmEnd(now,'');return;}
+    if(B.cur)B.segs.push(B.cur);B.cur=null;B.pause=now;B.last=0;try{if(J.finish)J.finish();}catch(e){}bmSeg('pause',now);return;}
   // Teile-Analyse: einmal je Abschnitt dasselbe Bild mit und ohne einzelne Teile zeichnen, zwei Runden, je Variante der kleinere Wert (nur im Benchmark, das Spiel steht dabei ~3 s)
-  const pk=ph==='inrun'&&J.t>1.2?'Anlauf':ph==='flight'&&J.st&&J.st.t>1.5?'Flug':sg==='landung'&&C&&now-C.t0>1500?'Auslauf':null;
+  const pk0=ph==='inrun'&&J.t>1.2?'Anlauf':ph==='flight'&&J.st&&J.st.t>1.5?'Flug':sg==='landung'&&C&&now-C.t0>1500?'Auslauf':null,pk=pk0?pk0+' '+B.jn:null;
   if(pk&&!B.done&&!(B.parts||(B.parts={}))[pk]){B.parts[pk]=bmParts();B.last=0;}}
+// Zwischen den Sprüngen: Ergebnis-Bildschirm messen, nach 6 s „Nochmal“ drücken (wie ein Spieler)
+function bmPause(now,js){const B=BM,C=B.cur;if(C&&B.last){const fd=now-B.last;if(fd>0){C.ft.push(fd);C.dc.push(GLSTAT.bc);C.tri.push(GLSTAT.bt);C.rs.push(G3.rs||1);C.js.push(B.lastJs);bmSpike(C.name,fd,now);C.vram=Math.max(C.vram,bmVram());C.gfx.add(GFX);}}
+  B.last=now;B.lastJs=js||0;GLSTAT.bc=0;GLSTAT.bt=0;
+  if(now-B.pause>=BM_PAUSE){const b=document.getElementById('tA')||document.getElementById('xA');
+    if(b&&b.offsetParent!==null&&!RP){b.click();if(B.cur)B.segs.push(B.cur);B.cur=null;B.pause=0;B.jn=2;B.go=false;B.last=0;if(J)J.redDur=1e9;}
+    else if(now-B.pause>BM_PAUSE+25000)bmEnd(now,'Nochmal nicht gefunden');}}
+// Ruckler merken: die 20 längsten Bilder mit Abschnitt, Zeitpunkt, JS-Zeit, Auflösung, Bildrate-Ziel und was gerade lief
+function bmSpike(seg,fd,now){const B=BM;if(fd<34)return;const e={seg,t:(now-B.t0)/1000,ms:fd,js:B.lastJs||0,rs:G3.rs||1,fr:FR&&FR.tgt,ph:J?J.phase+(J.t!=null?' '+J.t.toFixed(1)+'s':''):'-',rp:!!RP,th:typeof THERM!=='undefined'?THERM:0};
+  B.spk.push(e);B.spk.sort((a,b)=>b.ms-a.ms);if(B.spk.length>20)B.spk.length=20;}
 const BM_PARTS=[['alles',null],['ohne Landschaft/Bauten',['stat']],['ohne Bäume',['trees','treesF']],['ohne Zuschauer (3D)',['fans']],['ohne Springer-Schatten','sh'],['ohne Nachbearbeitung','post'],['Auflösung 70 %','rs']];
 function bmParts(){const gl=G3.gl;if(!gl)return null;const px=new Uint8Array(4),fz=window.FREEZE,rs0=G3.rs,R=[],pnow=window.__realNow||(()=>performance.now());window.FREEZE=true; /* __realNow nur im Testlauf mit fester Uhr */
   const one=()=>{glFrame(1/60);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);};
@@ -8019,6 +8032,9 @@ function bmParts(){const gl=G3.gl;if(!gl)return null;const px=new Uint8Array(4),
     one();}finally{window.FREEZE=fz;}
   for(const [lab] of BM_PARTS)if(M[lab]!=null)R.push([lab,M[lab]]);return R;}
 // Teile-Tabelle: Bildzeit (GPU, synchron gemessen) je Abschnitt und wie viel ohne das jeweilige Teil eingespart würde
+function bmSpkHtml(S){if(!S||!S.length)return '';const f=v=>v.toFixed(0);let h=`<div style="margin:4px 0 2px;font-weight:700">${LG('Längste Ruckler','Longest stutters')}</div><table style="border-collapse:collapse;margin:0 0 8px;font-variant-numeric:tabular-nums" cellpadding="3"><tr><th align="left">${LG('Abschnitt','Section')}</th><th>s</th><th>ms</th><th>JS</th><th>${LG('Aufl.','Res.')}</th><th>${LG('Phase','Phase')}</th></tr>`;
+  for(const e of S.slice(0,10))h+=`<tr><td>${esc(e.seg)}</td><td align="right">${e.t.toFixed(1).replace('.',',')}</td><td align="right">${f(e.ms)}</td><td align="right">${e.js.toFixed(1).replace('.',',')}</td><td align="right">${Math.round(e.rs*100)}%</td><td>${esc(e.ph)}${e.rp?' · '+LG('Wiederholung','replay'):''}</td></tr>`;
+  return h+'</table>';}
 function bmPartsHtml(PT){if(!PT)return '';const ks=Object.keys(PT).filter(k=>PT[k]);if(!ks.length)return '';const f=v=>v.toFixed(1).replace('.',',');
   const labs=BM_PARTS.map(x=>x[0]);let h=`<div style="margin:4px 0 2px;font-weight:700">${LG('Was kostet wie viel (ms pro Bild)','What costs how much (ms per frame)')}</div><table style="border-collapse:collapse;margin:0 0 8px;font-variant-numeric:tabular-nums" cellpadding="3"><tr><th align="left"></th>${ks.map(k=>`<th>${esc(k)}</th>`).join('')}</tr>`;
   labs.forEach((lab,i)=>{h+=`<tr><td>${esc(i?lab.replace(/^ohne /,'').replace('Auflösung 70 %','Auflösung (30 % weniger)'):LG('ganzes Bild','whole frame'))}</td>${ks.map(k=>{const P=PT[k],v=i?P[0][1]-P[i][1]:P[0][1];return `<td align="right">${i?(v>=0?'':'−')+f(Math.abs(v)):f(v)}</td>`;}).join('')}</tr>`;});
@@ -8028,7 +8044,7 @@ function bmF(v,d){return typeof v==='number'&&isFinite(v)?v.toFixed(d):BM_NA;}
 function bmRow(C){const n=C.ft.length,sum=C.ft.reduce((a,b)=>a+b,0),avg=A=>A.length?A.reduce((a,b)=>a+b,0)/A.length:BM_NA,mx=A=>A.length?Math.max(...A):BM_NA,mn=A=>A.length?Math.min(...A):BM_NA;
   const lv=[...C.gfx].map(k=>(GFX_LEVELS.find(l=>l[0]===k)||[0,k])[1]).join('/')||BM_NA;
   return [C.name,lv,n,bmF(sum/1000,2),n?bmF(n*1000/sum,1):BM_NA,bmF(avg(C.ft),2),bmF(bmQ(C.ft,0.5),2),bmF(bmQ(C.ft,0.95),2),bmF(bmQ(C.ft,0.99),2),bmF(mx(C.ft),2),
-    bmF(avg(C.dc),1),bmF(mx(C.dc),0),bmF(avg(C.tri),0),bmF(mx(C.tri),0),C.wh||BM_NA,bmF(mn(C.rs),2),bmF(avg(C.rs),2),bmF(mx(C.rs),2),bmF(avg(C.px)/1e6,3),C.vram>=0?bmF(C.vram,1):BM_NA,C.ctx];}
+    bmF(avg(C.dc),1),bmF(mx(C.dc),0),bmF(avg(C.tri),0),bmF(mx(C.tri),0),C.wh||BM_NA,bmF(mn(C.rs),2),bmF(avg(C.rs),2),bmF(mx(C.rs),2),bmF(avg(C.px)/1e6,3),C.vram>=0?bmF(C.vram,1):BM_NA,C.ctx,C.js&&C.js.length?bmF(avg(C.js),2):BM_NA,C.js&&C.js.length?bmF(mx(C.js),1):BM_NA];}
 function bmDev(){const g=G3.gl,nav=navigator,o=[],put=(k,v)=>o.push([k,v===undefined||v===null||v===''?BM_NA:v]);let dbg=null;try{dbg=g&&g.getExtension('WEBGL_debug_renderer_info');}catch(_){}
   const gp=k=>{try{return g?g.getParameter(k):null;}catch(_){return null;}},ver=window.FG_VERSION&&!/__/.test(window.FG_VERSION)?window.FG_VERSION:null;
   put('app_version',ver);put('build',window.FG_BUILD&&!/__/.test(window.FG_BUILD)?window.FG_BUILD:null);put('zeitpunkt',new Date().toISOString());
@@ -8039,12 +8055,12 @@ function bmDev(){const g=G3.gl,nav=navigator,o=[],put=(k,v)=>o.push([k,v===undef
   put('gpu_hersteller',dbg?gp(dbg.UNMASKED_VENDOR_WEBGL):null);put('gpu_renderer',dbg?gp(dbg.UNMASKED_RENDERER_WEBGL):null);put('webgl_renderer',g?gp(g.RENDERER):null);put('webgl_version',g?gp(g.VERSION):null);
   put('max_texturgroesse',g?gp(g.MAX_TEXTURE_SIZE):null);put('msaa_samples',g?gp(g.SAMPLES):null);
   put('display_hz_geschaetzt',FR&&FR.hz);put('bildrate_ziel',FR&&FR.tgt);put('akkusparen',String(!!ECO));
-  put('schanze',BM.ev.city+' '+(BM.ev.hill||'')+' HS'+BM.ev.HS);put('himmel',HILL&&HILL.sky);put('sprungweite_m',J&&J.dist!=null?J.dist:null);put('sturz',J?String(!!J.crash):null);
+  put('schanze',BM.ev.city+' '+(BM.ev.hill||'')+' HS'+BM.ev.HS);put('himmel',HILL&&HILL.sky);put('spruenge',BM.res&&BM.res.length?BM.res.join(' / '):(J&&J.dist!=null?J.dist+' m':null));
   put('kontextverluste_gesamt',(window.CTXN||0)-BM.ctx0);put('bildzeit_methode','Abstand gezeichneter Bilder (requestAnimationFrame)');put('grafikspeicher_methode','Schätzung: Texturen + Puffer + Bildschirm-Puffer');
   if(G3.nzRes)put('oberflaechen_rauschen_ms',`gerechnet ${G3.nzRes.rechnen} / Textur ${G3.nzRes.textur} → ${G3.nzRes.textur_genommen?'Textur':'gerechnet'}`);else{let v=null;try{v=localStorage.getItem('skisprung_nzt_'+GFX);}catch(_){}put('oberflaechen_rauschen',v==='1'?'Textur':v==='0'?'gerechnet':BM_NA);}return o;}
 function bmCsv(dev,rows){const q=v=>{v=String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},L=[];
   L.push('feld,wert');for(const [k,v] of dev)L.push(q(k)+','+q(v));L.push('');
-  L.push(['abschnitt','qualitaetsstufe','bilder','dauer_s','fps','bildzeit_avg_ms','bildzeit_p50_ms','bildzeit_p95_ms','bildzeit_p99_ms','bildzeit_max_ms','drawcalls_avg','drawcalls_max','dreiecke_avg','dreiecke_max','aufloesung_puffer','render_skala_min','render_skala_avg','render_skala_max','pufferpixel_avg_mio','grafikspeicher_geschaetzt_max_mb','kontextverluste'].join(','));
+  L.push(['abschnitt','qualitaetsstufe','bilder','dauer_s','fps','bildzeit_avg_ms','bildzeit_p50_ms','bildzeit_p95_ms','bildzeit_p99_ms','bildzeit_max_ms','drawcalls_avg','drawcalls_max','dreiecke_avg','dreiecke_max','aufloesung_puffer','render_skala_min','render_skala_avg','render_skala_max','pufferpixel_avg_mio','grafikspeicher_geschaetzt_max_mb','kontextverluste','js_avg_ms','js_max_ms'].join(','));
   for(const r of rows)L.push(r.map(q).join(','));
   if(MD){const E=mdEval();L.push('');L.push('speicher_wert,start,ende,differenz,auffaellig');for(const r of E.rows)L.push(r.map(q).join(','));
     for(const x of E.flags)L.push(q('auffaellig: '+x.k)+','+x.von.toFixed(1)+','+x.bis.toFixed(1)+','+(x.bis-x.von).toFixed(1)+','+q(x.g+' '+x.m+' '+x.t0.toFixed(0)+'-'+x.t1.toFixed(0)+' s'));
@@ -8052,16 +8068,17 @@ function bmCsv(dev,rows){const q=v=>{v=String(v);return /[",;\n]/.test(v)?'"'+v.
     for(const x of MD.s)L.push([x.t.toFixed(1),x.f,x.heap_used_mb==null?MD_NA:x.heap_used_mb.toFixed(1),x.heap_total_mb==null?MD_NA:x.heap_total_mb.toFixed(1),x.buffer==null?MD_NA:x.buffer,x.texturen==null?MD_NA:x.texturen,x.programme==null?MD_NA:x.programme,x.textur_mb_geschaetzt.toFixed(1),x.g,x.bg?'aufbau':x.m].map(q).join(','));}
   return '\ufeff'+L.join('\r\n')+'\r\n';}
 function bmEnd(now,why){const B=BM;if(!B||B.done)return;B.done=true;if(B.cur)B.segs.push(B.cur);B.cur=null;
-  const all={name:'gesamt',ft:[],dc:[],tri:[],rs:[],px:[],wh:'',vram:-1,gfx:new Set(),ctx:0};
-  for(const C of B.segs){all.ft.push(...C.ft);all.dc.push(...C.dc);all.tri.push(...C.tri);all.rs.push(...C.rs);all.px.push(...C.px);all.vram=Math.max(all.vram,C.vram);C.gfx.forEach(x=>all.gfx.add(x));all.ctx+=C.ctx;if(C.wh)all.wh=C.wh;}
+  const all={name:'gesamt',ft:[],dc:[],tri:[],rs:[],px:[],js:[],wh:'',vram:-1,gfx:new Set(),ctx:0};
+  for(const C of B.segs){if(C.js)all.js.push(...C.js);all.ft.push(...C.ft);all.dc.push(...C.dc);all.tri.push(...C.tri);all.rs.push(...C.rs);all.px.push(...C.px);all.vram=Math.max(all.vram,C.vram);C.gfx.forEach(x=>all.gfx.add(x));all.ctx+=C.ctx;if(C.wh)all.wh=C.wh;}
   const rows=B.segs.map(bmRow).concat([bmRow(all)]);let csv=bmCsv(bmDev(),rows);
   const PT=B.parts||{};if(Object.keys(PT).length){const L=['','teile_abschnitt,variante,bildzeit_ms,ersparnis_ms'];for(const a in PT){const P=PT[a];if(!P)continue;const b=P[0][1];for(const [lab,ms] of P)L.push([a,lab,ms.toFixed(2),(b-ms).toFixed(2)].join(','));}csv+=L.join('\n')+'\n';}
+  if(B.spk.length){const L=['','ruckler_nr,abschnitt,zeitpunkt_s,bildzeit_ms,js_ms,render_skala,bildrate_ziel,phase,wiederholung,hitze'];B.spk.forEach((e,i)=>L.push([i+1,e.seg,e.t.toFixed(2),e.ms.toFixed(1),e.js.toFixed(1),e.rs.toFixed(2),e.fr,'"'+e.ph+'"',e.rp?1:0,e.th].join(',')));csv+=L.join('\n')+'\n';}
   B.partsTab=PT;if(why)rows.forEach(r=>r[0]+=' ('+why+')');
-  window.BENCH_CSV=csv;try{console.log(csv);}catch(_){}bmShow(csv,rows,why,B.partsTab);}
-function bmShow(csv,rows,why,PT){const d=document.createElement('div'),fn='skisprung-benchmark-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.csv';
+  window.BENCH_CSV=csv;try{console.log(csv);}catch(_){}bmShow(csv,rows,why,B.partsTab,B.spk);}
+function bmShow(csv,rows,why,PT,SPK){const d=document.createElement('div'),fn='skisprung-benchmark-'+new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')+'.csv';
   d.style.cssText='position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:99999;background:#0f1c33;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 14px;font:13px system-ui,sans-serif;max-width:94vw;max-height:88vh;overflow:auto';
   const h=rows.map(r=>`<tr><td>${esc(String(r[0]))}</td><td>${esc(String(r[4]))}</td><td>${esc(String(r[5]))}</td><td>${esc(String(r[7]))}</td><td>${esc(String(r[8]))}</td><td>${esc(String(r[9]))}</td></tr>`).join('');
-  d.innerHTML=`<b>📊 Benchmark${why?' · '+esc(why):''}</b><table style="border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums" cellpadding="3"><tr><th align="left">${LG('Abschnitt','Section')}</th><th>FPS</th><th>⌀ ms</th><th>p95</th><th>p99</th><th>max</th></tr>${h}</table>`+bmPartsHtml(PT)+
+  d.innerHTML=`<b>📊 Benchmark${why?' · '+esc(why):''}</b><table style="border-collapse:collapse;margin:8px 0;font-variant-numeric:tabular-nums" cellpadding="3"><tr><th align="left">${LG('Abschnitt','Section')}</th><th>FPS</th><th>⌀ ms</th><th>p95</th><th>p99</th><th>max</th></tr>${h}</table>`+bmPartsHtml(PT)+bmSpkHtml(SPK)+
     `<div style="display:flex;gap:8px;flex-wrap:wrap"><button data-k="dl">${LG('CSV speichern','Save CSV')}</button><button data-k="cp">${LG('Kopieren','Copy')}</button><button data-k="re">${LG('Neu messen','Run again')}</button><button data-k="x">×</button></div>`;
   d.querySelectorAll('button').forEach(b=>{b.style.cssText='font:700 13px system-ui;padding:7px 12px;border-radius:8px;border:0;background:#3a8dff;color:#fff';b.onclick=async e=>{e.stopPropagation();const k=b.dataset.k;
     if(k==='dl'){const blob=new Blob([csv],{type:'text/csv'}),f=typeof File==='function'?new File([blob],fn,{type:'text/csv'}):null;
@@ -8110,7 +8127,7 @@ function loop(now){if(document.hidden&&!window.FREEZE){LOOPOFF=true;return;} /* 
   if(!cap&&!idle&&!PAUSED&&!window.FREEZE&&frSkip(now)){requestAnimationFrame(loop);return;}
   {const S=G3.slowS;if(S&&S.g===GFX&&!GFX_AUTO&&!S.shown[GFX]&&S.lo>=4&&S.lo>S.ok*2&&GFX!=='niedrig'&&J&&!J.auto&&J.phase==='ready'){S.shown[GFX]=1;const f=S.f/S.n,ms=1000/f,L=['niedrig','mittel','hoch','ultra','real'];let rec=null,est=0;for(const k of L){if(L.indexOf(k)>=L.indexOf(GFX))break;const e=Math.min(60,Math.round(1000/(ms*GFX_COST[k]/GFX_COST[GFX])));if(e>=40){rec=k;est=e;}}
   if(rec)prompt('🐢 '+tr(GFX_LEVELS.find(l=>l[0]===GFX)[1])+': '+tr('auf diesem Gerät nur etwa')+' '+Math.round(f)+' '+tr('Bilder/s')+'. '+tr('Flüssig wäre')+' <b>'+tr(GFX_LEVELS.find(l=>l[0]===rec)[1])+'</b> ('+tr('geschätzt')+' ~'+est+' '+tr('Bilder/s')+') · '+tr('Einstellungen › Grafik'),true);}}
-  if(G3.benchNote&&J&&!J.auto&&(J.phase==='ready'||((J.phase==='landed'||J.phase==='crash')&&J.t>3.2))){G3.benchNote=false;const B=G3.bench;if(B)prompt('📊 '+tr('Gerät gemessen')+': '+B.fps+' FPS · '+tr('Empfehlung')+': '+tr(GFX_LEVELS.find(l=>l[0]===B.rec)[1])+(GFX_AUTO?'':' · '+tr('Einstellungen › Grafik')),true);}if(cap&&now-last<cap&&!window.FREEZE){requestAnimationFrame(loop);return;}if(!G3.nzDone&&J&&!J.auto&&J.phase==='ready'&&(G3.nzF=(G3.nzF||0)+1)>40&&G3.gl&&G3.built===HILL&&!G3.bg&&!BM&&!RP&&!(typeof CER!=='undefined'&&CER)&&!PAUSED&&!window.FREEZE&&!G3.lost){nzCalib();last=performance.now();requestAnimationFrame(loop);return;}const dt=dtSmooth(Math.min(0.05,(now-last)/1000));last=now;if(window.FREEZE||PAUSED){fpsTick(now,0);requestAnimationFrame(loop);return;}if(G3.bg){draw();fpsTick(now,0);requestAnimationFrame(loop);return;}const t0=FPSON?performance.now():0;gTick(dt);if(CER)cerStep(dt);if(RP){if(J)rpStep(dt);else RP=null;draw();gateUi();sndUpdate(dt);fpsTick(now,FPSON?performance.now()-t0:0);requestAnimationFrame(loop);return;}{const k=TUT?tutScale():1;stepJump(dt*k);rpRecord(dt*k);}window.FDT=dt;draw();gateUi();sndUpdate(dt);if(!cap&&!idle)frAdapt(now);fpsTick(now,FPSON?performance.now()-t0:0);requestAnimationFrame(loop);}
+  if(G3.benchNote&&J&&!J.auto&&(J.phase==='ready'||((J.phase==='landed'||J.phase==='crash')&&J.t>3.2))){G3.benchNote=false;const B=G3.bench;if(B)prompt('📊 '+tr('Gerät gemessen')+': '+B.fps+' FPS · '+tr('Empfehlung')+': '+tr(GFX_LEVELS.find(l=>l[0]===B.rec)[1])+(GFX_AUTO?'':' · '+tr('Einstellungen › Grafik')),true);}if(cap&&now-last<cap&&!window.FREEZE){requestAnimationFrame(loop);return;}if(!G3.nzDone&&J&&!J.auto&&J.phase==='ready'&&(G3.nzF=(G3.nzF||0)+1)>40&&G3.gl&&G3.built===HILL&&!G3.bg&&!BM&&!RP&&!(typeof CER!=='undefined'&&CER)&&!PAUSED&&!window.FREEZE&&!G3.lost){nzCalib();last=performance.now();requestAnimationFrame(loop);return;}const dt=dtSmooth(Math.min(0.05,(now-last)/1000));last=now;if(window.FREEZE||PAUSED){fpsTick(now,0);requestAnimationFrame(loop);return;}if(G3.bg){draw();fpsTick(now,0);requestAnimationFrame(loop);return;}const t0=FPSON||BM?performance.now():0;gTick(dt);if(CER)cerStep(dt);if(RP){if(J)rpStep(dt);else RP=null;draw();gateUi();sndUpdate(dt);fpsTick(now,FPSON||BM?performance.now()-t0:0);requestAnimationFrame(loop);return;}{const k=TUT?tutScale():1;stepJump(dt*k);rpRecord(dt*k);}window.FDT=dt;draw();gateUi();sndUpdate(dt);if(!cap&&!idle)frAdapt(now);fpsTick(now,FPSON||BM?performance.now()-t0:0);requestAnimationFrame(loop);}
 
 // ===== UI =====
 // Reaktion nach der Landung: Jubel nur bei einem wirklich guten Sprung – gemessen an den Weiten der Konkurrenz

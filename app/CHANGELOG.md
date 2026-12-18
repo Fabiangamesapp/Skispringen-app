@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.112.0
+
+- Leistung messen: jetzt zwei Sprünge hintereinander wie beim Spielen – Sprung 1, Zeitlupe, 6 s Ergebnis-Bildschirm, „Nochmal“, 8 s am Balken, Sprung 2. Jeder Abschnitt wird getrennt gemessen (anlauf/sprung/wiederholung/landung 1, pause, … 2), die Teile-Tabelle für beide Sprünge.
+- Neu: Liste der 20 längsten Ruckler mit Abschnitt, Zeitpunkt, JS-Zeit, Auflösung, Bildrate-Ziel, Phase, ob gerade die Zeitlupe lief, und Hitzestufe. Je Abschnitt zusätzlich JS-Zeit (Mittel/Max) – so sieht man, ob ein Ruckler vom Rechnen (JS) oder vom Zeichnen (Grafik) kommt.
+
 ## 1.111.0
 
 - Bäume nahe am Hang einfacher gebaut: 12 statt 16 Astreihen und 6 statt 7 Äste je Reihe (−35 % Dreiecke je Baum), die Äste dafür 14 % breiter – der Baum wirkt gleich voll. Grund: Die Messung am iPhone zeigte die Bäume als größten Kostenpunkt (bis 12,5 ms je Bild im Anlauf). Die allernächsten Bäume (Feinstufe) bleiben unverändert.
