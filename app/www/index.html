@@ -3328,7 +3328,7 @@ class MB{
     for(let k=0;k<sides;k++){this.i.push(ca,A+k+1,A+k);this.i.push(cb,B+k,B+k+1);}}
   sph(c,rx,ry,rz,col,e,seg){seg=seg||10;const s=this.nv,R=seg/2|0;
     for(let i=0;i<=R;i++){const th=i/R*Math.PI;for(let k=0;k<=seg;k++){const ph=k/seg*Math.PI*2;const n=[Math.sin(th)*Math.cos(ph),Math.cos(th),Math.sin(th)*Math.sin(ph)];this.v([c[0]+n[0]*rx,c[1]+n[1]*ry,c[2]+n[2]*rz],n,typeof col==='function'?col(n):col,null,e);}}
-    for(let i=0;i<R;i++)for(let k=0;k<seg;k++){const a=s+i*(seg+1)+k;this.i.push(a,a+seg+1,a+1,a+1,a+seg+1,a+seg+2);}}
+    for(let i=0;i<R;i++)for(let k=0;k<seg;k++){const a=s+i*(seg+1)+k;this.i.push(a,a+1,a+seg+1,a+1,a+seg+2,a+seg+1);}} /* gegen den Uhrzeigersinn von außen wie bei den anderen Formen – nötig für das Weglassen von Rückseiten */
   grid(nx,nz,fn){const s=this.nv;const P=[];
     for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){const r=fn(i,j);P.push(r);}
     const at=(i,j)=>P[Math.min(nx,Math.max(0,i))*(nz+1)+Math.min(nz,Math.max(0,j))].p;
@@ -3389,6 +3389,11 @@ function glUpload(mb,dyn,reuse){
 }
 // Statische Szene in räumliche Blöcke teilen: gezeichnet wird nur, was im Bild liegt (Frustum-Culling),
 // sortiert von nah nach fern, damit verdeckte Pixel früh verworfen werden – spart auf Handys viel GPU-Zeit
+// Dreiecke ohne Fläche (Kugelpole, zusammenfallende Ecken) weglassen – sie kosten Rechenzeit, zeigen aber nichts
+const DGS={n:0,k:0};if(/[?&]keepdeg/.test(location.search))window.KEEPDEG=1;
+function degFree(P,st,I){if(window.KEEPDEG)return I;const out=[];for(let t=0;t<I.length;t+=3){const a=I[t]*st,b=I[t+1]*st,c=I[t+2]*st;
+  if(a===b||b===c||a===c){DGS.k++;continue;}const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],
+  nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(nx*nx+ny*ny+nz*nz<1e-14){DGS.k++;continue;}out.push(I[t],I[t+1],I[t+2]);DGS.n++;}return out;}
 function glUploadChunks(mb,cell,groups){
   const gl=G3.gl,P=mb.p,N=mb.n,Cc=mb.c,T=mb.t,I=mb.i,nv=P.length/3,nt=I.length/3;
   let S=mb.s;if(S.length!==nv*4){S=new Float32Array(nv*4);for(let k=0;k<nv;k++){S[k*4]=1;S[k*4+1]=1;}}
@@ -3405,8 +3410,9 @@ function glUploadChunks(mb,cell,groups){
       vb[o+6]=Cc[v4];vb[o+7]=Cc[v4+1];vb[o+8]=Cc[v4+2];vb[o+9]=Cc[v4+3];vb[o+10]=T[v*2];vb[o+11]=T[v*2+1];
       vb[o+12]=S[v4];vb[o+13]=S[v4+1];vb[o+14]=S[v4+2];vb[o+15]=S[v4+3];
       for(let q=0;q<3;q++){const w=P[v3+q];if(w<mn[q])mn[q]=w;if(w>mx[q])mx[q]=w;}}
-    const big=nc>65535,ib=big?new Uint32Array(Lt.length*3):new Uint16Array(Lt.length*3);
-    for(let j=0;j<Lt.length;j++){const t=Lt[j]*3;ib[j*3]=remap[I[t]];ib[j*3+1]=remap[I[t+1]];ib[j*3+2]=remap[I[t+2]];}
+    const Lk=window.KEEPDEG?Lt:Lt.filter(t=>{const a=I[t*3]*3,b=I[t*3+1]*3,c=I[t*3+2]*3;if(a===b||b===c||a===c){DGS.k++;return false;}const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(nx*nx+ny*ny+nz*nz<1e-14){DGS.k++;return false;}DGS.n++;return true;});
+    const big=nc>65535,ib=big?new Uint32Array(Lk.length*3):new Uint16Array(Lk.length*3);
+    for(let j=0;j<Lk.length;j++){const t=Lk[j]*3;ib[j*3]=remap[I[t]];ib[j*3+1]=remap[I[t+1]];ib[j*3+2]=remap[I[t+2]];}
     for(const v of used)remap[v]=-1;
     const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,vb,gl.STATIC_DRAW);
     const ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ib,gl.STATIC_DRAW);
@@ -3463,8 +3469,8 @@ function cardProto(k){const C=G3.tproto||(G3.tproto={}),kk=k+'|'+TREE_SMOOTH;if(
     put([-dx,H*0.86,-dz],n,G,0,-1,0.8);put([dx,H*0.86,dz],n,G,0,1,0.8);put([-dx*0.1,H*1.0,-dz*0.1],n,G,1,-1,1);put([dx*0.1,H*1.0,dz*0.1],n,G,1,1,1);I.push(b,b+1,b+3,b,b+3,b+2);}
   const F=new Float32Array(v);let R=0,y0=1e9,y1=-1e9;for(let i=0;i<F.length;i+=12){const r=Math.hypot(F[i],F[i+2]);if(r>R)R=r;if(F[i+1]<y0)y0=F[i+1];if(F[i+1]>y1)y1=F[i+1];}
   const gl=G3.gl,VX=glVaoExt();if(VX)VX.bindVertexArrayOES(null);const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,F,gl.STATIC_DRAW);
-  const ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),gl.STATIC_DRAW);
-  return C[kk]={vbo,ibo,n:I.length,R,y0,y1,uv:true,cut:true,mat:36};}
+  const Ix=degFree(F,12,I),ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(Ix),gl.STATIC_DRAW);
+  return C[kk]={vbo,ibo,n:Ix.length,R,y0,y1,uv:true,cut:true,mat:36};}
 function treeProto(k){if(/^cd/.test(k))return cardProto(k);const P=G3.tproto||(G3.tproto={}),kk=k+'|'+TREE_SMOOTH;if(P[kk])return P[kk];const gl=G3.gl,d=treeDec(k),A=treePre(k),n=d.nv,v=new Float32Array(n*10);let R=0,y0=1e9,y1=-1e9;
   for(let i=0;i<n*10;i++)v[i]=A[i];for(let i=0;i<n;i++){const r=Math.hypot(A[i*10],A[i*10+2]),y=A[i*10+1];if(r>R)R=r;if(y<y0)y0=y;if(y>y1)y1=y;}
   /* Eigenverschattung (gebacken, nur Instanzen): innen am Stamm und unter den Zweigen dunkler, Spitzen hell – vorher war der Baum überall gleich hell beleuchtet.
@@ -3477,15 +3483,15 @@ function treeProto(k){if(/^cd/.test(k))return cardProto(k);const P=G3.tproto||(G
       v[o+9]=A[o+9]+2*Math.round(ao*20);}}
   const VX=glVaoExt();if(VX)VX.bindVertexArrayOES(null);
   const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
-  const ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(d.i),gl.STATIC_DRAW);
-  return P[kk]={vbo,ibo,n:d.i.length,R,y0,y1};}
+  const Ix=degFree(v,10,d.i),ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(Ix),gl.STATIC_DRAW);
+  return P[kk]={vbo,ibo,n:Ix.length,R,y0,y1};}
 // Zuschauer-Vorlagen für Instancing: 24 Fans aus derselben Bauanleitung wie die bisherigen 3D-Fans (eigener, fester Zufall), dazu je eine Fern-Vorlage (Rumpf + Kopf, 24 Dreiecke)
 function fanProtos(night){const key='fanP'+(night?'N':''),C=G3.tproto||(G3.tproto={});if(C[key])return C[key];const out=[],RP=rng(424242),F=G3.fans3dFn;if(!F)return out;
   const reg=(k,M,fix)=>{const nv=M.nv!==undefined?M.nv:M.p.length/3,v=new Float32Array(nv*10);let R=0,y0=1e9,y1=-1e9;
     for(let i=0;i<nv;i++){const x=M.p[i*3]-fix[0],y=M.p[i*3+1]-fix[1],z=M.p[i*3+2]-fix[2];v.set([x,y,z,M.n[i*3],M.n[i*3+1],M.n[i*3+2],M.c[i*4],M.c[i*4+1],M.c[i*4+2],M.s[i*4+3]>=1.5?2:0],i*10);
       const r=Math.hypot(x,z);if(r>R)R=r;if(y<y0)y0=y;if(y>y1)y1=y;}
     const gl=G3.gl,VX=glVaoExt();if(VX)VX.bindVertexArrayOES(null);const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
-    const ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(M.i),gl.STATIC_DRAW);C[k+'|'+TREE_SMOOTH]={vbo,ibo,n:M.i.length,R,y0,y1};};
+    const Ix=degFree(v,10,M.i),ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(Ix),gl.STATIC_DRAW);C[k+'|'+TREE_SMOOTH]={vbo,ibo,n:Ix.length,R,y0,y1,cull:true};}; /* Fans sind geschlossene Körper: Rückseiten nicht zeichnen */
   for(let q=0,guard=0;q<24&&guard<400;guard++){const M=new MB();let nc=0,jk=null,leg=null,lc=null;const ops=[],oc=M.cap.bind(M),os=M.sph.bind(M),ob=M.box.bind(M);M.cap=(...A)=>{if(nc===0){leg=A[0];lc=A[4];}if(nc===2)jk=A[4];nc++;ops.push(['cap',M.mat,M.matW,A]);return oc(...A);};
     M.sph=(...A)=>{ops.push(['sph',M.mat,M.matW,A]);return os(...A);};M.box=(...A)=>{ops.push(['box',M.mat,M.matW,A]);return ob(...A);};
     F(M,-0.3,0.21,0,0,1,night,RP);if(!leg||!M.i.length)continue;const fix=[leg[0]+0.09,leg[1]-0.1,leg[2]];let up=false,top=null,ty=-1e9;
@@ -3505,7 +3511,7 @@ function instChunks(L,snow,cell0,keep){const gl=G3.gl,cell=cell0||55,bk=new Map(
   for(const [key,T] of bk){const by=new Map(),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];let n=0;
     for(const t of T){const P=treeProto(t[0]);let a=by.get(t[0]);if(!a)by.set(t[0],a=[]);a.push(t);const r=P.R*t[5],lo=[t[1]-r,t[2]+P.y0*t[4],t[3]-r],hi=[t[1]+r,t[2]+P.y1*t[4],t[3]+r];
       for(let q=0;q<3;q++){if(lo[q]<mn[q])mn[q]=lo[q];if(hi[q]>mx[q])mx[q]=hi[q];}}
-    const I=[];for(const [k,a] of by){const P=treeProto(k),f=new Float32Array(a.length*12);a.forEach((t,i)=>{const o=i*12;f[o]=t[1];f[o+1]=t[2];f[o+2]=t[3];f[o+3]=t[5];f[o+4]=t[6];f[o+5]=t[7];f[o+6]=t[4];f[o+7]=t[11]||P.mat||0;f[o+8]=t[8];f[o+9]=t[9];f[o+10]=t[10];f[o+11]=t[12]||0;});
+    const I=[];for(const [k,a] of by){if(!window.NOFSORT)a.sort((p,q)=>p[1]-q[1]); /* in Fahrtrichtung (Hang abwärts) sortiert: in der eigenen Sicht kommen nahe Bäume zuerst und verdecken die dahinter früh */const P=treeProto(k),f=new Float32Array(a.length*12);a.forEach((t,i)=>{const o=i*12;f[o]=t[1];f[o+1]=t[2];f[o+2]=t[3];f[o+3]=t[5];f[o+4]=t[6];f[o+5]=t[7];f[o+6]=t[4];f[o+7]=t[11]||P.mat||0;f[o+8]=t[8];f[o+9]=t[9];f[o+10]=t[10];f[o+11]=t[12]||0;});
       const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,f,gl.STATIC_DRAW);I.push(keep?{p:P,b,cnt:a.length,f,k}:{p:P,b,cnt:a.length});n+=P.n*a.length;}
     chunks.push({key,inst:true,I,n,snow,mn:mn.map(v=>v-2.5),mx:mx.map(v=>v+2.5),c:[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2],d:0});tot+=n;}
   return {chunks,n:tot};}
@@ -3519,15 +3525,18 @@ const FANPX_HI=(()=>{const v=+(/[?&]fanhi=([\d.]+)/.exec(location.search)||[])[1
 function fanSplit(c,cam,tH,tM){if(c._cam&&Math.abs(c._cam[0]-cam[0])+Math.abs(c._cam[1]-cam[1])+Math.abs(c._cam[2]-cam[2])<2.5&&Math.abs(tH-c._tH)<tH*0.06&&Math.abs(tM-c._tM)<tM*0.06)return;
   c._cam=cam.slice();c._tH=tH;c._tM=tM;const gl=G3.gl,h2=tH*tH,m2=tM*tM;
   for(const G of c.trip){const F=G[0].f,N=F.length/12;for(const g of G)if(!g.buf)g.buf=new Float32Array(F.length);const n=[0,0,0];let sig=0;
-    for(let i=0;i<N;i++){const o=i*12,dx=F[o]-cam[0],dy=F[o+1]-cam[1],dz=F[o+2]-cam[2],d=dx*dx+dy*dy+dz*dz,t=d<h2?0:d<m2?1:2;G[t].buf.set(F.subarray(o,o+12),n[t]*12);n[t]++;sig+=(i+1)*(t+1)*2654435761%1000003;}
+    const g0=G[0],ord=g0.ord||(g0.ord=new Uint32Array(N)),dd=g0.dd||(g0.dd=new Float32Array(N));for(let i=0;i<N;i++){const o=i*12,dx=F[o]-cam[0],dy=F[o+1]-cam[1],dz=F[o+2]-cam[2];dd[i]=dx*dx+dy*dy+dz*dz;ord[i]=i;}
+    if(!window.NOFSORT)ord.subarray(0,N).sort((x,y)=>dd[x]-dd[y]); /* vorn zuerst: verdeckte Figuren dahinter fallen früh durch den Tiefentest */
+    for(let q=0;q<N;q++){const i=ord[q],o=i*12,d=dd[i],t=d<h2?0:d<m2?1:2;G[t].buf.set(F.subarray(o,o+12),n[t]*12);n[t]++;sig+=(q+1)*(i+1)*(t+1)%1000003;}
     if(G[0].sig===sig&&G[0].cnt===n[0]&&G[1].cnt===n[1])continue;G[0].sig=sig;
     for(let t=0;t<3;t++){const g=G[t];gl.bindBuffer(gl.ARRAY_BUFFER,g.b);gl.bufferData(gl.ARRAY_BUFFER,n[t]?g.buf.subarray(0,n[t]*12):F.subarray(0,12),gl.DYNAMIC_DRAW);g.cnt=n[t];}}}
 function drawInst(c,L,cut){const gl=G3.gl,X=G3.instX;cut=!!cut;if(!c.I.some(g=>!!g.p.cut===cut))return;gl.uniform1f(L.uInst,1);gl.uniform1f(L.uTSnow,c.snow||0);
   if(L.aT>=0){gl.disableVertexAttribArray(L.aT);gl.vertexAttrib2f(L.aT,0.001,0.001);}if(L.aS>=0){gl.disableVertexAttribArray(L.aS);gl.vertexAttrib4f(L.aS,1,1,2,0);}
-  for(const g of c.I){const P=g.p;if(!!P.cut!==cut||!g.cnt)continue;const st=P.uv?48:40;gl.bindBuffer(gl.ARRAY_BUFFER,P.vbo);gl.vertexAttribPointer(L.aP,3,gl.FLOAT,false,st,0);gl.vertexAttribPointer(L.aN,3,gl.FLOAT,false,st,12);gl.vertexAttribPointer(L.aC,4,gl.FLOAT,false,st,24);
+  let cu=false;for(const g of c.I){const P=g.p;if(!!P.cut!==cut||!g.cnt)continue;const st=P.uv?48:40;if(!!P.cull!==cu&&!window.NOCULL){cu=!!P.cull;if(cu)gl.enable(gl.CULL_FACE);else gl.disable(gl.CULL_FACE);}gl.bindBuffer(gl.ARRAY_BUFFER,P.vbo);gl.vertexAttribPointer(L.aP,3,gl.FLOAT,false,st,0);gl.vertexAttribPointer(L.aN,3,gl.FLOAT,false,st,12);gl.vertexAttribPointer(L.aC,4,gl.FLOAT,false,st,24);
     if(L.aT>=0){if(P.uv){gl.enableVertexAttribArray(L.aT);gl.vertexAttribPointer(L.aT,2,gl.FLOAT,false,48,40);}else{gl.disableVertexAttribArray(L.aT);gl.vertexAttrib2f(L.aT,0.001,0.001);}}
     gl.bindBuffer(gl.ARRAY_BUFFER,g.b);for(let j=0;j<3;j++){gl.enableVertexAttribArray(5+j);gl.vertexAttribPointer(5+j,4,gl.FLOAT,false,48,j*16);X.vertexAttribDivisorANGLE(5+j,1);}
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,P.ibo);X.drawElementsInstancedANGLE(gl.TRIANGLES,P.n,gl.UNSIGNED_SHORT,0,g.cnt);if(GLSTAT.on){GLSTAT.calls++;GLSTAT.bc++;GLSTAT.tri+=P.n/3*g.cnt;GLSTAT.bt+=P.n/3*g.cnt;}}
+  if(cu)gl.disable(gl.CULL_FACE);
   for(let j=0;j<3;j++){X.vertexAttribDivisorANGLE(5+j,0);gl.disableVertexAttribArray(5+j);}
   if(L.aT>=0)gl.enableVertexAttribArray(L.aT);if(L.aS>=0)gl.enableVertexAttribArray(L.aS);gl.uniform1f(L.uInst,0);}
 function glFree(m){if(!m)return;const gl=G3.gl;if(m.chunks){const VX=glVaoExt();m.chunks.forEach(c=>{if(c.inst){for(const q of [c,c.lo,c.nr,c.md])if(q&&q.I)q.I.forEach(g=>gl.deleteBuffer(g.b));return;}gl.deleteBuffer(c.vbo);gl.deleteBuffer(c.ibo);if(c.vao&&VX)VX.deleteVertexArrayOES(c.vao);for(const q of [c.lo,c.nr])if(q){gl.deleteBuffer(q.vbo);gl.deleteBuffer(q.ibo);if(q.vao&&VX)VX.deleteVertexArrayOES(q.vao);}});return;}[m.p,m.nb,m.c,m.t,m.i,m.s].forEach(b=>b&&gl.deleteBuffer(b));}

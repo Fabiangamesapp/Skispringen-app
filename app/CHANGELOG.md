@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.103.0
+
+- Zuschauer im Auslauf schneller: Figuren werden je Block von vorn nach hinten gezeichnet (die vorderen verdecken die hinteren früh, die Grafikkarte spart sich das Ausmalen verdeckter Figuren), Rückseiten der geschlossenen Figuren werden nicht mehr gezeichnet, und Kugeln sind einheitlich ausgerichtet. Gemessen (Ultra, eigene Sicht, Auslauf, Software-Grafik): Bildzeit −19 %. Bild unverändert.
+- Leere Dreiecke (Fläche null, z. B. an den Polen der Kugeln) werden beim Aufbau entfernt: 497k → 447k Dreiecke im Auslauf, ohne sichtbaren Unterschied.
+- Geprüft und verworfen: vereinfachte ferne Bäume – bei normalen Auflösungen werden die Bäume nie klein genug, es brachte nichts.
+
 ## 1.102.0
 
 - Zuschauer in drei Stufen je Figur: ausführlich, solange sie im Bild über ~40 Pixel hoch sind, darunter dieselbe Figur mit gröberen Rundungen (etwa halb so viele Dreiecke), unter ~14 Pixel als einfache Figur. Vorher wurde je 80-m-Block entschieden – im Auslauf standen alle Tribünen in 4 Blöcken knapp vor der Kamera und wurden komplett ausführlich gezeichnet. Gemessen (Ultra, eigene Sicht, Auslauf): 1,28 Mio. → 0,50 Mio. Dreiecke pro Bild (−61 %), gleich viele Zeichenaufrufe; Anlauf und Flug praktisch unverändert.
