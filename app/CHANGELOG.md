@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.102.0
+
+- Zuschauer in drei Stufen je Figur: ausführlich, solange sie im Bild über ~40 Pixel hoch sind, darunter dieselbe Figur mit gröberen Rundungen (etwa halb so viele Dreiecke), unter ~14 Pixel als einfache Figur. Vorher wurde je 80-m-Block entschieden – im Auslauf standen alle Tribünen in 4 Blöcken knapp vor der Kamera und wurden komplett ausführlich gezeichnet. Gemessen (Ultra, eigene Sicht, Auslauf): 1,28 Mio. → 0,50 Mio. Dreiecke pro Bild (−61 %), gleich viele Zeichenaufrufe; Anlauf und Flug praktisch unverändert.
+- Ultra Realistic im Modus „Bildrate“: Die Auflösung darf wie bei Ultra bis 65 % sinken (vorher Schluss bei 80 %), damit 60 Bilder/s gehalten werden – im Video vom iPhone 14 Pro Max brach es dort bis 22 Bilder/s ein. Im Modus „Qualität“ bleibt es bei 80 %.
+
 ## 1.101.0
 
 - Beine mit festen Längen: Die Haltungen hatten unterschiedlich lange Beine (Hocke +20 %, hinteres Telemark-Bein −20 %), und das Überblenden verkürzte gebeugte Beine bis −35 % – das 3D-Modell streckte und stauchte dann Ober- und Unterschenkel sichtbar. Jetzt setzt eine Bein-Kinematik das Knie bei festen Längen, die Füße bleiben auf den Ski, das Knie zeigt immer nach vorn.
