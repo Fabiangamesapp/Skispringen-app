@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.107.0
+
+- Oberflächen-Details (Schnee, Pistenrillen, Beton, Fels, Wolken, Anzug) gibt es jetzt in zwei gleich aussehenden Varianten: wie bisher pro Pixel gerechnet oder aus einer vorberechneten Rausch-Textur gelesen („eingebacken“ – eine Texturabfrage statt vier Zufallswerten je Aufruf). Welche schneller ist, hängt vom Grafikchip ab. Deshalb misst das Spiel auf Hoch, Ultra und Ultra Realistic einmal je Gerät und Stufe am Balken beide Varianten (~1 s) und behält die schnellere. Das Bild bleibt praktisch gleich.
+- Im Testsystem (Software-Grafik) ist die Textur langsamer (163 vs. 140 ms) – dort bleibt es beim Rechnen. Auf echten Handy-Grafikchips ist das Lesen aus Texturen meist günstiger als die Rechnung; am Gerät nicht getestet.
+- Benchmark zeigt, welche Variante gewählt wurde.
+
 ## 1.106.0
 
 - Wald realistischer und schneller: Auf Ultra/Ultra Realistic stehen die Bäume etwas weiter auseinander (4,9 statt 4,4 m bzw. 4,6 statt 4,0 m), dafür minimal breiter, sodass der Wald gleich dicht wirkt. Der Waldsaum neben dem Hang hat standardmäßig 4 statt 5 Reihen. Ruka (lockerer Nordwald am Fjell), Bischofshofen und Engelberg bekommen weniger Wald, wie in echt.

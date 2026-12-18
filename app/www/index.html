@@ -3607,7 +3607,11 @@ vec3 suitPat(float part,float t,float lat,float fd){float al=abs(lat),s=uStyle;v
  if(s<5.5)return t<0.3?B:(t<0.42?C:A);
  return (fd>0.3&&((al<0.13&&t>0.5&&t<0.9)||(abs(t-0.7)<0.06&&al<0.38)))?vec3(0.97):A;}
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+#ifdef NZT
+uniform sampler2D uNz;float vn(vec2 p){return texture2D(uNz,p*0.00390625).r;} /* Rauschen aus einer vorberechneten Textur (gleiche Form wie unten) – eine Texturabfrage statt vier Zufallswerten und Mischungen je Aufruf */
+#else
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+#endif
 float fbm(vec2 p){float v=0.0,a=0.5;for(int i=0;i<OCT;i++){v+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=0.5;}return v;}
 vec3 aces(vec3 x){return clamp(x*(2.51*x+0.03)/(x*(2.43*x+0.59)+0.14),0.0,1.0);}
 vec3 grade(vec3 c){c=mix(c,c*c*(3.0-2.0*c),0.22);float l=dot(c,vec3(0.299,0.587,0.114));return clamp(mix(vec3(l),c,1.12),0.0,1.0);}
@@ -3830,15 +3834,38 @@ function glProgram(vs,fs){const gl=G3.gl,v=glShader(gl.VERTEX_SHADER,vs),f=glSha
   const p=gl.createProgram();gl.attachShader(p,v);gl.attachShader(p,f);['aP','aN','aC','aT','aS'].forEach((k,i)=>gl.bindAttribLocation(p,i,k+'0'));['aQ0','aQ1','aQ2'].forEach((k,i)=>gl.bindAttribLocation(p,5+i,k));gl.linkProgram(p);gl.deleteShader(v);gl.deleteShader(f); /* Shader hängen am Programm, werden mit ihm frei */if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.log(gl.getProgramInfoLog(p));gl.deleteProgram(p);return null;}return p;}
 // Zwei Shader-Varianten: Szene (ohne Athleten-Materialien) und Athlet (ohne Szenen-Materialien).
 // Kürzere Shader laufen auf Handy-GPUs deutlich schneller. Uniforms werden per Name an das aktive Programm weitergereicht.
-const UNI=['uInst','uTSnow','uPxA','uMT0','uMT1','uMT2','uSkyT','uSkyPh','uGndT','uSum','uMist','uTex3','uTime','uCheer','uVP','uSun','uSunC','uSky','uGnd','uFog','uCam','uFogD','uNoFog','uAlpha','uTex','uSkyTop','uSkyHor','uSkyMode','uCloud','uNight','uTimeF','uSA','uSB','uSC','uStyle','uFlutter','uOff','uYaw','uWind','uGust','uCamV','uTex2','uCheerF','uLampI','uLP','uWet'];
+const UNI=['uNz','uInst','uTSnow','uPxA','uMT0','uMT1','uMT2','uSkyT','uSkyPh','uGndT','uSum','uMist','uTex3','uTime','uCheer','uVP','uSun','uSunC','uSky','uGnd','uFog','uCam','uFogD','uNoFog','uAlpha','uTex','uSkyTop','uSkyHor','uSkyMode','uCloud','uNight','uTimeF','uSA','uSB','uSC','uStyle','uFlutter','uOff','uYaw','uWind','uGust','uCamV','uTex2','uCheerF','uLampI','uLP','uWet'];
+// Rausch-Textur für die Oberflächen-Details (Schnee, Piste, Beton, Fels, Wolken): 1024², 4 Werte je Rasterzelle, kachelt nach 256 Zellen.
+// Berechnet einmal beim Start (~30 ms); braucht eine 9. Textureinheit (fast alle Handys haben 16) – sonst bleibt das Rauschen gerechnet wie bisher.
+function nzMake(gl){try{if((gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)||0)<9)return null;const N=1024,C=256,H=new Float32Array(C*C);
+  for(let i=0;i<C*C;i++){let x=Math.imul(i^0x9e3779b9,0x85ebca6b);x^=x>>>13;x=Math.imul(x,0xc2b2ae35);x^=x>>>16;H[i]=(x>>>0)/4294967296;}
+  const D=new Uint8Array(N*N),sm=t=>t*t*(3-2*t);
+  for(let j=0;j<N;j++){const py=(j+0.5)/4,iy=Math.floor(py),fy=sm(py-iy),y0=(iy&255)*C,y1=((iy+1)&255)*C;
+    for(let i=0;i<N;i++){const px=(i+0.5)/4,ix=Math.floor(px),fx=sm(px-ix),x0=ix&255,x1=(ix+1)&255;
+      const a=H[y0+x0]+(H[y0+x1]-H[y0+x0])*fx,b=H[y1+x0]+(H[y1+x1]-H[y1+x0])*fx;D[j*N+i]=Math.round((a+(b-a)*fy)*255);}}
+  const t=gl.createTexture();gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE,N,N,0,gl.LUMINANCE,gl.UNSIGNED_BYTE,D);gl.pixelStorei(gl.UNPACK_ALIGNMENT,4);gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.activeTexture(gl.TEXTURE0);return t;}catch(e){return null;}}
+// Welche Variante schneller ist, hängt vom Grafikchip ab (Rechnen vs. Textur lesen) – deshalb wird es je Gerät und Grafikstufe einmal am Balken gemessen
+// (je 6 Bilder mit beiden Varianten, ~1 s Pause) und die schnellere gemerkt. Das Bild ist bei beiden praktisch gleich.
+function nzWant(){if(window.NONZT)return false;if(window.FORCENZT)return true;try{return localStorage.getItem('skisprung_nzt_'+GFX)==='1';}catch(e){return false;}}
+function nzCalib(){G3.nzDone=true;const k='skisprung_nzt_'+GFX;let have=null;try{have=localStorage.getItem(k);}catch(e){}if(have!==null||window.NONZT||window.FORCENZT)return;
+  if(GP().q<2){try{localStorage.setItem(k,'0');}catch(e){}return;}
+  const gl=G3.gl,px=new Uint8Array(4),pnow=window.__realNow||(()=>performance.now()),fz=window.FREEZE;window.FREEZE=true;
+  const meas=()=>{const one=()=>{glFrame(1/60);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);};for(let i=0;i<3;i++)one();const T=[];for(let i=0;i<6;i++){const t0=pnow();one();T.push(pnow()-t0);}T.sort((a,b)=>a-b);return (T[2]+T[3])/2;};
+  let use=!!G3.nzT;try{const cur=!!G3.nzT,a=meas();G3.nzTry=!cur;glCompile();let b=Infinity;if(!!G3.nzT===!cur&&G3.prog)b=meas();
+    use=b<a*0.95?!cur:cur;if(use!==!!G3.nzT){G3.nzTry=use;glCompile();}G3.nzRes={rechnen:+(cur?b:a).toFixed(1),textur:+(cur?a:b).toFixed(1),textur_genommen:use};
+    try{localStorage.setItem(k,use?'1':'0');}catch(e){}}catch(e){}finally{G3.nzTry=null;window.FREEZE=fz;G3.rs=G3.rs||1;}}
 function glCompile(){
   const gl=G3.gl,P=GP();G3.instX=null;try{G3.instX=gl.getExtension('ANGLE_instanced_arrays');}catch(e){}if(G3.tproto&&G3.tproto.__gl===gl){}else{if(G3.tproto&&G3.tproto.__gl)for(const q of Object.values(G3.tproto))if(q&&q.vbo){try{G3.tproto.__gl.deleteBuffer(q.vbo);G3.tproto.__gl.deleteBuffer(q.ibo);}catch(e){}}G3.tproto={__gl:gl};}
   // Leistung: Die Szene läuft über eine Variante ohne „discard“. So können Handy-GPUs verdeckte Pixel früh verwerfen (Early-Z / Hidden Surface Removal).
   // Nur die gemalten Zuschauer-Streifen brauchen discard und bekommen dafür eine eigene Variante (progD) – das Bild bleibt identisch.
-  const mk=(q,a,nd)=>glProgram(VS,(nd?'#define NODISC 1\n':'')+'#define Q '+q+'\n#define OCT '+(q>=2?5:q===1?4:2)+'\n#define NL '+(q>=2?12:q===1?8:4)+'\n#define ATH '+a+'\n'+FS);
+  const mk=(q,a,nd)=>glProgram(VS,(nd?'#define NODISC 1\n':'')+(G3.nzT?'#define NZT 1\n':'')+'#define Q '+q+'\n#define OCT '+(q>=2?5:q===1?4:2)+'\n#define NL '+(q>=2?12:q===1?8:4)+'\n#define ATH '+a+'\n'+FS);
   // progD wird nur angestoßen (compile/link) und erst beim ersten Zeichnen der Zuschauer geprüft – so kann der Treiber sie im Hintergrund übersetzen
-  const mkLazy=(q)=>{const src=(s,t)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;},fs='#define Q '+q+'\n#define OCT '+(q>=2?5:q===1?4:2)+'\n#define NL '+(q>=2?12:q===1?8:4)+'\n#define ATH 0\n'+FS;
+  const mkLazy=(q)=>{const src=(s,t)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;},fs=(G3.nzT?'#define NZT 1\n':'')+'#define Q '+q+'\n#define OCT '+(q>=2?5:q===1?4:2)+'\n#define NL '+(q>=2?12:q===1?8:4)+'\n#define ATH 0\n'+FS;
     const v=src(VS,gl.VERTEX_SHADER),f=src(fs,gl.FRAGMENT_SHADER),pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);['aP','aN','aC','aT','aS'].forEach((k,i)=>gl.bindAttribLocation(pr,i,k+'0'));['aQ0','aQ1','aQ2'].forEach((k,i)=>gl.bindAttribLocation(pr,5+i,k));gl.linkProgram(pr);pr._sh=[v,f];pr._q=q;return pr;};
+  if(G3.nzT&&G3.nzT.__gl===gl)try{gl.deleteTexture(G3.nzT);}catch(e){}G3.nzT=(G3.nzTry!=null?G3.nzTry:nzWant())?nzMake(gl):null;if(G3.nzT)G3.nzT.__gl=gl;
   let q=P.q,p=mk(q,0,1),pa=p&&mk(q,1);
   if((!p||!pa)&&q>0){GFX='niedrig';q=0;p=mk(0,0,1);pa=p&&mk(0,1);}
   if(!p||!pa)return false;
@@ -3870,7 +3897,7 @@ function glUseD(on){const gl=G3.gl;if(!G3.progD||G3.curA!==false)return;
   if(!G3.dChk){G3.dChk=true;const pd=G3.progD;if(pd._sh)pd._sh.forEach(s=>gl.deleteShader(s));
     if(gl.getProgramParameter(pd,gl.LINK_STATUS)){G3.locD=G3.locFn(pd);for(const k of UNI)if(G3.locD[k])G3.lname.set(G3.locD[k],k);}
     else{/* Notfall (sollte nie eintreten): Szene wie bisher mit discard-Programm zeichnen */console.log(gl.getProgramInfoLog(pd));gl.deleteProgram(pd);G3.progD=null;
-      const p0=glProgram(VS,'#define Q '+pd._q+'\n#define OCT '+(pd._q>=2?5:pd._q===1?4:2)+'\n#define NL '+(pd._q>=2?12:pd._q===1?8:4)+'\n#define ATH 0\n'+FS);
+      const p0=glProgram(VS,(G3.nzT?'#define NZT 1\n':'')+'#define Q '+pd._q+'\n#define OCT '+(pd._q>=2?5:pd._q===1?4:2)+'\n#define NL '+(pd._q>=2?12:pd._q===1?8:4)+'\n#define ATH 0\n'+FS);
       if(p0){gl.deleteProgram(G3.prog);G3.prog=p0;G3.locS=G3.locFn(p0);for(const k of UNI)if(G3.locS[k])G3.lname.set(G3.locS[k],k);G3.loc=G3.locS;gl.useProgram(p0);if(G3.urec)for(const r of G3.urec){const l=G3.locS[r[1]];if(l)gl['_'+r[0]](l,r[2],r[3],r[4],r[5]);}}
       return;}}const rp=(L,i0)=>{const R=G3.urec||[];for(let i=i0;i<R.length;i++){const r=R[i],l=L[r[1]];if(l)gl['_'+r[0]](l,r[2],r[3],r[4],r[5]);}};
   if(on){gl.useProgram(G3.progD);G3.loc=G3.locD;G3.dI=(G3.urec||[]).length;rp(G3.locD,0);}else{gl.useProgram(G3.prog);G3.loc=G3.locS;rp(G3.locS,G3.dI||0);}}
@@ -6163,7 +6190,7 @@ function glFrame(dt){
    gl.uniform3fv(L.uSkyHor,mixc(mixc(n?hex3('#1c2a44'):dk?[1.0,0.58,0.36]:[0.8,0.88,0.96],n?hex3('#2a3240'):dk?[0.62,0.5,0.5]:[0.82,0.84,0.87],ov),fog,mf));gl.uniform1f(L.uCloud,n?0.25+ov*0.6:0.38+ov*0.55);gl.uniform1f(L.uNight,n?1:0);gl.uniform1f(L.uSkyMode,0);}
   {const SP=skyPhState(n,dk,WV);G3.skyPh=SP;gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,SP?SP.t:null);gl.uniform1i(L.uSkyT,3);gl.activeTexture(gl.TEXTURE0);
    gl.uniform4f(L.uSkyPh,SP?1:0,SP?SP.gain:1,((G3.t||0)*0.00004)%1,SP?SP.mix:1);}
-  {const sum=!!(HILL&&HILL.summer),gt=GP().q>=1?gndTex(sum?'grass':'snow'):null;gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,gt);gl.uniform1i(L.uGndT,7);gl.activeTexture(gl.TEXTURE0);
+  {const sum=!!(HILL&&HILL.summer),gt=GP().q>=1?gndTex(sum?'grass':'snow'):null;gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,gt);gl.uniform1i(L.uGndT,7);if(G3.nzT&&L.uNz){gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,G3.nzT);gl.uniform1i(L.uNz,8);}gl.activeTexture(gl.TEXTURE0);
    gl.uniform4f(L.uSum,sum?1:0,!sum&&gt&&!window.NOSNOWT?1:0,sum&&gt?1:0,!sum&&HILL&&HILL.xAt?HILL.xAt(HILL.K*0.8):0);}
   updateWall();gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G3.flagTex||G3.crowdTex);gl.uniform1i(L.uTex3,2);
   updateWall();gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,G3.crowdTex);gl.uniform1i(L.uTex2,1);
@@ -8014,7 +8041,7 @@ function bmDev(){const g=G3.gl,nav=navigator,o=[],put=(k,v)=>o.push([k,v===undef
   put('display_hz_geschaetzt',FR&&FR.hz);put('bildrate_ziel',FR&&FR.tgt);put('akkusparen',String(!!ECO));
   put('schanze',BM.ev.city+' '+(BM.ev.hill||'')+' HS'+BM.ev.HS);put('himmel',HILL&&HILL.sky);put('sprungweite_m',J&&J.dist!=null?J.dist:null);put('sturz',J?String(!!J.crash):null);
   put('kontextverluste_gesamt',(window.CTXN||0)-BM.ctx0);put('bildzeit_methode','Abstand gezeichneter Bilder (requestAnimationFrame)');put('grafikspeicher_methode','Schätzung: Texturen + Puffer + Bildschirm-Puffer');
-  return o;}
+  if(G3.nzRes)put('oberflaechen_rauschen_ms',`gerechnet ${G3.nzRes.rechnen} / Textur ${G3.nzRes.textur} → ${G3.nzRes.textur_genommen?'Textur':'gerechnet'}`);else{let v=null;try{v=localStorage.getItem('skisprung_nzt_'+GFX);}catch(_){}put('oberflaechen_rauschen',v==='1'?'Textur':v==='0'?'gerechnet':BM_NA);}return o;}
 function bmCsv(dev,rows){const q=v=>{v=String(v);return /[",;\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;},L=[];
   L.push('feld,wert');for(const [k,v] of dev)L.push(q(k)+','+q(v));L.push('');
   L.push(['abschnitt','qualitaetsstufe','bilder','dauer_s','fps','bildzeit_avg_ms','bildzeit_p50_ms','bildzeit_p95_ms','bildzeit_p99_ms','bildzeit_max_ms','drawcalls_avg','drawcalls_max','dreiecke_avg','dreiecke_max','aufloesung_puffer','render_skala_min','render_skala_avg','render_skala_max','pufferpixel_avg_mio','grafikspeicher_geschaetzt_max_mb','kontextverluste'].join(','));
@@ -8083,7 +8110,7 @@ function loop(now){if(document.hidden&&!window.FREEZE){LOOPOFF=true;return;} /* 
   if(!cap&&!idle&&!PAUSED&&!window.FREEZE&&frSkip(now)){requestAnimationFrame(loop);return;}
   {const S=G3.slowS;if(S&&S.g===GFX&&!GFX_AUTO&&!S.shown[GFX]&&S.lo>=4&&S.lo>S.ok*2&&GFX!=='niedrig'&&J&&!J.auto&&J.phase==='ready'){S.shown[GFX]=1;const f=S.f/S.n,ms=1000/f,L=['niedrig','mittel','hoch','ultra','real'];let rec=null,est=0;for(const k of L){if(L.indexOf(k)>=L.indexOf(GFX))break;const e=Math.min(60,Math.round(1000/(ms*GFX_COST[k]/GFX_COST[GFX])));if(e>=40){rec=k;est=e;}}
   if(rec)prompt('🐢 '+tr(GFX_LEVELS.find(l=>l[0]===GFX)[1])+': '+tr('auf diesem Gerät nur etwa')+' '+Math.round(f)+' '+tr('Bilder/s')+'. '+tr('Flüssig wäre')+' <b>'+tr(GFX_LEVELS.find(l=>l[0]===rec)[1])+'</b> ('+tr('geschätzt')+' ~'+est+' '+tr('Bilder/s')+') · '+tr('Einstellungen › Grafik'),true);}}
-  if(G3.benchNote&&J&&!J.auto&&(J.phase==='ready'||((J.phase==='landed'||J.phase==='crash')&&J.t>3.2))){G3.benchNote=false;const B=G3.bench;if(B)prompt('📊 '+tr('Gerät gemessen')+': '+B.fps+' FPS · '+tr('Empfehlung')+': '+tr(GFX_LEVELS.find(l=>l[0]===B.rec)[1])+(GFX_AUTO?'':' · '+tr('Einstellungen › Grafik')),true);}if(cap&&now-last<cap&&!window.FREEZE){requestAnimationFrame(loop);return;}const dt=dtSmooth(Math.min(0.05,(now-last)/1000));last=now;if(window.FREEZE||PAUSED){fpsTick(now,0);requestAnimationFrame(loop);return;}if(G3.bg){draw();fpsTick(now,0);requestAnimationFrame(loop);return;}const t0=FPSON?performance.now():0;gTick(dt);if(CER)cerStep(dt);if(RP){if(J)rpStep(dt);else RP=null;draw();gateUi();sndUpdate(dt);fpsTick(now,FPSON?performance.now()-t0:0);requestAnimationFrame(loop);return;}{const k=TUT?tutScale():1;stepJump(dt*k);rpRecord(dt*k);}window.FDT=dt;draw();gateUi();sndUpdate(dt);if(!cap&&!idle)frAdapt(now);fpsTick(now,FPSON?performance.now()-t0:0);requestAnimationFrame(loop);}
+  if(G3.benchNote&&J&&!J.auto&&(J.phase==='ready'||((J.phase==='landed'||J.phase==='crash')&&J.t>3.2))){G3.benchNote=false;const B=G3.bench;if(B)prompt('📊 '+tr('Gerät gemessen')+': '+B.fps+' FPS · '+tr('Empfehlung')+': '+tr(GFX_LEVELS.find(l=>l[0]===B.rec)[1])+(GFX_AUTO?'':' · '+tr('Einstellungen › Grafik')),true);}if(cap&&now-last<cap&&!window.FREEZE){requestAnimationFrame(loop);return;}if(!G3.nzDone&&J&&!J.auto&&J.phase==='ready'&&(G3.nzF=(G3.nzF||0)+1)>40&&G3.gl&&G3.built===HILL&&!G3.bg&&!BM&&!RP&&!(typeof CER!=='undefined'&&CER)&&!PAUSED&&!window.FREEZE&&!G3.lost){nzCalib();last=performance.now();requestAnimationFrame(loop);return;}const dt=dtSmooth(Math.min(0.05,(now-last)/1000));last=now;if(window.FREEZE||PAUSED){fpsTick(now,0);requestAnimationFrame(loop);return;}if(G3.bg){draw();fpsTick(now,0);requestAnimationFrame(loop);return;}const t0=FPSON?performance.now():0;gTick(dt);if(CER)cerStep(dt);if(RP){if(J)rpStep(dt);else RP=null;draw();gateUi();sndUpdate(dt);fpsTick(now,FPSON?performance.now()-t0:0);requestAnimationFrame(loop);return;}{const k=TUT?tutScale():1;stepJump(dt*k);rpRecord(dt*k);}window.FDT=dt;draw();gateUi();sndUpdate(dt);if(!cap&&!idle)frAdapt(now);fpsTick(now,FPSON?performance.now()-t0:0);requestAnimationFrame(loop);}
 
 // ===== UI =====
 // Reaktion nach der Landung: Jubel nur bei einem wirklich guten Sprung – gemessen an den Weiten der Konkurrenz
