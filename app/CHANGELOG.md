@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.101.0
+
+- Beine mit festen Längen: Die Haltungen hatten unterschiedlich lange Beine (Hocke +20 %, hinteres Telemark-Bein −20 %), und das Überblenden verkürzte gebeugte Beine bis −35 % – das 3D-Modell streckte und stauchte dann Ober- und Unterschenkel sichtbar. Jetzt setzt eine Bein-Kinematik das Knie bei festen Längen, die Füße bleiben auf den Ski, das Knie zeigt immer nach vorn.
+- Absprung ohne Ruck: Im ersten Flugbild drehte sich der Körper um ~7° (Tischwinkel → Flugbahn) und die Streckung wurde doppelt so schnell. Jetzt schwenkt der Körper weich in die Flugbahn und die Streckung läuft mit gleicher Geschwindigkeit weiter; wer genau im richtigen Moment drückt, sieht kein Stocken mehr. Dein Springer ist an der Kante jetzt zu 50 % gestreckt (vorher 35 %).
+- Landung ohne Ruck: Beim Aufsetzen sprang der Körper um ~9° (Flughaltung → Hangwinkel). Die Landehaltung dreht sich jetzt kurz vor dem Aufsetzen in den Hang, die letzte Flughaltung wird 0,14 s eingeblendet.
+
 ## 1.100.0
 
 - Arme nach der Landung und auf dem Podest: Beim Heben und Senken liefen die Hände geradlinig durch die Schulter – das Arm-IK verlor dabei die Richtung und der Arm schlug in wenigen Bildern um (bis 33° pro Bild). Jetzt schwenken die Arme um die Schulter, bei großen Wegen vorn-seitlich herum. Betrifft Jubel nach der Landung, Bücken zur Bindung, Ski hochstemmen, Pokal heben und Winken bei der Siegerehrung.
