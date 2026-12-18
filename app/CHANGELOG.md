@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.111.0
+
+- Bäume nahe am Hang einfacher gebaut: 12 statt 16 Astreihen und 6 statt 7 Äste je Reihe (−35 % Dreiecke je Baum), die Äste dafür 14 % breiter – der Baum wirkt gleich voll. Grund: Die Messung am iPhone zeigte die Bäume als größten Kostenpunkt (bis 12,5 ms je Bild im Anlauf). Die allernächsten Bäume (Feinstufe) bleiben unverändert.
+- Gemessen (Software-Grafik, Ultra Realistic, eigene Sicht): Anlauf −5 %, Flug −5 % Bildzeit; am iPhone, wo die Bäume einen größeren Anteil haben, entsprechend mehr.
+
 ## 1.110.0
 
 - Leistung messen: Der automatische Springer stürzte fast immer. Er setzte den Telemark im frühestmöglichen Moment (Landung 4 % → Sturz) und hielt im Flug einen festen Wert statt gegen Böen zu steuern. Jetzt Telemark im idealen Moment und Flughaltung wie ein Spieler: Test-Sprung 100 m, Landung 97 %, kein Sturz. So wird auch der Auslauf normal gemessen.

@@ -3455,9 +3455,9 @@ function cardProto(k){const C=G3.tproto||(G3.tproto={}),kk=k+'|'+TREE_SMOOTH;if(
   // Stamm (wird nicht ausgeschnitten: u < 0)
   const bark=[0.26,0.19,0.14],tr=RM*0.024;for(let i=0;i<6;i++){const a0=i/6*6.283,a1=(i+1)/6*6.283,b=v.length/12;
     for(const [a,y,r] of [[a0,0,tr],[a1,0,tr],[a1,H*0.9,tr*0.25],[a0,H*0.9,tr*0.25]])put([Math.cos(a)*r,y,Math.sin(a)*r],[Math.cos(a),0,Math.sin(a)],bark,-1,0,0.6);I.push(b,b+1,b+2,b,b+2,b+3);}
-  const NW=near?18:16,NC=near?8:7,G=[0.2,0.31,0.22].map(x=>x*(0.92+R0()*0.16)),ga=2.39996;let az=R0()*6.283;
+  const NW=near?18:12,NC=near?8:6,MW=near?1:1.14, /* 1.111: 12×6 statt 16×7 Äste (−35 % Dreiecke, war auf dem iPhone der größte Kostenpunkt), Äste dafür breiter – der Baum wirkt gleich voll */G=[0.2,0.31,0.22].map(x=>x*(0.92+R0()*0.16)),ga=2.39996;let az=R0()*6.283;
   for(let wI=0;wI<NW;wI++){const t=wI/(NW-1),y=H*(0.1+0.86*t)+(R0()-0.5)*H*0.012,rr=RM*Math.pow(1-t*0.97,0.92)*(0.9+R0()*0.2)*(1-0.12*Math.sin(t*7+R0()));
-    for(let cI=0;cI<NC;cI++){const a=az+cI/NC*6.283+(R0()-0.5)*0.5,len=rr*(0.85+R0()*0.3),dx=Math.cos(a),dz=Math.sin(a),px=-dz,pz=dx,wd=len*(0.44+0.14*(1-t)),dr=len*(0.32+0.12*R0()); /* Hängen unter der Schneelast */
+    for(let cI=0;cI<NC;cI++){const a=az+cI/NC*6.283+(R0()-0.5)*0.5,len=rr*(0.85+R0()*0.3),dx=Math.cos(a),dz=Math.sin(a),px=-dz,pz=dx,wd=len*(0.44+0.14*(1-t))*MW,dr=len*(0.32+0.12*R0()); /* Hängen unter der Schneelast */
       const P=u=>{const L=len*u,dy=-dr*u*u;return [dx*L,y+dy+u*len*0.04,dz*L];},b=v.length/12;
       for(let q=0;q<=2;q++){const u=q/2,c=P(u),dd=q<2?(()=>{const a2=P(u+0.5),r=[a2[0]-c[0],a2[1]-c[1],a2[2]-c[2]];return r;})():(()=>{const a2=P(0.5),r=[c[0]-a2[0],c[1]-a2[1],c[2]-a2[2]];return r;})();
         const n=v3norm(v3cross([px,0,pz],dd)),nn=n[1]<0?n.map(x=>-x):n,hw=wd*(1-u*0.55),ao=0.5+0.5*u*(0.7+0.3*t);
