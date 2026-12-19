@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.113.0
+
+- Speicher: Die Schattenkarte für den Springer (Zeitlupe, TV-Kamera, Siegerehrung) war auf Ultra Realistic immer 4096² groß (Farbe + Tiefe ≈ 128 MB), obwohl ein Springer nur eine 1024er-Kachel davon nutzt. Jetzt so groß wie gebraucht (1 Springer: 1024², Siegerehrung bis 4: 2048²). Bild identisch. Am iPhone gemessen: geschätzter Grafikspeicher sprang ab der ersten Zeitlupe von 60 auf 185 MB – im Test jetzt 61 statt 181 MB.
+- Ergebnis-Bildschirm nach dem Sprung läuft mit 30 statt (am iPhone gemessen ~33, unter voller Last) Bildern/s – spart Wärme für den nächsten Sprung.
+- Geprüft und verworfen: Aufsprunghang längs gröber unterteilt – im Test keine kürzere Bildzeit.
+
 ## 1.112.0
 
 - Leistung messen: jetzt zwei Sprünge hintereinander wie beim Spielen – Sprung 1, Zeitlupe, 6 s Ergebnis-Bildschirm, „Nochmal“, 8 s am Balken, Sprung 2. Jeder Abschnitt wird getrennt gemessen (anlauf/sprung/wiederholung/landung 1, pause, … 2), die Teile-Tabelle für beide Sprünge.
