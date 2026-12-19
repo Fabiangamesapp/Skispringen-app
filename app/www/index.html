@@ -6098,7 +6098,7 @@ function mbStripA3(m){if(!m||!m.a3||!m.a3.some(e=>e.i1>e.i0))return m;const E=m.
   o.i=keep;for(let k=0;k<keep.length;k++)keep[k]=map[keep[k]];return o;}
 function dynPrep(GQ,n){
     const pov=VIEW==='pov'&&!J.finCam&&!J.auto&&!(typeof RP!=='undefined'&&RP),Ls=v3norm(n?[0.12,1,0.18]:sunDir());
-    const every=[3,2,2,1][GQ.q]||2,key=J.phase+'|'+pov+'|'+!!J.finCam+'|'+(J.landPress!==null)+'|'+(J.celeb||'');let C=G3.dc;
+    const every=pov&&GQ.q>=3&&!window.DYN1?2:[3,2,2,1][GQ.q]||2, /* eigene Sicht: Ski/Beine und Schatten alle 2 Bilder neu bauen (dazwischen verschoben) – halb so viel Rechnen und Speicher-Müll; der Müll löste am iPhone 15–30-ms-Hänger (Speicherbereinigung) im Flug aus */key=J.phase+'|'+pov+'|'+!!J.finCam+'|'+(J.landPress!==null)+'|'+(J.celeb||'');let C=G3.dc;
     if(!C||C.J!==J||C.key!==key||C.age>=every-1||G3.dynDirty){G3.dynDirty=false;const oD=G3.dyn,oS=G3.sh,oS2=G3.sh2;G3.sh=null;G3.sh2=null;
       G3.lowBody=pov;G3.noShBody=!GQ.shadow;const dm=(pov&&!GQ.shadow)?null:buildDyn(false);G3.lowBody=false;G3.noShBody=false;
       G3.dyn=glUpload(mbStripA3(pov?buildDyn(true):dm),true,oD);

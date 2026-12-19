@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.114.0
+
+- Hänger im Flug verringert: Auf Ultra/Ultra Realistic wurden in der eigenen Sicht Ski, Beine und der Springer-Schatten jedes Bild komplett neu gebaut. Das erzeugte viel Speicher-Müll, dessen Aufräumen (Speicherbereinigung) am iPhone 15–30-ms-Hänger auslöste (Benchmark: JS bis 24 ms genau ab dem Absprung). Jetzt alle 2 Bilder neu, dazwischen verschoben – wie schon auf Hoch.
+- Gemessen (zwei Sprünge, Ultra Realistic, eigene Sicht): Rechenzeit je Bild im Mittel 3,1 → 1,8 ms, Bilder über 10 ms Rechenzeit 39 → 19, über 15 ms 15 → 6.
+
 ## 1.113.0
 
 - Speicher: Die Schattenkarte für den Springer (Zeitlupe, TV-Kamera, Siegerehrung) war auf Ultra Realistic immer 4096² groß (Farbe + Tiefe ≈ 128 MB), obwohl ein Springer nur eine 1024er-Kachel davon nutzt. Jetzt so groß wie gebraucht (1 Springer: 1024², Siegerehrung bis 4: 2048²). Bild identisch. Am iPhone gemessen: geschätzter Grafikspeicher sprang ab der ersten Zeitlupe von 60 auf 185 MB – im Test jetzt 61 statt 181 MB.
