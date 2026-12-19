@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.115.0
+
+- Springer-Neubau erzeugt kaum noch Speicher-Müll (Grund für Hänger durch die Speicherbereinigung am iPhone): Indizes liegen in einem wiederverwendeten Zahlen-Speicher statt in einer jedes Mal neuen JS-Liste, Anhängen ohne Zwischen-Objekte, die Seitenwind-Neigung rechnet ohne neue Listen je Ecke. Gemessen je Neubau (Ultra Realistic): Müll 2,4 MB → 0,83 MB (−65 %), Rechenzeit 11,9 → 5,3 ms. Über zwei Sprünge: Bilder mit über 15 ms Rechenzeit 6 → 2, über 10 ms 16 → 10.
+- Bild unverändert: Springer in eigener Sicht, TV-Sicht (3D-Modell und klassisch) pixelgleich mit vorher geprüft.
+
 ## 1.114.0
 
 - Hänger im Flug verringert: Auf Ultra/Ultra Realistic wurden in der eigenen Sicht Ski, Beine und der Springer-Schatten jedes Bild komplett neu gebaut. Das erzeugte viel Speicher-Müll, dessen Aufräumen (Speicherbereinigung) am iPhone 15–30-ms-Hänger auslöste (Benchmark: JS bis 24 ms genau ab dem Absprung). Jetzt alle 2 Bilder neu, dazwischen verschoben – wie schon auf Hoch.
