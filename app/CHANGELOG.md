@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.116.0
+
+- Absturzschutz Ultra Realistic ohne Fehlalarm: Die Meldung „mit Ultra Realistic beendet (zu wenig Speicher)“ kam auch, wenn man während des Ladens oder in den ersten 5 s die App gewechselt, den Chat verlassen oder das Spiel geschlossen hat. Jetzt wird beim normalen Verlassen (Seite unsichtbar) die Marke entfernt und beim Zurückkommen wieder gesetzt – erkannt wird nur noch ein Ende im Vordergrund ohne Vorwarnung.
+- Ultra Realistic: Die einmalige Messung „Rauschen gerechnet oder Textur“ übersetzt dort nicht mehr alle Shader doppelt (Speicherspitze in der heiklen Phase direkt nach dem Laden), sondern übernimmt das Ergebnis von Ultra. Die Messung läuft außerdem erst nach den ersten 5 s.
+
 ## 1.115.0
 
 - Springer-Neubau erzeugt kaum noch Speicher-Müll (Grund für Hänger durch die Speicherbereinigung am iPhone): Indizes liegen in einem wiederverwendeten Zahlen-Speicher statt in einer jedes Mal neuen JS-Liste, Anhängen ohne Zwischen-Objekte, die Seitenwind-Neigung rechnet ohne neue Listen je Ecke. Gemessen je Neubau (Ultra Realistic): Müll 2,4 MB → 0,83 MB (−65 %), Rechenzeit 11,9 → 5,3 ms. Über zwei Sprünge: Bilder mit über 15 ms Rechenzeit 6 → 2, über 10 ms 16 → 10.
