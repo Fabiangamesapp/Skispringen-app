@@ -8030,7 +8030,7 @@ function bmFrame(now,js){const B=BM;if(!B||B.done)return;
   // Steuerung wie tests/autoplay.js (Eingaben, keine Physik)
   if(ph==='ready'){if(!B.go){J.redDur=1e9;if(C&&now-C.t0>=(B.jn>1?BM_RUN2:BM_RUN)){B.go=true;J.redDur=J.lightT;}}
     else if(J.light==='green'&&Math.abs(startPos()-0.5)<0.05){press();release();}}
-  else if(ph==='inrun'&&J.t>0.25&&toMoving()){press();release();}
+  else if(ph==='inrun'&&J.t>0.25&&J.tEdge!=null&&J.t>=J.tEdge+0.02){press();release();} /* Absprung im idealen Moment (vorher frühestmöglich → nur ~95–110 m statt ~125 m an der Kante – der Flug sah anders aus als beim echten Spielen) */
   else if(ph==='flight'){INPUT=clamp((0.35+(J.noise||0)+(J.gP||0))/1.1,-1,1); /* wie ein Spieler gegen Böen halten (fester Wert stürzte bei Böen nach vorne) */if(J.st&&J.st.t>0.35&&landMoving()&&ttiNow()<=LAND_C+0.03&&J.landPress===null)tryLand();} /* Telemark im idealen Moment (vorher beim frühesten möglichen → fast immer Sturz) */
   if(sg==='landung'&&now-C.t0>=BM_LAND&&(B.parts||{})['Auslauf '+B.jn]!==undefined){B.res.push((J.dist!=null?J.dist+' m':'?')+(J.crash?' (Sturz)':''));
     if(B.jn>=2){bmEnd(now,'');return;}
