@@ -3211,11 +3211,11 @@ function drawSkisPOV(){
 
 // ===== WebGL-3D-RENDERER =====
 const GFX_LEVELS=[['niedrig','Niedrig','Für ältere Handys: einfache Bäume, keine Effekte, niedrige Auflösung'],['mittel','Mittel','Ausgewogen: Schneestruktur, Wolken, Schatten, Äste an den Bäumen'],['hoch','Hoch','Kamera-Look: Glanzlichter (Bloom), Kantenglättung, Linsenreflexe, präparierte Pisten'],['ultra','Ultra','Volle Auflösung, dichtester Wald, Bewegungsunschärfe, Filmkorn – für starke Handys'],['real','Ultra Realistic','Alles aus Ultra plus Umgebungsverdeckung, feinere und weichere Schatten am Springer, noch dichterer Wald – nur für aktuelle Spitzen-Handys']];
-const GFXP={niedrig:{dpr:1,q:0,post:0,tree:7.2,tiers:3,spikes:0,rows:6,heads:0,shadow:0,minRs:0.6,tess:0.7,grid:1,lod:80},
-  mittel:{dpr:1.5,q:1,post:0,tree:5.9,tiers:4,spikes:8,rows:9,heads:1,shadow:1,minRs:0.55,tess:1,grid:1,lod:105},
-  hoch:{dpr:2,q:2,post:1,tree:5.0,tiers:5,spikes:10,rows:9,heads:1,shadow:1,minRs:0.6,tess:1.25,grid:1.2,lod:150},
-  ultra:{dpr:3,q:3,post:2,tree:4.9,tiers:6,spikes:12,rows:12,heads:1,shadow:1,minRs:0.65,tess:1.6,grid:1.45,lod:210},
-  real:{dpr:3,q:3,post:2,real:1,tree:4.6,tiers:6,spikes:12,rows:12,heads:1,shadow:1,get minRs(){return typeof FPSMODE!=='undefined'&&FPSMODE==='f'?0.65:0.8;},tess:1.8,grid:1.55,lod:250}}; /* Ultra Realistic im Modus „Bildrate“: Auflösung darf wie bei Ultra bis 65 % sinken, damit 60 Bilder/s gehalten werden (vorher bei 80 % Schluss – auf dem iPhone 14 Pro Max Einbrüche bis 22 Bilder/s); „Qualität“ bleibt bei 80 % */
+const GFXP={niedrig:{dpr:1,q:0,post:0,tree:7.8,tiers:3,spikes:0,rows:6,heads:0,shadow:0,minRs:0.6,tess:0.7,grid:1,lod:80},
+  mittel:{dpr:1.5,q:1,post:0,tree:6.4,tiers:4,spikes:8,rows:9,heads:1,shadow:1,minRs:0.55,tess:1,grid:1,lod:105},
+  hoch:{dpr:2,q:2,post:1,tree:5.4,tiers:5,spikes:10,rows:9,heads:1,shadow:1,minRs:0.6,tess:1.25,grid:1.2,lod:150},
+  ultra:{dpr:3,q:3,post:2,tree:5.3,tiers:6,spikes:12,rows:12,heads:1,shadow:1,minRs:0.65,tess:1.6,grid:1.45,lod:210},
+  real:{dpr:3,q:3,post:2,real:1,tree:5.0,tiers:6,spikes:12,rows:12,heads:1,shadow:1,get minRs(){return typeof FPSMODE!=='undefined'&&FPSMODE==='f'?0.65:0.8;},tess:1.8,grid:1.55,lod:250}}; /* Ultra Realistic im Modus „Bildrate“: Auflösung darf wie bei Ultra bis 65 % sinken, damit 60 Bilder/s gehalten werden (vorher bei 80 % Schluss – auf dem iPhone 14 Pro Max Einbrüche bis 22 Bilder/s); „Qualität“ bleibt bei 80 % */
 // Relativer Rechenaufwand je Stufe (aus den gemessenen Dreiecken und Effekten) – für die Gerätemessung
 const GFX_COST={niedrig:1,mittel:1.6,hoch:2.9,ultra:4.4,real:6.0};
 // Ultra Realistic: Qualität (30 Bilder/s, Auflösung bleibt hoch) oder Bildrate (60 Bilder/s, Auflösung sinkt bei Bedarf)
@@ -4827,16 +4827,17 @@ function* glBuildGen(hill){G3.lnKey=null;
     tree(jx,ty,jz,h,far);}}
   // (die kleinen Christbäume am Hangrand wurden auf Wunsch wieder entfernt)
   yield 0.33;
+  // 1.118: Bäume etwa 15 % weniger (Abstand ×1.08), Baumgröße unverändert
   // Waldsaum: dichter, hoher Fichtenwald seitlich von Anlauf und Aufsprunghang – wie in den TV-Bildern (Oberstdorf, Planica, Vikersund)
   if(!hill.summer||true){const near=(x,z,d)=>TR.some(t=>Math.abs(t[0]-x)<d&&Math.abs(t[2]-z)<d),xs1=Math.min(sx0-10,xEnd-40),dz=PQ.q>=2?4.4:5.6;
-    for(const sgn of [1,-1])for(let x=-34+R()*2;x<xs1;x+=dz*(0.85+R()*0.3))for(let r=0;r<FOR.wall;r++){const jx=x+(R()-0.5)*2.4,jz=sgn*(HW+17+r*dz*1.05+(R()-0.5)*2);
+    for(const sgn of [1,-1])for(let x=-34+R()*2;x<xs1;x+=dz*1.08*(0.85+R()*0.3))for(let r=0;r<FOR.wall;r++){const jx=x+(R()-0.5)*2.4,jz=sgn*(HW+17+r*dz*1.05+(R()-0.5)*2);
       if(Math.abs(jz)>gz-6||jx<gx0+5)continue;if(NB.length&&nbMask(NB,jx,jz)>0.12)continue;if(VIL.length&&VIL.some(h=>Math.abs(h.x-jx)<14&&Math.abs(h.z-jz)<14))continue;
       if(OB.some(o=>jx>o[0]-3&&jx<o[3]+3&&jz>o[2]-3&&jz<o[5]+3))continue;if(near(jx,jz,2.6))continue;
       const ty=Math.abs(jx)<4?Math.min(side(jx,jz),side(jx-3,jz),side(jx+3,jz)):side(jx,jz);let h=15+R()*11;if(jx<0){const top=inrunHeightAt(jx);h=Math.min(h,Math.max(9,top-ty+8));}
       tree(jx,ty,jz,h,false);}}
   // Waldsaum auch neben dem Anlauf bis hinauf zum Startturm (vorher stand der Turm auf einer kahlen Schneekuppe)
   {const near=(x,z,d)=>TR.some(t=>Math.abs(t[0]-x)<d&&Math.abs(t[2]-z)<d),x0=-(hill.inrunL||100)*1.05,dz=PQ.q>=2?4.8:6.2;
-    for(const sgn of [1,-1])for(let x=x0;x<-34;x+=dz*(0.85+R()*0.3))for(let r=0;r<Math.min(3,FOR.wall);r++){const jx=x+(R()-0.5)*2.4,jz=sgn*(HW+22+r*dz*1.25+(R()-0.5)*2);
+    for(const sgn of [1,-1])for(let x=x0;x<-34;x+=dz*1.08*(0.85+R()*0.3))for(let r=0;r<Math.min(3,FOR.wall);r++){const jx=x+(R()-0.5)*2.4,jz=sgn*(HW+22+r*dz*1.25+(R()-0.5)*2);
       if(Math.abs(jz)>gz-6||jx<gx0+5)continue;if(NB.length&&nbMask(NB,jx,jz)>0.12)continue;if(VIL.length&&VIL.some(h=>Math.abs(h.x-jx)<14&&Math.abs(h.z-jz)<14))continue;
       if(OB.some(o=>jx>o[0]-3&&jx<o[3]+3&&jz>o[2]-3&&jz<o[5]+3))continue;if(near(jx,jz,2.8))continue;if(jx>-16&&jx<-2&&jz>0===((venueOf(hill).side||1)>0)&&Math.abs(jz)<HW+11)continue;
       const ty=side(jx,jz),top=inrunHeightAt(jx);if(ty>top+6)continue;tree(jx,ty,jz,13+R()*10,r>=1);}}

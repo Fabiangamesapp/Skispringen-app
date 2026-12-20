@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.118.0
+- Auf allen Schanzen und Grafikstufen etwa 15 % weniger Bäume (Abstand ×1,08); Baumgröße unverändert. Weniger Dreiecke im Bild, z. B. Wisła −37 000 im Flug.
+
 ## 1.117.0
 
 - Leistung messen: Der automatische Springer springt jetzt im idealen Moment ab (vorher frühestmöglich → nur 95–110 m in Ruka, jetzt ~130 m wie bei einem guten Sprung). So misst der Test denselben Flug, den man beim echten Spielen sieht.
