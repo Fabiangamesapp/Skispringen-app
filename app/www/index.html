@@ -7896,22 +7896,44 @@ function drawGuide(){
   const s=UIS(), side=24;
   const fl=J.phase==='flight', bw=fl?Math.max(200,Math.min(380,W*0.42,W-2*side)):Math.max(200,Math.min(480,W-2*side)), bx=(W-bw)/2;
   const hag=fl?Math.max(0,J.st.y-HILL.ground(J.st.x)):99;
-  const rowH=Math.round(30*s), boxH=8*s+rowH, top=H-boxH-8;
+  const boxH=Math.round(48*s), top=H-boxH-8;
   const ttiL=fl?(J.landPress!==null?0:ttiNow()):0, showLB=!fl||J.landPress!==null||(ttiL<3.5&&J.st.t>0.4);
   // Im Flug: Lage-Viereck über der Leiste; ohne Landeleiste steht der Zustand als Pille darunter
   const hintL=fl&&J.landPress===null&&J.hintT&&performance.now()-J.hintT<1600;
   if(fl){const pbh=Math.round(Math.round(Math.min(150*s,W*0.3))*0.72);gustUI(s,top-8*s-pbh-16*s);const pt=drawPosture(s,top-8*s);if(!showLB){if(hintL)pill(s,'⏳ Zu früh losgelassen – Finger wieder auflegen','#D8B260',top+boxH/2);else if(pt)pill(s,pt[0],pt[1],top+boxH/2);return;}}
-  cx.fillStyle=thP(fl?.36:.5);rr(bx-8,top,bw+16,boxH,8*s);cx.fill();cx.strokeStyle='rgba(214,228,245,.1)';cx.lineWidth=1;cx.stroke();
+  // 1.119: hochwertigere Timing-Leiste im TV-Grafik-Stil – Glas-Panel, weiche Zonen-Verläufe, Skala, Nadel mit Zonen-Schein (ohne shadowBlur, damit es auf dem Handy billig bleibt)
+  {const px=bx-12*s,pw=bw+24*s;rr(px,top,pw,boxH,10*s);cx.fillStyle=thP(fl?.42:.56);cx.fill();
+   const pg=cx.createLinearGradient(0,top,0,top+boxH);pg.addColorStop(0,'rgba(255,255,255,.08)');pg.addColorStop(0.45,'rgba(255,255,255,0)');cx.fillStyle=pg;cx.fill();
+   cx.strokeStyle='rgba(214,228,245,.16)';cx.lineWidth=1;cx.stroke();
+   cx.fillStyle='rgba(255,255,255,.10)';cx.fillRect(px+10*s,top+0.5,pw-20*s,1);}
+  const BH=Math.round(Math.max(10,12*s));
+  const zoneGrad=zones=>{const b=[0,1];zones.forEach(z=>{b.push(clamp(z[0],0,1),clamp(z[1],0,1));});b.sort((p,q)=>p-q);const u=b.filter((v,i)=>i===0||v-b[i-1]>1e-4),g=cx.createLinearGradient(bx,0,bx+bw,0);
+    for(let i=0;i<u.length-1;i++){const a=u[i],e=u[i+1],m=(a+e)/2;let col=null;for(const z of zones)if(m>=z[0]&&m<=z[1])col=z[2];if(!col)continue;const f=Math.min(0.012,(e-a)*0.3);g.addColorStop(i===0?a:a+f,col);g.addColorStop(i===u.length-2?e:e-f,col);}
+    return g;};
   const bar=(y,label,zones,marker,txt,hot)=>{
-    const bh=Math.max(6,8*s);
-    cx.fillStyle='rgba(214,228,245,.12)';rr(bx,y,bw,bh,2*s);cx.fill();
-    zones.forEach(([a,b,c])=>{cx.fillStyle=c;cx.fillRect(bx+bw*clamp(a,0,1),y,bw*(clamp(b,0,1)-clamp(a,0,1)),bh);});
-    if(marker!=null){const mx=bx+bw*clamp(marker,0,1);cx.fillStyle='#fff';cx.fillRect(mx-1.5,y-4,3,bh+8);}
-    cx.font=`600 ${Math.round(11*s)}px ${FT}`;cx.textBaseline='alphabetic';cx.textAlign='left';cx.fillStyle=hot?CBc('#3CCB8F'):'#EAF1F8';cx.fillText(label,bx,y+bh+13*s);
-    cx.textAlign='right';cx.font=`600 ${Math.round(10.5*s)}px ${FT}`;cx.fillStyle='rgba(255,255,255,.85)';cx.fillText(txt,bx+bw,y+bh+13*s);
+    const bh=BH,r=bh/2;
+    rr(bx-1.5,y-1.5,bw+3,bh+3,r+1.5);cx.fillStyle='rgba(3,8,16,.62)';cx.fill();
+    cx.save();rr(bx,y,bw,bh,r);cx.clip();
+    cx.fillStyle=zoneGrad(zones);cx.fillRect(bx,y,bw,bh);
+    if(hot){cx.fillStyle=`rgba(255,255,255,${(0.14+0.1*Math.sin(performance.now()*0.012)).toFixed(3)})`;cx.fillRect(bx+bw*0.4,y,bw*0.2,bh);}
+    cx.fillStyle='rgba(0,0,0,.24)';for(let k=1;k<10;k++){if(k===5)continue;cx.fillRect(Math.round(bx+bw*k/10),y+bh*0.55,1,bh*0.45);}
+    cx.fillStyle='rgba(255,255,255,.55)';cx.fillRect(Math.round(bx+bw*0.5)-0.5,y,1,bh);
+    const gl=cx.createLinearGradient(0,y,0,y+bh);gl.addColorStop(0,'rgba(255,255,255,.30)');gl.addColorStop(0.5,'rgba(255,255,255,.04)');gl.addColorStop(0.51,'rgba(0,0,0,0)');gl.addColorStop(1,'rgba(0,0,0,.18)');cx.fillStyle=gl;cx.fillRect(bx,y,bw,bh);
+    cx.restore();
+    rr(bx,y,bw,bh,r);cx.strokeStyle='rgba(255,255,255,.22)';cx.lineWidth=1;cx.stroke();
+    if(marker!=null){const m=clamp(marker,0,1),mx=Math.round(bx+bw*m),q=Math.abs(m-0.5),mc=q<0.025?CBc('#1E9E68'):q<0.1?CBc('#3CCB8F'):q<0.25?'#D8B260':CBc('#F0675E');
+      cx.globalAlpha=hot?0.6:0.32;cx.fillStyle=mc;rr(mx-6*s,y-5*s,12*s,bh+10*s,6*s);cx.fill();cx.globalAlpha=1;
+      cx.fillStyle='rgba(0,0,0,.45)';rr(mx-1.5*s+1,y-3*s+1,3*s,bh+6*s,1.5*s);cx.fill();
+      cx.fillStyle='#fff';rr(mx-1.5*s,y-3*s,3*s,bh+6*s,1.5*s);cx.fill();
+      const t=4.5*s,py=y+bh+4*s;cx.beginPath();cx.moveTo(mx,py-1);cx.lineTo(mx+t,py+t*1.1);cx.lineTo(mx-t,py+t*1.1);cx.closePath();cx.fill();}
+    const ly=y-8*s;cx.textBaseline='alphabetic';cx.textAlign='left';cx.font=`700 ${Math.round(11.5*s)}px ${FT}`;const LS='letterSpacing' in cx;if(LS)cx.letterSpacing=`${(0.5*s).toFixed(1)}px`;
+    cx.fillStyle='rgba(0,0,0,.35)';cx.fillText(label,bx+0.7,ly+1);cx.fillStyle=hot?CBc('#3CCB8F'):'#EAF1F8';cx.fillText(label,bx,ly);
+    if(LS)cx.letterSpacing='0px';cx.textAlign='right';cx.font=`600 ${Math.round(10.5*s)}px ${FT}`;cx.fillStyle='rgba(234,241,248,.78)';cx.fillText(txt,bx+bw,ly);
   };
+  const ends=y=>{const bh=BH;cx.font=`800 ${Math.round(7.5*s)}px ${FT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='rgba(0,0,0,.62)';const cy=y+bh/2+0.5;
+    cx.fillText(tr('ZU FRÜH'),bx+bw*0.11,cy);cx.fillText(tr('ZU SPÄT'),bx+bw*0.89,cy);cx.textBaseline='alphabetic';};
   const Z=[[0,1,CBc('rgba(224,72,62,.65)')],[0.25,0.75,'rgba(216,178,96,.85)'],[0.4,0.6,CBc('#3CCB8F')],[0.475,0.525,CBc('#1E9E68')]];
-  let y=top+8*s;
+  let y=top+26*s;
   if(!fl){
     const ideal=J.tEdge+0.02, pos=t=>0.5+(t-ideal)/(2*TO_SPAN);
     const mk=J.phase==='ready'?0:clamp(pos(J.t),0,1);
@@ -7923,7 +7945,7 @@ function drawGuide(){
       const dy=gy+gh*0.5+clamp(J.ib||0,-1,1)*gh*0.5;cx.fillStyle=c;cx.beginPath();cx.arc(gx,dy,5*s,0,7);cx.fill();
       cx.font=`700 ${Math.round(9*s)}px ${FT}`;cx.textAlign='left';cx.fillStyle='rgba(234,241,248,.85)';cx.fillText(tr('HOCKE'),gx+9*s,gy+gh*0.5+3*s);}
     if(J.phase==='ready'&&!J.auto){const g=J.light==='green',sp=g?startPos():0.5;bar(y,g?'START – in der grünen Mitte tippen':'START – warte auf Grün',Z,sp,`Luke ${J.gate}${J.coachTxt?' ('+J.coachTxt+')':''} · ${f1(J.v0*3.6)} km/h`,g&&Math.abs(sp-0.5)<0.1);return;}
-    bar(y,hint?'⏳ NOCH NICHT – erst wenn die Leiste läuft':J.phase==='ready'?'ABSPRUNG – an der Kante drücken':inZ?(hk?'▶ JETZT LOSLASSEN! ':'▶ JETZT DRÜCKEN! ')+Math.round(cur*100)+' %':hk?'ABSPRUNG – an der Kante loslassen':'ABSPRUNG – Mitte = 100 %',Z,mk,`Luke ${J.gate}${J.coachTxt?' ('+J.coachTxt+')':''} · Kante ${Math.round(rest)} m`,inZ);
+    bar(y,hint?'⏳ NOCH NICHT – erst wenn die Leiste läuft':J.phase==='ready'?'ABSPRUNG – an der Kante drücken':inZ?(hk?'▶ JETZT LOSLASSEN! ':'▶ JETZT DRÜCKEN! ')+Math.round(cur*100)+' %':hk?'ABSPRUNG – an der Kante loslassen':'ABSPRUNG – Mitte = 100 %',Z,mk,`Luke ${J.gate}${J.coachTxt?' ('+J.coachTxt+')':''} · Kante ${Math.round(rest)} m`,inZ);if(J.phase==='inrun')ends(y);
   } else {
     const tti=J.landPress!==null?J.landTTI:ttiNow();
     const curQ=landQ(tti), inZone=J.landPress===null&&curQ>=0.8, early=J.landPress===null&&tti>LAND_C&&curQ<0.8&&tti<3;
@@ -7931,8 +7953,7 @@ function drawGuide(){
     if(J.landPress!==null){const pc=Math.round(landQ(J.landTTI)*100);lab=(pc>=80?'LANDUNG – Telemark ✓':J.landTTI>LAND_C?'LANDUNG – zu früh':'LANDUNG – zu spät')+' · '+pc+' %';}
     else lab=hintL?'⏳ NOCH NICHT – Finger wieder auflegen':inZone?'▶ JETZT LOSLASSEN! '+Math.round(curQ*100)+' %':early?'LANDUNG – Finger halten':'LANDUNG – in der Mitte loslassen';
     bar(y,lab,Z,landPos(Math.min(tti,9)),J.landPress===null&&tti<3?`in ${f1(tti)} s · ${f1(hag)} m`:`Höhe ${f1(hag)} m`,inZone||(J.landPress!==null&&landQ(J.landTTI)>=0.8));
-    const bh=Math.max(6,8*s);cx.font=`600 ${Math.round(8*s)}px ${FT}`;cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='rgba(0,0,0,.6)';
-    cx.fillText('ZU FRÜH',bx+bw*0.12,y+bh/2+0.5);cx.fillText('100 %',bx+bw*0.5,y+bh/2+0.5);cx.fillText('ZU SPÄT',bx+bw*0.88,y+bh/2+0.5);cx.textBaseline='alphabetic';
+    ends(y);
   }
 }
 function pill(s,txt,col,cy){cx.font=`600 ${Math.round(11.5*s)}px ${FT}`;cx.textAlign='center';cx.textBaseline='middle';const tw=cx.measureText(txt).width,ph=Math.round(19*s);

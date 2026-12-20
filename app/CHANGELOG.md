@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.119.0
+- Neue, hochwertigere Timing-Leiste für Start, Absprung und Landung: Glas-Panel, weiche Zonen-Verläufe mit Skala und Mittellinie, Nadel mit Zeiger und Zonen-Schein, pulsierende Mitte im richtigen Moment, „Zu früh/Zu spät“ jetzt auch beim Absprung. Ohne shadowBlur (leistungsschonend).
+
 ## 1.118.0
 - Auf allen Schanzen und Grafikstufen etwa 15 % weniger Bäume (Abstand ×1,08); Baumgröße unverändert. Weniger Dreiecke im Bild, z. B. Wisła −37 000 im Flug.
 
