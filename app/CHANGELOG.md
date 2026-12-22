@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.121.0
+- „Extrem schwer“: Timing bei Absprung und Telemark jetzt genau wie bei „Schwer“ (0,80 / 0,85). Konkurrenz, TP, Verletzungen und Form bleiben extrem.
+
 ## 1.120.0
 - „Extrem schwer“ etwas leichter (bleibt deutlich schwerer als „Schwer“): Timing-Fenster Absprung 0,62→0,68 und Telemark 0,70→0,76, Konkurrenz +3,2→+2,6, TP 0,70→0,75, Verletzungen 1,6→1,5, Formschwankung 0,55→0,50, Werte-Grenze 88→89.
 
