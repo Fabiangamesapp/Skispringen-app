@@ -1638,7 +1638,7 @@ function pfDayRoll(){if(S&&S.player)S.pfDay=gauss()*FORM.day*dif().pk;}
 const DIFF={leicht:{n:'Leicht',ai:-3,to:1.35,land:1.3,tp:1.3,inj:0.6,fs:0.1,pk:0.5,d:'Schwächere Konkurrenz, großzügiges Timing beim Absprung und Telemark, mehr TP, seltener verletzt, deine Form schwankt kaum.'},
   mittel:{n:'Mittel',ai:0,to:1,land:1,tp:1,inj:1,fs:0.25,pk:1,d:'Ausgewogen – Konkurrenz, Timing und Formschwankungen wie im echten Weltcup.'},
   schwer:{n:'Schwer',ai:1.5,to:0.8,land:0.85,tp:0.85,inj:1.3,fs:0.4,pk:1.3,d:'Stärkere Konkurrenz, enges Timing, weniger TP, häufiger verletzt, deine Form schwankt noch stärker.'},
-  extrem:{n:'Extrem schwer',ai:3.2,to:0.62,land:0.7,tp:0.7,inj:1.6,fs:0.55,pk:1.6,d:'Für Profis: deutlich stärkere Konkurrenz, sehr enges Timing bei Absprung und Telemark, wenig TP, niedrigere Werte-Grenze, oft verletzt, deine Form schwankt stark.'}};
+  extrem:{n:'Extrem schwer',ai:2.6,to:0.68,land:0.76,tp:0.75,inj:1.5,fs:0.5,pk:1.45,d:'Für Profis: deutlich stärkere Konkurrenz, sehr enges Timing bei Absprung und Telemark, wenig TP, niedrigere Werte-Grenze, oft verletzt, deine Form schwankt stark.'}};
 const dif=()=>DIFF[(S&&S.diff)||window.ONL_DIFF||'mittel']||DIFF.mittel;
 const difSeg=cur=>`<div class="seg" id="difSeg">${Object.entries(DIFF).map(([k,v])=>`<button data-d="${k}" class="${k===cur?'on':''}">${v.n}</button>`).join('')}</div><p class="sub" id="difTxt">${DIFF[cur].d}</p>`;
 
@@ -1969,7 +1969,7 @@ function gateUi(force){const el=$('#gateSel');if(!el)return;const R=J&&J.phase==
   if(TVI){const z=Math.max(1,UIS()),r=Math.min(W-8,TVI.x+TVI.w);el.style.right=Math.max(8,(W-r)/z)+'px';el.style.bottom=Math.max(8,(H-TVI.y+6)/z)+'px';}}
 // Balance: Werte über der Weltspitze bringen im Sprung nur noch abgeschwächt mehr (sonst gewinnt ein geübter Spieler mit 95+ fast jedes Springen).
 // Simuliert (perfekte Sprünge, ohne Form/Wind): alle Werte 99 → auf „Mittel“ etwa 65 % Siege (vorher ohne Grenze ~95 %, mit 88/0,4 ~40 %).
-const PCAP={leicht:[99,1],mittel:[96,0.88],schwer:[92,0.7],extrem:[88,0.55]}; // nur minimal stärker als ohne Grenze
+const PCAP={leicht:[99,1],mittel:[96,0.88],schwer:[92,0.7],extrem:[89,0.6]}; // nur minimal stärker als ohne Grenze
 // Sprungstart: alles zurücksetzen, was sonst vom vorigen Sprung übrig bleibt – dasselbe, was ein Qualitätswechsel nebenbei zurücksetzt
 // (Mess-Zähler der Render-Auflösung – die Auflösung selbst übernimmt der nächste Sprung –, Kamera-Glättung, Ego-Kamera-Wackeln, Mesh-Cache, Partikel, Bildzeit-Ausgleich).
 // Physik-Akkumulatoren (J.facc, J.ir) und Pose (J.pose, J.cr) hängen am neuen Sprung-Objekt J und beginnen ohnehin bei null.
