@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.122.0
+- Leistung Garmisch, Innsbruck, Oslo: Die Zuschauer der Stirntribüne standen als über 500 000 feste Dreiecke in der Landschaft. Sie laufen jetzt wie alle Zuschauer als Instanzen mit Fernstufen (Oslo im Flug −29 % Bildzeit im Software-Grafiktest).
+- Leistung alle Schanzen: schlanke Spezialprogramme für Boden/Gelände/Bäume und Zweig-Karten statt eines Sammelprogramms (Bild gleich), Schnee-Textur mit 4-facher statt 8-facher Schrägabtastung. Zusammen etwa −6 bis −10 %.
+
 ## 1.121.0
 - „Extrem schwer“: Timing bei Absprung und Telemark jetzt genau wie bei „Schwer“ (0,80 / 0,85). Konkurrenz, TP, Verletzungen und Form bleiben extrem.
 

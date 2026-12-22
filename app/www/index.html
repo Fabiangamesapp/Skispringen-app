@@ -3428,6 +3428,7 @@ function glUploadChunks(mb,cell,groups){
       vb[o+12]=S[v4];vb[o+13]=S[v4+1];vb[o+14]=S[v4+2];vb[o+15]=S[v4+3];
       for(let q=0;q<3;q++){const w=P[v3+q];if(w<mn[q])mn[q]=w;if(w>mx[q])mx[q]=w;}}
     const Lk=window.KEEPDEG?Lt:Lt.filter(t=>{const a=I[t*3]*3,b=I[t*3+1]*3,c=I[t*3+2]*3;if(a===b||b===c||a===c){DGS.k++;return false;}const ux=P[b]-P[a],uy=P[b+1]-P[a+1],uz=P[b+2]-P[a+2],vx=P[c]-P[a],vy=P[c+1]-P[a+1],vz=P[c+2]-P[a+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(nx*nx+ny*ny+nz*nz<1e-14){DGS.k++;return false;}DGS.n++;return true;});
+    let ng=0;{const g=t=>{const z=S[I[t*3]*4+2];return z<3.5||(z>31.5&&z<32.5);},A=[],B=[];for(const t of Lk)(g(t)?A:B).push(t);ng=A.length*3;for(let j=0;j<A.length;j++)Lk[j]=A[j];for(let j=0;j<B.length;j++)Lk[A.length+j]=B[j];} /* erst Boden/Gelände (schlankes Programm), dann Bauten */
     const big=nc>65535,ib=big?new Uint32Array(Lk.length*3):new Uint16Array(Lk.length*3);
     for(let j=0;j<Lk.length;j++){const t=Lk[j]*3;ib[j*3]=remap[I[t]];ib[j*3+1]=remap[I[t+1]];ib[j*3+2]=remap[I[t+2]];}
     for(const v of used)remap[v]=-1;
@@ -3436,7 +3437,7 @@ function glUploadChunks(mb,cell,groups){
     let vao=null;const VX=glVaoExt();if(VX){vao=VX.createVertexArrayOES();VX.bindVertexArrayOES(vao);gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
       for(let a=0;a<5;a++)gl.enableVertexAttribArray(a);gl.vertexAttribPointer(0,3,gl.FLOAT,false,64,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,64,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,64,24);gl.vertexAttribPointer(3,2,gl.FLOAT,false,64,40);gl.vertexAttribPointer(4,4,gl.FLOAT,false,64,48);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);VX.bindVertexArrayOES(null);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);}
-    chunks.push({vbo,ibo,vao,n:ib.length,it:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,mn:mn.map(v=>v-2.5),mx:mx.map(v=>v+2.5),c:[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2],d:0,key});tot+=ib.length;}
+    chunks.push({vbo,ibo,vao,ng,n:ib.length,it:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,mn:mn.map(v=>v-2.5),mx:mx.map(v=>v+2.5),c:[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2],d:0,key});tot+=ib.length;}
   return {chunks,n:tot,nv};
 }
 // OES_vertex_array_object (fast überall vorhanden); ohne die Erweiterung bleibt alles beim bisherigen Weg
@@ -3454,13 +3455,17 @@ function glDrawChunks(sets,lodD){
   gl.uniform1f(L.uNoFog,0);gl.uniform1f(L.uAlpha,1);
   for(const loc of [L.aP,L.aN,L.aC,L.aT,L.aS])if(loc>=0)gl.enableVertexAttribArray(loc);
   const VX=glVaoExt(),L5=L.aP===0&&L.aN===1&&L.aC===2&&L.aT===3&&(L.aS===4||L.aS<0);let lastV=null;
-  const cutL=[];for(const c of vis){if(c.inst){if(lastV){VX.bindVertexArrayOES(null);lastV=null;}drawInst(c,L,false);if(c.I.some(g=>g.p.cut))cutL.push(c);continue;}if(c.vao&&VX&&L5){VX.bindVertexArrayOES(c.vao);lastV=c;gl.drawElements(gl.TRIANGLES,c.n,c.it,0);continue;}
-    if(lastV){VX.bindVertexArrayOES(null);lastV=null;}gl.bindBuffer(gl.ARRAY_BUFFER,c.vbo);gl.vertexAttribPointer(L.aP,3,gl.FLOAT,false,64,0);gl.vertexAttribPointer(L.aN,3,gl.FLOAT,false,64,12);
-    gl.vertexAttribPointer(L.aC,4,gl.FLOAT,false,64,24);gl.vertexAttribPointer(L.aT,2,gl.FLOAT,false,64,40);if(L.aS>=0)gl.vertexAttribPointer(L.aS,4,gl.FLOAT,false,64,48);
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,c.ibo);gl.drawElements(gl.TRIANGLES,c.n,c.it,0);}
+  const cutL=[],spec=glUseV('G'),ps=spec?2:1;
+  for(let pa=0;pa<ps;pa++){if(pa){if(lastV){VX.bindVertexArrayOES(null);lastV=null;}glUseV(null);}
+    for(const c of vis){if(c.inst){if(pa)continue;if(lastV){VX.bindVertexArrayOES(null);lastV=null;}drawInst(c,L,false);if(c.I.some(g=>g.p.cut))cutL.push(c);continue;}
+      const o=pa?c.ng:0,n=!spec?c.n:pa?c.n-c.ng:c.ng;if(!n)continue;const ob=o*(c.it===gl.UNSIGNED_INT?4:2);
+      if(c.vao&&VX&&L5){VX.bindVertexArrayOES(c.vao);lastV=c;gl.drawElements(gl.TRIANGLES,n,c.it,ob);continue;}
+      if(lastV){VX.bindVertexArrayOES(null);lastV=null;}gl.bindBuffer(gl.ARRAY_BUFFER,c.vbo);gl.vertexAttribPointer(L.aP,3,gl.FLOAT,false,64,0);gl.vertexAttribPointer(L.aN,3,gl.FLOAT,false,64,12);
+      gl.vertexAttribPointer(L.aC,4,gl.FLOAT,false,64,24);gl.vertexAttribPointer(L.aT,2,gl.FLOAT,false,64,40);if(L.aS>=0)gl.vertexAttribPointer(L.aS,4,gl.FLOAT,false,64,48);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,c.ibo);gl.drawElements(gl.TRIANGLES,n,c.it,ob);}}
   if(lastV){VX.bindVertexArrayOES(null);gl.bindBuffer(gl.ARRAY_BUFFER,lastV.vbo);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,lastV.ibo);
     gl.vertexAttribPointer(L.aP,3,gl.FLOAT,false,64,0);gl.vertexAttribPointer(L.aN,3,gl.FLOAT,false,64,12);gl.vertexAttribPointer(L.aC,4,gl.FLOAT,false,64,24);gl.vertexAttribPointer(L.aT,2,gl.FLOAT,false,64,40);if(L.aS>=0)gl.vertexAttribPointer(L.aS,4,gl.FLOAT,false,64,48);} /* gleicher GL-Zustand wie vorher nach dem letzten Block */
-  if(cutL.length){const VX2=glVaoExt();if(VX2)VX2.bindVertexArrayOES(null);glUseD(true);for(const c of cutL)drawInst(c,L,true);glUseD(false);} /* Zweig-Karten: eigenes Programm mit discard, erst nach allem Undurchsichtigen */
+  if(cutL.length){const VX2=glVaoExt();if(VX2)VX2.bindVertexArrayOES(null);const sv=glUseV('C');if(!sv)glUseD(true);for(const c of cutL)drawInst(c,L,true);if(sv)glUseV(null);else glUseD(false);} /* Zweig-Karten: eigenes Programm mit discard, erst nach allem Undurchsichtigen */
   G3.visC=vis.length;G3.visN=vis.reduce((s,c)=>s+c.n,0);
 }
 // Baummodell (einmal je Kontext): Ecken lokal (x, y−Fuß, z), Normale, Farbe + Höhenanteil – genau die Werte, die treeMesh() je Baum kopiert hat
@@ -3814,6 +3819,14 @@ void main(){
  /* ferne Bäume verschwinden im Dunst wie der Hang darunter – sonst stehen dunkle Punkte im hellen Himmel */
  f=min(f,0.92);
  gl_FragColor=vec4(mix(col,uFog,f),uAlpha*ca);}`;
+// 1.122: Schlanke Spezialprogramme aus demselben Quelltext. Materialabfragen, die für die gezeichneten Materialien immer gleich ausgehen, werden vor dem Übersetzen durch
+// true/false ersetzt – der Übersetzer wirft den Rest (Glas, Beton, Netze, Fahnen, Himmel …) weg. Das Bild bleibt gleich, jeder Pixel rechnet aber nur noch, was er braucht.
+const FS_G=[0,1,2,3,32], FS_C=[36]; /* Boden/Schnee/Berge/Bäume/3D-Zuschauer · Zweig-Karten der Fichten */
+function matCut(src,M,V){const T=t=>{const r=M.map(t);return r.every(Boolean)?'true':r.some(Boolean)?null:'false';};
+  return src.replace(new RegExp('\\(?(?<![\\w.])('+V+')>(\\d+\\.\\d+)&&\\1<(\\d+\\.\\d+)\\)?','g'),(all,v,a,b)=>{const c=T(m=>m>+a&&m<+b);return c?(all[0]==='('?'(':'')+c+(all[all.length-1]===')'?')':''):all;})
+    .replace(new RegExp('(?<![\\w.])('+V+')([<>])(\\d+\\.\\d+)(?![\\d.])','g'),(all,v,o,a)=>T(m=>o==='>'?m>+a:m<+a)||all);}
+const fsFor=M=>matCut(FS,M,'vS\\.z|m').replace(/uSkyMode>0\.5/g,'false');
+const vsFor=M=>{let v=matCut(VS,M,'aS\\.z').replace('uYaw.w!=0.0','false');if(M.length===1)v=v.replace('uInst>0.5','true').replace('aQ1.w>35.5&&aQ1.w<36.5','true');return v;}; /* Blöcke stehen fest (keine Drehung); Zweig-Karten sind immer Instanzen */
 function glWantAA(){try{if(localStorage.getItem('skisprung_msaa')==='1')return true;}catch(e){}return !GP().post||!!G3.aaForce;}
 const glAttrs=aa=>({antialias:aa,alpha:false,stencil:true,powerPreference:'high-performance'});
 function glListen(c){if(c._lostH)return;c._lostH=1;
@@ -3838,7 +3851,7 @@ function glInit(){
 }
 // Nach einem Kontextverlust sind alle GL-Objekte ungültig: Zwischenspeicher leeren, Shader neu übersetzen, Texturen und Szene neu aufbauen
 function glRestore(){const gl=G3.gl;if(!gl||gl.isContextLost())return;
-  for(const k of ['prog','progA','progD','locS','locA','locD','locK','pp','snowP','rainP','fxP','crowdTex','glass','nets','flags','flagTex','paint','crowd','beamB','ptsB','anim','trees','stat','sky','dyn','sh','sh2','skyT','gT','matT','mk','gb','bl','tex','skyPh','dc','dp','vaoGL','vaoX','lname','built','builtHill','builtSig','bg','bgHill','urec','ln','lnG','lnKey','wallKey','curA','dChk','tproto','instX','treesF','fans'])delete G3[k];
+  for(const k of ['vp','prog','progA','progD','locS','locA','locD','locK','pp','snowP','rainP','fxP','crowdTex','glass','nets','flags','flagTex','paint','crowd','beamB','ptsB','anim','trees','stat','sky','dyn','sh','sh2','skyT','gT','matT','mk','gb','bl','tex','skyPh','dc','dp','vaoGL','vaoX','lname','built','builtHill','builtSig','bg','bgHill','urec','ln','lnG','lnKey','wallKey','curA','dChk','tproto','instX','treesF','fans'])delete G3[k];
   G3.loc={};G3.built=null;G3.marksDirty=true;delete G3.dext;gl.getExtension('OES_element_index_uint'); /* Erweiterungen müssen nach dem Neustart erneut aktiviert werden */
   try{if(typeof A3!=='undefined'&&A3.ctx)A3.ctx.delete(gl);}catch(e){}
   try{KIT.key=null;}catch(e){}try{SKTX.key=null;}catch(e){}
@@ -3881,13 +3894,13 @@ function glCompile(){
   // Nur die gemalten Zuschauer-Streifen brauchen discard und bekommen dafür eine eigene Variante (progD) – das Bild bleibt identisch.
   const mk=(q,a,nd)=>glProgram(VS,(nd?'#define NODISC 1\n':'')+(G3.nzT?'#define NZT 1\n':'')+'#define Q '+q+'\n#define OCT '+(q>=2?5:q===1?4:2)+'\n#define NL '+(q>=2?12:q===1?8:4)+'\n#define ATH '+a+'\n'+FS);
   // progD wird nur angestoßen (compile/link) und erst beim ersten Zeichnen der Zuschauer geprüft – so kann der Treiber sie im Hintergrund übersetzen
-  const mkLazy=(q)=>{const src=(s,t)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;},fs=(G3.nzT?'#define NZT 1\n':'')+'#define Q '+q+'\n#define OCT '+(q>=2?5:q===1?4:2)+'\n#define NL '+(q>=2?12:q===1?8:4)+'\n#define ATH 0\n'+FS;
-    const v=src(VS,gl.VERTEX_SHADER),f=src(fs,gl.FRAGMENT_SHADER),pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);['aP','aN','aC','aT','aS'].forEach((k,i)=>gl.bindAttribLocation(pr,i,k+'0'));['aQ0','aQ1','aQ2'].forEach((k,i)=>gl.bindAttribLocation(pr,5+i,k));gl.linkProgram(pr);pr._sh=[v,f];pr._q=q;return pr;};
+  const mkLazy=(q,M,nd)=>{const src=(s,t)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);return o;},fs=(nd?'#define NODISC 1\n':'')+(G3.nzT?'#define NZT 1\n':'')+'#define Q '+q+'\n#define OCT '+(q>=2?5:q===1?4:2)+'\n#define NL '+(q>=2?12:q===1?8:4)+'\n#define ATH 0\n'+(M?fsFor(M):FS);
+    const v=src(M?vsFor(M):VS,gl.VERTEX_SHADER),f=src(fs,gl.FRAGMENT_SHADER),pr=gl.createProgram();gl.attachShader(pr,v);gl.attachShader(pr,f);['aP','aN','aC','aT','aS'].forEach((k,i)=>gl.bindAttribLocation(pr,i,k+'0'));['aQ0','aQ1','aQ2'].forEach((k,i)=>gl.bindAttribLocation(pr,5+i,k));gl.linkProgram(pr);pr._sh=[v,f];pr._q=q;return pr;};
   if(G3.nzT&&G3.nzT.__gl===gl)try{gl.deleteTexture(G3.nzT);}catch(e){}G3.nzT=(G3.nzTry!=null?G3.nzTry:nzWant())?nzMake(gl):null;if(G3.nzT)G3.nzT.__gl=gl;
   let q=P.q,p=mk(q,0,1),pa=p&&mk(q,1);
   if((!p||!pa)&&q>0){GFX='niedrig';q=0;p=mk(0,0,1);pa=p&&mk(0,1);}
   if(!p||!pa)return false;
-  const pd=mkLazy(q);
+  const pd=mkLazy(q);glVarFree();if(!window.NOSPEC)G3.vp={G:{p:mkLazy(q,FS_G,1)},C:{p:mkLazy(q,FS_C)}};
   G3.NL=q>=2?12:q===1?8:4;
   if(G3.prog)gl.deleteProgram(G3.prog);if(G3.progA)gl.deleteProgram(G3.progA);if(G3.progD)gl.deleteProgram(G3.progD);G3.prog=p;G3.progA=pa;G3.progD=pd||null;
   const loc=pr=>{const o={};['aP','aN','aC','aT','aS'].forEach(k=>o[k]=gl.getAttribLocation(pr,k+'0'));UNI.forEach(k=>o[k]=gl.getUniformLocation(pr,k));return o;};
@@ -3919,6 +3932,14 @@ function glUseD(on){const gl=G3.gl;if(!G3.progD||G3.curA!==false)return;
       if(p0){gl.deleteProgram(G3.prog);G3.prog=p0;G3.locS=G3.locFn(p0);for(const k of UNI)if(G3.locS[k])G3.lname.set(G3.locS[k],k);G3.loc=G3.locS;gl.useProgram(p0);if(G3.urec)for(const r of G3.urec){const l=G3.locS[r[1]];if(l)gl['_'+r[0]](l,r[2],r[3],r[4],r[5]);}}
       return;}}const rp=(L,i0)=>{const R=G3.urec||[];for(let i=i0;i<R.length;i++){const r=R[i],l=L[r[1]];if(l)gl['_'+r[0]](l,r[2],r[3],r[4],r[5]);}};
   if(on){gl.useProgram(G3.progD);G3.loc=G3.locD;G3.dI=(G3.urec||[]).length;rp(G3.locD,0);}else{gl.useProgram(G3.prog);G3.loc=G3.locS;rp(G3.locS,G3.dI||0);}}
+function glVarFree(){const gl=G3.gl;if(G3.vp)for(const k in G3.vp)try{gl.deleteProgram(G3.vp[k].p);}catch(e){}G3.vp=null;}
+// Spezialprogramm k einschalten (null = zurück zum allgemeinen Szenen-Programm). false: nicht verfügbar – der Aufrufer zeichnet dann wie bisher
+function glUseV(k){const gl=G3.gl,rp=(L,i0)=>{const R=G3.urec||[];for(let i=i0;i<R.length;i++){const r=R[i],l=L[r[1]];if(l)gl['_'+r[0]](l,r[2],r[3],r[4],r[5]);}};
+  if(!k){gl.useProgram(G3.prog);G3.loc=G3.locS;rp(G3.locS,G3.vI||0);return true;}
+  const V=G3.vp&&G3.vp[k];if(!V||V.bad||G3.curA!==false||window.NOSPEC)return false;
+  if(!V.loc){V.p._sh.forEach(s=>gl.deleteShader(s));if(!gl.getProgramParameter(V.p,gl.LINK_STATUS)){V.bad=true;console.log(gl.getProgramInfoLog(V.p));return false;}
+    V.loc=G3.locFn(V.p);for(const u of UNI)if(V.loc[u])G3.lname.set(V.loc[u],u);}
+  gl.useProgram(V.p);G3.loc=V.loc;G3.vI=(G3.urec||[]).length;rp(V.loc,0);return true;}
 function glUse(A){const gl=G3.gl;A=!!A;if(G3.curA===A)return;const first=G3.curA===null;G3.curA=A;gl.useProgram(A?G3.progA:G3.prog);G3.loc=A?G3.locA:G3.locS;
   if(!first&&G3.urec){const L=G3.loc;for(const r of G3.urec){const l=L[r[1]];if(l)gl['_'+r[0]](l,r[2],r[3],r[4],r[5]);}}}
 
@@ -4753,7 +4774,8 @@ function* glBuildGen(hill){G3.lnKey=null;
       mb.mat=0;mb.q([xs,yb0+0.55,zf],[x1,yb1+0.55,zf],[x1,yb1+1.25,zf],[xs,yb0+1.25,zf],fc);mb.q([x1,yb1+0.55,zf],[xs,yb0+0.55,zf],[xs,yb0+1.25,zf],[x1,yb1+1.25,zf],fc);}}
   // Arena-Bogen: Stehtribüne quer am Auslaufende (Holmenkollen, Bergisel, Garmisch) – lokal gebaut, dann um 90° gedreht hinter die Videowand gesetzt
   if(VS.end&&GP().q>=1){const E=new MB(),Wd=2*(HW+12),R2=ROWS+4,xE=xEnd+11,FL=[0,3,6,99][GP().q],gE=Math.min(side(xE,0),side(xE,HW),side(xE,-HW),core(xEnd))+0.1,ec=stCol;
-    for(let r=0;r<R2;r++){const z0=r*1.1,z1=z0+1.1;for(let xs=-Wd/2;xs<Wd/2-0.5;xs+=6){const x1=Math.min(Wd/2,xs+6);E.mat=14;E.box(xs,-6,z0,x1,r*STEP+0.5,z1,ec);E.mat=0;const yy=r*STEP+0.5;if(r<FL)fans3d(E,xs,x1,yy,z0+0.42,1,n);
+    for(let r=0;r<R2;r++){const z0=r*1.1,z1=z0+1.1;for(let xs=-Wd/2;xs<Wd/2-0.5;xs+=6){const x1=Math.min(Wd/2,xs+6);E.mat=14;E.box(xs,-6,z0,x1,r*STEP+0.5,z1,ec);E.mat=0;const yy=r*STEP+0.5;if(r<FL&&FANI){const k0=FI.length;fanInst(xs,x1,yy,z0+0.42,1,R);for(const Q of [FI,FIL,FIM])for(let k=k0;k<Q.length;k++){const f=Q[k],c=Math.cos(Math.PI/2),q=Math.sin(Math.PI/2),x=f[1],z=f[3];f[1]=xE+x*c+z*q;f[2]+=gE;f[3]=-x*q+z*c;f[6]=c;f[7]=-q;}} /* 1.122: wie alle Zuschauer als Instanzen mit Fernstufen – vorher standen hier über 500 000 feste Dreiecke (Garmisch, Innsbruck, Oslo) */
+      else if(r<FL)fans3d(E,xs,x1,yy,z0+0.42,1,n);
       else{const dk=n?0.42:1;for(let x=xs+0.3;x<x1-0.2;x+=0.55+R()*0.1){if(R()<0.1)continue;const zc=z0+0.45,jk=FJ[Math.floor(R()*FJ.length)].map(v=>v*0.5*dk),hd=FS[Math.floor(R()*FS.length)].map(v=>v*dk),hg=1.45+R()*0.2; /* hintere Reihen: einfache Figuren (Rumpf + Kopf/Mütze), spart Dreiecke */
         E.mat=32;E.matW=R()*0.99;E.box(x-0.19,yy,zc-0.13,x+0.19,yy+hg-0.3,zc+0.13,jk);E.box(x-0.11,yy+hg-0.3,zc-0.1,x+0.11,yy+hg-0.06,zc+0.1,R()<0.7?FH[Math.floor(R()*FH.length)].map(v=>v*dk):hd);E.mat=0;E.matW=0;}}}}
     E.mat=15;for(let xs=-Wd/2;xs<Wd/2;xs+=2){E.seg([xs,1.05,-0.15],[Math.min(Wd/2,xs+2),1.05,-0.15],0.05,0.05,[0.7,0.72,0.76]);E.seg([xs,0,-0.15],[xs,1.05,-0.15],0.04,0.04,[0.6,0.62,0.66]);}E.mat=0;
@@ -6144,7 +6166,7 @@ function benchTick(fps){if(BM)return; /* im Benchmark keine automatische Stufenw
 function gndTex(k){const gl=G3.gl;if(typeof GTEX==='undefined'||!GTEX[k])return null;G3.gT=G3.gT||{};let o=G3.gT[k];
   if(!o){o=G3.gT[k]={t:null};const im=new Image();im.onload=()=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);{const an=gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(8,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}gl.activeTexture(gl.TEXTURE0);o.t=t;};im.src=GTEX[k];}
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);{const an=gl.getExtension('EXT_texture_filter_anisotropic')||gl.getExtension('WEBKIT_EXT_texture_filter_anisotropic');if(an)gl.texParameterf(gl.TEXTURE_2D,an.TEXTURE_MAX_ANISOTROPY_EXT,Math.min(4,gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));}gl.activeTexture(gl.TEXTURE0);o.t=t;};im.src=GTEX[k];}
   return o.t;}
 // Foto-Himmel je Wetter (ab Grafikstufe Mittel, nur tagsüber): Textur wird beim ersten Bedarf aus den eingebetteten Daten geladen
 function skyPhTex(k){const gl=G3.gl;if(typeof SKYPH==='undefined'||!SKYPH[k])return null;G3.skyT=G3.skyT||{};let o=G3.skyT[k];
