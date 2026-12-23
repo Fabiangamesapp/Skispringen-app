@@ -8824,9 +8824,10 @@ function directField(EI){const L=directNames(EI);if(!L)return null;const out=[];
   return out;}
 const directOk=(n,EI)=>{const L=directNames(EI);return !L||L.includes(n);};
 // Gesamtstand der Vorsaison: bestimmt die Quali-Reihenfolge, solange es noch keine Punkte gibt; der Titelverteidiger trägt beim ersten Springen Gelb
-const wcPrevPts=n=>(S.wcPrev&&S.wcPrev[n])||0;
-function wcChampion(){if(S.wcPrev){const t=Object.entries(S.wcPrev).sort((a,b)=>b[1]-a[1])[0];return t?t[0]:null;}
-  return S.season===2026?athBase().slice().sort((a,b)=>b[2]-a[2])[0][0]:null;}
+function wcPrevStand(){if(S.wcPrev)return S.wcPrev;if(S.season!==2026)return {}; // erste Saison: echter Endstand 2025/26 (Herren: Podest, Damen: Beste des Grundbestands)
+  if(isW())return {[athBase().slice().sort((a,b)=>b[2]-a[2])[0][0]]:1};const h=HOF0.find(x=>x.s===2025);return h?Object.fromEntries(h.wc.map((x,i)=>[x[0],3-i])):{};}
+const wcPrevPts=n=>wcPrevStand()[n]||0;
+function wcChampion(){const t=Object.entries(wcPrevStand()).sort((a,b)=>b[1]-a[1])[0];return t?t[0]:null;}
 function startStage(){
   const C=COMP;clearMarks(); C.gate=juryGate(HILL,C.baseWind+(C.wShift||0)); C.gateRound=C.gate; C.longCount=0; C.idx=0;
   C.gateInfo={round:C.gateRound,jury:C.gate};

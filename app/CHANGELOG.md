@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.125.1
+- Erste Saison: Beim Auftakt trägt der echte Titelverteidiger 2025/26 Gelb und springt in der Qualifikation zuletzt.
+
 ## 1.125.0
 - Startlisten nach den Weltcup-Regeln 2026/27: Der Quali-Sieger trägt im 1. Durchgang die Startnummer 1 und springt zuletzt (vorher behielt jeder die Nummer aus der Qualifikation, die nicht zur Reihenfolge passte). In Titisee-Neustadt, Engelberg, Willingen und Oslo gibt es am Sonntag keine eigene Qualifikation mehr – die besten 50 (Damen 40) vom Samstag starten in umgekehrter Reihenfolge, mit eigener Startliste. Fällt der Samstag aus, gibt es wie bisher eine Qualifikation.
 - Saisonfinale: Beim letzten Einzelspringen starten nur die besten 30 des Gesamtweltcups.
