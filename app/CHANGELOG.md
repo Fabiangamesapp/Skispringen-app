@@ -4,6 +4,16 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.136.0
+
+- **Landung neu:** eine zusammenhängende Bewegung statt drei übereinanderliegender Effekte. Je schlechter die Landung, desto tiefer und länger die Hocke; zu spät gedrückt = er fällt nach vorn, zu früh = er setzt sich nach hinten. Zeiten und Winkel nach Messungen an echten Landungen (TU München), der Schwerpunkt bleibt immer über den Füßen. Vorher hing die Hüfte gut 25 cm zu weit vorn, und der Oberkörper wurde gestaucht und gestreckt.
+- **Rücken und Ferse:** Der Rücken kann sich runden, im Telemark hebt sich die Ferse des hinteren Schuhs. Bei Schneeberührung stützt er sich wirklich mit einer Hand ab.
+- **Ski aufnehmen neu:** Er bückt sich bis zu den Schuhen, öffnet beide Bindungen, steigt aus, hebt die Ski mit der Hand auf und stellt sie mit der Lauffläche zur Kamera neben sich. Vorher klappten die Ski von allein hoch und schwebten beim Jubeln neben der offenen Hand.
+- **Hände können greifen:** geschlossene Finger an Bindung, Ski, Pokal und als Faust beim Jubel.
+- **Arme:** Beim Schwenken sprang der Ellenbogen manchmal in einem Bild um, auch auf dem Podest. Behoben.
+- **Ski im Auslauf** lagen quergestellt teilweise im Schnee (in Planica, Vikersund und Bischofshofen deutlich). Behoben.
+- Landung und Ausfahrt bewegen sich jetzt auf allen Stufen mit voller Bildrate (bisher nur jedes 2. bis 3. Bild). Die Ergebnistafel wartet, bis die Ski aufgehoben sind. Weiten, Punkte und Rechenzeit unverändert.
+
 ## 1.135.0
 
 - **Trainer und Helfer leben:** Sie atmen, verlagern das Gewicht und schauen dem Springer von der Anfahrt bis in den Auslauf nach.
