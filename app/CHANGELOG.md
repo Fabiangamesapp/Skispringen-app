@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.130.0
+
+- **Echter Wald statt Zelte:** Der ferne Wald und die Bäume am Hang bestehen in der Entfernung jetzt aus Baumbildern, die das Spiel beim Laden selbst von seinen schönsten Fichten und Birken aufnimmt (16 Ansichten, passend zu Schneemenge und Sommer).
+- **Niedrig und Mittel:** Auch hier stehen jetzt dichte, verschneite Fichten. Bisher waren es auf Niedrig einfache Kegel.
+- **Leistung:** deutlich weniger Dreiecke und Zeichenaufrufe auf allen Stufen, z. B. Mittel im Flug 125 000 → 3 000 Dreiecke, Ultra 463 000 → 266 000. Anzahl, Größe und Standorte der Bäume sind unverändert.
+- Weniger Flimmern im Wald auf Mittel und Ultra.
+
 ## 1.129.0
 - Fichten neben der Schanze (Mittel bis Ultra Realistic): Äste mit echten Seitenzweigen und Nadeln aus einem selbst gezeichneten Zweigbild statt glatter Blattstreifen.
 - Schnee liegt in unregelmäßigen Haufen auf den Ästen, dazu leichter Raureif auf den Nadeln; das Bauminnere ist dunkel.
