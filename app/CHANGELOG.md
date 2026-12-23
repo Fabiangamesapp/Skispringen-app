@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.134.0
+
+- **Trainer, Helfer, Fotografen, Kameraleute und Startrichter** neu gebaut: gesteppte Jacken mit Kragen und Kapuze, Knie und Ellenbogen, Handschuhe, Stiefel, Gesicht, Mütze, Kappe oder Sonnenbrille. Vorher bestanden sie aus Kugeln und Röhren ohne Gesicht.
+- Natürliche Haltungen: Arme verschränkt, Hände in den Taschen, Funkgerät, am Geländer gelehnt, Startfahne, Schneerechen, kniende Fotografen, Kameramann mit Headset.
+- TV-Kameras mit Gehäuse, Telezoom, Sucher und Schwenkgriffen.
+- Ein gemeinsamer Bauplan statt fünf verschiedener. Rechenzeit pro Bild unverändert, Laden einer Schanze auf Ultra etwa 0,1 s länger.
+
 ## 1.133.0
 
 - **Mimik:** Auf dem Podest wird gelächelt, beim Jubel gestrahlt, nach einem schlechten Sprung sinken die Mundwinkel. Das Lächeln war schon vorgesehen, kam aber beim detaillierten Kopf nie an.
