@@ -4,6 +4,17 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.137.0
+
+- **Sturz neu:** Der Springer fällt jetzt als Körper mit Gewicht: Arme, Beine und Rumpf bremsen einzeln am Schnee, Gelenke haben echte Grenzen, und er reagiert mit den Armen. Jeder Sturz sieht anders aus. Vorher drehte sich eine starre Figur, rutschte im Kopfstand und lag danach mit Kopf und Armen im Boden.
+- **Übergang:** Der Sturz beginnt genau in der Haltung aus dem Flug, auch die Ski lösen sich dort, wo sie am Fuß waren.
+- **Aufstehen:** Aus der Bauchlage über Hände und Knie, aus der Rückenlage über Sitzen und Hocke. Bei mittlerer Verletzung bleibt er im Schnee sitzen, bei schwerer liegen.
+- **Zeitlupe beim Sturz in der Luft:** Die Kameras stehen jetzt beim Aufprall. Vorher verschwand er hinter der Hangkante.
+- **Trainer jubelt:** Nach einem Spitzensprung zeigt die Wiederholung zuerst kurz den Trainer des eigenen Landes, der die Arme hochreißt.
+- **Schilder und Banden** zeigen von hinten eine graue Rückseite statt Spiegelschrift, „SPEED“ über der Spur ist von beiden Seiten lesbar.
+- **Fehler behoben:** Mit eingeschalteter FPS-Anzeige konnte das Spiel einfrieren, wenn das Handy den Grafikspeicher entzog. Ein Fehler in einem einzelnen Bild hält das Spiel jetzt nicht mehr an.
+- Weiten, Punkte und Verletzungen unverändert.
+
 ## 1.136.0
 
 - **Landung neu:** eine zusammenhängende Bewegung statt drei übereinanderliegender Effekte. Je schlechter die Landung, desto tiefer und länger die Hocke; zu spät gedrückt = er fällt nach vorn, zu früh = er setzt sich nach hinten. Zeiten und Winkel nach Messungen an echten Landungen (TU München), der Schwerpunkt bleibt immer über den Füßen. Vorher hing die Hüfte gut 25 cm zu weit vorn, und der Oberkörper wurde gestaucht und gestreckt.
