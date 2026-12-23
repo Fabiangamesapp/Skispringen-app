@@ -4,6 +4,15 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.125.0
+- Startlisten nach den Weltcup-Regeln 2026/27: Der Quali-Sieger trägt im 1. Durchgang die Startnummer 1 und springt zuletzt (vorher behielt jeder die Nummer aus der Qualifikation, die nicht zur Reihenfolge passte). In Titisee-Neustadt, Engelberg, Willingen und Oslo gibt es am Sonntag keine eigene Qualifikation mehr – die besten 50 (Damen 40) vom Samstag starten in umgekehrter Reihenfolge, mit eigener Startliste. Fällt der Samstag aus, gibt es wie bisher eine Qualifikation.
+- Saisonfinale: Beim letzten Einzelspringen starten nur die besten 30 des Gesamtweltcups.
+- Skifliegen: 40 statt 50 Springer im Wettkampf (wie in echt).
+- Saisonauftakt: Die Qualifikation startet nach dem Gesamtstand der Vorsaison und der Titelverteidiger trägt Gelb. Vorher begann der eigene Springer jede Saison mit Startnummer 1 – auch nach einem Spitzenplatz.
+- Teamspringen: Startreihenfolge nach umgekehrtem Stand im Nationencup.
+- Fehler behoben: Bei der Neujahrstournee meldete das Spiel nach dem 1. Durchgang oft das falsche Duell-Ergebnis (Sieger auf Platz 26–30 als „Lucky Loser“, starke Verlierer als Sieger). Ins Finale kamen immer die richtigen Springer. Sind beide im Duell disqualifiziert oder verletzt, kommt keiner weiter.
+- Tournee- und Flugfinale-Stand immer mit Zehnteln, Minuszeichen und Sprache („Zur Sommer-Serie“) korrigiert, Regeln ergänzt.
+
 ## 1.124.0
 - Fernsehkameras („Regie“) überarbeitet: ganzer Springer am Balken (Kopf war abgeschnitten), Anlaufkamera steht über dem Schanzentisch und zoomt mit (der Springer fuhr unter ihr durch), Tischkamera über Tischhöhe (war hinter der Tischwand), Landekamera zoomt mit in den Auslauf (Springer wurde winzig). Kein Verdecken mehr durch die Fluganzeige.
 - Kameras zittern nicht mehr: Alle Regie-Kameras und die Auslaufkamera fahren die Bewegung des Springers genau mit und glätten nur den Ausschnitt (Sprung im Bild beim Absprung vorher bis 10 % der Bildhöhe, jetzt unter 1 %).
