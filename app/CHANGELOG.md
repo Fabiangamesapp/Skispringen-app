@@ -4,6 +4,16 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.126.0
+- Bäume (Mittel, Hoch, Ultra, Ultra Realistic): Schnee liegt in Flecken auf den Ästen, das Innere der Fichten ist dunkel, die Astspitzen sind hell – vorher verschwamm der Wald neben der Schanze zu einer dunklen Fläche. Bildzeit gleich.
+- „Mittel“ bekommt dieselben Fichten mit echten Zweigen wie „Hoch“ (sparsame Stufe, 196 statt 209 Dreiecke je Baum); im Test bis zu 10 % kürzere Bildzeit.
+- Hinweistext im Flug sitzt bei den Außenkameras ganz oben und verdeckt den Springer nicht mehr.
+- Shop und Einzelwettkampf: Karten waren auf breiten Handys 26 Pixel nach links verschoben, jetzt bündig mit Kopfzeile und Reitern.
+- Goldener Adler: Der Tourneesieger hielt bei der Siegerehrung in dieser Fassung keinen Adler, weil nach dem falschen Namen gesucht wurde.
+- Titelkarte und Banden nutzen durchgehend „Neujahrstournee“ und „Winterspiele“.
+- Englisch: letzte deutsche Texte übersetzt (Teamspringen, Erfolg, Lizenzhinweise).
+- Die Menü-Kulisse kann die Schanze eines schon gestarteten Springens nicht mehr überschreiben (auf langsamen Handys möglich: falsche Schanzendaten auf der Infotafel).
+
 ## 1.125.1
 - Erste Saison: Beim Auftakt trägt der echte Titelverteidiger 2025/26 Gelb und springt in der Qualifikation zuletzt.
 

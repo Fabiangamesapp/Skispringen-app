@@ -1,0 +1,10 @@
+// Speicher-Dauertest: mehrere Schanzen nacheinander, zählt lebende GL-Objekte und Bytes
+import { open, built } from './lib-browser.mjs';
+const [www,gfx,...cs]=process.argv.slice(2);const S0=await open(www,{gfx,w:360,h:166,view:'tv'});const pg=S0.pg;
+await pg.evaluate(()=>{const gl=G3.gl;window.LV={buf:new Map(),tex:new Set(),fb:0,b:0};const bd=gl.bufferData.bind(gl);let cur={};const bb=gl.bindBuffer.bind(gl);gl.bindBuffer=(t,b)=>{cur[t]=b;bb(t,b);};gl.bufferData=(t,d,u)=>{const n=typeof d==='number'?d:d?d.byteLength:0;if(cur[t])LV.buf.set(cur[t],n);bd(t,d,u);};
+ const cb=gl.createBuffer.bind(gl);gl.createBuffer=()=>{const b=cb();LV.buf.set(b,0);return b;};const db=gl.deleteBuffer.bind(gl);gl.deleteBuffer=b=>{LV.buf.delete(b);db(b);};const ct=gl.createTexture.bind(gl);gl.createTexture=()=>{const t=ct();LV.tex.add(t);return t;};const dt=gl.deleteTexture.bind(gl);gl.deleteTexture=t=>{LV.tex.delete(t);dt(t);};});
+for(const c of cs){await pg.evaluate(c=>{const ev=EVENTS.find(e=>e.city.startsWith(c)&&!e.team);startComp(Object.assign({},ev),true,true);COMP.flyDone=true;J.fly=null;J.redDur=J.lightT;window.SH={};},c);const ok=await built(pg,280000);
+ const r=await pg.evaluate(()=>{for(let k=0;k<900&&!(J&&J.phase==='landed'&&J.t>1);k++){if(J.phase==='ready'&&J.light==='green'&&!SH.pr){press();release();SH.pr=1;}if(J.phase==='inrun'&&J.tEdge!=null&&J.t>=J.tEdge+0.02&&!SH.to){press();release();SH.to=1;}if(J.phase==='flight'){INPUT=0.3;if(J.st.t>0.35&&landMoving()&&ttiNow()<=LAND_C+0.03&&J.landPress===null)tryLand();}const d=(k%40===0);if(!d){const g=window.glFrame;window.glFrame=()=>{};__step(1,16);window.glFrame=g;}else __step(1,16);}
+  if(window.gc){gc();gc();}let b=0;for(const v of LV.buf.values())b+=v;return [LV.buf.size,(b/1048576).toFixed(0),LV.tex.size,performance.memory?(performance.memory.usedJSHeapSize/1048576).toFixed(0):'-',J.phase];});
+ console.log(c.padEnd(16),ok,'Puffer',r[0],r[1]+' MB','Texturen',r[2],'JS-Speicher',r[3]+' MB',r[4]);}
+console.log('Fehler',S0.errors.join('|').slice(0,200));await S0.close();

@@ -1,6 +1,6 @@
 {
  "name": "skisprung-weltcup",
- "version": "1.125.1",
+ "version": "1.126.0",
  "private": true,
  "scripts": {
   "sync": "npx cap sync",
