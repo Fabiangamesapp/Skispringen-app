@@ -4,6 +4,14 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.132.0
+
+- **Orte im Tal neu gebaut (alle Stufen):** Häuser mit Fenstern, Dachüberstand und Schnee auf dem Dach stehen an gebogenen Straßen; in den Alpen Chalets mit Holzgeschoss, im Norden farbige Holzhäuser, in Städten Wohnblöcke. Die Höhen passen jetzt zum Ort.
+- **Nachts** leuchten einzelne Fenster statt ganzer Hauswände.
+- Häuser rund um den Zielraum im selben Stil, jetzt auch auf Niedrig; auf Niedrig und Mittel mehr Häuser im Ort. Die Kirche hat ein Langhaus.
+- Dunkle Flecken im Schnee am Rand des Schanzengeländes entfernt.
+- Nicht mehr benötigte Hausmodelle entfernt: Das Spiel ist 194 KB kleiner. Rechenzeit pro Bild unverändert.
+
 ## 1.131.0
 
 - **Berge auf Niedrig und Mittel:** Grate, Rinnen und Felsflächen statt großer, eckiger Flächen. Dafür nutzen jetzt auch diese Stufen das weiche Berggitter der hohen Stufen in sparsamer Form; Fels und Relief werden nur an steilen Hängen gerechnet.
