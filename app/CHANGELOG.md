@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.129.0
+- Fichten neben der Schanze (Mittel bis Ultra Realistic): Äste mit echten Seitenzweigen und Nadeln aus einem selbst gezeichneten Zweigbild statt glatter Blattstreifen.
+- Schnee liegt in unregelmäßigen Haufen auf den Ästen, dazu leichter Raureif auf den Nadeln; das Bauminnere ist dunkel.
+- Zwei Astformen, gespiegelt und leicht gekippt – kein Baum sieht aus wie der nächste, und von der Seite sieht man keine Kanten mehr.
+- Weniger Flimmern bei Kamerafahrten (im Test 25 bis 39 % weniger starke Helligkeitssprünge).
+- Gleiche Dreiecke, gleiche Zeichenaufrufe; das Zweigbild entsteht beim ersten Schanzenbau auf dem Gerät (kein Download).
+
 ## 1.128.0
 - Zuschauer ganz neu: Körperform statt Zylinder, Gesichter, Mützen, Schals, Brillen, Steppjacken mit Nähten und Reißverschluss, einzelne Kinder.
 - Verschiedene Haltungen: klatschen (Hände bewegen sich), jubeln, Faust hoch, Schal hochhalten, filmen, Becher, Hände in den Taschen; jeder schaut etwas anders.
