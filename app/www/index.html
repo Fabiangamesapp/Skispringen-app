@@ -3876,7 +3876,9 @@ void main(){
 #if ATH==0
  // Sommerschanze: Schnee wird zu Kunststoffmatten (präparierter Hang), Wiese (Gelände), Nadeln (Bäume) und Fels/Almwiese (Berge)
  float smn=min(base.r,min(base.g,base.b)),smx=max(base.r,max(base.g,base.b));
- if(uSum.x>0.5&&smn>(m>1.5&&m<2.5?0.3:0.62)&&smx-smn<0.2&&(m<3.5)&&(vC.a<0.01||(m>1.5&&m<2.5))&&(m>0.5||N.y>0.25)){
+ if(uSum.x>0.5&&m>2.5&&m<3.5){float r=vn(vW.xz*0.01+vW.y*0.004),r2=vn(vW.xz*0.05+vW.y*0.03),sl=1.0-N.y; /* 1.131: Almwiese und Fels gehen weich ineinander über – vorher graue Ränder um grüne Flecken */
+   vec3 al=mix(vec3(0.21,0.3,0.14),vec3(0.38,0.375,0.36)*(0.8+0.4*r2),smoothstep(0.3,0.62,sl+0.35*(r-0.5)+0.15*(r2-0.5)));base=mix(base*mix(vec3(1.0),vec3(0.85,1.15,0.75),1.0-smoothstep(0.2,0.3,smn)),al,smoothstep(0.3,0.46,smn));snow=0.0;}
+ else if(uSum.x>0.5&&smn>(m>1.5&&m<2.5?0.3:0.62)&&smx-smn<0.2&&(m<3.5)&&(vC.a<0.01||(m>1.5&&m<2.5))&&(m>0.5||N.y>0.25)){
   if(m>0.5&&m<1.5){
     if(N.y>0.992){float st=step(0.5,fract(vW.z/3.2)),gn=vn(vW.xz*6.0),gm=vn(vW.xz*0.35); /* Auslauf: gemähter Rasen mit hellen/dunklen Mähstreifen */
       base=vec3(0.19,0.38,0.11)*(0.88+0.14*st+0.12*(gn-0.5)+0.1*(gm-0.5));}
@@ -3887,7 +3889,6 @@ void main(){
   else if(m<0.5&&vW.x<0.6&&abs(vW.z)<2.3&&N.y>0.25){float g=vn(vW.xz*40.0+vW.y*13.0),g2=vn(vW.xz*7.0); /* Anlauf im Sommer: grauer, körniger Belag neben der Keramikspur */
     base=vec3(0.56,0.57,0.59)*(0.82+0.3*g+0.08*(g2-0.5));}
   else if(m>1.5&&m<2.5)base=vec3(0.14,0.25,0.13)*(0.8+0.4*vn(vW.xz*3.0+vW.y));
-  else if(m>2.5&&m<3.5){float r=vn(vW.xz*0.01+vW.y*0.004);base=mix(vec3(0.21,0.3,0.14),vec3(0.38,0.375,0.36),smoothstep(0.45,0.75,r)*smoothstep(0.35,0.75,1.0-N.y));}
   else{vec3 g1=vec3(0.42,0.56,0.3),g2=vec3(0.4,0.52,0.28);if(uSum.z>0.5){g1=texture2D(uGndT,vW.xz*0.22).rgb;g2=texture2D(uGndT,vW.xz*0.047+0.31).rgb;}float fd=smoothstep(30.0,160.0,d);
     base=mix(g1*0.7+g2*0.3,(g1+g2)*0.5,fd)*vec3(0.5,0.57,0.38)*mix(0.9,1.05,vn(vW.xz*0.02));}
   snow=0.0;}
@@ -3929,6 +3930,13 @@ void main(){
    for(int i=0;i<11;i++){float fi=float(i),hz=h21(vec2(fi,3.1));float zc=(hz-0.5)*(i<6?6.5:10.0)+sin(vW.x*0.035+fi*1.7)*0.35;float dz=abs(vW.z-zc)-0.14;float a2=abs(dz);
      if(a2<0.07){float hs=h21(vec2(fi,8.7));float gg=(1.0-smoothstep(0.025,0.07,a2))*smoothstep(0.0,3.0,vW.x-uSum.w-hs*40.0)*(0.55+0.45*hs);g+=gg;sd+=gg*sign(dz);}}
    g=min(g,1.0)*f;N=normalize(N+vec3(0.0,0.0,sd*0.24*f));base*=1.0-0.12*g;}
+#endif
+#if Q<2 && ATH==0
+  if(m>2.5&&m<3.5&&N.y<0.94){float sl=1.0-N.y,st=smoothstep(0.06,0.2,sl); /* 1.131: Berge auf Niedrig/Mittel – sparsame Fassung: Fels, Schneerinnen und Relief, nur an steilen Hängen */
+    vec2 q=vW.xz*0.03+vW.y*0.013;float n0=vn(q),nx=vn(q+vec2(0.4,0.0))-n0,nz=vn(q+vec2(0.0,0.4))-n0;
+    if(uSum.x<0.5&&min(base.r,min(base.g,base.b))>0.5){float gu=vn(vec2((vW.x+vW.z)*0.024,vW.y*0.0016)),n1=vn(vW.xz*0.007+vW.y*0.005)-0.5;
+      float rk=smoothstep(0.2,0.54,sl+0.34*n1+0.16*(n0-0.5))*(1.0-0.8*smoothstep(0.6,0.76,gu));base=mix(base,vec3(0.29,0.285,0.29)*(0.6+0.8*n0),rk*0.82);}
+    N=normalize(N+vec3(nx,0.0,nz)*1.5*st*(1.0-0.7*smoothstep(1500.0,3600.0,d)));}
 #endif
  float sh=vS.x;if(ath)sh*=mix(0.55,1.0,ao);float dif=max(dot(N,uSun),0.0)*sh;vec3 amb=mix(ath?uGnd*1.7:uGnd,uSky,N.y*0.5+0.5)*mix(0.5,1.0,ao);
 
@@ -4574,7 +4582,7 @@ function* kulisseBuildGen(mb,hill,K,n,ctx){const {cx0,cy0,xEnd,gx0,gx1,gz,side,c
     const lk=lakeK(x,z);if(lk<1.25){const t=sm(Math.min(1,Math.max(0,(1.25-lk)/0.3)));y=y*(1-t)+(floorY(th)-14)*t;}
     return y;};
   // Innenkante: wo das Gelände der Schanze aufhört (Rechteck), dort setzt der Fächer an
-  const HQ=GP().q>=2&&!window.NOHQMT,MF=HQ&&!window.MTOLD?(GP().real?0.5:GP().q>=3?0.67:1):1,NA=HQ?Math.round(300/MF):Math.round(150+GP().q*20), /* Ultra/Ultra Realistic: feineres Berggitter (Grate und Kämme schärfer); Ecken werden geteilt, daher kaum mehr Speicher */rB=th=>{const c=Math.cos(th),s=Math.sin(th);let t=1e9;if(c>1e-4)t=Math.min(t,(gx1-4-cx0)/c);if(c<-1e-4)t=Math.min(t,(gx0+4-cx0)/c);if(Math.abs(s)>1e-4)t=Math.min(t,(gz-4)/Math.abs(s));return t;};
+  const HQ=!window.NOHQMT,MF=window.MTF||(HQ&&!window.MTOLD?(GP().real?0.5:[1.3,1.1,1,0.67][GP().q]):1),NA=HQ?Math.round(300/MF):Math.round(150+GP().q*20), /* Ultra/Ultra Realistic: feineres Berggitter (Grate und Kämme schärfer); Ecken werden geteilt, daher kaum mehr Speicher */rB=th=>{const c=Math.cos(th),s=Math.sin(th);let t=1e9;if(c>1e-4)t=Math.min(t,(gx1-4-cx0)/c);if(c<-1e-4)t=Math.min(t,(gx0+4-cx0)/c);if(Math.abs(s)>1e-4)t=Math.min(t,(gz-4)/Math.abs(s));return t;};
   const rTf=th=>{const r0=Math.max(30,rB(th));return Math.max(r0+260,Math.min(900,r0+420));},RR=[0,0.25,0.55,1,1.5,2.1],RF=(()=>{const a=[];for(let r=900;r<4400;r+=HQ?(r<2000?70:r<3200?90:130)*MF:(r<2000?180:r<3200?200:260))a.push(r);return a;})();
   const col=(P,N,th,r)=>{const h=P[1]-cy0,sl=1-N[1],v=0.9+vn2(32,P[0]*0.01,P[2]*0.012)*0.2,f=fbm2(41,P[0]*0.004,P[2]*0.004),snowL=520-260*K.rock+(f-0.5)*260,treeL=380-200*K.rock+(f-0.5)*200;
     const S=n?[0.42*v,0.46*v,0.56*v]:[0.93*v,0.95*v,0.99*v],RK=n?[0.1,0.11,0.15]:[0.24*v,0.23*v,0.23*v],RK2=n?[0.14,0.15,0.19]:[0.36*v,0.35*v,0.35*v],FO=n?[0.055,0.075,0.08]:[0.1*v,0.125*v,0.118*v],FS=n?[0.2,0.24,0.3]:[0.44*v,0.48*v,0.5*v];

@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.131.0
+
+- **Berge auf Niedrig und Mittel:** Grate, Rinnen und Felsflächen statt großer, eckiger Flächen. Dafür nutzen jetzt auch diese Stufen das weiche Berggitter der hohen Stufen in sparsamer Form; Fels und Relief werden nur an steilen Hängen gerechnet.
+- **Sommer (alle Stufen):** Almwiese, Wald und Fels gehen an den Bergen weich ineinander über. Vorher hatten grüne Flecken graue Ränder.
+- Rechenzeit pro Bild im Rahmen der Messgenauigkeit unverändert, Laden der Schanze auf Niedrig etwa 0,1 s länger.
+
 ## 1.130.0
 
 - **Echter Wald statt Zelte:** Der ferne Wald und die Bäume am Hang bestehen in der Entfernung jetzt aus Baumbildern, die das Spiel beim Laden selbst von seinen schönsten Fichten und Birken aufnimmt (16 Ansichten, passend zu Schneemenge und Sommer).
