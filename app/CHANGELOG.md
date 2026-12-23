@@ -4,6 +4,14 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.133.0
+
+- **Mimik:** Auf dem Podest wird gelächelt, beim Jubel gestrahlt, nach einem schlechten Sprung sinken die Mundwinkel. Das Lächeln war schon vorgesehen, kam aber beim detaillierten Kopf nie an.
+- **Augen:** Iris mit Fasern, dunklem Rand und Pupille, Schatten unter dem Oberlid, Blinzeln und wandernder Blick.
+- **Haut und Bart:** wärmerer Hautton, natürlichere Lippen, gleichmäßige Stoppeln statt Flecken, weniger klobige Kiefer. Bei Flutlicht sind Gesichter nicht mehr viel zu dunkel.
+- **Arme:** Der Ellenbogen beugt sich wie ein Scharnier (Ärmel war beim Jubel verdreht), die Drehung läuft über den ganzen Unterarm. Der Wulst mit feinen Rissen am Ärmel ist weg.
+- Rechenzeit pro Bild unverändert.
+
 ## 1.132.0
 
 - **Orte im Tal neu gebaut (alle Stufen):** Häuser mit Fenstern, Dachüberstand und Schnee auf dem Dach stehen an gebogenen Straßen; in den Alpen Chalets mit Holzgeschoss, im Norden farbige Holzhäuser, in Städten Wohnblöcke. Die Höhen passen jetzt zum Ort.

@@ -6791,6 +6791,13 @@ function a3Kr(K,p0,u,f){const q=f-1,D=[1+q*(1-u[0]*u[0]),-q*u[0]*u[1],-q*u[0]*u[
   const t=a3Ap(K,p0),A=m3mulA(K.A,D),Ap=m3vA(A,p0);return {A,c:[t[0]-Ap[0],t[1]-Ap[1],t[2]-Ap[2]],R:K.R};}
 // ---------- Daten entpacken ----------
 // Oberschenkel des Anzugs verjüngen (nur Ruhemodell, einmalig): quer zur Beinachse schmaler, weich auslaufend zu Knie und Schritt
+// Unterarm-Gewichte: vom Ellenbogen (gar nicht) bis zum Handgelenk (ganz) auf den Dreh-Hilfsknochen verteilen
+function a3TwistW(S,D,pre){const P=S[pre+'P'],J=S[pre+'J'],W=S[pre+'W'];for(const [sd,k] of [['L',2],['R',1]]){const f=D.B[sd+' Forearm'],a=D.P(sd+' Forearm'),h=D.P(sd+' Hand'),u=a3v.sub(h,a),l2=a3v.dot(u,u),nb=D.nb-k,o=D.B[sd+' UpperArm'],ll=Math.sqrt(l2);
+  /* Ellenbogen: weicher Übergang Oberarm → Unterarm über 11 cm (die Modellgewichte sprangen von 0 auf 50 % – Kante im gebeugten Ärmel) */
+  for(let i=0;i<J.length;i+=4){let a1=-1,a2=-1,z=-1;for(let q=0;q<4;q++){if(W[i+q]===0)z=q;else if(J[i+q]===o)a1=q;else if(J[i+q]===f)a2=q;}if(a1<0&&a2<0)continue;const v=i/4*3,t=((P[v]-a[0])*u[0]+(P[v+1]-a[1])*u[1]+(P[v+2]-a[2])*u[2])/ll;if(Math.abs(t)>0.055)continue;
+    const sum=(a1<0?0:W[i+a1])+(a2<0?0:W[i+a2]);if(sum<128)continue;if(a1<0){if(z<0)continue;a1=z;}else if(a2<0){if(z<0)continue;a2=z;}const x=(t+0.055)/0.11,w=Math.round(sum*x*x*(3-2*x));J[i+a1]=o;J[i+a2]=f;W[i+a2]=w;W[i+a1]=sum-w;}
+  for(let i=0;i<J.length;i+=4)for(let q=0;q<4;q++)if(J[i+q]===f&&W[i+q]>0){const v=i/4*3,t=Math.max(0,Math.min(1,((P[v]-a[0])*u[0]+(P[v+1]-a[1])*u[1]+(P[v+2]-a[2])*u[2])/l2)),s=t*t*(3-2*t),m=Math.round(W[i+q]*s);if(m<1)break;
+    let e=-1;for(let r=0;r<4;r++)if(r!==q&&W[i+r]===0)e=r;if(e<0){if(s>0.5)J[i+q]=nb;break;}J[i+e]=nb;W[i+e]=m;W[i+q]-=m;break;}}}
 function a3Taper(S,D){const P=D.P,sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};
   const go=(arr)=>{if(!arr)return;const n=arr.length/3;for(let i=0;i<n;i++){const x=arr[i*3],y=arr[i*3+1],z=arr[i*3+2],ax=Math.abs(x);
     if(ax<0.004||ax>0.2||y<0.44||y>0.9)continue;const sd=x>0?'L':'R',th=P(sd+' Thigh'),ca=P(sd+' Calf');const thx=Math.abs(th[0]),cax=Math.abs(ca[0]);
@@ -6819,6 +6826,15 @@ function a3Fair(S,D){const P=S.bP;if(!P)return 0;const BP=D.P,nv=P.length/3,O=Fl
   const Dd=S.dP;if(Dd)for(let i=0;i<Dd.length/3;i++){const x=Dd[i*3],y=Dd[i*3+1],z=Dd[i*3+2];let bd=1e9,bi=-1;for(let j=0;j<nv;j++){const e=(O[j*3]-x)**2+(O[j*3+1]-y)**2+(O[j*3+2]-z)**2;if(e<bd){bd=e;bi=j;}}
     if(bi>=0&&bd<0.0009){Dd[i*3]+=P[bi*3]-O[bi*3];Dd[i*3+1]+=P[bi*3+1]-O[bi*3+1];Dd[i*3+2]+=P[bi*3+2]-O[bi*3+2];}}
   return n;}
+// Ärmelsaum der Vorlage (T-Shirt, 6–11 cm über dem Ellenbogen) einebnen: jeder Punkt im Band liegt auf dem glatten Schlauch zwischen den Ringen darüber und darunter – vorher blieb im Einteiler ein Wulst mit feinen Rissen
+function a3FairArm(S,D,cut){const P=S.bP,N=S.bN,V=a3v,del=new Map();if(!P)return;for(const sd of ['L','R']){const ua=D.P(sd+' UpperArm'),fa=D.P(sd+' Forearm'),u=V.norm(V.sub(fa,ua)),e1=V.norm(V.cross(u,[0,0,1])),e2=V.cross(u,e1),sg=sd==='L'?1:-1,Q=[];
+  for(let i=0;i<P.length/3;i++){if(P[i*3]*sg<0.2)continue;const d=V.sub([P[i*3],P[i*3+1],P[i*3+2]],fa),t=V.dot(d,u);if(t>-0.17&&t<0)Q.push([i,t,V.dot(d,e1),V.dot(d,e2)]);}
+  const ref=(a,b)=>{const L=Q.filter(q=>q[1]>=a&&q[1]<=b);if(L.length<6)return null;const m=k=>(Math.max(...L.map(q=>q[k]))+Math.min(...L.map(q=>q[k])))/2,c=[m(2),m(3)],T=L.map(q=>[Math.atan2(q[3]-c[1],q[2]-c[0]),Math.hypot(q[2]-c[0],q[3]-c[1])]);
+    return {c,r:th=>{let s=0,w=0;for(const [a2,r] of T){let d=Math.abs(a2-th);d=Math.min(d,2*Math.PI-d);const k=Math.exp(-d*d/0.16)+1e-5;s+=k*r;w+=k;}return s/w;}};};
+  const lo=ref(-0.165,-0.1085),hi=ref(-0.0605,-0.018);if(!lo||!hi)continue;
+  for(const [i,t,x,y] of Q){if(t<=-0.1085||t>=-0.0605)continue;const f0=(t+0.125)/0.085,f=Math.max(0,Math.min(1,f0)),c=[lo.c[0]+(hi.c[0]-lo.c[0])*f,lo.c[1]+(hi.c[1]-lo.c[1])*f],th=Math.atan2(y-c[1],x-c[0]),r=lo.r(th)*(1-f)+hi.r(th)*f,a=c[0]+Math.cos(th)*r,b=c[1]+Math.sin(th)*r;
+    for(let q=0;q<3;q++){P[i*3+q]=fa[q]+u[q]*t+e1[q]*a+e2[q]*b;if(N)N[i*3+q]=Math.round((e1[q]*Math.cos(th)+e2[q]*Math.sin(th))*127);}del.set(i,1);}}
+  if(cut){const I=S.bI,o=[];for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];if(del.has(a)&&del.has(b)&&del.has(c)||(del.has(a)||del.has(b)||del.has(c))&&Math.abs(P[a*3])>0.27){const g=k=>[P[k*3],P[k*3+1],P[k*3+2]],n=V.cross(V.sub(g(b),g(a)),V.sub(g(c),g(a)));let d=0;for(const k of [a,b,c])d+=n[0]*N[k*3]+n[1]*N[k*3+1]+n[2]*N[k*3+2];if(d<=0)continue;}o.push(a,b,c);}S.bI=new (I.constructor)(o);}}
 // Detailkarte des Anzugs: die feinen Strichzeichnungen (wirkten aus der Nähe wie Kritzeleien) und die dunklen Säume der Vorlage weichzeichnen – übrig bleibt nur weiche Schattierung; Schuhe und Handschuhe bleiben scharf
 function a3SoftD(imD,imA){try{const W=512,H=512,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   g.drawImage(imA,0,0,W,H);const A=g.getImageData(0,0,W,H).data;g.clearRect(0,0,W,H);g.drawImage(imD,0,0,W,H);const im=g.getImageData(0,0,W,H),D=im.data;
@@ -6862,7 +6878,7 @@ function a3Decode(){
   for(const [k,[o,n,dt]] of Object.entries(A3D.h.sec))S[k]=new T[dt](u8.buffer,o,n);
   const H=A3D.h,B={};H.bones.names.forEach((n,i)=>B[n]=i);
   const P=n=>H.bones.pos[B[n]];
-  const D={S,H,B,P,nb:H.bones.names.length};
+  const D={S,H,B,P,nb:H.bones.names.length+2}; /* + zwei Hilfsknochen: Drehung des linken/rechten Unterarms */
   D.hipC=a3v.mid(P('L Thigh'),P('R Thigh'));D.shC=a3v.mid(P('L UpperArm'),P('R UpperArm'));D.up0=a3v.norm(a3v.sub(D.shC,D.hipC));
   D.leg0=a3v.len(a3v.sub(P('L Calf'),P('L Thigh')))+a3v.len(a3v.sub(P('L Foot'),P('L Calf')));
   return D;}
@@ -6915,7 +6931,7 @@ function a3FacePar(name,nat,fem){const r=a3Rng(name+'|'+nat),g=a3Group(nat),D=A3
   const skin=a3Pick(r,D.skin),hair=a3Pick(r,D.hair);let eyes=a3Pick(r,D.eyes);
   if((hair==='schwarz'||hair==='dunkelbraun')&&g!=='nord'&&(eyes==='blau'||eyes==='grau')&&r.random()<0.6)eyes='braun';
   let beard=a3Pick(r,A3BEARD);if(g==='ostasien'&&(beard==='kurzer Vollbart'||beard==='Dreitagebart')&&r.random()<0.6)beard='leichte Stoppeln';
-  const morph={};for(const k of A3MORPH)morph[k]=Math.max(-1,Math.min(1,r.normal(0,0.5)));morph.nase_breit=Math.max(-1,Math.min(1,morph.nase_breit-0.35));morph.lippen_voll=Math.max(-1,Math.min(1,morph.lippen_voll-0.3));
+  const morph={};for(const k of A3MORPH)morph[k]=Math.max(-1,Math.min(1,r.normal(0,0.5)));morph.nase_breit=Math.max(-1,Math.min(1,morph.nase_breit-0.35));morph.lippen_voll=Math.max(-1,Math.min(1,morph.lippen_voll-0.3));for(const k of ['kiefer_breit','kinn_breit','wangen_voll'])if(morph[k]>0.35)morph[k]=0.35+(morph[k]-0.35)*0.3; /* Skispringer sind schmal: keine klobigen Kiefer */
   const fair=skin==='sehr hell'||skin==='hell',red=r.uniform(0.25,0.75),fr=r.random(),frs=r.uniform(0.2,0.8);
   const freckles=fair&&(hair==='rot'||hair==='blond'||hair==='hellblond'||fr<0.12)?frs:0,tone=[r.normal(0,1.2),r.normal(0,1.2),r.normal(0,1.2)],brow=r.uniform(0.75,1.25);
   // Athletinnen: kein Bart, schmalerer Kiefer und Kinn, feinere Nase, vollere Lippen, etwas höhere Wangenknochen, feinere Brauen
@@ -6934,7 +6950,7 @@ function a3FaceTex(p,look){const F=A3.F,N=512*512,c=document.createElement('canv
     const lum=L/100;let r,g,bl;
     if(head>0.001){const sk=head*(1-hair);
       L=L+((tL+(L-mlab[0])*0.8)-L)*sk;a=a+((ta+(a-mlab[1])*0.85)-a)*sk;b=b+((tb+(b-mlab[2])*0.85)-b)*sk;
-      L-=lp*(2.5+0.05*(tL-55));a+=lp*3.5;b+=lp*0.5;
+      L-=lp*(2.5+0.05*(tL-55));a+=lp*6;b+=lp*3.2;
       const ck=m3[q+1]/255,ns=m3[q+2]/255;a+=(ck*5.5+ns*4.5)*rd*sk;L-=(ck*1.2+ns*1.5)*rd*sk;
       [r,g,bl]=a3LabLin(L,a,b);
       const hd=Math.max(0.4,Math.min(1.3,lum/0.16)),browR=m2[q]>2,hm=hair*(browR?brow:1),hcol=browR?bc:hc;
@@ -6942,9 +6958,9 @@ function a3FaceTex(p,look){const F=A3.F,N=512*512,c=document.createElement('canv
       const full=m2[q+1]/255,cen=m2[q+2]/255,mus=m3[q]/255;
       if(full>0.002||cen>0.002||mus>0.002){const dt=F.dots[i],md=F.mid[i];
         const dens=Math.min(1,full*cov[0]+cen*cov[2]+mus*cov[3]),thick=Math.min(1,full*cov[1]+cen*cov[2]*0.9+mus*cov[3]*0.9);
-        const ast=dens*Math.max(0,Math.min(1,0.5+0.32*dt))*(0.32+0.45*dark);
+        const ast=dens*Math.max(0,Math.min(1,0.56+0.17*dt+0.05*md))*(0.3+0.4*dark); /* 1.133: feinere, gleichmäßigere Stoppeln statt rötlicher Flecken */
         r=r*(1-ast)+(r*0.3+bcol[0]*0.6)*ast;g=g*(1-ast)+(g*0.3+bcol[1]*0.6)*ast;bl=bl*(1-ast)+(bl*0.3+bcol[2]*0.6)*ast;
-        const ath=a3ss(0.25,0.75,thick+0.12*dt+0.14*md)*Math.max(0,Math.min(1,0.8+0.12*dt));
+        const ath=a3ss(0.2,0.8,thick+0.06*dt+0.06*md)*Math.max(0,Math.min(1,0.84+0.08*dt));
         if(ath>0){const st=Math.max(0.4,Math.min(1.3,0.75+0.3*dt))*Math.max(0.6,Math.min(1.3,hd*0.9));r=r*(1-ath)+bcol[0]*st*ath;g=g*(1-ath)+bcol[1]*st*ath;bl=bl*(1-ath)+bcol[2]*st*ath;}}
       if(fr>0){const f=F.frk[i]*Math.min(1,ck*1.4+ns*1.6)*fr*0.55*sk;if(f>0){r*=1-f*0.28;g*=1-f*0.45;bl*=1-f*0.58;}}
     }else{[r,g,bl]=a3LabLin(L,a,b);}
@@ -7012,8 +7028,10 @@ function a3Bones(e){const D=A3.D,V=a3v,P=n=>D.P(n),j=e.j,look=e.look;
     const d=V.sub(eg,t0),d0=V.sub(fa,ua),dn=V.norm(d);
     let q=V.sub(hg,eg);q=V.sub(q,V.mul(dn,V.dot(q,dn)));if(V.len(q)<0.015)q=V.sub(fwdB,V.mul(dn,V.dot(fwdB,dn)));
     const Ru=a3Rot(d0,[0,0,1],d,q),ku=cl(V.len(d)/(sg*V.len(d0)),0.8,1.3),Ku=a3K(t0,Ru,ua,sg,V.norm(d0),ku);K[B[s+' UpperArm']]=fem?a3Kr(Ku,ua,V.norm(d0),0.85):Ku;
-    const t1=a3Ap(Ku,fa),df=V.sub(hg,t1),d0f=V.sub(ha,fa),dfn=V.norm(df);let qf=m3vA(Ru,[0,0,1]),qh=null;{const wu=Math.max(0,Math.min(1,(dfn[1]-0.3)/0.5));if(wu>0&&typeof A3HSG!=='undefined'){const sv=[0,0,(hg[2]-(j.pc?j.pc[2]:0)>=0?1:-1)*A3HSG],q0=V.norm(qf);qh=V.add(V.mul(q0,1-wu),V.mul(sv,wu));qf=V.add(V.mul(q0,1-wu*0.5),V.mul(sv,wu*0.5));qh=V.sub(qh,V.mul(dfn,V.dot(qh,dfn)));if(V.len(qh)<1e-4)qh=null;}} /* erhobener Unterarm: Hand nicht verdreht (sah sonst wie ein gebrochenes Handgelenk aus) – Drehung halb im Unterarm, ganz in der Hand */qf=V.sub(qf,V.mul(dfn,V.dot(qf,dfn)));
+    const t1=a3Ap(Ku,fa),df=V.sub(hg,t1),d0f=V.sub(ha,fa),dfn=V.norm(df);let qf=(()=>{const z=m3vA(Ru,[0,0,1]),c=V.dot(dn,dfn),k=V.cross(dn,dfn);if(c<-0.98)return z;const kz=V.cross(k,z);return V.add(V.add(V.mul(z,c),kz),V.mul(k,V.dot(k,z)/(1+c)));})(),qh=null; /* 1.133: Ellenbogen als Scharnier – vorher fiel die Bezugsachse bei 90° Beugung mit dem Unterarm zusammen und der Ärmel war verdreht wie ein Bonbonpapier */{const wu=Math.max(0,Math.min(1,(dfn[1]-0.3)/0.5));if(wu>0&&typeof A3HSG!=='undefined'){const sv=[0,0,(hg[2]-(j.pc?j.pc[2]:0)>=0?1:-1)*A3HSG],q0=V.norm(qf);qh=V.add(V.mul(q0,1-wu),V.mul(sv,wu));qh=V.sub(qh,V.mul(dfn,V.dot(qh,dfn)));if(V.len(qh)<1e-4)qh=null;}} /* erhobener Unterarm: Hand nicht verdreht (sah sonst wie ein gebrochenes Handgelenk aus) – Drehung läuft über Hilfsknochen gleichmäßig den Unterarm entlang */qf=V.sub(qf,V.mul(dfn,V.dot(qf,dfn)));
+    if(qh){const x=V.norm(qf),y=V.norm(V.cross(dfn,x)),th=Math.atan2(V.dot(qh,y),V.dot(qh,x)),tm=cl(th,-1.2,1.2);qh=V.add(V.mul(x,Math.cos(tm)),V.mul(y,Math.sin(tm)));} /* mehr als etwa 70° dreht kein Unterarm gegen den Ellenbogen */
     const Rf=a3Rot(d0f,[0,0,1],df,qf),kf=cl(V.len(df)/(sg*(V.len(d0f)+0.07)),0.8,1.3),Kf=a3K(t1,Rf,fa,sg,V.norm(d0f),kf);K[B[s+' Forearm']]=fem?a3Kr(Kf,fa,V.norm(d0f),0.86):Kf;
+    {const Kt2=qh?a3K(t1,a3Rot(d0f,[0,0,1],df,qh),fa,sg,V.norm(d0f),kf):Kf;K[D.nb-(s==='L'?2:1)]=fem?a3Kr(Kt2,fa,V.norm(d0f),0.86):Kt2;}
     {const Kh2=a3K(a3Ap(Kf,ha),qh?a3Rot(d0f,[0,0,1],df,qh):Rf,ha,sg);K[B[s+' Hand']]=fem?a3Kd(Kh2,ha,[0.88,0.88,0.88]):Kh2;}}
   // Beine
   const AN=e.anch;
@@ -7035,22 +7053,27 @@ function a3Bones(e){const D=A3.D,V=a3v,P=n=>D.P(n),j=e.j,look=e.look;
   return out;}
 // Eintrag beim Aufbau des Athleten-Meshes (statt des Körpers aus Grundformen)
 function a3Entry(j,look,cer){const reveal=cer||(typeof J!=='undefined'&&J&&J.phase==='landed'&&!J.crash&&(J.turn||0)>=0.6);
-  let mouth=0;if(reveal&&typeof J!=='undefined'&&J&&!cer&&typeof celebFace==='function')mouth=celebFace().m;
+  let mouth=0,smile=0;if(reveal&&typeof J!=='undefined'&&J&&!cer&&typeof celebFace==='function'){const cf=celebFace();mouth=cf.m;smile=cf.s>0?cf.s*1.5:cf.s;}
+  if(cer){smile=0.7+0.3*((hashStr(look.name||'x')%97)/97);mouth=0.015;} /* 1.133: Mimik auch am detaillierten Kopf – auf dem Podest wird gelächelt */
   const jj={an:j.an,kn:j.kn,hp:j.hp,pc:j.pc,sc:j.sc,hd:j.hd,el:j.el,ha:j.ha,hf:j.hf,hu:j.hu,front:j.front,th:j.th,bootP:j.bootP,ik:!!cer||(typeof J!=='undefined'&&!!J&&J.phase==='landed')};
-  return {j:jj,look,cer:!!cer,gup:reveal?1:0,mouth,bib:j.bibN||0,yellow:!!(look.bib&&look.bib[0]>0.9&&look.bib[1]>0.7&&look.bib[2]<0.4)||(look.bib&&look.bib[0]<0.1&&look.bib[1]>0.6&&look.bib[2]<0.3?'g':false),anch:G3.skiAnch?Object.assign({},G3.skiAnch):null,root:null,B:null};}
+  return {j:jj,look,cer:!!cer,gup:reveal?1:0,mouth,smile,bib:j.bibN||0,yellow:!!(look.bib&&look.bib[0]>0.9&&look.bib[1]>0.7&&look.bib[2]<0.4)||(look.bib&&look.bib[0]<0.1&&look.bib[1]>0.6&&look.bib[2]<0.3?'g':false),anch:G3.skiAnch?Object.assign({},G3.skiAnch):null,root:null,B:null};}
 function a3FootPt(e,B,side,p){const b=A3.D.B[side+' Foot']*12,q=side==='L'?p:[-p[0],p[1],p[2]];return [0,1,2].map(r=>B[b+r*4]*q[0]+B[b+r*4+1]*q[1]+B[b+r*4+2]*q[2]+B[b+r*4+3]);}
 function a3RootMul(e,A,c){if(!e.root)e.root={A,c};else{const r=e.root;e.root={A:m3mulA(A,r.A),c:a3v.add(m3vA(A,r.c),c)};}}
 // ---------- WebGL: Programm, Puffer, Texturen (je Kontext) ----------
-var A3VS=`attribute vec3 aP,aN,aQ,aM;attribute vec2 aT;attribute vec4 aJ,aW;uniform mat4 uVP,uLVP;uniform vec4 uB[69];uniform vec3 uOff;uniform vec4 uYaw;uniform float uGup,uPush,uSole;
+var A3VS=`attribute vec3 aP,aN,aQ,aM;attribute vec2 aT;attribute vec4 aJ,aW;uniform mat4 uVP,uLVP;uniform vec4 uB[75];uniform vec3 uOff;uniform vec4 uYaw;uniform float uGup,uPush,uSole;uniform vec4 uFace;
 varying vec3 vN,vW,vL,vS,vU,vBN;varying vec2 vT;
+/* 1.133 Mimik: Verschiebung v rund um einen Punkt c (auf beiden Gesichtshälften gespiegelt), Normale folgt der Verformung */
+void mim(vec3 c,vec3 v,float r,float k,vec3 o,inout vec3 p,inout vec3 n){float sx=o.x<0.0?-1.0:1.0;vec3 q=vec3(abs(o.x),o.yz)-c;float w=exp(-dot(q,q)/(r*r))*k;vec3 m=vec3(v.x*sx,v.yz);p+=m*w;vec3 g=-2.0*w/(r*r)*vec3(q.x*sx,q.yz);n-=g*dot(m,n);}
 void sk(float j,float w,vec4 p,vec3 n,inout vec3 sp,inout vec3 sn,inout vec3 su){int b=int(j+0.5)*3;vec4 r0=uB[b],r1=uB[b+1],r2=uB[b+2];sp+=w*vec3(dot(r0,p),dot(r1,p),dot(r2,p));sn+=w*vec3(dot(r0.xyz,n),dot(r1.xyz,n),dot(r2.xyz,n));su+=w*vec3(r0.y,r1.y,r2.y);}
 void main(){vec4 p=vec4(mix(aP,aQ,uGup),1.0);vec3 n=mix(aN,aM,uGup);vec3 sp=vec3(0.0),sn=vec3(0.0),su=vec3(0.0);
  /* Schuhsohle des Modells hat Stollen wie ein Fußballschuh: unter der Sohlenebene flach machen (Skisprungschuhe haben glatte Sohlen) */
  if(uSole>0.5&&abs(p.x)>0.045&&p.y<-0.0025&&p.z>-0.1&&p.z<0.22)p.y=-0.0025;
+ vec4 p0=p;if(uFace.x!=0.0&&!(aT.x>0.2&&aT.x<0.325&&aT.y>0.87&&aT.y<0.99)){vec3 o=p.xyz;n=normalize(n);
+  mim(vec3(0.0275,1.6143,0.125),vec3(0.0058,0.0062,-0.0042),0.0145,uFace.x,o,p.xyz,n);mim(vec3(0.041,1.641,0.114),vec3(0.0018,0.0038,0.0042),0.017,max(uFace.x,0.0),o,p.xyz,n);mim(vec3(0.034,1.6755,0.114),vec3(0.0,0.0017,0.0009),0.0095,max(uFace.x,0.0),o,p.xyz,n);mim(vec3(0.0,1.617,0.138),vec3(0.0,0.0012,-0.0022),0.012,uFace.x,o,p.xyz,n);}
  sk(aJ.x,aW.x,p,n,sp,sn,su);sk(aJ.y,aW.y,p,n,sp,sn,su);sk(aJ.z,aW.z,p,n,sp,sn,su);sk(aJ.w,aW.w,p,n,sp,sn,su);
  sp+=sn*(uPush*inversesqrt(max(dot(sn,sn),1e-6)));/* Aufkleber minimal über dem Anzug, damit er in starken Beugungen nicht durchschaut */
  sp+=uOff;if(uYaw.w!=0.0){vec3 q=sp-uYaw.xyz;float c=cos(uYaw.w),s=sin(uYaw.w);sp=uYaw.xyz+vec3(q.x*c+q.z*s,q.y,-q.x*s+q.z*c);sn=vec3(sn.x*c+sn.z*s,sn.y,-sn.x*s+sn.z*c);su=vec3(su.x*c+su.z*s,su.y,-su.x*s+su.z*c);}
- vW=sp;vN=sn;vU=su;vL=p.xyz;vBN=n;vT=aT;
+ vW=sp;vN=sn;vU=su;vL=p0.xyz;vBN=n;vT=aT;
  /* Schattenkarte: Punkt leicht entlang der Normalen versetzt (verhindert Streifen durch Selbstverschattung) */
  vS=(uLVP*vec4(sp+sn*inversesqrt(max(dot(sn,sn),1e-6))*0.011,1.0)).xyz;
  gl_Position=uVP*vec4(sp,1.0);}`;
@@ -7061,7 +7084,7 @@ precision mediump float;
 #endif
 varying vec3 vN,vW,vL,vS,vU,vBN;varying vec2 vT;
 uniform vec3 uSun,uSunC,uSky,uGnd,uFog,uCam,uSkyTop,uSkyHor,uSA,uSB,uSC,uGlove,uBoot,uBootA,uHB,uHA,uHF0,uHF1,uL0,uL1;uniform float uFogD,uNoFog,uAlpha,uNight,uLampI,uWet,uStyle,uMat,uHS,uGup,uPov,uPovY;uniform vec3 uLP[NL];
-uniform float uDepth,uShOn,uFlutter,uTimeF,uPrint;uniform vec3 uHair;uniform vec4 uShT;uniform vec2 uFld;
+uniform float uDepth,uShOn,uFlutter,uTimeF,uPrint;uniform vec3 uHair,uIris,uLid;uniform vec4 uFace;uniform vec4 uShT;uniform vec2 uFld;
 uniform sampler2D uTA,uTB,uSh,uEnvT;uniform vec4 uEnvPh;
 const float PI=3.14159265;
 vec4 pk(float z){vec4 e=fract(z*vec4(1.0,255.0,65025.0,16581375.0));return e-e.yzww*vec4(1.0/255.0,1.0/255.0,1.0/255.0,0.0);}
@@ -7185,8 +7208,16 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
    Np=normalize(N-Ut*(cos(ph)*0.28*fA+cos(fp)*0.3*fl));fo=fA*smoothstep(0.15,1.0,0.5-0.5*sin(ph))*0.13;}}
  else if(m<1.5){vec4 tx=texture2D(uTA,vT);base=tx.rgb;skin=1.0;ro=0.5;f0=vec3(0.028);
   float lip=clamp((1.0-tx.a)*5.0,0.0,1.0);ro=mix(ro,0.3,lip);
-  // Augen: feuchter Glanz (Hornhaut) an beiden Augenöffnungen
-  {vec3 q0=(vL-vec3(0.0338,1.6862,0.111))*vec3(1.0,1.65,1.0),q1=(vL-vec3(-0.0332,1.6858,0.1111))*vec3(1.0,1.65,1.0);eye=1.0-smoothstep(0.0085,0.0135,min(length(q0),length(q1)));}
+  /* 1.133 Augen: Iris mit Fasern, dunklem Rand und Pupille, Lidschatten auf dem Augapfel, Blinzeln und Blickrichtung (Augapfel = eigenes Feld im Gesichtsatlas) */
+  if(vT.x>0.2&&vT.x<0.325&&vT.y>0.87&&vT.y<0.99){vec2 q=vT-vec2(0.2635,0.932);q+=uFace.zw*0.012;float r=length(q)/0.0188,aa=clamp(d*0.05,0.03,0.3),an=atan(q.y,q.x);
+    vec3 sc=vec3(0.74,0.7,0.68)-vec3(0.05,0.13,0.13)*smoothstep(1.4,2.5,r);float fb=0.5+0.5*sin(an*23.0+sin(an*7.0)*2.0);
+    vec3 ir=uIris*(0.5+0.5*smoothstep(0.35,0.8,r)*(0.55+0.45*fb));ir*=1.0-0.72*smoothstep(0.76,1.0,r);ir=mix(vec3(0.02),ir,smoothstep(0.36-aa,0.42+aa,r));
+    base=mix(ir,sc,smoothstep(1.0-aa,1.0+aa,r));float ly=vL.y-1.686,lid=mix(0.0105,-0.0075,uFace.y);
+    base*=mix(0.34,1.0,smoothstep(0.0075,0.0012,ly))*mix(0.75,1.0,smoothstep(-0.0085,-0.0045,ly));eye=1.0;
+    float cl=smoothstep(lid-0.0007,lid+0.0007,ly);base=mix(base,uLid*(0.86+0.14*smoothstep(0.0,0.008,ly-lid)),cl);base=mix(base,vec3(0.09,0.07,0.06),(1.0-smoothstep(0.0,0.0013,abs(ly-lid)))*step(0.02,uFace.y)*0.8);eye*=1.0-cl;}
+  /* Lachfalte von der Nase zum Mundwinkel und weiche Kante am Mundwinkel */
+  else if(uFace.x>0.0&&vL.z>0.09){float ax=abs(vL.x),t=clamp((1.643-vL.y)/0.03,0.0,1.0),fx=0.0185+0.0165*sqrt(t);float w=(1.0-smoothstep(0.0,0.0055,abs(ax-fx)))*smoothstep(1.648,1.638,vL.y)*smoothstep(1.606,1.616,vL.y);base*=1.0-vec3(0.1,0.14,0.15)*w*uFace.x;
+    float rosy=exp(-(pow((ax-0.043)/0.016,2.0)+pow((vL.y-1.645)/0.014,2.0)));base*=1.0+vec3(0.05,-0.035,-0.03)*rosy*uFace.x;}
   // Kragen des Sprunganzugs nach Lage am Hals: vorne bis unters Kinn, hinten bis zum Helmrand – rundum geschlossen
   float ct=1.54+0.066*smoothstep(0.03,-0.07,vL.z),cw=1.0-smoothstep(ct-0.003,ct+0.003,vL.y);
   if(vL.z<-0.093){skin=0.0;ro=0.6;f0=vec3(0.035);envK=0.15;float sx=0.5+0.5*sin(vL.x*900.0+sin(vL.y*140.0)*2.0);base=sqrt(uHair)*(0.78+0.22*sx);} // Pferdeschwanz: Haarfarbe des Gesichts, Strähnen (Ausgleich für die spätere Quadrierung) // Pferdeschwanz: Haar wie am Kopf (Ausgleich für die spätere Quadrierung), keine Hautschattierung
@@ -7197,12 +7228,12 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
  else if(m<4.5){base=texture2D(uTA,vT).rgb;ro=0.4;cc=0.35;}
  else if(m<5.5){float g=clamp((vL.y-1.63+uGup*0.12)/0.08,0.0,1.0);base=mix(uL1,uL0,g);a=0.88;}
  else{vec4 tx=texture2D(uTA,vT);if(tx.a<0.5)discard;base=tx.rgb;ro=0.5;if(vL.y>1.6){ro=0.55;f0=vec3(0.02);cc=0.9;}else sheen=0.4;}
- base=skin>0.5?mix(base,base*base*1.15,0.55):base*base*1.15;
+ base=skin>0.5?mix(base,base*base*1.15,0.55)*mix(vec3(1.05,0.985,0.945),vec3(1.0),eye):base*base*1.15; /* Haut etwas wärmer – wirkte im Schatten grau */
  // Stoff hat keine 100 % Rückstrahlung: Grundfarbe begrenzen, damit Licht und Schatten auf dem Anzug sichtbar bleiben
  if(suit>0.5)base*=0.8;
  if(uWet>0.0){ro=mix(ro,ro*0.45,uWet);base*=1.0-0.15*uWet*suit;}
  float nl=dot(Np,uSun),dif=max(nl,0.0),shd=shadowF(dot(N,uSun));vec3 amb=mix(uGnd*1.7,uSky,Np.y*0.5+0.5)*(1.0-fo);
- vec3 lamp=vec3(0.0);if(uLampI>0.0){for(int i=0;i<NL;i++){vec3 dl=uLP[i]-vW;float r2=dot(dl,dl);lamp+=vec3(max(dot(Np,dl*inversesqrt(r2)),0.0)/(1.0+r2*0.0012));}lamp*=uLampI*vec3(1.0,0.95,0.86);}
+ vec3 lamp=vec3(0.0);if(uLampI>0.0){for(int i=0;i<NL;i++){vec3 dl=uLP[i]-vW;float r2=dot(dl,dl);lamp+=vec3(max(dot(Np,dl*inversesqrt(r2)),0.0)/(1.0+r2*0.0012));}lamp*=uLampI*vec3(1.0,0.95,0.86);if(skin>0.5)lamp+=uLampI*vec3(0.4,0.37,0.33)*(0.45+0.55*max(dot(Np,V),0.0));} /* Streulicht vom beleuchteten Schnee und Kameralicht: Gesichter waren nachts viel zu dunkel */
  float nv=max(dot(Np,V),0.001);vec3 R=reflect(-V,Np);
  vec3 Fe=f0+(max(vec3(1.0-ro),f0)-f0)*pow(1.0-nv,5.0);
  vec3 sun=uSunC*shd;
@@ -7216,7 +7247,7 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
  lit=grade(aces(lit*1.5));
  float f=(1.0-exp(-d*uFogD))*(1.0-uNoFog);f=min(f,0.92);
  gl_FragColor=vec4(mix(lit,uFog,f),a*uAlpha);}`;
-var A3UN=['uPrint','uHair','uPush','uSole','uVP','uLVP','uB','uOff','uYaw','uGup','uSun','uSunC','uSky','uGnd','uFog','uCam','uSkyTop','uSkyHor','uSA','uSB','uSC','uGlove','uBoot','uBootA','uHB','uHA','uHF0','uHF1','uL0','uL1','uFogD','uNoFog','uAlpha','uNight','uLampI','uWet','uStyle','uMat','uHS','uLP','uTA','uTB','uSh','uPov','uPovY','uDepth','uShOn','uShT','uFld','uFlutter','uTimeF','uEnvT','uEnvPh'];
+var A3UN=['uPrint','uHair','uPush','uSole','uVP','uLVP','uB','uOff','uYaw','uGup','uSun','uSunC','uSky','uGnd','uFog','uCam','uSkyTop','uSkyHor','uSA','uSB','uSC','uGlove','uBoot','uBootA','uHB','uHA','uHF0','uHF1','uL0','uL1','uFogD','uNoFog','uAlpha','uNight','uLampI','uWet','uStyle','uMat','uHS','uLP','uTA','uTB','uSh','uPov','uPovY','uDepth','uShOn','uShT','uFld','uFlutter','uTimeF','uEnvT','uEnvPh','uFace','uIris','uLid'];
 function a3Ctx(gl){let C=A3.ctx.get(gl);const NLv=(typeof G3!=='undefined'&&G3.gl===gl&&G3.NL)||4,SHQ=typeof GP==='function'&&!!GP().real;
   if(C&&C.NL===NLv&&C.SHQ===SHQ)return C;
   if(!C){C={gl,cache:new Map(),age:0};A3.ctx.set(gl,C);
@@ -7225,7 +7256,7 @@ function a3Ctx(gl){let C=A3.ctx.get(gl);const NLv=(typeof G3!=='undefined'&&G3.g
     const D=A3.D,S=D.S,buf=(arr,tgt)=>{const b=gl.createBuffer();gl.bindBuffer(tgt||gl.ARRAY_BUFFER,b);gl.bufferData(tgt||gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);return b;};
     const mk=(pre,up)=>{const o={n:S[pre+'I'].length,it:S[pre+'I'] instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,P:buf(S[pre+'P']),N:buf(S[pre+'N']),T:buf(S[pre+'T']),J:buf(S[pre+'J']),W:buf(S[pre+'W']),I:buf(S[pre+'I'],gl.ELEMENT_ARRAY_BUFFER)};
       if(up){o.Q=buf(S[pre+'U']);o.M=buf(S[pre+'UN']);}return o;};
-    if(!S._tap){a3Taper(S,A3.D);a3Fair(S,A3.D);S._tap=1;}if(!S._sub){a3Subdiv(S,'b');a3SmoothN(S,'b');a3Subdiv(S,'d');S._sub=1;}if(!S.nkP)Object.assign(S,a3NeckTube());if(!S.ptP)Object.assign(S,a3Ponytail());
+    if(!S._tap){a3Taper(S,A3.D);a3Fair(S,A3.D);a3FairArm(S,A3.D);S._tap=1;}if(!S._sub){a3SmoothN(S,'b') /* gleiche Normalen an Nahtstellen, sonst reißt das Unterteilen dort feine Spalten auf */;a3FairArm(S,A3.D);a3Subdiv(S,'b');a3SmoothN(S,'b');a3FairArm(S,A3.D,true); /* Normalen im eingeebneten Saum: die umgeklappten Flächen dort würden sie verfälschen (weiße Glanzstreifen) */a3Subdiv(S,'d');a3TwistW(S,A3.D,'b');S._sub=1;}if(!S.nkP)Object.assign(S,a3NeckTube());if(!S.ptP)Object.assign(S,a3Ponytail());
     C.m={b:mk('b'),h:mk('h'),hs:mk('hs'),hp:mk('hp'),gf:mk('gf',1),gl:mk('gl',1),d:mk('d'),nk:mk('nk'),pt:mk('pt')};
     const tex=(im,nearest)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
       if(nearest){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);}else{gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);}
@@ -7279,6 +7310,8 @@ function a3Draw(e,opt,gl0,env){const gl=gl0||G3.gl;if(!A3.ok)return;const C=a3Ct
   else if(G3.urec){const last=new Map();for(const r of G3.urec)last.set(r[1],r);for(const [k,r] of last){const l=L[k];if(l)gl['_'+r[0]](l,r[2],r[3],r[4],r[5]);}}
   const u3=(k,v)=>{if(L[k])gl.uniform3fv(L[k],v);},u1=(k,v)=>{if(L[k])gl.uniform1f(L[k],v);};
   gl.uniform4fv(L.uB,e.B);u1('uGup',0);u1('uPov',e.pov?1:0);u1('uPovY',e.povY||99);u1('uAlpha',(opt&&opt.alpha)||1);if(opt&&opt.noFog)u1('uNoFog',1);
+  {const fp=a3FaceOf(look),sd=(hashStr(look.name||'x')%1000)/1000,t=typeof CER!=='undefined'&&CER?CER.t:typeof J!=='undefined'&&J&&!env?J.t:0,k=t/(2.9+sd*1.6)+sd*7,f=k-Math.floor(k),bl=!env&&f<0.052?Math.sin(Math.PI*f/0.052):0,q=Math.floor(t*0.55+sd*9),h=v=>{const x=Math.sin(v*127.1+sd*311.7)*43758.5453;return x-Math.floor(x)-0.5;};
+   if(L.uFace)gl.uniform4f(L.uFace,(e.smile||0)*(0.85+0.15*sd),bl,env?0:h(q)*0.55,env?0:h(q+31)*0.2);const ec=A3EYES[fp.eyes]||A3EYES.braun,sk=A3SKIN[fp.skin]||A3SKIN.hell,ld=a3LabLin(sk[0]-7,sk[1]+3,sk[2]+1);u3('uIris',ec.map(v=>Math.pow(v,0.62)));u3('uLid',ld.map(v=>a3enc(v)/255));}
   u3('uSA',look.A);u3('uSB',look.B);u3('uSC',look.C);u1('uPrint',A3PRINT[look.print]||0);u1('uStyle',(typeof SUIT_IDX!=='undefined'&&SUIT_IDX[look.style])||0);u3('uGlove',look.glove||[0.1,0.1,0.12]);u3('uBoot',look.boot||[0.1,0.1,0.12]);u3('uBootA',look.bootAcc||[0.8,0.1,0.1]);
   u3('uHB',look.helmBase||[0.1,0.1,0.1]);u3('uHA',look.helmAcc||[0.9,0.9,0.9]);u1('uHS',A3HST[look.helmStyle]||0);
   const lt=look.lensT||['#fff','#333'];u3('uHF0',typeof hex3==='function'?hex3(lt[0]):[1,1,1]);u3('uHF1',typeof hex3==='function'?hex3(lt[1]):[0.2,0.2,0.2]);
@@ -7494,7 +7527,7 @@ function a3Preview(cv,st){const gl=a3PrevGL(cv);if(!gl||A3.fail)return 'na';if(!
   const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(2,Math.round(cv.clientWidth*dpr)),h=Math.max(2,Math.round(cv.clientHeight*dpr));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
   const look=st.look,a={name:look.name,nat:look.nat};LOOKS[a.name+'|'+a.nat]=look;
   let j;try{j=cerJoints(a,0,0,'stand');}finally{delete LOOKS[a.name+'|'+a.nat];}
-  const e={j,look,cer:true,gup:st.gup,mouth:0,bib:st.bib||0,yellow:false,anch:null,root:null,noBib:false,sp:st.sp||null};
+  const e={j,look,cer:true,gup:st.gup,mouth:0,smile:0.45,bib:st.bib||0,yellow:false,anch:null,root:null,noBib:false,sp:st.sp||null};
   const ctr=st.zoom?[j.hd[0],j.hd[1]+0.02,0]:[0.02,0.98*(look.hgt||1),0],r=st.zoom?0.85:3.35,eye=[ctr[0]+Math.cos(st.yaw)*r,ctr[1]+(st.zoom?0.05:0.18),Math.sin(st.yaw)*r];
   const Pm=edPersp(st.zoom?0.5:0.6,w/h,0.05,50);
   const VP=new Float32Array(edMul(Pm,edLookAt(eye,ctr,[0,1,0]))),sun=a3v.norm([0.55+Math.cos(st.yaw)*0.3,0.85,0.35+Math.sin(st.yaw)*0.5]);
