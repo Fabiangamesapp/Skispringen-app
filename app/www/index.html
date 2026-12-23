@@ -3059,7 +3059,7 @@ function athletePose(){
   } else {
     const th=-Math.atan(HILL.slope(J.px));P.fx=J.px;P.fy=HILL.ground(J.px);P.th=th;P.tipD=0.17;P.tailD=0.17;
     P.cam=[0.2,J.phase==='crash'?0.5:1.42-(J.landPress!==null?0.5:0.4)*sstep(0,0.12,J.t)*(1-sstep(0.25,1.1,J.t))]; /* Landestoß: Kopf geht mit den Knien nach unten */P.look=th-0.55+0.37*sstep(0.4,1.2,J.t)+(J.stopT!=null?0.12*sstep(J.stopT,J.stopT+0.6,J.t):0);P.camFrame=th;
-    if(J.phase==='landed'&&J.landPress!==null)P.off=0.35*sstep(0,0.15,J.t)*(1-sstep(1.8,2.5,J.t));
+    if(J.phase==='landed'&&J.landPress!==null)P.off=0.35*sstep(0,0.26,J.t)*(1-sstep(1.8,2.5,J.t));
     if(J.phase==='crash')P.vis=false;
   }
   if(P.cam){const t=P.camFrame;P.cx=P.fx+Math.cos(t)*P.cam[0]-Math.sin(t)*P.cam[1];P.cy=P.fy+Math.sin(t)*P.cam[0]+Math.cos(t)*P.cam[1];}
@@ -3518,7 +3518,7 @@ function treeProto(k){if(/^cd/.test(k))return cardProto(k);const P=G3.tproto||(G
   const Ix=degFree(v,10,d.i),ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(Ix),gl.STATIC_DRAW);
   return P[kk]={vbo,ibo,n:Ix.length,R,y0,y1};}
 // Zuschauer-Vorlagen für Instancing: 24 Fans aus derselben Bauanleitung wie die bisherigen 3D-Fans (eigener, fester Zufall), dazu je eine Fern-Vorlage (Rumpf + Kopf, 24 Dreiecke)
-function fanProtos(night){const key='fanP'+(night?'N':''),C=G3.tproto||(G3.tproto={});if(C[key])return C[key];const out=[],RP=rng(424242),F=G3.fans3dFn;if(!F)return out;
+function fanProtos(night){const key='fanP'+(night?'N':''),C=G3.tproto||(G3.tproto={}),HN=HILL&&HILL.nat||'';if(C.fanHost!==HN){for(const k in C)if(/^fan/.test(k)){const P=C[k];if(P&&P.vbo){G3.gl.deleteBuffer(P.vbo);G3.gl.deleteBuffer(P.ibo);}delete C[k];}C.fanHost=HN;} /* Fan-Vorlagen je Gastgeber-Nation neu (alte Zuschauer sind hier schon freigegeben) */if(C[key])return C[key];const out=[],RP=rng(424242),F=G3.fans3dFn;if(!F)return out;
   const reg=(k,M,fix)=>{const nv=M.nv!==undefined?M.nv:M.p.length/3,v=new Float32Array(nv*10);let R=0,y0=1e9,y1=-1e9;
     for(let i=0;i<nv;i++){const x=M.p[i*3]-fix[0],y=M.p[i*3+1]-fix[1],z=M.p[i*3+2]-fix[2];v.set([x,y,z,M.n[i*3],M.n[i*3+1],M.n[i*3+2],M.c[i*4],M.c[i*4+1],M.c[i*4+2],M.s[i*4+3]>=1.5?2:0],i*10);
       const r=Math.hypot(x,z);if(r>R)R=r;if(y<y0)y0=y;if(y>y1)y1=y;}
@@ -4747,10 +4747,12 @@ function* glBuildGen(hill){G3.lnKey=null;
       for(const P of PR){if(P.up!==!!f.up)continue;const d=(P.jk[0]-jk[0])**2+(P.jk[1]-jk[1])**2+(P.jk[2]-jk[2])**2;if(d<bd){bd=d;best=P;}}
       if(!best)best=PR[0];const cs=sgn>0?1:-1;
       FI.push([best.k,f.x,f.y,f.z,hg,1,cs,0,1,1,1,32,f.ph]);FIL.push([best.l,f.x,f.y,f.z,hg,1,cs,0,1,1,1,32,f.ph]);FIM.push([best.md,f.x,f.y,f.z,hg,1,cs,0,1,1,1,32,f.ph]);}};
-  const FJ=[[0.07,0.08,0.1],[0.1,0.11,0.14],[0.13,0.15,0.2],[0.08,0.12,0.22],[0.2,0.21,0.24],[0.3,0.31,0.34],[0.16,0.13,0.12],[0.12,0.18,0.14],[0.06,0.06,0.07],[0.24,0.26,0.3],[0.62,0.1,0.12],[0.12,0.24,0.52],[0.86,0.87,0.89],[0.78,0.42,0.1],[0.14,0.36,0.22],[0.45,0.12,0.24]]; // Winterjacken: überwiegend dunkel, einzelne kräftige Farben
-  const FS=[[0.93,0.76,0.64],[0.86,0.66,0.52],[0.72,0.52,0.38],[0.55,0.38,0.27],[0.96,0.82,0.72]],FH=[[0.8,0.1,0.1],[0.95,0.95,0.97],[0.1,0.2,0.6],[0.1,0.1,0.12],[0.9,0.7,0.1],[0.15,0.5,0.25]];
-  const fans3d=(M,xa,xb,y,zz,sgn,night,RR)=>{const R=RR||R0;const dk=night?0.42:1,cm=c=>c.map(v=>v*dk);
-    for(let x=xa+0.3;x<xb-0.2;x+=0.52+R()*0.12){if(R()<0.08)continue;const ph=R()*0.99,xx=x+(R()-0.5)*0.08,z=zz+(R()-0.5)*0.12,hgt=0.92+R()*0.16,jk=cm(FJ[R()<0.6?Math.floor(R()*10):10+Math.floor(R()*(FJ.length-10))]).map(v=>v*0.85),sk=cm(FS[Math.floor(R()*FS.length)]),ht=cm(FH[Math.floor(R()*FH.length)]);
+  // 1.124: Winterjacken wie auf echten Tribünen – meist schwarz, dunkelblau, grau; kräftige Farben nur vereinzelt (vorher viele grelle Farben: wirkte wie Konfetti)
+  const FJ=[[0.08,0.08,0.09],[0.08,0.08,0.09],[0.16,0.15,0.145],[0.16,0.15,0.145],[0.1,0.13,0.2],[0.23,0.22,0.21],[0.23,0.22,0.21],[0.42,0.41,0.39],[0.2,0.15,0.12],[0.34,0.31,0.27],[0.55,0.12,0.12],[0.14,0.24,0.44],[0.78,0.78,0.78],[0.62,0.37,0.15],[0.17,0.25,0.21],[0.55,0.12,0.12]]; /* 12 Farben, dunkle mehrfach: weniger verschiedene Vorlagen = weniger Zeichenaufrufe */
+  const FHA=hexC((NAT[hill.nat]||NAT.GER)[3]),FHB=(c=>c[0]+c[1]+c[2]>2.6?[0.86,0.87,0.89]:c)(hexC((c=>c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c)((NAT[hill.nat]||NAT.GER)[2])));
+  const FS=[[0.93,0.76,0.64],[0.86,0.66,0.52],[0.72,0.52,0.38],[0.55,0.38,0.27],[0.96,0.82,0.72]],FH=[[0.09,0.09,0.11],[0.12,0.14,0.2],[0.28,0.29,0.32],FHA.map(v=>v*0.82),FHB.map(v=>v*0.95),[0.8,0.81,0.84],FHA.map(v=>v*0.82),[0.1,0.1,0.12],[0.42,0.14,0.14],[0.16,0.2,0.34]]; /* Mützen und Schals: dunkel oder in den Farben der Gastgeber-Nation */
+  const fans3d=(M,xa,xb,y,zz,sgn,night,RR)=>{const R=RR||R0;const dk=night?0.58:1,cm=c=>c.map(v=>v*dk);
+    for(let x=xa+0.3;x<xb-0.2;x+=0.52+R()*0.12){if(R()<0.08)continue;const ph=R()*0.99,xx=x+(R()-0.5)*0.08,z=zz+(R()-0.5)*0.12,hgt=0.92+R()*0.16,jk=cm(FJ[R()<0.7?Math.floor(R()*10):10+Math.floor(R()*(FJ.length-10))]).map(v=>v*0.85),sk=cm(FS[Math.floor(R()*FS.length)]),ht=cm(FH[Math.floor(R()*FH.length)]);
       // runde Körperformen statt Kästen: Beine, taillierte Jacke, Schultern, Hals, Kopf mit Augenpartie, Strickmütze mit Umschlag, Arme mit Handschuhen
       const hw=0.2+R()*0.05,hip=y+0.82*hgt,sh=y+1.4*hgt,pc=cm(R()<0.7?[0.1,0.11,0.14]:[0.2,0.22,0.28]),gv=cm(R()<0.6?[0.08,0.08,0.09]:jk.map(v=>v*0.6)),fz=-sgn;M.mat=32;M.matW=ph;
       // Beine mit Winterstiefeln, wattierte Jacke bis über die Hüfte, runde Schultern (vorher Stockbeine und ein dünnes Rohr als Oberkörper)
@@ -5041,7 +5043,7 @@ const POSES={
   crouch:{an:[[0,0.11],[0,0.11]],kn:[[0.42,0.4],[0.42,0.4]],hp:[-0.1,0.55],sh:[0.44,0.73],hd:[0.645,0.79],el:[0.2,0.5,0.24],ha:[-0.12,0.33,0.19],tilt:0.62},
   takeoff:{an:[[0,0.11],[0,0.11]],kn:[[0.46,0.16],[0.46,0.16]],hp:[0.9,0.22],sh:[1.42,0.38],hd:[1.64,0.465],el:[1.12,0.24,0.27],ha:[0.86,0.16,0.3],tilt:0.7},
   fly:{an:[[0,0.11],[0,0.11]],kn:[[0.465,0.1],[0.465,0.1]],hp:[0.915,0.12],sh:[1.44,0.135],hd:[1.655,0.18],el:[1.2,0.075,0.3],ha:[0.9,0.05,0.4],tilt:0.75},
-  land:{an:[[0,0.11],[0,0.11]],kn:[[0.34,0.46],[0.34,0.46]],hp:[0.02,0.84],sh:[0.3,1.38],hd:[0.37,1.58],el:[0.37,1.33,0.48],ha:[0.44,1.31,0.77],tilt:1.25},
+  land:{an:[[0,0.11],[0,0.11]],kn:[[0.34,0.46],[0.34,0.46]],hp:[0.05,0.92],sh:[0.32,1.45],hd:[0.39,1.65],el:[0.39,1.4,0.48],ha:[0.46,1.38,0.77],tilt:1.25},
   tele:{an:[[0.35,0.11],[-0.35,0.16]],kn:[[0.6,0.5],[-0.04,0.27]],hp:[0.14,0.78],sh:[0.32,1.33],hd:[0.39,1.54],el:[0.38,1.29,0.5],ha:[0.46,1.27,0.79],tilt:1.3,tele:true},
   stand:{an:[[0,0.11],[0,0.11]],kn:[[0.12,0.5],[0.12,0.5]],hp:[0,0.93],sh:[0.08,1.49],hd:[0.1,1.68],el:[0.12,1.22,0.27],ha:[0.2,0.98,0.3],tilt:1.45},
   cheer:{an:[[0,0.11],[0,0.11]],kn:[[0.1,0.5],[0.1,0.5]],hp:[0,0.94],sh:[0.05,1.5],hd:[0.06,1.69],el:[0.1,1.66,0.5],ha:[0.14,1.98,0.38],tilt:1.6},
@@ -5094,13 +5096,16 @@ function jointsTV(){
     o.ha=[0,1].map(i=>{const e=arm(D.ha,i);return L(e[0],e[1],fU,(i?-1:1)*e[2]);});
     return o;};
   const lerpJ=(A,B,w)=>{if(w<=0)return A;if(w>=1)return B;const o={tilt:A.tilt+(B.tilt-A.tilt)*w};for(const k of ['an','kn','hp','el','ha'])o[k]=[0,1].map(i=>lerp3(A[k][i],B[k][i],w));for(const k of ['pc','sc','hd'])o[k]=lerp3(A[k],B[k],w);return armBlend(A,B,w,o);};
+  // Aufrichten vor der Landung: die Hüfte schwenkt im Bogen über die Füße (vorher auf gerader Linie – der Springer knickte dabei bis auf 80° in die Knie und „kniete“ auf den Ski)
+  const legArc=(A,B,w)=>{const o=lerpJ(A,B,w);if(w<=0||w>=1)return o;const D=q=>{const v=v3sub(lerp3(q.hp[0],q.hp[1],0.5),lerp3(q.an[0],q.an[1],0.5));return [Math.hypot(v[0],v[1],v[2]),v];},[a]=D(A),[b]=D(B),[d,v]=D(o),k=(a+(b-a)*w-d)/Math.max(d,0.1);
+    if(k>0)for(const q of ['pc','sc','hd'])o[q]=add3(o[q],v,k);if(k>0)for(const i of [0,1])for(const q of ['hp','el','ha'])o[q][i]=add3(o[q][i],v,k);return o;};
   let th,tb,o,pose;
   if(J.phase==='ready'||J.phase==='inrun'){
     const a=(J.phase==='inrun'&&J.s<J.Lg)?inrunPos(HILL,J.s,J.Lg)[2]:(J.phase==='ready'?inrunPos(HILL,0,J.Lg)[2]:HILL.ta/DEG);th=-a*DEG;tb=th;
     if(J.phase==='ready'){o=mk('bench',th,th);pose='bench';}
     else{const w=sstep(0,0.75,J.t);o=lerpJ(mk('bench',th,th),mk('crouch',th,th),w);pose='crouch';
       // Abstoßen vom Balken: Hände drücken kurz nach vorne-unten, dann gleiten sie in die Hocke nach hinten
-      if(J.t<0.45){const pu=Math.sin(J.t/0.45*Math.PI),f=[Math.cos(th),Math.sin(th),0],nn=[-Math.sin(th),Math.cos(th),0];for(const i of [0,1]){o.ha[i]=add3(add3(o.ha[i],f,0.14*pu),nn,-0.08*pu);o.el[i]=add3(o.el[i],f,0.06*pu);}}
+      if(J.t<0.45){const pu=Math.sin(J.t/0.45*Math.PI)**2,f=[Math.cos(th),Math.sin(th),0],nn=[-Math.sin(th),Math.cos(th),0];for(const i of [0,1]){o.ha[i]=add3(add3(o.ha[i],f,0.14*pu),nn,-0.08*pu);o.el[i]=add3(o.el[i],f,0.06*pu);}}
       // kleine Ausgleichsbewegungen in der Hocke
       const sw=Math.sin(J.t*2.3)*0.008*w,nx=-Math.sin(th),ny=Math.cos(th);for(const k of ['sc','hd'])o[k]=add3(o[k],[nx,ny,0],sw);for(const i of [0,1]){o.el[i]=add3(o.el[i],[nx,ny,0],sw);o.ha[i]=add3(o.ha[i],[nx,ny,0],sw*1.5);}
       // Absprung beginnt wie bei echten Springern schon auf dem Tisch: Knie und Hüfte strecken sich in den letzten Metern vor der Kante
@@ -5110,16 +5115,18 @@ function jointsTV(){
       va=J.thIn!=null&&tt<0.2?J.thIn+(va0-J.thIn)*sstep(0,0.2,tt):va0; /* Körper schwenkt vom Tischwinkel in die Flugbahn statt im ersten Bild um ~6° zu springen */
     th=va+(0.5+J.b*0.18)*k;tb=va+(0.53+J.b*0.4)*k+(1-k)*0.4+ /* Absprung: Oberkörper verlässt den Tisch schon nach vorn gestreckt (vorher 43° über der Flugbahn – wirkte wie Aufstehen) */flyStyle(J.a).body*sstep(0.3,0.9,tt); // Körper liegt wie bei echten Springern etwas über den Ski (ca. 2° steiler als die Ski) statt flach auf ihnen – Skispitzen ragen vor den Helm
     // …
-    const p0=clamp(J.preX||0,0,0.8),pr=J.preR||0,T0=p0>0.02&&pr>0.5?clamp(3*(1-p0)/pr,0.1,0.3):0.16; /* Rest-Streckung beginnt mit der Geschwindigkeit, die sie auf dem Tisch hatte */
-    if(tt<T0){const u=tt/T0,e=p0>0.02&&pr<=0.5?sstep(0,1,u):1-Math.pow(1-u,3);o=lerpJ(mk('crouch',va,va),mk('takeoff',tb,th),p0+(1-p0)*e);pose='takeoff';
-      // Hüfte schiebt nach vorn-oben, Arme bleiben eng am Körper
-      const nn=[-Math.sin(tb),Math.cos(tb),0],pk=Math.sin(u*Math.PI)*0.05;for(const k of ['pc','sc','hd'])o[k]=add3(o[k],nn,pk);for(const i of [0,1])o.hp[i]=add3(o.hp[i],nn,pk);}
+    const p0=clamp(J.preX||0,0,0.8),pr=J.preR||0,T0=p0>0.02&&pr>0.5?clamp(3*(1-p0)/pr,0.1,0.3):0.16; /* Rest-Streckung beginnt genau mit der Geschwindigkeit, die sie auf dem Tisch hatte, und läuft weich aus (vorher bei spätem Absprung plötzlich dreimal so schnell) */
+    if(tt<T0){const u=tt/T0,m=p0>0.02?clamp(pr*T0/(1-p0),0,3):3,e=m*(u*u*u-2*u*u+u)+u*u*(3-2*u);o=lerpJ(mk('crouch',va,va),mk('takeoff',tb,th),p0+(1-p0)*e);pose='takeoff';
+      }
     else if(tt<0.55){o=lerpJ(mk('takeoff',tb,th),mk('fly',tb,th),sstep(T0,0.55,tt));pose=tt<0.3?'takeoff':'fly';}
     else{o=mk('fly',tb,th);pose='fly';
       // Feinkorrekturen im Flug (Arme/Kopf)
-      const q=Math.sin(tt*3.1)*0.012;for(const i of [0,1])o.ha[i]=add3(o.ha[i],[0,q*(i?1:-1),0]);
-      J.inpS=(J.inpS||0)+((J.inp||0)-(J.inpS||0))*0.12;const iv=J.inpS,gs=(J.gust||0)*0.02;
+      const fe=sstep(0.55,1.0,tt); /* weich einblenden – vorher zuckten die Hände in einem Bild um 3 cm */
+      const q=Math.sin(tt*3.1)*0.012*fe;for(const i of [0,1])o.ha[i]=add3(o.ha[i],[0,q*(i?1:-1),0]);
+      J.inpS=(J.inpS||0)+((J.inp||0)-(J.inpS||0))*0.12;const iv=J.inpS*fe,gs=(J.gust||0)*0.02*fe;
       for(const i of [0,1]){const sd=i?-1:1;o.ha[i]=add3(o.ha[i],[-iv*0.04,-iv*0.025+gs*sd,sd*(0.035*Math.abs(iv)+Math.max(0,iv)*0.03)]);o.el[i]=add3(o.el[i],[0,-iv*0.012,sd*0.015*Math.abs(iv)]);}}
+    // Hüfte schiebt beim Absprung nach vorn-oben und kommt weich zurück (vorher brach die Bewegung nach 0,1 s in einem Bild ab)
+    if(tt<0.32){const nn=[-Math.sin(tb),Math.cos(tb),0],sp=Math.sin(tt/0.32*Math.PI),pk=sp*sp*0.045;for(const k of ['pc','sc','hd'])o[k]=add3(o[k],nn,pk);for(const i of [0,1])o.hp[i]=add3(o.hp[i],nn,pk);}
     // Lebendiger Flug (nur Darstellung, Physik unverändert): echte Springer „steuern“ mit den Händen – kleine, voneinander unabhängige Ausgleichsbewegungen,
     // Schultern und Kopf arbeiten leicht mit; ruhige Luft = wenig, unruhige Luft, Böen, Steuern und Schräglage = mehr. Liegt er schief, hebt sich die tiefere Hand.
     if(tt>0.3&&!J.crash){const fA=sstep(0.3,1.0,tt),un=Math.min(1,0.5+Math.abs(J.noise||0)*2.2+Math.abs(J.gP||0)*1.4+Math.abs(J.inpS||0)*0.8+Math.abs(J.rl||0)*0.6)*fA,
@@ -5129,16 +5136,16 @@ function jointsTV(){
       {const FS=flyStyle(J.a),fs=sstep(0.3,0.9,tt);for(const i of [0,1]){const sd=i?-1:1;o.ha[i]=add3(o.ha[i],[0,FS.armY*fs,sd*FS.armZ*fs]);o.el[i]=add3(o.el[i],[0,FS.armY*0.5*fs,sd*FS.armZ*0.45*fs]);}o.hd=add3(o.hd,[0,FS.head*fs,0]);}
       const sw=sm(1.6,3.3,p0+0.7)*0.02*un;o.sc=add3(o.sc,[0,sw*0.5,sw]);o.hd=add3(o.hd,[sm(1.1,2.3,p0+2)*0.008*un,sm(1.4,2.7,p0+1.3)*0.018*un,sw*0.8]);}
     if(tt>0.8&&!J.crash){const ti=ttiNow(),w=(1-sstep(0.35,1.1,ti))*(J.landPress!==null?1-sstep(0,0.38,tt-J.landT):1);
-      if(w>0){const thl=va+0.3;o=lerpJ(o,mk('land',thl,thl),w*0.28);tb=tb+(thl-tb)*w*0.25;
+      if(w>0){const thl=va+0.3;o=legArc(o,mk('land',thl,thl),w*0.28);tb=tb+(thl-tb)*w*0.25;
         for(const i of [0,1]){const sd=i?-1:1;o.ha[i]=lerp3(o.ha[i],add3(o.sc,[0.14,-0.1,sd*0.6]),w*0.85);o.el[i]=lerp3(o.el[i],add3(o.sc,[0.07,-0.05,sd*0.32]),w*0.85);}}}
-    if(J.landPress!==null){const lw=sstep(0,0.38,tt-J.landT),ti=ttiNow(),wS=1-sstep(0,0.3,ti),thl=va+0.3+(-Math.atan(HILL.slope(Math.max(0,J.px)))-(va+0.3))*wS;o=lerpJ(o,mk('land',thl,thl),lw);if(lw>0.5){th=thl;tb=thl;pose='land';}}}
+    if(J.landPress!==null){const lw=sstep(0,0.38,tt-J.landT),ti=ttiNow(),wS=1-sstep(0,0.3,ti),thl=va+0.3+(-Math.atan(HILL.slope(Math.max(0,J.px)))-(va+0.3))*wS;o=legArc(o,mk('land',thl,thl),lw);if(lw>0.5){th=thl;tb=thl;pose='land';}}}
   else if(J.phase==='crash'&&J.cr){const C=J.cr;th=0;tb=0;const am=C.ph==='air'||C.ph==='tumble'?1:Math.max(0,1-(C.t-(C.ts||0))*2.5);
     const fl=A=>{if(am<=0)return A;const s1=Math.sin(J.t*11)*am,s2=Math.cos(J.t*9)*am;A.el[0]=add3(A.el[0],[0.12*s1,0.1*s2,0]);A.el[1]=add3(A.el[1],[-0.1*s2,0.12*s1,0]);A.ha[0]=add3(A.ha[0],[0.25*s1,0.2*s2,0.05*s1]);A.ha[1]=add3(A.ha[1],[-0.22*s2,0.24*s1,-0.05*s2]);return A;};
     if(C.ph==='air'||C.ph==='tumble'){o=fl(mk('tuck',0,0));pose='tuck';}
     else if(C.ph==='slide'||C.ph==='rest'){o=fl(lerpJ(mk('tuck',0,0),mk('sprawl',0,0),C.ph==='rest'?1:sstep(0,0.45,C.t-(C.ts||0))));pose='sprawl';}
     else{const u=C.up,fr=C.front?'kneel':'sit';o=u<1.0?lerpJ(mk('sprawl',0,0),mk(fr,0,0),sstep(0,1,u)):lerpJ(mk(fr,0,0),mk('sad',0,0),sstep(1.1,2.1,u));pose=u<1.1?fr:'sad';}}
   else if(J.phase==='crash'){th=-Math.atan(HILL.slope(J.px))+J.t*8;tb=th+0.3;o=mk('fly',tb,th);pose='fly';}
-  else{th=-Math.atan(HILL.slope(J.px));tb=th;const lt=J.t,tele=J.landPress!==null,tw=tele?sstep(0,0.15,lt):0;
+  else{th=-Math.atan(HILL.slope(J.px));tb=th;const lt=J.t,tele=J.landPress!==null,tw=tele?sstep(0,0.26,lt):0; /* Ausfallschritt in 0,26 s wie bei echten Springern (vorher 0,15 s – der Fuß schnellte vor) */
     let A=tele?lerpJ(mk('land',th,th),mk('tele',th,th),tw):mk('land',th,th);pose=tele?'tele':'land';
     // Jubel mit Bewegungsaufnahme beginnt gleich nach dem Landestoß (noch in der Ausfahrt), alles andere wie bisher nach dem Abschwingen
     const early=J.celeb==='cheer'&&MC_ON()&&!J.crash,a0=early?0.75:1.1,a1=early?1.0:1.8; /* Telemark wie im echten Sprung ~1 s halten, dann aufrichten (vorher bis 1,8 s tief im Ausfallschritt) */
@@ -5190,7 +5197,7 @@ function jointsTV(){
        A=lerpJ(A,B,pw);if(pw>0.5)pose='skis';}}
     o=A;o.bootP=[0,0.26*tw*(1-sstep(1.8,2.5,lt))];
     // Landestoß: kurz in die Knie federn
-    if(lt<0.7){const A=tele?0.13:0.09,dip=lt<0.28?Math.sin(lt/0.28*Math.PI*0.5)*A*(lt<0.14?1:1-(lt-0.14)/0.14*0.35):A*0.65*Math.max(0,1-(lt-0.28)/0.42)*(0.8+0.2*Math.cos((lt-0.28)*14)),n=[-Math.sin(th),Math.cos(th),0];for(const k of ['pc','sc','hd'])o[k]=add3(o[k],n,-dip);for(const i of [0,1]){o.hp[i]=add3(o.hp[i],n,-dip);o.el[i]=add3(o.el[i],n,-dip);o.ha[i]=add3(o.ha[i],n,-dip*0.8);o.kn[i]=add3(o.kn[i],n,-dip*0.5);}}
+    if(lt<0.7){const A=tele?0.13:0.09,dip=A*sstep(0,0.17,lt)*(1-sstep(0.15,0.7,lt))*1.12,n=[-Math.sin(th),Math.cos(th),0];for(const k of ['pc','sc','hd'])o[k]=add3(o[k],n,-dip);for(const i of [0,1]){o.hp[i]=add3(o.hp[i],n,-dip);o.el[i]=add3(o.el[i],n,-dip);o.ha[i]=add3(o.ha[i],n,-dip*0.8);o.kn[i]=add3(o.kn[i],n,-dip*0.5);}}
     // Unsaubere Landung: Arme rudern, Oberkörper pendelt (je schlechter die Landung, desto stärker); bei Schneeberührung geht eine Hand in den Schnee
     {const q=J.LQ!=null?J.LQ:1,u=q<0.8&&!J.crash?Math.min(1,(0.8-q)/0.55):0,tch=!J.crash&&J.parts&&J.parts.out>0;
      if((u>0||tch)&&lt<1.6){const tv=[Math.cos(th),Math.sin(th),0],nv=[-Math.sin(th),Math.cos(th),0],e=sstep(0.04,0.18,lt)*(1-sstep(0.9,1.6,lt));
@@ -5200,13 +5207,13 @@ function jointsTV(){
   // Aufsetzen: letzte Flughaltung (relativ zu den Füßen) kurz einblenden – sonst springt der Körper im ersten Landebild
   {const ph=J.phase,tP=ph==='flight'?(J.st?J.st.t:0):J.t,KS=['an','kn','hp','el','ha'],KC=['pc','sc','hd'],rel=(v,s)=>[v[0]+s*ox,v[1]+s*oy,v[2]];
    if(J._jp&&J._jp.ph==='flight'&&ph==='landed'&&tP<0.05)J._jtr={S:J._jp.S};
-   if(J._jtr&&ph==='landed'){const w=sstep(0,0.14,tP);if(w<1){const S=J._jtr.S;for(const k of KS)o[k]=[0,1].map(i=>lerp3(rel(S[k][i],1),o[k][i],w));for(const k of KC)o[k]=lerp3(rel(S[k],1),o[k],w);}else J._jtr=null;}else if(ph!=='landed')J._jtr=null;
+   if(J._jtr&&ph==='landed'){const w=sstep(0,0.24,tP);if(w<1){const S=J._jtr.S;for(const k of KS)o[k]=[0,1].map(i=>lerp3(rel(S[k][i],1),o[k][i],w));for(const k of KC)o[k]=lerp3(rel(S[k],1),o[k],w);}else J._jtr=null;}else if(ph!=='landed')J._jtr=null;
    if(ph==='flight'||ph==='landed'){const S={};for(const k of KS)S[k]=o[k].map(v=>rel(v,-1));for(const k of KC)S[k]=rel(o[k],-1);J._jp={ph,S};}else J._jp=null;}
   // Beine mit festen Längen: die Haltungen hatten unterschiedlich lange Beine (Hocke +20 %, hinteres Telemark-Bein −20 %) und das Überblenden
   // verkürzte gebeugte Beine – das 3D-Modell streckte und stauchte dann Ober-/Unterschenkel sichtbar. Füße bleiben auf den Ski, das Knie wird neu gesetzt;
   // reicht das Bein nicht, rückt der Körper ein Stück zu den Füßen.
-  if(J.phase!=='crash'){const Lt=0.45*HS_,Ls=0.43*HS_,T=(Lt+Ls)*0.995,fw=[Math.cos(th),Math.sin(th),0];
-    let ex=0,ev=[0,0,0];for(const i of [0,1]){const v=v3sub(o.an[i],o.hp[i]),D=Math.hypot(v[0],v[1],v[2]);if(D>T){ex=Math.max(ex,D-T);ev=add3(ev,v,1/D);}}
+  if(J.phase!=='crash'){const Lt=0.45*HS_,Ls=0.43*HS_,T=(Lt+Ls)*0.995,Ts=T*0.955,fw=[Math.cos(th),Math.sin(th),0];
+    let ex=0,ev=[0,0,0];for(const i of [0,1]){const v=v3sub(o.an[i],o.hp[i]),D=Math.hypot(v[0],v[1],v[2]);if(D>Ts){ex=Math.max(ex,D-T+(T-Ts)*Math.exp(-(D-Ts)/(T-Ts)));ev=add3(ev,v,1/D);}} /* weicher Anschlag: das Knie läuft sanft in die Streckung statt in einem Bild einzurasten */
     if(ex>0){const u=v3norm(ev);for(const k of ['pc','sc','hd'])o[k]=add3(o[k],u,ex);for(const i of [0,1]){o.hp[i]=add3(o.hp[i],u,ex);o.el[i]=add3(o.el[i],u,ex);o.ha[i]=add3(o.ha[i],u,ex);}}
     for(const i of [0,1]){const h=o.hp[i],v=v3sub(o.an[i],h),D0=Math.hypot(v[0],v[1],v[2]);if(D0<1e-3)continue;const u=[v[0]/D0,v[1]/D0,v[2]/D0],D=Math.max(Math.abs(Lt-Ls)+0.02,Math.min(T,D0));
       const fp=v3norm(add3(fw,u,-(fw[0]*u[0]+fw[1]*u[1]))); /* Knie zeigt nach vorn; bei fast gestrecktem Bein entscheidet die Vorwärtsrichtung (sonst klappte das Knie hin und her) */
@@ -5284,7 +5291,8 @@ function cerAthMesh(C,A){const mb=new MB(),look0=athleteLook(A.a),look=A.yellow?
     if((A.bA||0)>0.01&&!(mcA&&(A.pose==='cheer'||A.pose==='wave'))){const b=(0.5-0.5*Math.cos(A.at*7))*0.11*A.bA;for(const i of [0,1]){j.ha[i]=add3(j.ha[i],[0,b,0]);j.el[i]=add3(j.el[i],[0,b*0.6,0]);}}
     if((A.wA||0)>0.01&&!mcA){j.ha[0]=add3(j.ha[0],[0,0,Math.sin(A.at*6)*0.12*A.wA]);}
     if(A.bib&&ATL.bibs[A.bib]){j.bibUV=ATL.bibs[A.bib];j.bibN=A.bib;}G3.a3cer=true;try{buildBody(mb,j,look);}finally{G3.a3cer=false;}
-    const gold=[[0.98,0.8,0.3],[0.84,0.86,0.9],[0.82,0.52,0.28]][A.p-1];mb.mat=7;mb.matW=0.95;
+    const gold=[[0.88,0.67,0.22],[0.66,0.69,0.74],[0.64,0.36,0.18]][A.p-1];mb.mat=7;mb.matW=0.95; /* dunklerer Metallton: in der Sonne überstrahlten Pokale und Medaillen zu flachen gelb/weißen Flächen */
+    const metal=(i,d)=>{const a=d[2],b=0.34+0.8*Math.exp(-Math.pow((a-0.34)/0.27,2))+0.38*Math.exp(-Math.pow((a+0.68)/0.16,2))+0.12*d[1];return gold.map(v=>v*b);}; /* Lichtstreifen und dunkle Spiegelungen wie bei poliertem Metall */
     if(A.item==='trophy'||A.item==='trophyDown'){let c;if(A.item==='trophy')c=add3(lerp3(j.ha[0],j.ha[1],0.5),[0,0.02,0]);else c=[A.x+0.34,A.y+0.1,0.0];
       const s=A.p===1?1.5:A.p===2?1.32:1.2;mb.mat=7;mb.matW=0.3;mb.box(c[0]-0.06*s,c[1]-0.1*s,c[2]-0.06*s,c[0]+0.06*s,c[1]-0.02*s,c[2]+0.06*s,[0.12,0.1,0.09]);mb.mat=7;mb.matW=0.95;
       if(A.eagle){ // Neujahrstournee: goldener Adler mit ausgebreiteten Schwingen auf einem Sockel
@@ -5300,10 +5308,11 @@ function cerAthMesh(C,A){const mb=new MB(),look0=athleteLook(A.a),look=A.yellow?
         tw(P(-0.015,0.11,0),P(-0.045,0.045,-0.035),P(-0.045,0.045,0.035));}
       else{ // Pokal als gedrehtes Profil: Fuß, schlanker Schaft mit Knauf, Kelch mit ausgestelltem Rand, zwei geschwungene Henkel (vorher Kugel auf Stiel)
       const PR=[[-0.02,0.046],[-0.008,0.046],[0.0,0.034],[0.012,0.016],[0.05,0.011],[0.066,0.022],[0.08,0.012],[0.1,0.012],[0.125,0.03],[0.155,0.052],[0.19,0.066],[0.225,0.074],[0.255,0.084],[0.268,0.088]];
-      mb.tube(PR.map(([y])=>[c[0],c[1]+y*s,c[2]]),PR.map(([,r])=>[r*s,r*s]),gold,20,null,0);
-      mb.mat=7;mb.matW=0.5;mb.cap([c[0],c[1]+0.262*s,c[2]],[c[0],c[1]+0.266*s,c[2]],0.078*s,0.078*s,gold.map(v=>v*0.55),18);mb.matW=0.95; /* dunklere Innenseite des Kelchs */
+      mb.mat=8;mb.matW=1; /* poliertes Metall: spiegelt Himmel, Schnee und Waldkante (vorher matte Farbfläche) */
+      mb.tube(PR.map(([y])=>[c[0],c[1]+y*s,c[2]]),PR.map(([,r])=>[r*s,r*s]),metal,26,null,0);
+      mb.mat=7;mb.matW=0.5;mb.cap([c[0],c[1]+0.262*s,c[2]],[c[0],c[1]+0.266*s,c[2]],0.078*s,0.078*s,gold.map(v=>v*0.55),18);mb.mat=8;mb.matW=1; /* dunklere Innenseite des Kelchs */
       for(const sd of [1,-1]){const H=[[0.235,0.072],[0.245,0.1],[0.232,0.122],[0.205,0.128],[0.178,0.112],[0.16,0.084],[0.152,0.06]].map(([y,z])=>[c[0],c[1]+y*s,c[2]+sd*z*s]);
-        mb.tube(H,H.map(()=>[0.007*s,0.007*s]),gold,8,null,0);}}}
+        mb.tube(H,H.map(()=>[0.007*s,0.007*s]),metal,8,null,0);}mb.mat=7;mb.matW=0.95;}}
     if(A.item==='medal'){const ch=add3(add3(lerp3(j.sc,j.pc,0.32),j.front,0.135),[0,0,0]),nk=add3(j.sc,j.hu,0.05);
       mb.mat=7;mb.matW=0.2;const rib=A.p===1?[0.85,0.12,0.16]:[0.12,0.3,0.7];for(const sd of [1,-1])mb.seg(add3(add3(nk,j.front,0.07),[0,0,sd*0.07]),add3(ch,[0,0.035,sd*0.012]),0.025,0.006,rib);
       mb.mat=7;mb.matW=0.95;mb.cap(add3(ch,j.front,-0.005),add3(ch,j.front,0.008),0.042,0.042,gold,16);}
@@ -5320,7 +5329,7 @@ function cerAthMesh(C,A){const mb=new MB(),look0=athleteLook(A.a),look=A.yellow?
 // Springer der Siegerehrung: nur neu aufbauen, wenn sich die Haltung ändert (höchstens zwei/drei pro Bild – spart auf Handys Rechenzeit)
 function cerPrep(){const C=CER;if(!C||!C.lay)return;C.prepF=G3.fid;
   let budget=GP().q>=2?3:2;
-  for(const A of C.ath){const key=[A.x.toFixed(2),A.y.toFixed(2),A.pose,A.pose2||'',(A.w||0).toFixed(2),A.item||'',A.skis||'',A.celeb||'',A.bounce||A.waveA||A.celeb==='cheer'||A.pose==='clap'?Math.floor((A.at||0)*(C.team?6:11)):0,A.yellow?1:0].join('|');
+  for(const A of C.ath){const key=[A.x.toFixed(2),A.y.toFixed(2),A.pose,A.pose2||'',(A.w||0).toFixed(2),A.item||'',A.skis||'',A.celeb||'',A.bounce||A.waveA||A.celeb==='cheer'||A.pose==='clap'?Math.floor((A.at||0)*(C.team?6:11)):0,A.yellow?1:0,typeof a3Use==='function'&&a3Use()?1:0].join('|'); /* 3D-Modell erst später geladen: Figur neu aufbauen statt einfach zu lassen */
     if((!A.mesh||A.key!==key)&&(budget>0||!A.mesh)){budget--;if(A.mesh)glFree(A.mesh);A.mesh=glUpload(cerAthMesh(C,A),true);A.key=key;}}
 }
 function cerDraw(n){const C=CER;if(!C||!C.lay)return;const gl=G3.gl,L=G3.locK;
@@ -5333,10 +5342,11 @@ function cerDraw(n){const C=CER;if(!C||!C.lay)return;const gl=G3.gl,L=G3.locK;
   glUse(false);}
 function cerFree(){for(const k of ['cerS','cerF'])if(G3[k]){glFree(G3[k]);G3[k]=null;}G3.cerSK=null;if(CER)for(const A of CER.ath)if(A.mesh){glFree(A.mesh);A.mesh=null;}}
 // Kamerafahrt: Totale beim Einmarsch, Podest, Nahaufnahmen bei der Ansage, Fahnen bei der Hymne
-function cerCam(){const C=CER,Ly=C.lay,x=Ly.x,g=Ly.g,z=C.focus||0,fh=C.focusH||1.5;let e,c,f;
+function cerCam(){const C=CER,Ly=C.lay,x=Ly.x,g=Ly.g;let e,c,f,z=C.focus||0,fh=C.focusH||1.5;const crane=C.shot==='wide0';if(crane){z=Ly.blocks[2].zc;fh=Ly.blocks[2].h+0.6;}
   switch(C.shot){
-    case 'wide0':e=[x+17,g+9.5,10.5];c=[x-5,g+2.2,0];f=0.72;break;
-    case 'focus':e=[x+5.4,g+fh+0.75,z*0.55-0.4];c=[x-0.2,g+fh+0.55,z];f=0.5;break;
+    case 'wide0': // Kranfahrt: von der Totale in einem Zug bis vor das Podest, genau dorthin, wo Platz 3 aufgerufen wird (vorher war die Einblendung da, die Kamera aber noch weit weg)
+    case 'focus':e=[x+5.6,g+fh+0.8,z*0.55-0.4];c=[x-0.2,g+fh+0.36,z];f=0.54; /* etwas tiefer: Podeststufe bleibt über der Einblendung sichtbar */
+      if(crane){const u=clamp((C.t||0)/2.75,0,1),q=u*u*u*(u*(u*6-15)+10),E=[x+17,g+9.5,10.5],D=[x-5,g+2.2,0];e=[0,1,2].map(i=>E[i]+(e[i]-E[i])*q);c=[0,1,2].map(i=>D[i]+(c[i]-D[i])*q);f=0.72+(f-0.72)*q;C.cut=true;C.ce=null;}break;
     case 'flags':e=[x+11.5,g+1.7,-0.4];c=[x-2.2,g+3.9,0];f=0.66;break;
     case 'photo':e=[x+7.2,g+1.75,0.3];c=[x-0.3,g+1.95,0];f=0.66;break;
     default:e=[x+8.6,g+1.95,-0.5];c=[x-0.3,g+1.6,0];f=0.6;}
@@ -6044,25 +6054,29 @@ function sunDir(){return NIGHT()?v3norm([0.25,1,0.35]):DUSK()?SUN_DUSK:HILL&&HIL
 // TV-Regie: feste Einstellungen mit harten Schnitten wie in der Übertragung – Stadion, Start, Anlauf, Schanzentisch, Flug, Landung
 const REG={id:'',ph:'',pt:0,e:null,c:null,J:null};
 function regieCam(){const dt=G3.dt||0.016,z=J.pz||0,xK=HILL.xAt(HILL.K),gK=HILL.ground(xK),gr=x=>x>=0?HILL.ground(x):terrain(x);
+  // Teleobjektiv wie beim echten Kameramann: Brennweite so, dass im Bild etwa h Meter hoch zu sehen sind – der Springer bleibt gleich groß, egal wie weit er weg ist
+  const zoom=(h,e,c,lo,hi)=>clamp(2*Math.atan(h/2/Math.max(1,Math.hypot(e[0]-c[0],e[1]-c[1],e[2]-c[2]))),lo,hi),sm=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
   if(REG.J!==J){let h=0;const s=(J.a&&J.a.name||'')+(J.bib||'')+(REG.n=(REG.n||0)+1);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;REG.v=h%3;} // Regie wechselt die Kameras von Sprung zu Sprung
   if(REG.J!==J||REG.ph!==J.phase){REG.J=J;REG.ph=J.phase;REG.pt=0;}else REG.pt+=dt;
   let id,te,tc,f,fixed=false;
   if(J.phase==='ready'){if(REG.pt<2.8&&!J.auto){if(G3.estCam&&REG.v!==0){id='totale';te=G3.estCam.e;tc=G3.estCam.c;f=G3.estCam.f;}else{id='stadion';te=[xK+75,gK+32,-26];tc=[-25,terrain(-25)+12,0];f=0.78;}fixed=true;} /* Totale: Turm und Anlauf von der Seite, je Schanze eigener Blick */
-    else{id='start';te=[J.px+2.3,J.py+0.95,3.3];tc=[J.px+0.2,J.py+0.45,0];f=0.5;}}
-  else if(J.phase==='inrun'&&REG.v===1&&J.Lg-(J.s||0)>30){id='front';const xf=Math.min(-8,J.px+42);te=[xf,(xf>=0?gr(xf):inrunHeightAt(xf))+5.5,0];tc=[J.px,J.py+0.5,z];f=0.34;fixed=true;} // Anlaufkamera über der Spur, von vorn (Teleobjektiv)
-  else if(J.phase==='inrun'){if(J.Lg-(J.s||0)>30){id='anlauf'; /* vorher Sekunden mit Metern verglichen – die Anlaufkamera kam nie */const vx=J.v*Math.cos(0.6),vy=-J.v*Math.sin(0.6);te=[J.px+5+vx/7.7,J.py+2.7+vy/7.7,9];tc=[J.px+2.6+vx/12,J.py+0.45+vy/12,0];f=0.5;}
-    else{id='tisch';te=[10,gr(10)+3.2,11];tc=[J.px+1.2,J.py+0.4,z];f=0.62;fixed=true;}}
+    else{id='start';te=[J.px+2.7,J.py+1.25,3.7];tc=[J.px+0.2,J.py+0.52,0];f=0.66;}} /* ganzer Springer im Bild (vorher war der Kopf abgeschnitten) */
+  else if(J.phase==='inrun'&&REG.v===1&&J.Lg-(J.s||0)>26){id='front';te=[7,inrunHeightAt(-12)+3.6,0];tc=[J.px,J.py+0.55,z];f=zoom(3.6,te,tc,0.05,0.5);fixed=true;} /* Anlaufkamera über dem Schanzentisch: schaut die Spur hinauf und zieht mit dem Zoom mit (vorher fuhr der Springer unter der Kamera durch und war halb aus dem Bild); Höhe so, dass das Tor der Tempomessung nie davor steht */
+  else if(J.phase==='inrun'){if(J.Lg-(J.s||0)>30){id='anlauf'; /* vorher Sekunden mit Metern verglichen – die Anlaufkamera kam nie */te=[J.px+5,J.py+2.7,9];tc=[J.px+2.6,J.py+0.45,0];f=0.5;}
+    else{id='tisch';te=[4.5,1.9,8.8];tc=[J.px+0.9,J.py+0.45,z];f=zoom(4.6,te,tc,0.18,0.6);fixed=true;}} /* Kamera am Schanzentisch über Tischhöhe (vorher unterhalb: der Springer war hinter der Tischwand versteckt) */
   else if(J.phase==='flight'){const tt=J.st?J.st.t:0,tti=typeof ttiNow==='function'?ttiNow():9;
-    if(tt<0.7){id='tisch';te=[10,gr(10)+3.2,11];tc=[J.px+1.2,J.py+0.2,z];f=0.62;fixed=true;}
-    else if(tti>1.15&&REG.v===2){id='seite';const vx=J.st?J.st.vx:25;te=[J.px+vx*0.15,Math.max(J.py+3,gr(J.px+vx*0.15)+11),17];tc=[J.px+vx*0.08,J.py-0.4,z];f=0.42;} // Seitenkamera am Hang, fährt mit
-    else if(tti>1.15){id='flug';const vx=J.st?J.st.vx:25,vy=J.st?J.st.vy:-3;te=[J.px-2.2+vx/7.7,J.py+1.5+vy/7.7,7.8];tc=[J.px+2+vx/12,J.py-0.05+vy/12,0];f=0.52;}
-    else{id='landung';const xl=Math.max(xK-30,J.px+8);te=[xl,gr(xl)+9,11];tc=[J.px+2,J.py+0.3,z];f=0.42;fixed=true;}}
-  else{id='landung';const xl=REG.e?REG.e[0]:xK;te=[xl,gr(xl)+9,11];tc=[J.px+2,J.py+0.5,z];f=0.42;fixed=true;}
+    if(tt<0.7){id='tisch';const u=sm(tt/0.6);te=[4.5,1.9,8.8];tc=[J.px+0.9,J.py+0.45-0.7*u,z];f=zoom(4.6+0.6*u,te,tc,0.18,0.6);fixed=true;}
+    else if(tti>1.15&&REG.v===2){id='seite';te=[J.px+0.6,Math.max(J.py+3,gr(J.px+0.6)+11),17];tc=[J.px+0.2,J.py-1.1,z];f=0.38;} // Seitenkamera am Hang, fährt mit
+    else if(tti>1.15){id='flug';te=[J.px-2.2,J.py+1.5,7.8];tc=[J.px+1.7,J.py-0.05,0];f=0.52;}
+    else{id='landung';const xl=REG.id==='landung'?REG.e[0]:Math.max(xK-30,J.px+16);te=[xl,gr(xl)+6.2,11];tc=[J.px+0.6,J.py-0.35,z];f=zoom(5.8,te,tc,0.1,0.55);fixed=true;}}
+  else{id='landung';const xl=REG.e?REG.e[0]:xK;te=[xl,gr(xl)+6.2,11];const u=sm((J.t||0)/0.8);tc=[J.px+0.6,J.py-0.35+1.1*u,z];f=zoom(5.8-0.8*u,te,tc,0.07,0.55);fixed=true;} /* zoomt mit – vorher wurde der Springer im Auslauf winzig */
   if(!fixed){const gy=gr(te[0]);te[1]=Math.max(te[1],gy+3.5);}
-  if(id!==REG.id||!REG.e){REG.id=id;REG.e=te.slice();REG.c=tc.slice();REG.f=f;} // harter Schnitt
+  if(id!==REG.id||!REG.e){REG.id=id;REG.e=te.slice();REG.c=tc.slice();REG.f=f;REG.jp=null;} // harter Schnitt
+  // Kamera macht die Bewegung des Springers genau mit und glättet nur den Bildausschnitt: feste Kameras schwenken ohne Nachhinken, mitfahrende zittern nicht mehr mit der Bildzeit
+  if(REG.jp){const d=[J.px-REG.jp[0],J.py-REG.jp[1],z-REG.jp[2]];if(Math.abs(d[0])+Math.abs(d[1])<8)for(let i=0;i<3;i++){REG.c[i]+=d[i];if(!fixed&&i<2)REG.e[i]+=d[i];}}REG.jp=[J.px,J.py,z];
   const k=1-Math.exp(-dt*(fixed?0:7.7)),k2=1-Math.exp(-dt*(fixed?14:12));
   for(let i=0;i<3;i++){REG.e[i]+=(te[i]-REG.e[i])*k;REG.c[i]+=(tc[i]-REG.c[i])*k2;}
-  REG.f+=(f-REG.f)*(1-Math.exp(-dt*6));
+  REG.f+=(f-REG.f)*(1-Math.exp(-dt*(fixed?12:6)));
   return [REG.e,REG.c,REG.f];}
 function glCamera(){
   let eye,ctr,up=[0,1,0],fov;
@@ -6076,7 +6090,8 @@ function glCamera(){
     const yw=(J.turn||0)*1.05*(J.turnDir||1),cy=Math.cos(yw),sy=Math.sin(yw),RY=(x,y,z)=>[J.px+x*cy+z*sy,J.py+y,-x*sy+z*cy+(J.pz||0)];
     let hy=hh;if(close){try{const jt=jointsTV();if(jt&&jt.hd&&isFinite(jt.hd[1]))hy=Math.max(hh*0.5,Math.min(hh+0.1,jt.hd[1]-J.py));}catch(_){}J.camHy=J.camHy==null?hy:J.camHy+(hy-J.camHy)*(1-Math.exp(-(G3.dt||0.016)*6));hy=J.camHy;}
     const te=close?RY(2.5,hy+0.2,-1.25):[J.px+5.5,HILL.ground(J.px+5.5)+1.9,-6.8],tc=close?RY(0.12,hy-0.08,0.05):[J.px-0.5,J.py+1.2,2.5];
-    if(!J.finCam){J.finCam=true;TVC.e=te.slice();TVC.c=tc.slice();}
+    if(!J.finCam){J.finCam=true;TVC.e=te.slice();TVC.c=tc.slice();TVC.fp=null;}
+    if(TVC.fp&&TVC.fp[2]===J){const dx=J.px-TVC.fp[0],dy=J.py-TVC.fp[1];if(Math.abs(dx)+Math.abs(dy)<8){TVC.e[0]+=dx;TVC.e[1]+=dy;TVC.c[0]+=dx;TVC.c[1]+=dy;}}TVC.fp=[J.px,J.py,J]; /* Bewegung des Springers genau mitfahren (kein Zittern bei ungleichmäßiger Bildzeit) */
     {const gx=te[0],gy=gx>=0?HILL.ground(gx):terrain(gx);te[1]=Math.max(te[1],gy+0.6);}
     const kf=1-Math.exp(-(G3.dt||0.016)*(close?20:13)),kc=1-Math.exp(-(G3.dt||0.016)*(close?26:17));for(let i=0;i<3;i++){TVC.e[i]+=(te[i]-TVC.e[i])*kf;TVC.c[i]+=(tc[i]-TVC.c[i])*kc;}
     G3.fovS=G3.fovS==null?0.7:G3.fovS+((close?0.4:0.7)-G3.fovS)*(1-Math.exp(-(G3.dt||0.016)*4));if(!close&&J.t<1.2)G3.fovS=0.7;eye=TVC.e;ctr=TVC.c;fov=G3.fovS;
@@ -6141,7 +6156,7 @@ function rpCam(){const sg=RP.segs[RP.si],k=sg.cam,a=[J.px+0.3,J.py+0.6,0],xL=RP.
   else if(k==='land2'){const xf=xL+20;e=[xf,HILL.ground(xf)+1.1,-3.2];}
   else if(k==='front'){const xf=Math.min(xL+30,HILL.xAt(HILL.HS+26));e=[xf,HILL.ground(xf)+rpFrontH(sg,xf),5.5];}
   else{const xs=xL-5.5;e=[xs,HILL.ground(xs)+1.2,11.2];}
-  const d=Math.hypot(a[0]-e[0],a[1]-e[1],a[2]-e[2]);return [e,a,clamp(2*Math.atan((k==='front'?3.8:k==='take'||k==='take2'?2.5:2.9)/d),0.06,0.9)];}
+  const d=Math.hypot(a[0]-e[0],a[1]-e[1],a[2]-e[2]);return [e,a,clamp(2*Math.atan((k==='front'?3.3:k==='take'||k==='take2'?2.5:2.9)/d),0.035,0.9)];}
 // Springer-Mesh vorbereiten (vor dem Binden des Bildziels): nur jedes 2./3. Bild neu aufbauen (je nach Stufe), dazwischen per Verschiebung mitführen – spart auf Handys viel Rechenzeit
 // Körperform unter dem 3D-Modell dient nur dem Schlagschatten: vor dem Hochladen entfernen (wird nie gezeichnet) – spart Upload pro Bild
 function mbStripA3(m){if(!m||!m.a3||!m.a3.some(e=>e.i1>e.i0))return m;const E=m.a3.slice().sort((x,y)=>x.i0-y.i0),I=m.i;let s=0,kn=0;const KB=(mbStripA3.K&&mbStripA3.K.length>=I.length?mbStripA3.K:(mbStripA3.K=new Uint32Array(Math.max(I.length,32768))));
@@ -9493,7 +9508,7 @@ function cerApply(C){const t=C.t,T=C.T,Ly=C.lay,xb=Ly.x-1.3,xt=Ly.x+0.05;
     Object.assign(A,{x,y,pose:bw<1?A.from:pose,pose2:bw<1?pose:null,w:bw<1?bw*bw*(3-2*bw):0,item,skis,celeb,bounce,waveA,at:t+A.p*0.37+A.i*0.21,eagle:C.kind==='tour'&&/Vierschanzen/.test(C.tourName||'')&&A.p===1});}
   // Kamera
   let shot='wide',fz=0,fp=0;
-  if(t<2.6)shot='wide0';
+  if(t<2.8)shot='wide0';
   else for(const p of [3,2,1])if(t>=T['a'+p]&&t<(p===1?T.ph1:T['u'+p]+1.5))fp=p;
   if(fp){shot='focus';fz=Ly.blocks[fp-1].zc;}
   else if(t>=T.ph1&&t<T.pr)shot='photo';

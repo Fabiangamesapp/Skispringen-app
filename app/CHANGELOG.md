@@ -4,6 +4,15 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.124.0
+- Fernsehkameras („Regie“) überarbeitet: ganzer Springer am Balken (Kopf war abgeschnitten), Anlaufkamera steht über dem Schanzentisch und zoomt mit (der Springer fuhr unter ihr durch), Tischkamera über Tischhöhe (war hinter der Tischwand), Landekamera zoomt mit in den Auslauf (Springer wurde winzig). Kein Verdecken mehr durch die Fluganzeige.
+- Kameras zittern nicht mehr: Alle Regie-Kameras und die Auslaufkamera fahren die Bewegung des Springers genau mit und glätten nur den Ausschnitt (Sprung im Bild beim Absprung vorher bis 10 % der Bildhöhe, jetzt unter 1 %).
+- Landung natürlicher: Der Springer „kniete“ vor dem Aufsetzen auf den Ski – jetzt richtet er sich mit fast gestreckten Beinen auf, federt weich ab und geht in 0,26 s (statt 0,15 s) in den Telemark.
+- Absprung und Flug: Knie laufen weich in die Streckung statt einzurasten, bei spätem Absprung keine ruckartige Streckung mehr, kein Zucken der Hände nach 0,55 s.
+- Siegerehrung: Kranfahrt von der Totale bis zu Platz 3, Podeststufen nicht mehr verdeckt, Pokale mit Metallglanz statt flacher Farbe, Springer immer als 3D-Modell.
+- Publikum: gedeckte Winterfarben, Mützen und Schals in den Farben des Gastgebers, bei Flutlicht heller.
+- Wiederholung: Frontalkamera hält den Springer auch auf weite Entfernung groß im Bild.
+
 ## 1.123.0
 - Bäume neu (Hoch, Ultra, Ultra Realistic): echte Fichtenzweige mit Seitenzweigen, Lücken, Nadeln und Schnee statt voller Flächen mit Streifenmuster; matte Winterfarben statt Smaragdgrün. Wald abseits des Hangs bekommt in Kameranähe eine eigene Zweig-Stufe (vorher drei gefaltete Kegel). Einfache Bäume (Ferne, Mittel, Niedrig): Schneeflächen werden von dunklen Zweigen aufgebrochen. Bildzeit im Test unverändert.
 - Grünstich weg: Windnetze, Bergwald und Schnee auf Bäumen neutraler.
