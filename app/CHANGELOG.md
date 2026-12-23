@@ -4,6 +4,15 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.123.0
+- Bäume neu (Hoch, Ultra, Ultra Realistic): echte Fichtenzweige mit Seitenzweigen, Lücken, Nadeln und Schnee statt voller Flächen mit Streifenmuster; matte Winterfarben statt Smaragdgrün. Wald abseits des Hangs bekommt in Kameranähe eine eigene Zweig-Stufe (vorher drei gefaltete Kegel). Einfache Bäume (Ferne, Mittel, Niedrig): Schneeflächen werden von dunklen Zweigen aufgebrochen. Bildzeit im Test unverändert.
+- Grünstich weg: Windnetze, Bergwald und Schnee auf Bäumen neutraler.
+- Neu: U23-Wertung mit grünem Trikot (wie im echten Weltcup ab 2026/27) – eigener Reiter in den Wertungen (Herren und Damen), Rang in der Zentrale, grünes Leibchen im 3D-Bild, Sprecher, Saisonprämie, Erfolg.
+- Neu: Rivale – ein Konkurrent auf Augenhöhe, direkter Vergleich nach jedem Einzelspringen, Prämien je Sieg und am Saisonende, Sprecher-Kommentare (1-Spieler-Karriere).
+- Karten-Regel 2026/27: Gelb gilt zwölf Monate (auch über das Saisonende), Rot bedeutet zwei Springen Sperre, Mixed zählt nicht mit.
+- Oberfläche: Einzelwettkampf mit beschrifteten Auswahlfeldern, Hauptmenü passt auf kleine Handys, „Spielstand 1“ statt „Platz 1“, Editor in den Spielfarben mit deckender Fußleiste, leere Wertungen nennen Datum und Ort des ersten Springens, „Tippen zum Fortfahren“ als lesbare Pille, Tempo nach der Landung als „Absprung … km/h“.
+- „HS 240“ und andere breite Tafeln am Hang waren abgeschnitten.
+
 ## 1.122.0
 - Leistung Garmisch, Innsbruck, Oslo: Die Zuschauer der Stirntribüne standen als über 500 000 feste Dreiecke in der Landschaft. Sie laufen jetzt wie alle Zuschauer als Instanzen mit Fernstufen (Oslo im Flug −29 % Bildzeit im Software-Grafiktest).
 - Leistung alle Schanzen: schlanke Spezialprogramme für Boden/Gelände/Bäume und Zweig-Karten statt eines Sammelprogramms (Bild gleich), Schnee-Textur mit 4-facher statt 8-facher Schrägabtastung. Zusammen etwa −6 bis −10 %.
