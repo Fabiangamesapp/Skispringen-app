@@ -3519,24 +3519,63 @@ function treeProto(k){if(/^cd/.test(k))return cardProto(k);const P=G3.tproto||(G
   const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
   const Ix=degFree(v,10,d.i),ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(Ix),gl.STATIC_DRAW);
   return P[kk]={vbo,ibo,n:Ix.length,R,y0,y1};}
-// Zuschauer-Vorlagen für Instancing: 24 Fans aus derselben Bauanleitung wie die bisherigen 3D-Fans (eigener, fester Zufall), dazu je eine Fern-Vorlage (Rumpf + Kopf, 24 Dreiecke)
-function fanProtos(night){const key='fanP'+(night?'N':''),C=G3.tproto||(G3.tproto={}),HN=HILL&&HILL.nat||'';if(C.fanHost!==HN){for(const k in C)if(/^fan/.test(k)){const P=C[k];if(P&&P.vbo){G3.gl.deleteBuffer(P.vbo);G3.gl.deleteBuffer(P.ibo);}delete C[k];}C.fanHost=HN;} /* Fan-Vorlagen je Gastgeber-Nation neu (alte Zuschauer sind hier schon freigegeben) */if(C[key])return C[key];const out=[],RP=rng(424242),F=G3.fans3dFn;if(!F)return out;
-  const reg=(k,M,fix)=>{const nv=M.nv!==undefined?M.nv:M.p.length/3,v=new Float32Array(nv*10);let R=0,y0=1e9,y1=-1e9;
-    for(let i=0;i<nv;i++){const x=M.p[i*3]-fix[0],y=M.p[i*3+1]-fix[1],z=M.p[i*3+2]-fix[2];v.set([x,y,z,M.n[i*3],M.n[i*3+1],M.n[i*3+2],M.c[i*4],M.c[i*4+1],M.c[i*4+2],M.s[i*4+3]>=1.5?2:0],i*10);
-      const r=Math.hypot(x,z);if(r>R)R=r;if(y<y0)y0=y;if(y>y1)y1=y;}
+// 1.128: Zuschauer-Vorlagen für Instancing – 12 echte Figuren (Körperform aus Querschnitten, Gesicht, Mütze/Haare, Schal, sieben Haltungen) in drei Stufen.
+// Die Jackenfarbe kommt je Zuschauer aus der Instanz: beliebig viele Farben mit weniger Vorlagen (vorher 24) = weniger Zeichenaufrufe.
+// Vierter Farbwert je Ecke: 2 = bewegt sich beim Jubeln mit den Armen, +4 = Jacke (Instanzfarbe, Steppnähte), +8 = Hände klatschen. Vorn ist −z.
+function fanProtos(night){const key='fanP'+(night?'N':''),C=G3.tproto||(G3.tproto={}),HN=HILL&&HILL.nat||'';if(C.fanHost!==HN){for(const k in C)if(/^fan/.test(k)){const P=C[k];if(P&&P.vbo){G3.gl.deleteBuffer(P.vbo);G3.gl.deleteBuffer(P.ibo);}delete C[k];}C.fanHost=HN;} /* Fan-Vorlagen je Gastgeber-Nation neu (alte Zuschauer sind hier schon freigegeben) */if(C[key])return C[key];
+  const out=[],R=rng(424242),dk=night?0.82:1,NT=NAT[HN]||NAT.GER,h3=c=>hexC(c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c),ms=c=>{const l=c[0]*0.3+c[1]*0.59+c[2]*0.11;return c.map(v=>(l+(v-l)*0.84)*0.58);},HA=ms(h3(NT[3])),HB=(c=>c[0]+c[1]+c[2]>2.6?[0.74,0.75,0.77]:ms(c))(h3(NT[2])); /* Wolle in Landesfarben: gedeckter als eine Fahne */
+  const SK=[[0.74,0.54,0.43],[0.68,0.48,0.37],[0.77,0.59,0.49],[0.56,0.38,0.27],[0.72,0.53,0.42],[0.39,0.26,0.19]],HR=[[0.16,0.11,0.08],[0.09,0.07,0.06],[0.42,0.3,0.17],[0.3,0.2,0.12],[0.5,0.48,0.46]],HT=[HA,HB,[0.1,0.1,0.12],[0.14,0.17,0.26],HA,[0.3,0.3,0.32],HB,[0.62,0.6,0.56]],PT=[[0.07,0.075,0.095],[0.095,0.11,0.15],[0.06,0.06,0.065],[0.15,0.145,0.135]],GL=[[0.06,0.06,0.07],[0.1,0.1,0.12],HA.map(v=>v*0.8),[0.2,0.16,0.13]];
+  const reg=(k,M)=>{const nv=M.v.length/10,v=new Float32Array(M.v);let RR=0,y0=1e9,y1=-1e9;for(let i=0;i<nv;i++){const o=i*10,r=Math.hypot(v[o],v[o+2]),y=v[o+1];if(!(v[o+9]>=4&&v[o+9]<8))for(let q=6;q<9;q++)v[o+q]*=dk;if(r>RR)RR=r;if(y<y0)y0=y;if(y>y1)y1=y;}
     const gl=G3.gl,VX=glVaoExt();if(VX)VX.bindVertexArrayOES(null);const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
-    const Ix=degFree(v,10,M.i),ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(Ix),gl.STATIC_DRAW);C[k+'|'+TREE_SMOOTH]={vbo,ibo,n:Ix.length,R,y0,y1,cull:true};}; /* Fans sind geschlossene Körper: Rückseiten nicht zeichnen */
-  for(let q=0,guard=0;q<24&&guard<400;guard++){const M=new MB();let nc=0,jk=null,leg=null,lc=null;const ops=[],oc=M.cap.bind(M),os=M.sph.bind(M),ob=M.box.bind(M);M.cap=(...A)=>{if(nc===0){leg=A[0];lc=A[4];}if(nc===2)jk=A[4];nc++;ops.push(['cap',M.mat,M.matW,A]);return oc(...A);};
-    M.sph=(...A)=>{ops.push(['sph',M.mat,M.matW,A]);return os(...A);};M.box=(...A)=>{ops.push(['box',M.mat,M.matW,A]);return ob(...A);};
-    F(M,-0.3,0.21,0,0,1,night,RP);if(!leg||!M.i.length)continue;const fix=[leg[0]+0.09,leg[1]-0.1,leg[2]];let up=false,top=null,ty=-1e9;
-    for(let i=0;i<M.p.length/3;i++){const yy=M.p[i*3+1];if(M.s[i*4+3]>=1.5&&yy-fix[1]>1.75)up=true;if(M.s[i*4+3]<1.5&&yy>ty){ty=yy;top=[M.c[i*4],M.c[i*4+1],M.c[i*4+2]];}}
-    const k='fan'+(night?'N':'')+q,l='fanl'+(night?'N':'')+q,md='fanm'+(night?'N':'')+q;reg(k,M,fix);
-    /* mittlere Stufe: dieselbe Figur mit gröberen Rundungen (etwa halb so viele Dreiecke) – aus mittlerer Entfernung nicht zu unterscheiden */
-    {const Mm=new MB();for(const [f,mt,mw,A] of ops){Mm.mat=mt;Mm.matW=mw;const B=A.slice();if(f==='cap')B[5]=Math.max(3,Math.round((B[5]||8)*0.55));else if(f==='sph')B[6]=Math.max(4,Math.round(((B[6]||10)*0.6)/2)*2);Mm[f](...B);}reg(md,Mm,fix);}
-    /* einfache Figur (nur noch für sehr kleine Figuren im Bild): Beine in Hosenfarbe, Jacke, Kopf */
-    const band=(a0,a1,dflt)=>{let r=0,g=0,b=0,k=0;for(let i=0;i<M.p.length/3;i++){if(M.s[i*4+3]>=1.5)continue;const yy=M.p[i*3+1]-fix[1];if(yy<a0||yy>=a1)continue;r+=M.c[i*4];g+=M.c[i*4+1];b+=M.c[i*4+2];k++;}return k?[r/k,g/k,b/k]:dflt;};
-    const L=new MB();L.mat=32;L.matW=0;L.box(-0.17,0.1,-0.11,0.17,0.74,0.11,band(0.1,0.74,lc||jk));L.box(-0.19,0.74,-0.12,0.19,1.38,0.12,jk);L.box(-0.11,1.38,-0.1,0.11,1.66,0.1,top||jk);if(up){L.matW=2;for(const sd of [-1,1])L.box(sd*0.27-0.05,1.2,-0.05,sd*0.27+0.05,1.85,0.05,jk);}
-    reg(l,L,[0,0,0]);out.push({k,l,md,up,jk});q++;}
+    const Ix=degFree(v,10,M.i),ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(Ix),gl.STATIC_DRAW);C[k+'|'+TREE_SMOOTH]={vbo,ibo,n:Ix.length,R:RR,y0,y1,cull:true};}; /* geschlossene Körper: Rückseiten nicht zeichnen */
+  const mk=()=>{const M={v:[],i:[]};
+    // Schlauch durch Querschnitte: r=[Mitte, rx, rz, Farbe, Kennung, (Farbe je Winkel)]; ax = Laufrichtung ('y' senkrecht, sonst frei im Raum)
+    M.loft=(rs,N,cap)=>{const b=M.v.length/10,m=rs.length,P=[];let U=null;for(let j=0;j<m;j++){const a=rs[Math.max(0,j-1)][0],c=rs[Math.min(m-1,j+1)][0],d=v3norm(v3sub(c,a)),k0=U?U[0]*d[0]+U[1]*d[1]+U[2]*d[2]:0;let u=U?v3norm([U[0]-d[0]*k0,U[1]-d[1]*k0,U[2]-d[2]*k0]):Math.abs(d[1])>0.75?[1,0,0]:v3norm([d[2],0,-d[0]]);{const k1=u[0]*d[0]+u[1]*d[1]+u[2]*d[2];u=v3norm([u[0]-d[0]*k1,u[1]-d[1]*k1,u[2]-d[2]*k1]);}U=u;const w=v3cross(d,u); /* Achsen von Ring zu Ring mitgeführt: kein Verdrehen am Ellbogen */
+        const [o,rx,rz]=rs[j],row=[];let bd=null,bk=0;if(j&&j<m-1){const d1=v3norm(v3sub(o,a)),d2=v3norm(v3sub(c,o)),h=d[0]*d1[0]+d[1]*d1[1]+d[2]*d1[2];if(h<0.98&&!rs[j][6]){bd=v3norm(v3sub(d1,d2));bk=Math.min(0.7,1/Math.max(0.4,h)-1);}} /* Gehrung: der Ärmel bleibt am Ellbogen dick */for(let i=0;i<N;i++){const an=(i+0.5)/N*Math.PI*2,cu=Math.cos(an),sw=Math.sin(an);const f=[u[0]*cu*rx+w[0]*sw*rz,u[1]*cu*rx+w[1]*sw*rz,u[2]*cu*rx+w[2]*sw*rz],g=bd?(f[0]*bd[0]+f[1]*bd[1]+f[2]*bd[2])*bk:0;row.push([o[0]+f[0]+(bd?bd[0]*g:0),o[1]+f[1]+(bd?bd[1]*g:0),o[2]+f[2]+(bd?bd[2]*g:0)]);}P.push(row);}
+      for(let j=0;j<m;j++)for(let i=0;i<N;i++){const p=P[j][i],e=v3sub(P[j][(i+1)%N],P[j][(i+N-1)%N]),f=v3sub(P[Math.min(m-1,j+1)][i],P[Math.max(0,j-1)][i]);let n=v3cross(e,f);const o=rs[j][0],ou=v3sub(p,o);if(n[0]*ou[0]+n[1]*ou[1]+n[2]*ou[2]<0)n=n.map(x=>-x);n=v3norm(n);const c=rs[j][5]?rs[j][5](p,n):rs[j][3];M.v.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],rs[j][4]||0);}
+      const tri=(A,B,D)=>{const g=q=>[M.v[q*10],M.v[q*10+1],M.v[q*10+2]],pa=g(A),n=v3cross(v3sub(g(B),pa),v3sub(g(D),pa)),q=M.v,s=n[0]*(q[A*10+3]+q[B*10+3]+q[D*10+3])+n[1]*(q[A*10+4]+q[B*10+4]+q[D*10+4])+n[2]*(q[A*10+5]+q[B*10+5]+q[D*10+5]);if(s<0)M.i.push(A,D,B);else M.i.push(A,B,D);};
+      for(let j=0;j<m-1;j++)for(let i=0;i<N;i++){const a=b+j*N+i,c=b+j*N+(i+1)%N;tri(a,c,a+N);tri(c,c+N,a+N);}
+      if(cap)for(const j of cap===2?[0,m-1]:[m-1]){const o=b+j*N;for(let i=1;i<N-1;i++)tri(o,o+i,o+i+1);}};
+    M.quad=(A,B,D,E,c,fl)=>{const n=v3norm(v3cross(v3sub(B,A),v3sub(D,A))),b=M.v.length/10;for(const p of [A,B,D,E])M.v.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2],fl||0);M.i.push(b,b+1,b+2,b,b+2,b+3);};
+    M.box=(x0,y0,z0,x1,y1,z1,c,fl,nt)=>{M.quad([x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[x1,y0,z0],c,fl);M.quad([x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[x0,y0,z1],c,fl);M.quad([x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[x0,y0,z0],c,fl);M.quad([x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[x1,y0,z1],c,fl);if(!nt)M.quad([x0,y1,z0],[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],c,fl);};
+    return M;};
+  // Haltungen: [rechts, links] je [Ellbogen, Handgelenk, Hand]; x wird für links gespiegelt
+  const V=[[0.29,1.6,-0.03],[0.33,1.85,-0.06],[0.345,1.93,-0.07]],CL=[[0.25,1.07,-0.06],[0.115,1.17,-0.24],[0.045,1.245,-0.3]],PK=[[0.275,1.1,0.05],[0.21,0.95,-0.07],[0.175,0.9,-0.1]],FI2=[[0.24,1.62,-0.05],[0.21,1.88,-0.1],[0.205,1.95,-0.1]],PH=[[0.23,1.15,-0.15],[0.085,1.4,-0.27],[0.05,1.47,-0.29]],SC=[[0.27,1.62,-0.05],[0.3,1.83,-0.08],[0.305,1.9,-0.08]],CU=[[0.265,1.09,-0.08],[0.13,1.2,-0.24],[0.09,1.24,-0.27]];
+  const POSE=[[CL,CL,'clap'],[V,V,'up'],[PK,PK,''],[CU,PK,'cup'],[FI2,PK,'up'],[CL,CL,'clap'],[SC,SC,'up scarf'],[PH,PH,'phone'],[V,V,'up'],[CL,CL,'clap'],[PK,PK,''],[FI2,CU,'up']];
+  for(let q=0;q<12;q++){const [ar,al,ps]=POSE[q],up=/up/.test(ps),sk=SK[Math.floor(R()*SK.length)],hr=HR[Math.floor(R()*HR.length)],ht=HT[q%HT.length],pt=PT[Math.floor(R()*PT.length)],gl=GL[Math.floor(R()*GL.length)],hat=R()<0.8,pom=hat&&R()<0.45,cap2=hat&&!pom&&R()<0.35,scarf=(R(),[0,3,8,10].includes(q)),glas=R()<0.16,hood=R()<0.45,bw=0.93+R()*0.16,yoke=R()<0.4?0.55:1,hem=R()<0.3?0.6:1,str=R()<0.2,beard=R()<0.25&&!scarf,lean=(R()-0.5)*0.05,ln=(R()-0.5)*0.06;
+    const J=(k,f)=>[k,k,k];
+    const build=lv=>{const M=mk(),nt=lv?6:8,nh=lv?5:8,na=lv?3:5,nl=lv?4:5,X=y=>lean*y/1.4;
+      // Beine (unten dunkel: in der Menge kommt kaum Licht hin), Stiefel
+      for(const sd of [-1,1]){const lx=sd*0.09+sd*(sd>0?0.02:0),kz=sd*ln*0.6,c0=pt.map(v=>v*0.8),c1=pt.map(v=>v*0.62),c2=pt.map(v=>v*0.5);{const L3=[[[X(0.84)+sd*0.08,0.86,0.008],0.085,0.086,c0],[[lx,0.47,kz-0.025],0.074,0.08,c1],[[lx,0.12,kz],0.066,0.072,c2]];M.loft(lv?[L3[0],L3[2]]:L3,nl);}
+        const bt=[0.05,0.045,0.045];if(lv)M.loft([[[lx,0.13,kz],0.07,0.075,bt],[[lx,0,kz-0.04],0.062,0.125,bt]],4);else M.loft([[[lx,0.17,kz],0.072,0.078,bt],[[lx,0.075,kz-0.025],0.066,0.108,bt],[[lx,0,kz-0.045],0.06,0.135,bt]],4);}
+      // Oberkörper: Saum, Taille, Brust, Schultern, Kragen
+      const jh=0.72*hem,F=4,T=[[[X(0.76),0.76,0],0.188*bw,0.14*bw,J(jh*0.8),F],[[X(0.83),0.83,0],0.192*bw,0.14*bw,J(jh),F],[[X(1),1.0,0.004],0.183*bw,0.137*bw,J(0.88),F],[[X(1.2),1.2,-0.008],0.2*bw,0.146*bw,J(0.98*yoke),F],[[X(1.33),1.33,0.002],0.197*bw,0.128*bw,J(1.05*yoke),F],[[X(1.41),1.41,0.006],0.135*bw,0.1,J(1.05*yoke),F],[[X(1.45),1.455,0.006],0.082,0.078,J(0.85*yoke),F],[[X(1.5),1.5,-0.004],0.088,0.086,J(0.8*yoke),F]];M.loft(lv?[T[0],T[3],T[4],T[7]]:[T[0],T[1],T[2],T[3],T[4],T[5],T[7]],nt,2);
+      if(str&&!lv)for(const y of [1.12])M.loft([[[X(y),y-0.03,0],0.197*bw,0.146*bw,[0.75,0.76,0.78]],[[X(y),y+0.03,0],0.2*bw,0.148*bw,[0.75,0.76,0.78]]],nt);
+      const hx=X(1.55),hz=-0.012+ln*0.3;
+      if(hood)M.loft([[[hx,1.42,0.07],0.1,0.05,J(0.72*yoke),F],[[hx,1.47,0.095],0.11,0.055,J(0.8*yoke),F],[[hx,1.53,0.09],0.075,0.03,J(0.62*yoke),F]],lv?4:6,1);
+      if(scarf){const a=HA,b2=HB;M.loft([[[hx,1.43,-0.005],0.1,0.1,a.map(v=>v*0.7)],[[hx,1.475,-0.012],0.118,0.12,a],[[hx,1.525,-0.012],0.092,0.1,a.map(v=>v*0.85)]],nt);if(!lv){const zf=-0.146*bw-0.012;M.quad([hx+0.02,1.2,zf],[hx+0.02,1.47,-0.13],[hx+0.09,1.47,-0.125],[hx+0.09,1.2,zf],a);M.quad([hx+0.02,1.15,zf],[hx+0.02,1.2,zf],[hx+0.09,1.2,zf],[hx+0.09,1.15,zf],b2);}}
+      // Kopf: Kinn, Kiefer, Wangen (von der Kälte rötlich), Stirn; hinten Haare
+      const fc=(k,red)=>(p,n)=>{if(n[2]>0.25&&!beard||n[2]>0.45)return hr;const r=red*Math.max(0,-n[2]);return beard&&k<0.9?[hr[0]*0.6+sk[0]*0.3,hr[1]*0.6+sk[1]*0.3,hr[2]*0.6+sk[2]*0.3]:[sk[0]*k+0.05*r,sk[1]*k-0.05*r,sk[2]*k-0.05*r];};
+      const H=[[[hx,1.475,hz-0.022],0.04,0.045,0,0,fc(0.7,0)],[[hx,1.51,hz-0.012],0.066,0.082,0,0,fc(0.86,0.4)],[[hx,1.57,hz-0.004],0.077,0.098,0,0,fc(1,1)],[[hx,1.63,hz],0.077,0.1,0,0,fc(0.74,0.1)]];M.loft(lv?[H[0],H[2],H[3]]:H,nh);
+      if(hat){const g=ht.map(v=>v*0.72),h2=ht.map(v=>v*1.05);if(cap2){M.loft([[[hx,1.625,hz],0.083,0.106,ht],[[hx,1.68,hz],0.083,0.104,h2],[[hx,1.725,hz+0.005],0.058,0.074,h2]],nh,1);M.quad([hx-0.075,1.63,hz-0.09],[hx+0.075,1.63,hz-0.09],[hx+0.055,1.615,hz-0.175],[hx-0.055,1.615,hz-0.175],g);M.quad([hx-0.055,1.612,hz-0.175],[hx+0.055,1.612,hz-0.175],[hx+0.075,1.625,hz-0.09],[hx-0.075,1.625,hz-0.09],g.map(v=>v*0.6));}
+        else M.loft(lv?[[[hx,1.61,hz],0.09,0.112,g],[[hx,1.68,hz],0.087,0.107,ht],[[hx,1.755,hz+0.012],0.04,0.05,h2]]:[[[hx,1.6,hz],0.088,0.11,g],[[hx,1.645,hz],0.094,0.115,g.map(v=>v*1.25)],[[hx,1.7,hz+0.003],0.082,0.1,ht],[[hx,1.765,hz+0.012],0.042,0.052,h2]],nh,1);
+        if(pom)M.loft([[[hx,1.755,hz+0.014],0.02,0.02,HB],[[hx,1.785,hz+0.014],0.04,0.04,HB],[[hx,1.82,hz+0.014],0.018,0.018,HB]],lv?4:6,1);}
+      else M.loft([[[hx,1.6,hz+0.012],0.084,0.1,hr.map(v=>v*0.8)],[[hx,1.67,hz+0.008],0.086,0.108,hr],[[hx,1.73,hz+0.008],0.055,0.07,hr.map(v=>v*1.25)]],nh,1);
+      // Gesicht: Nase, Augen oder Brille, Mund (nur Nahstufe)
+      const fz=hz-0.1;if(!lv){const nc=[sk[0]*1.02,sk[1]*0.93,sk[2]*0.9];M.quad([hx-0.014,1.545,fz+0.004],[hx-0.006,1.6,fz+0.008],[hx,1.55,fz-0.024],[hx-0.004,1.54,fz-0.01],nc);M.quad([hx+0.004,1.54,fz-0.01],[hx,1.55,fz-0.024],[hx+0.006,1.6,fz+0.008],[hx+0.014,1.545,fz+0.004],nc);
+        for(const sd of [-1,1]){const ex=hx+sd*0.032;if(glas){M.quad([ex-0.026,1.574,fz-0.004],[ex-0.028,1.602,fz-0.006],[ex+0.028,1.602,fz-0.006],[ex+0.026,1.574,fz-0.004],[0.045,0.045,0.055]);continue;}M.quad([ex-0.014,1.574,fz-0.001],[ex-0.011,1.59,fz-0.001],[ex+0.011,1.59,fz-0.001],[ex+0.014,1.574,fz-0.001],[0.09,0.065,0.05]);M.quad([ex-0.017,1.603,fz-0.001],[ex-0.017,1.609,fz-0.001],[ex+0.017,1.609,fz-0.001],[ex+0.017,1.603,fz-0.001],hr.map(v=>v*0.7+sk[0]*0.12));}
+        const mo=up?[0.013,[0.3,0.09,0.08]]:[0.004,[0.55,0.28,0.24]];M.quad([hx-0.022,1.518-mo[0]*0.6,fz+0.009],[hx-0.02,1.518+mo[0]*0.6,fz+0.005],[hx+0.02,1.518+mo[0]*0.6,fz+0.005],[hx+0.022,1.518-mo[0]*0.6,fz+0.009],mo[1]);}
+      // Arme: Schulter fest am Körper, ab dem Ellbogen beim Jubeln in Bewegung
+      for(const [sd,A] of [[1,ar],[-1,al]]){const pk=A===PK,mv=pk||ps==='cup'||ps==='phone'?0:2,cl=ps==='clap'?8:0,[e,w,h]=A.map(p=>[p[0]*sd*(p[0]>0.15?bw:1)+X(p[1]),p[1],p[2]]),s0=[X(1.33)+sd*0.12*bw,1.35,0.004],s1=[X(1.33)+sd*0.198*bw,1.305+(up&&!pk?0.045:0),0],sh=yoke<1?0.7:1;
+        const S=[[s0,0.055,0.06,J(0.95*sh),F],[s1,0.071,0.072,J(sh),F,0,1],[e,0.062,0.064,J(0.92),F+mv],null,[w,0.048,0.048,J(0.8),F+mv+cl]];M.loft(lv?[S[1],S[2],S[4]]:[S[0],S[1],S[2],S[4]],na);
+        if(!pk||!lv){const d=v3norm(v3sub(h,w)),h2=[h[0]+d[0]*0.045,h[1]+d[1]*0.045,h[2]+d[2]*0.045],gg=pk?null:gl;if(!pk)M.loft(lv?[[w,0.052,0.05,gg,mv+cl],[h2,0.034,0.03,gg.map(v=>v*1.2),mv+cl]]:[[[w[0]-d[0]*0.012,w[1]-d[1]*0.012,w[2]-d[2]*0.012],0.054,0.052,gg.map(v=>v*0.8),mv+cl],[h,0.047,0.042,gg,mv+cl],[h2,0.03,0.026,gg.map(v=>v*1.25),mv+cl]],na,1);}}
+      if(ps==='phone'&&!lv)M.box(X(1.5)-0.075,1.46,-0.335,X(1.5)+0.075,1.54,-0.322,[0.05,0.05,0.06]);
+      if(ps==='cup'&&!lv)M.loft([[[X(1.2)+0.075,1.2,-0.31],0.03,0.03,HA],[[X(1.2)+0.075,1.3,-0.31],0.038,0.038,[0.9,0.9,0.9]]],6,1);
+      if(/scarf/.test(ps)){const x0=0.33*bw+X(1.9),z=-0.095,y0=1.85,y1=1.97,cs=[HA,HB,HA,HB,HA],n=5;for(let k=0;k<n;k++){const a=-x0+2*x0*k/n+(k?0:-0.07),b2=-x0+2*x0*(k+1)/n+(k===n-1?0.07:0),sg=x=>-0.05*(1-(x/x0)*(x/x0)),ya=sg(a),yb=sg(b2);M.quad([a,y0+ya,z],[a,y1+ya,z],[b2,y1+yb,z],[b2,y0+yb,z],cs[k],2);M.quad([b2,y0+yb,z],[b2,y1+yb,z],[a,y1+ya,z],[a,y0+ya,z],cs[k].map(v=>v*0.7),2);}}
+      return M;};
+    const nk=(night?'N':'')+q,L=mk();L.box(-0.16,0.1,-0.1,0.16,0.78,0.1,pt.map(v=>v*0.6),0,1);L.box(-0.2*bw,0.78,-0.13,0.2*bw,1.42,0.13,[0.9,0.9,0.9],4);const b0=L.v.length/10,hc=hat?ht:hr,fc=scarf?HA.map((v,i)=>(v+sk[i])/2):sk;L.box(-0.085,1.42,-0.105,0.085,1.75,0.105,hc);for(let i=b0;i<L.v.length/10;i++)if(L.v[i*10+1]<1.5)for(let c=0;c<3;c++)L.v[i*10+6+c]=fc[c]*1.5-hc[c]*0.3; /* Kopf und Mütze in einem Kasten: Farbverlauf */
+    if(up)for(const sd of al===PK?[1]:[-1,1])L.box(sd*0.29-0.05,1.32,-0.1,sd*0.29+0.05,1.92,0,[0.85,0.85,0.85],6,1);if(/scarf/.test(ps))L.quad([-0.33,1.84,-0.11],[-0.33,1.95,-0.11],[0.33,1.95,-0.11],[0.33,1.84,-0.11],HA,2);
+    reg('fan'+nk,build(0));reg('fanm'+nk,build(1));reg('fanl'+nk,L);out.push({k:'fan'+nk,l:'fanl'+nk,md:'fanm'+nk,up,sc:/scarf/.test(ps)});}
   return C[key]=out;}
 // Bäume in dieselben räumlichen Blöcke wie bisher (gleiche Schlüssel, damit Nah-/Fernstufe wie vorher wechseln); je Block und Modell ein Instanz-Puffer
 function instChunks(L,snow,cell0,keep){const gl=G3.gl,cell=cell0||55,bk=new Map();
@@ -3552,8 +3591,8 @@ function instChunks(L,snow,cell0,keep){const gl=G3.gl,cell=cell0||55,bk=new Map(
 // Zuschauer: je Figur entscheiden, ob die ausführliche oder die einfache Form gezeichnet wird (vorher je 80-m-Block – im Auslauf standen
 // alle Tribünen in 4 Blöcken knapp vor der Kamera und wurden komplett ausführlich gezeichnet, über 1 Mio. Dreiecke). Neu verteilt wird nur,
 // wenn sich Kamera oder Schwelle merklich ändern; die Zahl der Zeichenaufrufe bleibt gleich.
-const FANPX_HI=(()=>{const v=+(/[?&]fanhi=([\d.]+)/.exec(location.search)||[])[1];return v||40;})(),FANPX_LO=(()=>{const v=+(/[?&]fanlo=([\d.]+)/.exec(location.search)||[])[1];return v||14;})();
-// Zuschauer je Figur: ausführlich, solange sie im Bild über ~40 Pixel hoch sind, darunter dieselbe Figur gröber gerundet, unter ~14 Pixel als einfache Figur.
+const FANPX_HI=(()=>{const v=+(/[?&]fanhi=([\d.]+)/.exec(location.search)||[])[1];return v||46;})(),FANPX_LO=(()=>{const v=+(/[?&]fanlo=([\d.]+)/.exec(location.search)||[])[1];return v||16;})();
+// Zuschauer je Figur: ausführlich, solange sie im Bild über ~46 Pixel hoch sind, darunter dieselbe Figur gröber gerundet, unter ~16 Pixel als einfache Figur.
 // Vorher je 80-m-Block: im Auslauf standen alle Tribünen in 4 Blöcken knapp vor der Kamera und wurden komplett ausführlich gezeichnet (über 1 Mio. Dreiecke).
 // Neu verteilt wird nur, wenn sich Kamera oder Schwellen merklich ändern; ein Zeichenaufruf je Stufe und Vorlage.
 function fanSplit(c,cam,tH,tM){if(c._cam&&Math.abs(c._cam[0]-cam[0])+Math.abs(c._cam[1]-cam[1])+Math.abs(c._cam[2]-cam[2])<2.5&&Math.abs(tH-c._tH)<tH*0.06&&Math.abs(tM-c._tM)<tM*0.06)return;
@@ -3587,7 +3626,9 @@ void main(){vec3 aP=aP0,aN=aN0;vec4 aC=aC0,aS=aS0;vec2 aT=aT0;
  if(uInst>0.5){vec3 q=aP0;aP=vec3(aQ0.x+(q.x*aQ1.x-q.z*aQ1.y)*aQ0.w,aQ0.y+q.y*aQ1.z,aQ0.z+(q.x*aQ1.y+q.z*aQ1.x)*aQ0.w); /* Baum-Instanz: gleiche Rechnung wie treeMesh() */
   vec3 m=vec3(aN0.x/aQ0.w,aN0.y/aQ1.z,aN0.z/aQ0.w);float nl=length(m);if(nl<=0.0)nl=1.0;aN=vec3((m.x*aQ1.x-m.z*aQ1.y)/nl,m.y/nl,(m.x*aQ1.y+m.z*aQ1.x)/nl);
   vec3 c=aC0.rgb*aQ2.rgb;if(aQ1.w>35.5&&aQ1.w<36.5){float ag=floor(aC0.a*0.5),ao=ag>0.5?ag/20.0:1.0;aC=vec4(c,0.0);aT=aT0;aS=vec4(mix(0.45,1.0,ao),ao,36.0,uTSnow);} /* Zweig-Karte: Texturkoordinaten bleiben, Schneemenge geht an den Fragment-Shader */
-  else if(aQ1.w>0.5){aC=vec4(c,0.0);aT=vec2(0.001);aS=vec4(1.0,1.0,aQ1.w,aC0.a+aQ2.w);} /* Zuschauer-Instanz: Material und Jubel-Phase je Instanz */
+  else if(aQ1.w>0.5){float fl=floor(aC0.a*0.5+0.01),am=mod(fl,2.0),jk=mod(floor(fl*0.5),2.0),kl=step(3.5,fl); /* Zuschauer: Jacke in Instanzfarbe, Jubel-Phase je Instanz, klatschende Hände */
+   if(kl>0.5){float o=sign(q.x)*0.075*(sin(uTime*(9.0+aQ2.w*4.0)+aQ2.w*40.0)*0.5+0.5)*min(1.0,0.25+uCheer);aP.x+=o*aQ1.x*aQ0.w;aP.z+=o*aQ1.y*aQ0.w;}
+   aC=vec4(jk>0.5?c:aC0.rgb,0.0);aT=vec2(q.x,q.y);aS=vec4(1.0,1.0,aQ1.w,aQ2.w+am*2.0+jk*4.0);}
   else{if(uTSnow<=0.0){float L=(c.r+c.g+c.b)/3.0;if(L>0.5){float k=0.78+0.22*(1.0-min(1.0,(L-0.5)/0.4));c*=vec3(k,k*1.01,k*0.99);}}
   else{float k=uTSnow*clamp(m.y/nl*0.9+0.35,0.0,1.0),l=(aQ2.r+aQ2.g+aQ2.b)/3.0;c+=(vec3(0.93,0.95,0.99)*l-c)*k;}
   float ag=floor(aC0.a*0.5),ao=ag>0.5?ag/20.0:1.0;aC=vec4(c,0.0);aT=vec2(0.001);aS=vec4(mix(0.45,1.0,ao),ao,2.0,aC0.a-ag*2.0);}} /* Eigenverschattung: Sonne und Umgebungslicht im Bauminneren gedämpft */
@@ -3599,7 +3640,7 @@ void main(){vec3 aP=aP0,aN=aN0;vec4 aC=aC0,aS=aS0;vec2 aT=aT0;
    float wv=sin(uTime*(5.5+uCheer*2.0)-u*5.5+ph*1.3);p.z+=wv*0.17*u;p.y-=u*u*0.07*(1.0-0.6*uCheer);
    float sw=sin(uTime*sp+ph*2.1)*(0.22+0.2*uCheer);vec3 q=p-pv;float c=cos(sw),s=sin(sw);p=pv+vec3(q.x*c-q.y*s,q.x*s+q.y*c,q.z);
    if(aS.z<20.5)nn=normalize(vec3(-cos(uTime*4.6-u*5.5+ph*1.3)*0.9*u*sign(aN.z),0.0,aN.z));}if(aS.z>27.5&&aS.z<28.5){float an=sin(uTime*0.3+aS.w*6.28)*0.55;vec2 q=p.xz-aT;float c=cos(an),s=sin(an);p.xz=aT+vec2(q.x*c-q.y*s,q.x*s+q.y*c);nn.xz=vec2(nn.x*c-nn.z*s,nn.x*s+nn.z*c);}
- if(aS.z>31.5&&aS.z<32.5){float ph=fract(aS.w),arm=step(1.5,aS.w),bf=6.5+ph*1.6,bo=sin(uTime*bf+ph*6.283)*0.5+0.5;p.y+=bo*(0.015+0.05*uCheer)+arm*uCheer*0.12*(sin(uTime*(bf*0.5)+ph*4.0)*0.5+0.5);}
+ if(aS.z>31.5&&aS.z<32.5){float ph=fract(aS.w),arm=mod(floor(aS.w*0.5),2.0),bf=6.5+ph*1.6,bo=sin(uTime*bf+ph*6.283)*0.5+0.5;p.y+=bo*(0.015+0.05*uCheer)+arm*uCheer*0.12*(sin(uTime*(bf*0.5)+ph*4.0)*0.5+0.5);}
  if(aS.z>28.5&&aS.z<30.5){float L=floor(aT.y),sl=fract(aT.y)*2.2-1.0,sp=floor(aS.w),ph=fract(aS.w),f=fract(uTime*sp/L+ph);if(aS.z>29.5)f=1.0-abs(f*2.0-1.0);float d=f*L;p.x+=cos(aT.x)*d;p.z+=sin(aT.x)*d;p.y+=sl*d;}
  /* Fichten stehen still (Wind-Wiegen entfernt: sparte je Baum-Eckpunkt 4 Winkelfunktionen pro Bild) */
  if(uYaw.w!=0.0){vec3 q=p-uYaw.xyz;float c=cos(uYaw.w),s=sin(uYaw.w);p=uYaw.xyz+vec3(q.x*c+q.z*s,q.y,-q.x*s+q.z*c);nn=vec3(nn.x*c+nn.z*s,nn.y,-nn.x*s+nn.z*c);}
@@ -3687,6 +3728,10 @@ void main(){
 #endif
  vec3 V=normalize(uCam-vW);float d=length(vW-uCam);float m=vS.z;float ao=vS.y;float gw=vS.w;bool ath=m>3.5&&m<11.5;float ca=1.0;if((m>27.5&&m<30.5)||(m>31.5&&m<32.5))base=vC.rgb;
  if(m>23.5&&m<24.5){float ff=1.0-exp(-d*uFogD*1.4);gl_FragColor=vec4(mix(mix(vec3(1.0),vC.rgb,uAlpha),vec3(1.0),min(ff,1.0)),1.0);return;}
+ #if ATH==0
+ if(m>31.5&&m<32.5&&vS.w>3.5){float k=1.0-d*uPxA*42.0;if(k>0.0){float y=fract(vT.y*12.0)-0.5; /* Jacken: Steppnähte (etwa jede zweite) und Reißverschluss, nur solange sie breiter als ein paar Bildpunkte sind */
+  if(fract(fract(vS.w)*7.3)>0.5){base*=1.0-k*max(0.0,abs(y)*2.1-0.72);N.y+=y*0.55*k;}if(abs(vT.x)<0.011&&vT.y<1.45)base*=1.0-0.42*k;}}
+ #endif
  if(m>21.5&&m<22.5){base=vC.rgb*texture2D(uTex3,vT).rgb;}
  if(m>22.5&&m<23.5){base=vC.rgb*texture2D(uTex3,vT,-0.9).rgb;}
  #if ATH==0
@@ -3796,9 +3841,11 @@ void main(){
    g=min(g,1.0)*f;N=normalize(N+vec3(0.0,0.0,sd*0.24*f));base*=1.0-0.12*g;}
 #endif
  float sh=vS.x;if(ath)sh*=mix(0.55,1.0,ao);float dif=max(dot(N,uSun),0.0)*sh;vec3 amb=mix(ath?uGnd*1.7:uGnd,uSky,N.y*0.5+0.5)*mix(0.5,1.0,ao);
- vec3 lamp=vec3(0.0);if(uLampI>0.0){for(int i=0;i<NL;i++){vec3 dl=uLP[i]-vW;float r2=dot(dl,dl);lamp+=vec3(max(dot(N,dl*inversesqrt(r2)),0.0)/(1.0+r2*0.0022));}lamp*=uLampI*vec3(1.0,0.96,0.9);if(m>0.5&&m<1.5)lamp=max(lamp,uLampI*vec3(0.72,0.7,0.67));if(m>31.5&&m<32.5||m>12.5&&m<13.5)lamp=max(lamp,uLampI*vec3(0.42,0.4,0.37));} /* Aufsprunghang, Auslauf und Ränge sind immer ausgeleuchtet, auch fern der nächsten Masten */
+
+ bool fan=m>31.5&&m<32.5;if(fan)amb*=1.4; /* Ränge: viel Streulicht vom Schnee des Auslaufs davor */
+ vec3 lamp=vec3(0.0);if(uLampI>0.0){for(int i=0;i<NL;i++){vec3 dl=uLP[i]-vW;float r2=dot(dl,dl);lamp+=vec3(max(dot(N,dl*inversesqrt(r2)),0.0)/(1.0+r2*0.0022));}lamp*=uLampI*vec3(1.0,0.96,0.9);if(m>0.5&&m<1.5)lamp=max(lamp,uLampI*vec3(0.72,0.7,0.67));if(m>31.5&&m<32.5||m>12.5&&m<13.5)lamp=max(lamp,uLampI*vec3(0.5,0.48,0.44));} /* Aufsprunghang, Auslauf und Ränge sind immer ausgeleuchtet, auch fern der nächsten Masten */
  vec3 Hh=normalize(uSun+V);float nh=max(dot(N,Hh),0.0);
- float sp=pow(nh,48.0)*(0.35*snow+(ath?0.03:0.12)*(1.0-snow))*sh+uWet*pow(nh,20.0)*(ath?0.12:0.3)*max(sh,0.35);
+ float sp=pow(nh,48.0)*(0.35*snow+(ath?0.03:0.12)*(1.0-snow))*sh+uWet*pow(nh,20.0)*(ath?0.12:0.3)*max(sh,0.35);if(fan)sp*=0.2; /* Stoff statt Lack */
 #if Q>1 && ATH==0
  if(snow>0.5&&d<90.0){vec2 gq=vW.xz*14.0+vW.y*4.0,c=floor(gq);float gr=length(fract(gq)-0.5)/14.0,rr=clamp(d*uPxA*1.3,0.003,0.03),gl=step(0.985,h21(c+floor(dot(V,vec3(3.0,5.0,7.0)))))*(1.0-smoothstep(rr*0.4,rr,gr));sp+=gl*pow(nh,6.0)*2.5*(1.0-d/90.0)*sh;}
 #endif
@@ -4203,10 +4250,37 @@ function paintSnowTex(hill){const gl=G3.gl;if(!gl||!G3.flagTex)return;const W=76
   x.fillStyle='#0d1a33';x.fillRect(508,76,258,66);x.fillStyle='#f2c230';x.fillRect(508,76,258,6);x.font=`44px ${fam}`;x.textAlign='center';x.textBaseline='middle';x.fillText('LEADER',637,113);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,G3.flagTex);gl.texSubImage2D(gl.TEXTURE_2D,0,X0,Y0,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.generateMipmap(gl.TEXTURE_2D);gl.activeTexture(gl.TEXTURE0);}
 // ===== Publikum als gemalte Textur (Winterkleidung, Mützen, Schals, Fahnen; zwei Bilder für Jubel) + Videowand =====
+// Mittel und Niedrig: dieselben 3D-Zuschauer einmal als Bildstreifen aufnehmen (Grafikchip, wenige Millisekunden je Landesfarbe) – im Spiel bleibt es bei
+// einer Textur und zwei Dreiecken je Zuschauer. Liefert die fertige Textur oder null (dann gilt weiter der gemalte Streifen).
+function crowdShot(LP,S){const gl=G3.gl,PR=fanProtos(false);if(!PR.length)return null;
+  const mk=(vs,fs)=>{const sh=(t,q)=>{const o=gl.createShader(t);gl.shaderSource(o,q);gl.compileShader(o);return o;},p=gl.createProgram(),a=sh(gl.VERTEX_SHADER,vs),b=sh(gl.FRAGMENT_SHADER,fs);gl.attachShader(p,a);gl.attachShader(p,b);gl.bindAttribLocation(p,0,'aP');gl.bindAttribLocation(p,1,'aN');gl.bindAttribLocation(p,2,'aC');gl.linkProgram(p);gl.deleteShader(a);gl.deleteShader(b);if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.log(gl.getProgramInfoLog(p));gl.deleteProgram(p);return null;}return p;};
+  const pf='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n';
+  const P1=mk('attribute vec3 aP,aN;attribute vec4 aC;uniform vec4 uA,uB;uniform vec3 uJ;varying vec3 vN,vC;varying vec3 vL;void main(){vec3 q=vec3(aP.x*uB.x-aP.z*uB.y,aP.y,aP.x*uB.y+aP.z*uB.x);float k=step(3.5,aC.a)*step(aC.a,7.5);vN=vec3(aN.x*uB.x-aN.z*uB.y,aN.y,aN.x*uB.y+aN.z*uB.x);vC=aC.rgb*mix(vec3(1.0),uJ,k);vL=vec3(aP.x,aP.y,k);gl_Position=vec4(q.x*uA.z+uA.x,q.y*uA.w+uA.y,q.z*0.1+uB.z,1.0);}',
+      pf+'varying vec3 vN,vC,vL;uniform vec4 uB;void main(){vec3 N=normalize(vN);float y=fract(vL.y*12.0),e=abs(y-0.5)*2.0,st=vL.z*uB.w;N=normalize(N+vec3(0.0,(y-0.5)*0.5*st,0.0));float d=max(0.0,dot(N,vec3(-0.42,0.62,-0.66)));vec3 c=vC*(1.0-0.3*st*smoothstep(0.7,1.0,e))*(0.34+0.66*d)*mix(0.5,1.0,smoothstep(0.5,1.25,vL.y));gl_FragColor=vec4(c,1.0);}'),
+    P2=mk('attribute vec3 aP;varying vec2 v;void main(){v=aP.xy*0.5+0.5;gl_Position=vec4(aP.xy,0.0,1.0);}','precision mediump float;varying vec2 v;uniform sampler2D uT;void main(){gl_FragColor=texture2D(uT,v);}');
+  if(!P1||!P2)return null;
+  const W=2048,H=2048,tx=(w,h)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t;};
+  gl.activeTexture(gl.TEXTURE0);const VX=glVaoExt();if(VX)VX.bindVertexArrayOES(null);
+  const t1=tx(W,H),f=gl.createFramebuffer(),rb=gl.createRenderbuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t1,0);
+  gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,W,H);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb);
+  let out=null;const done=()=>{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindRenderbuffer(gl.RENDERBUFFER,null);gl.deleteFramebuffer(f);gl.deleteRenderbuffer(rb);if(out!==t1)gl.deleteTexture(t1);gl.deleteProgram(P1);gl.deleteProgram(P2);gl.disable(gl.SCISSOR_TEST);gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearDepth(1);for(let k=0;k<3;k++)gl.disableVertexAttribArray(k);if(G3.prog)gl.useProgram(G3.prog);G3.curA=null;return out;};
+  if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)return done();
+  gl.viewport(0,0,W,H);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);gl.disable(gl.STENCIL_TEST);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.depthFunc(gl.LESS);gl.clearColor(0,0,0,0);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.useProgram(P1);const U=k=>gl.getUniformLocation(P1,k),uA=U('uA'),uB=U('uB'),uJ=U('uJ');for(let k=0;k<3;k++)gl.enableVertexAttribArray(k);gl.enable(gl.SCISSOR_TEST);
+  const JK=[[0.075,0.075,0.085],[0.14,0.135,0.13],[0.09,0.12,0.18],[0.2,0.19,0.18],[0.36,0.35,0.335],[0.17,0.13,0.105],[0.29,0.265,0.23],[0.1,0.1,0.11],[0.42,0.11,0.11],[0.12,0.2,0.36],[0.62,0.62,0.62],[0.48,0.29,0.13],[0.13,0.2,0.16]],up=PR.filter(p=>p.up),dn=PR.filter(p=>!p.up),hv=(x,k)=>{const v=Math.sin(x*12.9898+k*78.233)*43758.5453;return v-Math.floor(v);};
+  const by=new Map();for(let s=0;s<3;s++)LP[s].forEach((P,i)=>{for(let q=0;q<2;q++){const ch=q&&P.cheer,L=ch?up:dn,p=L[Math.floor(hv(P.x+s*37,ch?1:2)*L.length)];let a=by.get(p);if(!a)by.set(p,a=[]);a.push([s,q,P,i]);}});
+  const sx=41.8/1024*2,sy=128/2.05/1024*2;
+  for(const [p,A] of by){const T=treeProto(p.k);gl.bindBuffer(gl.ARRAY_BUFFER,T.vbo);gl.vertexAttribPointer(0,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(1,3,gl.FLOAT,false,40,12);gl.vertexAttribPointer(2,4,gl.FLOAT,false,40,24);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,T.ibo);
+    for(const [s,q,P,i] of A){const Y=s*2+q,hg=0.84+(P.h-98)/20*0.2,j=JK[Math.floor(hv(P.x,3+s)*(hv(P.x,9)<0.75?8:JK.length))],an=(hv(P.x,5)-0.5)*0.7;gl.scissor(0,Y*128*W/1024,W,128*H/1024);
+      for(const o of [0,-1024,1024]){const cx=P.x+o;if(cx<-44||cx>1068)continue;gl.uniform4f(uA,cx/512-1,((Y+1)*128)/512-1+0.004,sx*(0.92+hv(P.x,6)*0.14),-sy*hg);gl.uniform4f(uB,Math.cos(an),Math.sin(an),(P.h-98)/20*0.5-0.25+i*0.0004,hv(P.x,7)<0.5?1:0);gl.uniform3f(uJ,j[0],j[1],j[2]);gl.drawElements(gl.TRIANGLES,T.n,gl.UNSIGNED_SHORT,0);}}}
+  gl.disable(gl.SCISSOR_TEST);
+  if(S<W){const t2=tx(S,S);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,null);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t2,0);gl.viewport(0,0,S,S);gl.disable(gl.DEPTH_TEST);gl.useProgram(P2);gl.bindTexture(gl.TEXTURE_2D,t1);gl.uniform1i(gl.getUniformLocation(P2,'uT'),0);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),gl.STATIC_DRAW);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);gl.drawArrays(gl.TRIANGLES,0,3);gl.deleteBuffer(b);if(!gl.getError())out=t2;else gl.deleteTexture(t2);}
+  else out=t1;
+  return done();}
 function buildCrowdTex(){
-  if(G3.crowdTex)return;
+  const NK=(HILL&&HILL.nat)||'',shot=GP().q<2&&!window.NOSHOT;if(G3.crowdTex&&(!shot||G3.crowdSh&&G3.crowdNat===NK))return;if(G3.crowdTex){G3.gl.deleteTexture(G3.crowdTex);G3.crowdTex=null;}G3.crowdNat=NK;G3.crowdSh=false;
   // Zuschauer als Bildstreifen: 3 Varianten × 2 Bilder (ruhig / jubelnd). Ab Grafik „Hoch“ in doppelter Auflösung.
-  const S=GP().q>=2?2048:1024,c=document.createElement('canvas');G3.crowdS=S;c.width=S;c.height=S;const x=c.getContext('2d');x.clearRect(0,0,S,S);x.scale(S/1024,S/1024);
+  const S=GP().q>=2?2048:1024,LP=[],c=document.createElement('canvas');G3.crowdS=S;c.width=S;c.height=S;const x=c.getContext('2d');x.clearRect(0,0,S,S);x.scale(S/1024,S/1024);
   const R=rng(777);const pick=a=>a[Math.floor(R()*a.length)];
   // gedeckte Winterfarben (meist dunkel), dazu einzelne kräftige Jacken
   const jackets=['#1b2233','#141518','#22252b','#2f3238','#1d2a44','#3a3d44','#262b36','#4a4f57','#161a22','#2b2f36','#353a42','#1f2f4f','#2c2c30','#5c6068','#8a1c1c','#a8242c','#2a4d9b','#24452f','#d9dadd','#5a3a2a','#1a2433','#6f8fb5','#4a2a22','#0f3b5f','#7a1f2b','#202328','#33363c'];
@@ -4216,6 +4290,7 @@ function buildCrowdTex(){
   const fspr={};const flagSpr=k=>{if(fspr[k])return fspr[k];const s=document.createElement('canvas');s.width=56;s.height=36;paintFlag(s.getContext('2d'),k,0,0,56,36);return fspr[k]=s;};
   const shade=(hex,f)=>{const v=hex3(hex);return `rgb(${v.map(q=>Math.round(Math.min(1,q*f)*255)).join(',')})`;};
   const natC=k=>{const n=NAT[k];if(!n)return ['#1d2a44','#c0272d'];const a=n[2]==='#000'||n[2]==='#111'?'#1a1a1a':n[2];return [n[3],a];};
+  if(shot)c.width=c.height=1;
   for(let s=0;s<3;s++){
     // Fan-Gruppen: je 5–10 Leute einer Nation mit Schals/Mützen in Landesfarben
     const people=[];let grp=null,gl=0;
@@ -4224,7 +4299,7 @@ function buildCrowdTex(){
       people.push({x:px+R()*4,h:98+R()*20,w:21+R()*6,j:team&&R()<0.18?nc[0]:pick(jackets),hat:R()<0.8?(team&&R()<0.5?nc[R()<0.5?0:1]:R()<0.7?pick(['#2a2d33','#151515','#1d2a44','#8c8f96','#e6e7ea','#3a3d44']):pick(hats)):null,band:R()<0.35,pom:R()<0.55,skin:pick(skins),
         scarf:R()<0.4?(team?nc:[pick(hats),pick(['#2a2d33','#e6e7ea','#151515','#8c8f96'])]):null,hood:R()<0.25,glass:R()<0.22,stripe:R()<0.2?pick(['#e6e7ea','#a3232a','#8c8f96','#2e4f8f']):null,glove:pick(gloves),
         cheer:R()<0.75,flag:R()<0.035?(grp||pickFlag(R,null)):null,hair:pick(['#3b2a1d','#6b4a2b','#c7a46b','#1a1410','#8a5a2b','#9a9a9a']),arm:R(),paint:team&&R()<0.3?nc:null});}
-    people.sort((a,b)=>b.h-a.h);(G3.crowdPX||(G3.crowdPX=[]))[s]=people.map(P=>((P.x%1024)+1024)%1024).sort((a,b)=>a-b);
+    people.sort((a,b)=>b.h-a.h);(G3.crowdPX||(G3.crowdPX=[]))[s]=people.map(P=>((P.x%1024)+1024)%1024).sort((a,b)=>a-b);LP.push(people);if(shot)continue;
     for(let f=0;f<2;f++){const Y=(s*2+f)*128;x.save();x.beginPath();x.rect(0,Y,1024,128);x.clip();
       for(const P of people)for(const off of [0,-1024,1024]){const cx=P.x+off;if(cx<-44||cx>1068)continue;const top=Y+128-P.h,hw=P.w/2,sh=top+21,hy=top+10,hr=7.5;
         const up=f===1&&P.cheer,armC=shade(P.j,0.8);
@@ -4257,8 +4332,8 @@ function buildCrowdTex(){
           const spr=flagSpr(P.flag);for(let q=0;q<7;q++){const sx=q*8,dy=Math.sin(q/6*Math.PI)*wv;x.drawImage(spr,sx,0,8,36,fx+q*5,fy+dy,5.4,22);}}
       }
       x.restore();}}
-  G3.crowdCanvas=c;
-  const gl=G3.gl,t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+  let t=null;const gl=G3.gl;if(shot){try{t=crowdShot(LP,S);}catch(e){console.warn('Zuschauerbild',e);}if(!t){window.NOSHOT=true;return buildCrowdTex();}G3.crowdSh=true;gl.bindTexture(gl.TEXTURE_2D,t);}
+  else{t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);}
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.generateMipmap(gl.TEXTURE_2D);
   G3.crowdTex=t;G3.wallKey='';
@@ -4746,15 +4821,15 @@ function* glBuildGen(hill){G3.lnKey=null;
   // Dadurch passen mehr Reihen echte 3D-Fans hinein (Hoch 3 statt 2, Ultra 5 statt 4, Ultra Realistic 7 statt 4); dahinter bleiben die gemalten Reihen.
   // Platz, Größe, Armhaltung und Jackenfarbe kommen aus demselben Zufallsstrom wie bisher (Probelauf ohne Geometrie), damit die Szene sonst gleich bleibt.
   const FANI=FAN3D&&!!G3.instX&&!window.NOFANI,F3R0=GP().q>=3?4:2,F3R=FANI?(GP().real?7:GP().q>=3?5:3):F3R0,FI=[],FIL=[],FIM=[],RX=rng(hashStr(hill.city+'|fans+'));
-  const fanInst=(xs,x1,y,zz,sgn,RR)=>{const PR=fanProtos(n),rec=[];
+  const fanInst=(xs,x1,y,zz,sgn,RR,end)=>{const PR=fanProtos(n),rec=[];
     const ST={_m:0,_w:0,cur:null,set mat(v){this._m=v;if(v===32){this.cur={nc:0,arm:false,ph:0};rec.push(this.cur);}},get mat(){return this._m},
       set matW(v){this._w=v;const f=this.cur;if(!f)return;if(v>=1.5){f.arm=true;f.ph=v-2;}else if(v>0)f.ph=v;},get matW(){return this._w},
       cap(a,b,r0,r1,c){const f=this.cur;if(!f)return;if(f.nc===0){f.x=a[0]+0.09;f.y=a[1]-0.1;f.z=a[2];f.hip=b[1]-0.02;}else if(f.nc===2&&!f.arm)f.jk=c;if(f.arm&&f.up===undefined)f.up=b[1]>a[1]+0.1;f.nc++;},box(){},sph(){}};
     fans3d(ST,xs,x1,y,zz,sgn,n,RR);
-    for(const f of rec){if(f.x===undefined)continue;const hg=Math.max(0.85,Math.min(1.15,(f.hip-f.y)/0.82)),jk=f.jk||[0.2,0.2,0.2];let best=null,bd=1e9;
-      for(const P of PR){if(P.up!==!!f.up)continue;const d=(P.jk[0]-jk[0])**2+(P.jk[1]-jk[1])**2+(P.jk[2]-jk[2])**2;if(d<bd){bd=d;best=P;}}
-      if(!best)best=PR[0];const cs=sgn>0?1:-1;
-      FI.push([best.k,f.x,f.y,f.z,hg,1,cs,0,1,1,1,32,f.ph]);FIL.push([best.l,f.x,f.y,f.z,hg,1,cs,0,1,1,1,32,f.ph]);FIM.push([best.md,f.x,f.y,f.z,hg,1,cs,0,1,1,1,32,f.ph]);}};
+    for(const f of rec){if(f.x===undefined)continue;const hg=Math.max(0.85,Math.min(1.15,(f.hip-f.y)/0.82)),jk=f.jk||[0.2,0.2,0.2],hh=k=>{const v=Math.sin(f.x*12.9898+f.z*78.233+f.y*37.7+k*4.13)*43758.5453;return v-Math.floor(v);},PQ=PR.filter(P=>P.up===!!f.up&&(!P.sc||hh(7)<0.45)), /* Schal hochhalten: nur ein Teil der Jubelnden */best=PQ[Math.floor(hh(1)*PQ.length)]||PR[0];
+      // jeder schaut etwas anders – im Mittel den Hang hinauf; Statur leicht verschieden, dazwischen einzelne Kinder
+      const an=(end?0:0.22)+(hh(2)-0.5)*0.8,cs=(sgn>0?1:-1)*Math.cos(an),sn=-Math.sin(an),kid=hh(3)<0.05,sc=kid?0.74:0.94+hh(4)*0.13,hy=kid?0.68+hh(5)*0.1:hg,tn=(0.74+hh(6)*0.26)*(n?1.45:1),lu=(jk[0]*0.3+jk[1]*0.59+jk[2]*0.11)*0.2,b=[f.x,f.y,f.z,hy,sc,cs,sn,(jk[0]*0.8+lu)*tn,(jk[1]*0.8+lu)*tn,(jk[2]*0.8+lu)*tn,32,f.ph];
+      FI.push([best.k,...b]);FIL.push([best.l,...b]);FIM.push([best.md,...b]);}};
   // 1.124: Winterjacken wie auf echten Tribünen – meist schwarz, dunkelblau, grau; kräftige Farben nur vereinzelt (vorher viele grelle Farben: wirkte wie Konfetti)
   const FJ=[[0.08,0.08,0.09],[0.08,0.08,0.09],[0.16,0.15,0.145],[0.16,0.15,0.145],[0.1,0.13,0.2],[0.23,0.22,0.21],[0.23,0.22,0.21],[0.42,0.41,0.39],[0.2,0.15,0.12],[0.34,0.31,0.27],[0.55,0.12,0.12],[0.14,0.24,0.44],[0.78,0.78,0.78],[0.62,0.37,0.15],[0.17,0.25,0.21],[0.55,0.12,0.12]]; /* 12 Farben, dunkle mehrfach: weniger verschiedene Vorlagen = weniger Zeichenaufrufe */
   const FHA=hexC((NAT[hill.nat]||NAT.GER)[3]),FHB=(c=>c[0]+c[1]+c[2]>2.6?[0.86,0.87,0.89]:c)(hexC((c=>c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c)((NAT[hill.nat]||NAT.GER)[2])));
@@ -4797,7 +4872,7 @@ function* glBuildGen(hill){G3.lnKey=null;
       mb.mat=0;mb.q([xs,yb0+0.55,zf],[x1,yb1+0.55,zf],[x1,yb1+1.25,zf],[xs,yb0+1.25,zf],fc);mb.q([x1,yb1+0.55,zf],[xs,yb0+0.55,zf],[xs,yb0+1.25,zf],[x1,yb1+1.25,zf],fc);}}
   // Arena-Bogen: Stehtribüne quer am Auslaufende (Holmenkollen, Bergisel, Garmisch) – lokal gebaut, dann um 90° gedreht hinter die Videowand gesetzt
   if(VS.end&&GP().q>=1){const E=new MB(),Wd=2*(HW+12),R2=ROWS+4,xE=xEnd+11,FL=[0,3,6,99][GP().q],gE=Math.min(side(xE,0),side(xE,HW),side(xE,-HW),core(xEnd))+0.1,ec=stCol;
-    for(let r=0;r<R2;r++){const z0=r*1.1,z1=z0+1.1;for(let xs=-Wd/2;xs<Wd/2-0.5;xs+=6){const x1=Math.min(Wd/2,xs+6);E.mat=14;E.box(xs,-6,z0,x1,r*STEP+0.5,z1,ec);E.mat=0;const yy=r*STEP+0.5;if(r<FL&&FANI){const k0=FI.length;fanInst(xs,x1,yy,z0+0.42,1,R);for(const Q of [FI,FIL,FIM])for(let k=k0;k<Q.length;k++){const f=Q[k],c=Math.cos(Math.PI/2),q=Math.sin(Math.PI/2),x=f[1],z=f[3];f[1]=xE+x*c+z*q;f[2]+=gE;f[3]=-x*q+z*c;f[6]=c;f[7]=-q;}} /* 1.122: wie alle Zuschauer als Instanzen mit Fernstufen – vorher standen hier über 500 000 feste Dreiecke (Garmisch, Innsbruck, Oslo) */
+    for(let r=0;r<R2;r++){const z0=r*1.1,z1=z0+1.1;for(let xs=-Wd/2;xs<Wd/2-0.5;xs+=6){const x1=Math.min(Wd/2,xs+6);E.mat=14;E.box(xs,-6,z0,x1,r*STEP+0.5,z1,ec);E.mat=0;const yy=r*STEP+0.5;if(r<FL&&FANI){const k0=FI.length;fanInst(xs,x1,yy,z0+0.42,1,R,true);for(const Q of [FI,FIL,FIM])for(let k=k0;k<Q.length;k++){const f=Q[k],c=Math.cos(Math.PI/2),q=Math.sin(Math.PI/2),x=f[1],z=f[3];f[1]=xE+x*c+z*q;f[2]+=gE;f[3]=-x*q+z*c;const C6=f[6],S7=f[7];f[6]=C6*c+S7*q;f[7]=S7*c-C6*q;}} /* 1.122: wie alle Zuschauer als Instanzen mit Fernstufen – vorher standen hier über 500 000 feste Dreiecke (Garmisch, Innsbruck, Oslo) */
       else if(r<FL)fans3d(E,xs,x1,yy,z0+0.42,1,n);
       else{const dk=n?0.42:1;for(let x=xs+0.3;x<x1-0.2;x+=0.55+R()*0.1){if(R()<0.1)continue;const zc=z0+0.45,jk=FJ[Math.floor(R()*FJ.length)].map(v=>v*0.5*dk),hd=FS[Math.floor(R()*FS.length)].map(v=>v*dk),hg=1.45+R()*0.2; /* hintere Reihen: einfache Figuren (Rumpf + Kopf/Mütze), spart Dreiecke */
         E.mat=32;E.matW=R()*0.99;E.box(x-0.19,yy,zc-0.13,x+0.19,yy+hg-0.3,zc+0.13,jk);E.box(x-0.11,yy+hg-0.3,zc-0.1,x+0.11,yy+hg-0.06,zc+0.1,R()<0.7?FH[Math.floor(R()*FH.length)].map(v=>v*dk):hd);E.mat=0;E.matW=0;}}}}
@@ -4980,14 +5055,14 @@ function* glBuildGen(hill){G3.lnKey=null;
 
   // Zuschauerreihen: je Zuschauer ein eigener Streifen (Schnitt mittig zwischen zwei Personen), der sich im Shader leicht zur Kamera dreht –
   // so wirken die gemalten Fans auch von schräg hinten (Verfolgerkamera) wie Menschen statt wie dünne Farbstriche
-  {const mc=new MB();mc.mat=13;CQ.sort((a,b)=>b[0]-a[0]);const PX=G3.crowdPX,UM=1024/24.5;
+  {const mc=new MB();mc.mat=13;CQ.sort((a,b)=>b[0]-a[0]);const PX=G3.crowdPX,UM=1024/24.5,QH=G3.crowdSh?2.05:1.85;
    for(const [r,xs,x1,y,zz,u0,u1,sp,sgn,no3] of CQ){if(no3)continue;const cs=PX&&PX[Math.floor(sp)],p0=xs*UM,p1=x1*UM,cut=[p0];
      if(cs&&cs.length>2){for(let k=Math.floor(p0/1024)-1;k<=Math.floor(p1/1024)+1;k++)for(let i=0;i<cs.length;i++){const a=cs[i]+k*1024,b=(i+1<cs.length?cs[i+1]:cs[0]+1024)+k*1024,m=(a+b)/2;if(m>p0+3&&m<p1-3)cut.push(m);}}
      else for(let q=p0+19;q<p1-3;q+=19)cut.push(q);
      cut.push(p1);cut.sort((a,b)=>a-b);
      for(let i=0;i+1<cut.length;i++){const a=cut[i]/UM,b=cut[i+1]/UM,c=(a+b)/2,ua=cut[i]/1024,ub=cut[i+1]/1024,q0=mc.nv;
        mc.v([a,y,zz],[a-c,1,-sgn],[1,1,1],[ua,0],0);mc.s[mc.s.length-1]=sp;mc.v([b,y,zz],[b-c,1,-sgn],[1,1,1],[ub,0],0);mc.s[mc.s.length-1]=sp;
-       mc.v([b,y+1.85,zz],[b-c,1,-sgn],[1,1,1],[ub,1],0);mc.s[mc.s.length-1]=sp;mc.v([a,y+1.85,zz],[a-c,1,-sgn],[1,1,1],[ua,1],0);mc.s[mc.s.length-1]=sp;mc.i.push(q0,q0+1,q0+2,q0,q0+2,q0+3);}}
+       mc.v([b,y+QH,zz],[b-c,1,-sgn],[1,1,1],[ub,1],0);mc.s[mc.s.length-1]=sp;mc.v([a,y+QH,zz],[a-c,1,-sgn],[1,1,1],[ua,1],0);mc.s[mc.s.length-1]=sp;mc.i.push(q0,q0+1,q0+2,q0,q0+2,q0+3);}}
    glFree(G3.crowd);G3.crowd=mc.i.length?glUpload(mc):null;}
   lightFxInit();buildLightFx(hill,G3.lamps,core,side,gx0,gx1,gz);
   yield 0.88;

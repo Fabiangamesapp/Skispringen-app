@@ -4,6 +4,14 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.128.0
+- Zuschauer ganz neu: Körperform statt Zylinder, Gesichter, Mützen, Schals, Brillen, Steppjacken mit Nähten und Reißverschluss, einzelne Kinder.
+- Verschiedene Haltungen: klatschen (Hände bewegen sich), jubeln, Faust hoch, Schal hochhalten, filmen, Becher, Hände in den Taschen; jeder schaut etwas anders.
+- Jackenfarbe je Zuschauer frei statt fest an die Vorlage gebunden; Mützen und Schals in den Landesfarben des Gastgebers.
+- „Mittel“ und „Niedrig“: Die gemalten Reihen werden aus denselben Figuren aufgenommen – statt blasser Farbstreifen ein dicht gefülltes Stadion, ohne Mehrkosten im Spiel.
+- Hoch bis Ultra Realistic: 12 statt 24 Vorlagen, weniger Dreiecke und meist weniger Zeichenaufrufe als vorher.
+- Ränge nachts und im Schatten heller.
+
 ## 1.127.0
 
 Grafik nach dem Vorbild anderer Wintersportspiele – ohne mehr Dreiecke und ohne mehr Zeichenaufrufe.
