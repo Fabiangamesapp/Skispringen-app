@@ -4,7 +4,7 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
-## 1.127.0 – 23.12.2026
+## 1.127.0
 
 Grafik nach dem Vorbild anderer Wintersportspiele – ohne mehr Dreiecke und ohne mehr Zeichenaufrufe.
 
