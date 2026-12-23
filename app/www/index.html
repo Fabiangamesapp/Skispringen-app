@@ -3612,7 +3612,7 @@ precision mediump float;
 varying vec3 vN;varying vec4 vC;varying vec2 vT;varying vec3 vW;varying vec4 vS;
 uniform vec3 uSun,uSunC,uSky,uGnd,uFog,uCam,uSkyTop,uSkyHor,uSA,uSB,uSC;uniform float uPxA,uMist,uFogD,uNoFog,uAlpha,uSkyMode,uCloud,uNight,uTimeF,uStyle,uCheerF,uLampI,uWet;uniform sampler2D uTex,uTex2,uTex3,uSkyT,uGndT,uMT0,uMT1,uMT2;uniform vec4 uSkyPh,uSum;uniform vec3 uLP[NL];uniform float uTSnow;
 vec3 skyPh(vec3 d,float b){float az=atan(d.z,d.x)*0.159155;float el=asin(clamp(d.y,-0.1,1.0))*57.29578;vec3 p=texture2D(uSkyT,vec2(fract(az+uSkyPh.z),clamp((90.0-el)/96.0,0.002,0.998)),b).rgb;
- float l=dot(p,vec3(0.299,0.587,0.114));return mix(vec3(l),p,1.22)*uSkyPh.y;}
+ float l=dot(p,vec3(0.299,0.587,0.114));float gr=clamp((uCloud-0.5)*3.0,0.0,1.0)*(1.0-uNight);return mix(vec3(l),p,1.22-0.9*gr)*mix(vec3(1.0),vec3(0.95,1.0,1.06),gr)*mix(vec3(1.0),vec3(0.5,0.82,1.55),uNight)*uSkyPh.y;} /* nachts: tiefes Nachtblau statt braungrauer Wolken */
 vec3 envC(vec3 R){
 #if Q>0
  if(uSkyPh.x>0.5&&R.y>0.0)return mix(skyPh(R,2.0),mix(uSkyHor,uSkyTop,pow(R.y,0.6)),uSkyPh.w);
@@ -3654,7 +3654,7 @@ void main(){
  if(uSkyMode>0.5){vec3 dir=normalize(vW);float e=clamp(dir.y,0.0,1.0);
   vec3 col=mix(uSkyHor,uSkyTop,pow(e,0.55));float s=max(dot(dir,uSun),0.0);float c=0.0,gk=1.0;
 #if Q>0
-  if(uSkyPh.x>0.5){col=mix(skyPh(dir,0.0),col,uSkyPh.w);gk=uSkyPh.w;}else{
+  if(uSkyPh.x>0.5){col=mix(skyPh(dir,-14.0),col,uSkyPh.w);gk=uSkyPh.w;}else{
   vec2 uv=dir.xz/(e+0.14)*1.2+vec2(uTimeF*0.006,uTimeF*0.003);
   float f=fbm(uv);c=smoothstep(1.0-uCloud,1.25-uCloud,f)*smoothstep(0.0,0.1,e);
   float li=0.7+0.4*fbm(uv*2.1+vec2(4.0,1.0))+0.3*pow(s,4.0);
@@ -3680,9 +3680,9 @@ void main(){
 #endif
    float sp=1.0-f*2.0,nd=abs(fract(w*17.0+f*4.0)-0.5)*2.0;vec3 g=vC.rgb*(0.5+0.35*sp+0.3*nz)*(0.8+0.2*mix(nd,0.5,fz));if(uSum.x>0.5)g*=vec3(1.02,1.22,0.95); /* Sommer: frischeres Grün */
    vec3 nu=normalize(vN);if(nu.y<0.0)nu=-nu;bool top=dot(uCam-vW,nu)>0.0;N=top?nu:-nu; /* Oberseite = die nach oben zeigende Seite, egal wie das Dreieck gedreht ist */
-   float up=smoothstep(0.05,0.55,nu.y)*(top?1.0:0.0),cl=vn(vec2(u*7.0,vT.y*3.0)+vW.xz*0.7),core=mix(smoothstep(0.15,0.75,sp+0.5*(cl-0.4)),0.7,fz)*(1.0-smoothstep(0.55,1.0,w/sh0)*0.6);
-   g*=(0.4+0.85*smoothstep(0.05,0.95,u))*(top?1.0:0.85); /* 1.126: innen dunkel, Astspitzen hell, Unterseiten im Schatten – vorher verschwamm der Wald zu einer Fläche */
-   float sl=uSum.x>0.5?0.0:max(vS.w,0.21),pt=up*(0.2+0.95*core)*(0.4+0.9*cl),t0=1.0-1.08*sl,sn=sl<=0.0?0.0:0.8*smoothstep(t0-0.12,t0+0.4,pt); /* Schnee liegt in Flecken auf den Ästen statt als grauer Schleier; im Winter liegt immer etwas */if(!top)sn=max(sn,min(1.0,sl*2.6)*smoothstep(0.42,0.85,cl+0.25*u)*0.62*smoothstep(0.0,0.25,nu.y)); /* von unten: überhängende Schneeklumpen an den Zweigen */vec3 sw=vec3(0.93,0.95,0.99)*(0.82+0.18*cl);
+   float up=smoothstep(0.05,0.55,nu.y)*(top?1.0:0.0),cl=vn(vec2(u*7.0,vT.y*3.0)+vW.xz*0.7),core=1.0-smoothstep(0.3,0.85,w/sh0+0.75*(0.5-cl)+(0.22*(1.0-sp)+0.5*(0.5-nz))*(1.0-fz)); /* 1.127: Schnee liegt als Kissen auf der Astmitte, Nadeln schauen am Rand heraus – vorher war jeder Zweig einzeln weiß (Fischgrätmuster, flimmerte) */
+   g*=(0.55+0.72*smoothstep(0.05,0.95,u))*(top?1.0:0.85); /* 1.126: innen dunkel, Astspitzen hell, Unterseiten im Schatten – vorher verschwamm der Wald zu einer Fläche */
+   float sl=uSum.x>0.5?0.0:max(vS.w,0.21),pt=up*(0.2+0.95*core)*(0.4+0.9*cl),t0=1.0-1.08*sl,sn=sl<=0.0?0.0:0.8*smoothstep(t0-0.12,t0+0.4,pt); /* Schnee liegt in Flecken auf den Ästen statt als grauer Schleier; im Winter liegt immer etwas */if(!top)sn=max(sn,min(1.0,sl*2.6)*smoothstep(0.42,0.85,cl+0.25*u)*0.62*smoothstep(0.0,0.25,nu.y)); /* von unten: überhängende Schneeklumpen an den Zweigen */vec3 sw=vec3(0.93,0.95,0.99)*(0.7+0.18*cl+0.14*core);
    base=mix(g,sw,sn);}}
 #endif
  vec3 V=normalize(uCam-vW);float d=length(vW-uCam);float m=vS.z;float ao=vS.y;float gw=vS.w;bool ath=m>3.5&&m<11.5;float ca=1.0;if((m>27.5&&m<30.5)||(m>31.5&&m<32.5))base=vC.rgb;
@@ -3729,7 +3729,8 @@ void main(){
 #if Q>0 && ATH==0
  if(m>1.5&&m<2.5){float nz=vn(vW.xz*2.3+vW.y*3.1)*0.65+vn(vW.xz*0.4+vW.y*0.5)*0.35;float sn=smoothstep(0.56,0.74,nz)*smoothstep(0.55,0.8,N.y);base=mix(base,vec3(0.86,0.9,0.95),sn*0.8);}
  if(m>1.5&&m<2.5&&uSum.x<0.5){float k=smoothstep(3.0,12.0,d),lm=min(base.r,min(base.g,base.b));float bn=vn(vec2((vW.x+vW.z)*1.5,vW.y*4.2))*0.5+vn(vec2((vW.x-vW.z)*4.1,vW.y*9.5))*0.5,fa=1.0-smoothstep(0.25,0.9,d*uPxA*5.0); /* einfache Fernbäume: dunkle Zweige brechen die Schneeflächen auf (vorher glatte weiße Papierflächen) */
-   base=mix(base,vec3(0.065,0.078,0.07)*(0.7+0.6*bn),k*smoothstep(0.35,0.6,lm)*mix(0.9,smoothstep(0.34,0.54,bn)*0.97,fa)*(1.0-0.62*clamp(uTSnow,0.0,1.0)));}
+   base=mix(base,vec3(0.065,0.078,0.07)*(0.7+0.6*bn),k*smoothstep(0.35,0.6,lm)*mix(0.9,smoothstep(0.34,0.54,bn)*0.97,fa)*(1.0-mix(0.2,0.62,fa)*clamp(uTSnow,0.0,1.0)));
+   float kf=smoothstep(55.0,130.0,d)*smoothstep(0.16,0.3,lm),sc=mix(0.16,smoothstep(0.64,0.86,bn*0.8+N.y*0.3),max(fa,0.35));base=mix(base,mix(vec3(0.085,0.115,0.105)*(0.75+0.6*bn),vec3(0.78,0.83,0.9),sc),kf*0.9);} /* ferner Wald: dunkle Fichten mit Schneeflecken statt blasser, einfarbiger Klumpen */
  /* Bäume aus der Nähe: Nadelreihen quer zum Ast (Ast hängt nach außen-unten), dunkle Lücken, feine Lichtkanten – statt glatter Flächen */
  if(m>1.5&&m<2.5&&d<30.0&&uSum.x<0.5){vec3 sd=cross(vec3(0.0,1.0,0.0),N);float ls=length(sd);if(ls>0.08){sd/=ls;vec3 al=cross(N,sd);float fn=1.0-smoothstep(12.0,30.0,d);
    float q=dot(vW,al)*36.0+vn(vW.xz*7.0+vW.y*5.0)*2.4,w=dot(vW,sd)*11.0,nd=abs(fract(q)-0.5)*2.0,tw=vn(vec2(w,q*0.21)),gp=smoothstep(0.62,0.82,vn(vec2(w*0.7,q*0.09)));
@@ -3743,17 +3744,17 @@ void main(){
  if(uSum.x>0.5&&smn>(m>1.5&&m<2.5?0.3:0.62)&&smx-smn<0.2&&(m<3.5)&&(vC.a<0.01||(m>1.5&&m<2.5))&&(m>0.5||N.y>0.25)){
   if(m>0.5&&m<1.5){
     if(N.y>0.992){float st=step(0.5,fract(vW.z/3.2)),gn=vn(vW.xz*6.0),gm=vn(vW.xz*0.35); /* Auslauf: gemähter Rasen mit hellen/dunklen Mähstreifen */
-      base=vec3(0.26,0.5,0.15)*(0.88+0.14*st+0.12*(gn-0.5)+0.1*(gm-0.5));}
+      base=vec3(0.19,0.38,0.11)*(0.88+0.14*st+0.12*(gn-0.5)+0.1*(gm-0.5));}
     else{float rx=vW.x*1.7,ri=floor(rx),rf=fract(rx),zo=vW.z*0.9+ri*0.5,ci=floor(zo); /* Matten in Reihen quer zum Hang, je Matte leicht anderer Farbton, Kante unten dunkler (Schuppenmuster) */
       float h=h21(vec2(ri,ci)),br=vn(vec2(vW.x*3.0,vW.z*55.0)),row=vn(vec2(vW.x*1.6,vW.z*0.35));
       float ed=1.0-smoothstep(0.0,0.12,rf),sd=1.0-smoothstep(0.0,0.05,abs(fract(zo)-0.5)-0.45);
-      base=vec3(0.2,0.42,0.22)*(0.86+0.16*h+0.08*row+0.1*(br-0.5))*(1.0-0.16*ed-0.06*sd)*mix(vec3(1.0),vec3(1.06,1.04,0.92),h*0.5);}}
+      base=vec3(0.15,0.33,0.17)*(0.86+0.16*h+0.08*row+0.1*(br-0.5))*(1.0-0.16*ed-0.06*sd)*mix(vec3(1.0),vec3(1.06,1.04,0.92),h*0.5);}}
   else if(m<0.5&&vW.x<0.6&&abs(vW.z)<2.3&&N.y>0.25){float g=vn(vW.xz*40.0+vW.y*13.0),g2=vn(vW.xz*7.0); /* Anlauf im Sommer: grauer, körniger Belag neben der Keramikspur */
     base=vec3(0.56,0.57,0.59)*(0.82+0.3*g+0.08*(g2-0.5));}
   else if(m>1.5&&m<2.5)base=vec3(0.14,0.25,0.13)*(0.8+0.4*vn(vW.xz*3.0+vW.y));
-  else if(m>2.5&&m<3.5){float r=vn(vW.xz*0.01+vW.y*0.004);base=mix(vec3(0.32,0.41,0.25),vec3(0.52,0.52,0.5),smoothstep(0.45,0.75,r)*smoothstep(0.35,0.75,1.0-N.y));}
+  else if(m>2.5&&m<3.5){float r=vn(vW.xz*0.01+vW.y*0.004);base=mix(vec3(0.21,0.3,0.14),vec3(0.38,0.375,0.36),smoothstep(0.45,0.75,r)*smoothstep(0.35,0.75,1.0-N.y));}
   else{vec3 g1=vec3(0.42,0.56,0.3),g2=vec3(0.4,0.52,0.28);if(uSum.z>0.5){g1=texture2D(uGndT,vW.xz*0.22).rgb;g2=texture2D(uGndT,vW.xz*0.047+0.31).rgb;}float fd=smoothstep(30.0,160.0,d);
-    base=mix(g1*0.7+g2*0.3,(g1+g2)*0.5,fd)*vec3(0.92,1.0,0.86)*mix(0.9,1.05,vn(vW.xz*0.02));}
+    base=mix(g1*0.7+g2*0.3,(g1+g2)*0.5,fd)*vec3(0.5,0.57,0.38)*mix(0.9,1.05,vn(vW.xz*0.02));}
   snow=0.0;}
  if(uSum.x>0.5&&m>24.5&&m<25.5)base=vec3(0.88,0.9,0.91)*(0.9+0.12*vn(vW.xz*30.0)); /* Keramikspur im Sommer: weiße Rillen */
 #endif
@@ -3767,11 +3768,12 @@ void main(){
  if(snow>0.5&&d<260.0){vec2 q=vW.xz+vW.y*0.3;float fine=vn(q*7.0)-0.5,mid=vn(q*0.9)-0.5,big=vn(q*0.08)-0.5;
    float fade=1.0-d/260.0;
    float dr=vn(vec2(q.x*0.35+q.y*0.12,q.y*0.9))-0.5; /* vom Wind geformte, flache Schneewellen */
-   N=normalize(N+vec3(fine*0.10+mid*0.09+dr*0.10,0.0,(vn(q*7.0+17.0)-0.5)*0.10+dr*0.06)*fade);base*=1.0+(mid*0.06+big*0.06+fine*0.035)*fade;
+   float lo=m<0.5&&N.y>0.45?1.0:0.0; /* unberührter Schnee neben der Schanze: Wellen und Mulden */
+   N=normalize(N+vec3(fine*0.10+mid*(0.09+0.2*lo)+dr*(0.10+0.22*lo),0.0,(vn(q*7.0+17.0)-0.5)*0.10+dr*0.06+(lo>0.5?(vn(q*0.42+31.0)-0.5)*0.34:0.0))*fade);base*=1.0+(mid*0.06+big*0.06+fine*0.035)*fade;
    /* Glitzern: einzelne Eiskristalle leuchten je nach Blickwinkel kurz auf (Sonne oder Flutlicht) */
    if(d<70.0){vec2 cel=floor(q*34.0);float hs=fract(sin(dot(cel,vec2(12.9898,78.233)))*43758.5453);
-     if(hs>0.985){vec3 fd=normalize(vec3(fract(hs*71.0)-0.5,1.2,fract(hs*137.0)-0.5));vec3 Vd=normalize(uCam-vW);vec3 Ld=uNight>0.5?Vd:normalize(uSun);
-       float sp=pow(max(0.0,dot(normalize(Vd+Ld),fd)),36.0)*(1.0-d/70.0);base+=vec3(sp*0.55);}}}
+     if(hs>0.985){float gr=length(fract(q*34.0)-0.5)/34.0,rr=clamp(d*uPxA*1.3,0.003,0.014);vec3 fd=normalize(vec3(fract(hs*71.0)-0.5,1.2,fract(hs*137.0)-0.5));vec3 Vd=normalize(uCam-vW);vec3 Ld=uNight>0.5?Vd:normalize(uSun);
+       float sp=pow(max(0.0,dot(normalize(Vd+Ld),fd)),36.0)*(1.0-d/70.0)*(1.0-smoothstep(rr*0.4,rr,gr));base+=vec3(sp*0.9);}}} /* runde Funken von 1–2 Bildpunkten statt sichtbarer Quadrate */
 #endif
 #if Q>1 && ATH==0
  if(m>0.5&&m<1.5&&d<140.0){float f=1.0-d/140.0;float cord=sin(vW.z*48.0+vn(vW.xz*0.5)*3.0);float stp=vn(vec2(vW.x*2.6,vW.z*0.12));
@@ -3791,14 +3793,14 @@ void main(){
  if(m>0.5&&m<1.5&&uSum.w>0.0&&vW.x>uSum.w&&d<110.0){float f=(1.0-d/110.0)*smoothstep(uSum.w,uSum.w+30.0,vW.x);float g=0.0;float sd=0.0;
    for(int i=0;i<11;i++){float fi=float(i),hz=h21(vec2(fi,3.1));float zc=(hz-0.5)*(i<6?6.5:10.0)+sin(vW.x*0.035+fi*1.7)*0.35;float dz=abs(vW.z-zc)-0.14;float a2=abs(dz);
      if(a2<0.07){float hs=h21(vec2(fi,8.7));float gg=(1.0-smoothstep(0.025,0.07,a2))*smoothstep(0.0,3.0,vW.x-uSum.w-hs*40.0)*(0.55+0.45*hs);g+=gg;sd+=gg*sign(dz);}}
-   g=min(g,1.0)*f;N=normalize(N+vec3(0.0,0.0,sd*0.4*f));base*=1.0-0.18*g;}
+   g=min(g,1.0)*f;N=normalize(N+vec3(0.0,0.0,sd*0.24*f));base*=1.0-0.12*g;}
 #endif
  float sh=vS.x;if(ath)sh*=mix(0.55,1.0,ao);float dif=max(dot(N,uSun),0.0)*sh;vec3 amb=mix(ath?uGnd*1.7:uGnd,uSky,N.y*0.5+0.5)*mix(0.5,1.0,ao);
- vec3 lamp=vec3(0.0);if(uLampI>0.0){for(int i=0;i<NL;i++){vec3 dl=uLP[i]-vW;float r2=dot(dl,dl);lamp+=vec3(max(dot(N,dl*inversesqrt(r2)),0.0)/(1.0+r2*0.0012));}lamp*=uLampI*vec3(1.0,0.95,0.86);}
+ vec3 lamp=vec3(0.0);if(uLampI>0.0){for(int i=0;i<NL;i++){vec3 dl=uLP[i]-vW;float r2=dot(dl,dl);lamp+=vec3(max(dot(N,dl*inversesqrt(r2)),0.0)/(1.0+r2*0.0022));}lamp*=uLampI*vec3(1.0,0.96,0.9);if(m>0.5&&m<1.5)lamp=max(lamp,uLampI*vec3(0.72,0.7,0.67));if(m>31.5&&m<32.5||m>12.5&&m<13.5)lamp=max(lamp,uLampI*vec3(0.42,0.4,0.37));} /* Aufsprunghang, Auslauf und Ränge sind immer ausgeleuchtet, auch fern der nächsten Masten */
  vec3 Hh=normalize(uSun+V);float nh=max(dot(N,Hh),0.0);
  float sp=pow(nh,48.0)*(0.35*snow+(ath?0.03:0.12)*(1.0-snow))*sh+uWet*pow(nh,20.0)*(ath?0.12:0.3)*max(sh,0.35);
 #if Q>1 && ATH==0
- if(snow>0.5&&d<90.0){vec2 c=floor(vW.xz*14.0+vW.y*4.0);float gl=step(0.992,h21(c+floor(dot(V,vec3(3.0,5.0,7.0)))));sp+=gl*pow(nh,6.0)*2.5*(1.0-d/90.0)*sh;}
+ if(snow>0.5&&d<90.0){vec2 gq=vW.xz*14.0+vW.y*4.0,c=floor(gq);float gr=length(fract(gq)-0.5)/14.0,rr=clamp(d*uPxA*1.3,0.003,0.03),gl=step(0.985,h21(c+floor(dot(V,vec3(3.0,5.0,7.0)))))*(1.0-smoothstep(rr*0.4,rr,gr));sp+=gl*pow(nh,6.0)*2.5*(1.0-d/90.0)*sh;}
 #endif
  float nv=max(dot(N,V),0.0);float fr=pow(1.0-nv,4.0);
  vec3 lit=base*(amb+uSunC*dif+lamp)+uSunC*sp+uSky*fr*(0.12+0.3*snow)*(ath?0.4:1.0)+lamp*snow*0.08*pow(nv,0.5);
@@ -3830,7 +3832,7 @@ void main(){
 #if Q>0
  if(!ath&&!(m>17.5&&m<18.5)&&!(m>32.5&&m<33.5)){float hz=(1.0-exp(-max(d-45.0,0.0)*0.0018))*0.42*uMist*(1.0-0.6*uNight);f=max(f,hz);} /* nicht auf halbdurchsichtige Netze/Glas – die wurden sonst zu einem weißen Schleier, hinter dem die Bäume zu schweben schienen */ /* Dunst über Wald und Tal: gibt dem Bild Tiefe */
 #endif
- if(!ath&&!(m>2.5&&m<3.5)&&!(m>0.5&&m<1.5)&&!(m>1.5&&m<2.5)&&d>260.0){float of=smoothstep(260.0,1100.0,d)*0.85*(1.0-0.6*uNight);f=max(f,of);} /* Häuser, Bäume und Bauten im Tal verblassen wie das Gelände – sonst schweben sie über dem Dunst */
+ if(!ath&&!(m>2.5&&m<3.5)&&!(m>0.5&&m<1.5)&&!(m>1.5&&m<2.5)&&d>260.0){float of=smoothstep(260.0,1100.0,d)*min(0.85,uMist*1.55)*(1.0-0.6*uNight);f=max(f,of);} /* Häuser, Bäume und Bauten im Tal verblassen wie das Gelände – sonst schweben sie über dem Dunst */
  if(((m>12.5&&m<13.5)||(m>31.5&&m<32.5))&&d>220.0){float cf=(1.0-exp(-(d-220.0)*0.006))*0.9*(1.0-0.5*uNight);f=max(f,cf);ca*=1.0-0.6*smoothstep(400.0,900.0,d);} /* Zuschauer in großer Entfernung (z. B. Blick vom Anlaufturm) lösen sich im Dunst auf statt als schwebende Punkte */
  /* ferne Bäume verschwinden im Dunst wie der Hang darunter – sonst stehen dunkle Punkte im hellen Himmel */
  f=min(f,0.92);
@@ -4071,8 +4073,8 @@ function postRun(w,h,speed){
   pass(P.co,null,w,h);gl.bindTexture(gl.TEXTURE_2D,P.sc.t);gl.uniform1i(P.co.uSrc,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,P.b1.t);gl.uniform1i(P.co.uBloom,1);
   if(P.dt){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,P.dt);gl.uniform1i(P.co.uDepth,2);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,P.d1?P.d1.t:null);gl.uniform1i(P.co.uDofT,3);gl.uniform3f(P.co.uDof,G3.focus||20,dA,0);}
   gl.uniform1f(P.co.uCA,0.0);if(P.co.uAO){gl.uniform2f(P.co.uAO,aoK,0);if(aoK){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,P.a1.t);gl.uniform1i(P.co.uAOT,7);}}gl.activeTexture(gl.TEXTURE0);
-  gl.uniform2f(P.co.uRes,w,h);gl.uniform1f(P.co.uBloomK,Q.post>=2?0.55:0.45);gl.uniform1f(P.co.uGrain,Q.post>=2?0.035:0.0);gl.uniform1f(P.co.uT,G3.t);
-  gl.uniform1f(P.co.uSpeed,speed*(Q.post>=2?1:0.55));gl.uniform1f(P.co.uVig,Q.post>=2?0.55:0.4);gl.drawArrays(gl.TRIANGLES,0,6);if(aoK){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);}
+  gl.uniform2f(P.co.uRes,w,h);gl.uniform1f(P.co.uBloomK,Q.post>=2?0.55:0.45);gl.uniform1f(P.co.uGrain,Q.post>=2?(NIGHT()?0.02:0.012):0.0);gl.uniform1f(P.co.uT,G3.t);
+  gl.uniform1f(P.co.uSpeed,speed*(Q.post>=2?1:0.55));gl.uniform1f(P.co.uVig,NIGHT()?0.42:0.2); /* 1.127: am Tag kaum Randabdunklung und Korn – auf weißem Schnee wirkte beides wie Schmutz */gl.drawArrays(gl.TRIANGLES,0,6);if(aoK){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);}
   gl.disableVertexAttribArray(P.co.aQ);gl.enable(gl.DEPTH_TEST);gl.useProgram(G3.prog);G3.curA=false;G3.loc=G3.locS||G3.loc;
 }
 // --- Textur-Atlas: Werbebanden, Weitentafeln ---
@@ -4399,7 +4401,10 @@ function* kulisseBuildGen(mb,hill,K,n,ctx){const {cx0,cy0,xEnd,gx0,gx1,gz,side,c
     const near=Math.min(1,Math.max(0,(r-900)/(700+1200*(1-v)))),rf=0.45+Math.min(1.4,(r-900)/2400);
     const rdg=1-Math.abs(fbm2(17,x*0.0024,z*0.0024)*2-1);let hgt=(fbm2(3,x*0.0011,z*0.0011)*900*rf+fbm2(9,x*0.006,z*0.006)*110+60+rdg*rdg*rdg*(140+260*K.rock)*rf)*K.mt*o*near*(1+0.35*K.rock*(fbm2(13,x*0.004,z*0.004)-0.4)); // Grate: schroffe Kämme statt runder Kuppen
     hgt+=(1-v)*70*Math.min(1,r/600);
-    for(const p of PK){const dx=x-p.x,dz=z-p.z,dr=dx*p.ca+dz*p.sa,dt=-dx*p.sa+dz*p.ca,d=Math.sqrt(dr*dr+dt*dt*(p.w/p.l)*(p.w/p.l));if(p.form&&Math.abs(dt)<p.l&&Math.abs(dr)<p.w){const f=pkForm(p,dt/p.l,Math.abs(dr)/p.w);if(f>0){const rg2=fbm2(19,x*0.007,z*0.007);hgt=Math.max(hgt,p.h*f*(0.93+0.14*rg2));}continue;}if(d<p.w){const rg=1-Math.abs(2*fbm2(17,x*0.0022,z*0.0022)-1),rg2=fbm2(19,x*0.007,z*0.007);hgt=Math.max(hgt,p.h*Math.pow(1-d/p.w,p.sh)*(0.62+0.5*rg+0.12*rg2));}}
+    for(const p of PK){const dx=x-p.x,dz=z-p.z,dr=dx*p.ca+dz*p.sa,dt=-dx*p.sa+dz*p.ca,d=Math.sqrt(dr*dr+dt*dt*(p.w/p.l)*(p.w/p.l));if(p.form&&Math.abs(dt)<p.l&&Math.abs(dr)<p.w){const f=pkForm(p,dt/p.l,Math.abs(dr)/p.w);if(f>0){const rg2=fbm2(19,x*0.007,z*0.007);hgt=Math.max(hgt,p.h*f*(0.93+0.14*rg2));}continue;}if(d<p.w){const rg=1-Math.abs(2*fbm2(17,x*0.0022,z*0.0022)-1),rg2=fbm2(19,x*0.007,z*0.007),k0=d/p.w,cw=d>1?1/d:0;
+      // Grate laufen vom Gipfel strahlenförmig nach unten, dazwischen Kare – vorher war jeder Gipfel ein glatter Kegel
+      const ax=dr*cw*1.7+p.h*0.01,az=dt*cw*1.7+p.w*0.01,ra=1-Math.abs(2*fbm2(23,ax,az)-1),rg3=1-Math.abs(2*fbm2(29,x*0.0046,z*0.0046)-1),k1=Math.min(1,k0*(1+0.75*Math.min(1,k0*6)*(1-ra*ra)));
+      hgt=Math.max(hgt,p.h*Math.pow(1-k1,p.sh)*(0.62+0.5*rg+0.12*rg2+0.34*(rg3-0.62)*Math.min(1,k0*5)));}}
     let y=cy0-K.drop*v*(1-wr(r))+hgt;
     const lk=lakeK(x,z);if(lk<1.25){const t=sm(Math.min(1,Math.max(0,(1.25-lk)/0.3)));y=y*(1-t)+(floorY(th)-14)*t;}
     return y;};
@@ -4420,7 +4425,7 @@ function* kulisseBuildGen(mb,hill,K,n,ctx){const {cx0,cy0,xEnd,gx0,gx1,gz,side,c
   const T=K.town,TWN=T&&T.n?(()=>{const ta=(T.a||0)*D2R,tx=cx0+Math.cos(ta)*T.d,tz=Math.sin(ta)*T.d,L=(T.l||800)/2*0.8,Wd=(T.w||1200)/2*0.8,ca=Math.cos(ta),sa=Math.sin(ta);return (x,z)=>{const dx=x-tx,dz=z-tz,u=(dx*ca+dz*sa)/L,v=(-dx*sa+dz*ca)/Wd;return Math.sqrt(u*u+v*v)+(fbm2(51,x*0.01,z*0.01)-0.5)*0.5;};})():null;
   // ab „hoch“: weiche Normalen aus dem Geländeverlauf (statt kantiger Facetten) und Luftperspektive – ferne Berge werden heller und bläulicher
   const nrm=P=>{const e=10,r=Math.hypot(P[0]-cx0,P[2]);if(r<905)return null;const h=(x,z)=>Hf(Math.atan2(z,x-cx0),Math.hypot(x-cx0,z));return v3norm([h(P[0]-e,P[2])-h(P[0]+e,P[2]),2*e,h(P[0],P[2]-e)-h(P[0],P[2]+e)]);};
-  const aer=(c,P)=>{if(n)return c;const r=Math.hypot(P[0]-cx0,P[2]),k=Math.min(0.3,Math.max(0,(r-1600)/4800));return [c[0]+(0.74-c[0])*k,c[1]+(0.81-c[1])*k,c[2]+(0.93-c[2])*k];};
+  const aer=(c,P)=>{if(n)return c;const r=Math.hypot(P[0]-cx0,P[2]),k=Math.min(0.16,Math.max(0,(r-1600)/9000));return [c[0]+(0.74-c[0])*k,c[1]+(0.81-c[1])*k,c[2]+(0.93-c[2])*k];};
   const quad=(A,B,C,Dd,th,r)=>{const nn=v3norm(v3cross(v3sub(B,A),v3sub(Dd,A)));const N=nn[1]<0?nn.map(v=>-v):nn;mb.mat=3;const id=[A,B,C,Dd].map(P=>{if(HQ){if(P._q===undefined){const n0=nrm(P);P._q=n0?[n0,aer(col(P,n0,th,r),P)]:null;}if(P._q){if(P._vi===undefined){P._vi=mb.nv;mb.v(P,P._q[0],P._q[1],null);}return P._vi;} /* weiche Berg-Ecke: einmal anlegen, von allen vier Nachbarflächen nutzen */const k=mb.nv;mb.v(P,N,aer(col(P,N,th,r),P),null);return k;}const k=mb.nv;mb.v(P,N,col(P,N,th,r),null);return k;});mb.mat=0;mb.ip(id[0],id[1],id[2],id[0],id[2],id[3]);};
   // Gitter: Fächer (Rand der Schanzen-Umgebung → 900 m) + Bergringe
   const rows=[];for(let a=0;a<=NA;a++){if((a&15)===15)yield 0.38+0.17*a/NA;const th=-Math.PI+a/NA*Math.PI*2,r0=Math.max(30,rB(th)),x0=cx0+Math.cos(th)*r0,z0=Math.sin(th)*r0,y0=side(Math.min(Math.max(x0,gx0+5),gx1-5),Math.max(-gz+5,Math.min(gz-5,z0)))-1.2,row=[];
@@ -4442,7 +4447,7 @@ function* kulisseBuildGen(mb,hill,K,n,ctx){const {cx0,cy0,xEnd,gx0,gx1,gz,side,c
     let placed=0;for(let k=0;k<nH*3&&placed<nH;k++){const u=(R()+R()+R()-1.5)/1.5,v=(R()+R()+R()-1.5)/1.5;if(u*u+v*v>1)continue;
       const x=tx+u*L*ca-v*Wd*sa,z=tz+u*L*sa+v*Wd*ca,r=Math.hypot(x-cx0,z),th=Math.atan2(z,x-cx0);if(r<rTf(th)+40||vm(th)<0.75||lakeK(x,z)<1.12)continue;
       const g=gY(x,z),core2=u*u+v*v<0.25,tall=R()<(T.tall||0)*(core2?1.6:0.5);const hw=tall?8+R()*12:4+R()*4,hd=tall?8+R()*10:4+R()*3.5,hh=tall?18+R()*(T.col==='city'?60:30):5+R()*4,rot=R()*Math.PI;
-      const c=PAL[Math.floor(R()*PAL.length)],cr=Math.cos(rot),sr=Math.sin(rot),P=(a,b,y)=>[x+a*cr-b*sr,y,z+a*sr+b*cr];
+      const c=PAL[Math.floor(R()*PAL.length)].map(v=>tall&&!n?v*0.7:v) /* Hochhäuser: Beton und Glas statt Schneeweiß */,cr=Math.cos(rot),sr=Math.sin(rot),P=(a,b,y)=>[x+a*cr-b*sr,y,z+a*sr+b*cr];
       const lit=n&&R()<0.75,e=lit?0.35+R()*0.35:0,wc=lit?[1,0.82,0.5]:c;mb.mat=0;
       // nahe Häuser als echte Modelle (Kenney City Kit), Farben aus der Palette der Schanze
       if(kitU<kitN&&r<1700&&!tall===(T.col!=='city')){const nm=T.col==='city'?KIT_COM[Math.floor(R()*KIT_COM.length)]:KIT_SUB[Math.floor(R()*KIT_SUB.length)],d=kitDec(nm);
@@ -4480,7 +4485,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   const TR=[],OB=[],ob=(x0,y0,z0,x1,y1,z1,t)=>OB.push([Math.min(x0,x1),Math.min(y0,y1),Math.min(z0,z1),Math.max(x0,x1),Math.max(y0,y1),Math.max(z0,z1),t||0]);
   const RG=[[mb.nv,0]];mb.grid(NX,NZ,(i,j)=>{const x=gx0+(gx1-gx0)*i/NX, d=-gz+2*gz*j/NZ; const inHill=x>=-1&&Math.abs(d)<=HW+0.5&&x<=xEnd;
     const y=inHill?core(x)-0.35:side(x,d); const sh=0.9+vnoise(5,x*0.05+d*0.07)*0.1; const forest=x<0||Math.abs(d)>HW+20;
-    return {p:[x,y,d],c:forest?[snowC[0]*0.86*sh,snowC[1]*0.9*sh,snowC[2]*0.95*sh]:[snowC[0]*sh,snowC[1]*sh,snowC[2]*sh]};});
+    return {p:[x,y,d],c:forest?[snowC[0]*0.94*(0.95+sh*0.05),snowC[1]*0.96*(0.95+sh*0.05),snowC[2]*0.985*(0.95+sh*0.05)]:[snowC[0]*sh,snowC[1]*sh,snowC[2]*sh]};});
   RG[0][1]=mb.nv;
   yield 0.1;
   // Aufsprunghang (fein)
@@ -4511,10 +4516,10 @@ function* glBuildGen(hill){G3.lnKey=null;
   for(let s=hill.K-6;s<hill.K;s+=2)line(s,0.1,[0.95,0.6,0.6]);
   line(hill.K,0.3,[0.86,0.16,0.18],0.12);line(hill.HS,0.24,[0.2,0.3,0.7],0.1);
   // Spuren der Vorspringer und Rillen der Pistenmaschine: feine, leicht dunklere Bahnen im Schnee (der Hang wirkt sonst wie eine leere Fläche)
-  {const R4=rng(hashStr((hill.city||'')+'|trk')),tc=n?[0.36,0.4,0.5]:[0.84,0.87,0.92],xa=hill.xAt(hill.K*0.62),xb=xEnd-4;
+  {const R4=rng(hashStr((hill.city||'')+'|trk')),tc=n?[0.66,0.7,0.79]:[0.84,0.87,0.92],xa=hill.xAt(hill.K*0.62),xb=xEnd-4;
    for(let k=0;k<(GP().q>=2?26:14);k++){let z=(R4()-0.5)*HW*1.3;const x0=xa+R4()*(hill.xAt(hill.HS)-xa)*0.9,dz=(R4()-0.5)*0.02;let x=x0;
      for(const sgn of [-1,1]){let zz=z+sgn*0.17,xx=x0;while(xx<xb){const x2=Math.min(xb,xx+3),z2=zz+dz*3;const g1=hill.ground(xx)+0.022,g2=hill.ground(x2)+0.022;mb.q([xx,g1,zz-0.045],[xx,g1,zz+0.045],[x2,g2,z2+0.045],[x2,g2,z2-0.045],tc);xx=x2;zz=z2;if(Math.abs(zz)>HW-1.5)break;}}}
-   const xr=hill.xAt(hill.HS+8),rc=n?[0.38,0.42,0.52]:[0.88,0.9,0.94];for(let zz=-HW+1;zz<HW-1;zz+=0.9){for(let x0=xr;x0<xb-0.01;x0+=3){const x2=Math.min(xb,x0+3),g0=hill.ground(x0)+0.018,g2=hill.ground(x2)+0.018;mb.q([x0,g0,zz],[x0,g0,zz+0.06],[x2,g2,zz+0.06],[x2,g2,zz],rc);}}}
+   const xr=hill.xAt(hill.HS+8),rc=n?[0.72,0.76,0.84]:[0.88,0.9,0.94];for(let zz=-HW+1;zz<HW-1;zz+=0.9){for(let x0=xr;x0<xb-0.01;x0+=3){const x2=Math.min(xb,x0+3),g0=hill.ground(x0)+0.018,g2=hill.ground(x2)+0.018;mb.q([x0,g0,zz],[x0,g0,zz+0.06],[x2,g2,zz+0.06],[x2,g2,zz],rc);}}}
   // Rote Weitenmarker im Schnee (wie im TV-Bild): jeden Meter am Rand, alle 5 m eine kurze Reihe nach innen – helfen beim Einschätzen der Höhe
   {const rc=n?[0.55,0.08,0.08]:[0.86,0.12,0.1],R3=rng(hashStr((hill.city||'')+'|mk'));mb.mat=0;
    for(let s=Math.ceil(hill.K*0.55);s<=hill.HS+18;s+=1){const x=hill.xAt(s);if(!isFinite(x))continue;const g=hill.ground(x),row=s%5===0;
@@ -6207,8 +6212,8 @@ function skyPhTex(k){const gl=G3.gl;if(typeof SKYPH==='undefined'||!SKYPH[k])ret
   return o.t;}
 function skyPhState(n,dk,WV){if(GP().q<1||window.NOPHOTO)return null;const s=(HILL&&HILL.sky)||'klar',k=n?(s==='klar'?'nacht':'nachtw'):dk?(s==='klar'?'daemm':'daemmw'):s==='klar'?(HILL&&HILL.summer?'sommer':'klar'):s==='wolken'?'wolken':'grau',t=skyPhTex(k);if(!t)return null;
   // Anteil der gezeichneten Himmelsfarbe: bei Nebel/Schneetreiben deckt der Dunst das Foto zu
-  const mix=Math.min(0.92,{klar:0,wolken:0.05,schnee:0.3,starkschnee:0.6,nebel:0.75,regen:0.45}[s]||0)+(WV.mist?0.25:0);
-  return {t,gain:{klar:1.0,wolken:0.97,schnee:0.95,starkschnee:0.9,nebel:0.95,regen:0.85}[s]||1,mix:Math.min(0.95,mix)};}
+  const mix=Math.min(0.92,{klar:0,wolken:0.05,schnee:0.3,starkschnee:0.6,nebel:0.75,regen:0.45}[s]||0)+(WV.mist?0.25:0)+(k==='sommer'?0.5:0); /* das Sommerfoto ist rund um die tief stehende Sonne fast weiß: zur Hälfte mit gezeichnetem Blau mischen */
+  return {t,gain:k==='sommer'?0.8:{klar:1.0,wolken:0.97,schnee:0.95,starkschnee:0.9,nebel:0.95,regen:0.85}[s]||1,mix:Math.min(0.95,mix)};}
 function glFrame(dt){
   if(G3.fallReq&&!G3.lost){gfxFallUltra();return;}
   if(G3.rtry&&!G3.bg&&(G3.rtryN+=Math.min(dt,0.1))>=5)realTryEnd(); /* 5 s stabil gezeichnet: Absturzmarke entfernen */
@@ -6239,7 +6244,7 @@ function glFrame(dt){
   const n=NIGHT();
   glCamera();
   const WV=wxVis(),ov=WV.ov;G3.ov=ov;G3.tw=(G3.tw||0)+dt*(typeof RP!=='undefined'&&RP?(RP.speed||1):1);
-  const dk=DUSK();let fog=n?[0.07+ov*0.06,0.11+ov*0.03,0.19-ov*0.03]:dk?[0.8-ov*0.25,0.6-ov*0.08,0.58-ov*0.02]:[0.8+ov*0.03,0.87-ov*0.03,0.94-ov*0.09];if(WV.mist)fog=n?[0.17,0.18,0.22]:[0.84,0.85,0.865];
+  const dk=DUSK(),SD=!n&&!dk?Math.max(0,1-ov*1.8):0,SM=!!(HILL&&HILL.summer),SY=SM?0:SD,SS=SM?SD:0; /* SY: Sonnentag im Winter, SS: im Sommer (1 = wolkenlos) – kräftige, warme Sonne gegen kühle Schatten, klare Fernsicht */let fog=n?[0.07+ov*0.06,0.11+ov*0.03,0.19-ov*0.03]:dk?[0.8-ov*0.25,0.6-ov*0.08,0.58-ov*0.02]:[0.8+ov*0.03-SY*0.14-SS*0.2,0.87-ov*0.03-SY*0.08-SS*0.12,0.94-ov*0.09-SY*0.01-SS*0.06];if(WV.mist)fog=n?[0.17,0.18,0.22]:[0.84,0.85,0.865];
   // Vorbereitung vor dem eigentlichen Bild: Springer-Mesh, Siegerehrung, Eigenschatten (Schattenkarte)
   G3.fid=(G3.fid||0)+1;if(J)dynPrep(GQ,n);if(typeof CER!=='undefined'&&CER&&CER.lay)cerPrep();
   if(typeof a3ShadowPass==='function'){const SL=[],VP=G3.VP,pr=p=>{const w=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];return w>0.05?[(VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12])/w*w0,(VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13])/w*h0]:null;},w0=w/2,h0=h/2;
@@ -6252,13 +6257,13 @@ function glFrame(dt){
   gl.clearColor(fog[0],fog[1],fog[2],1);gl.clearStencil(0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);
   G3.urec=[];G3.curA=null;glUse(false);const L=G3.locK;
   gl.uniformMatrix4fv(L.uVP,false,G3.VP);gl.uniform3fv(L.uCam,G3.cam);if(L.uCamV)gl.uniform3fv(L.uCamV,G3.cam);gl.uniform3f(L.uOff,0,0,0);gl.uniform4f(L.uYaw,0,0,0,0);gl.uniform1f(L.uWind,J?(J.wind||0):0.6);if(L.uGust){const gf=J&&J.gF;gl.uniform3f(L.uGust,gf?gf.s:0,gf?gf.x:0,gf?gf.w:20);}
-  gl.uniform3fv(L.uSun,sunDir());gl.uniform3fv(L.uSunC,(n?[0.16,0.18,0.26]:dk?[1.02,0.5,0.26]:[1.0,0.95,0.86]).map(v=>v*(1-ov*0.6)));
-  gl.uniform3fv(L.uSky,n?[0.1,0.12,0.2]:dk?[0.24,0.25,0.44]:[0.5,0.6,0.78]);gl.uniform3fv(L.uGnd,n?[0.06,0.06,0.09]:dk?[0.24,0.2,0.26]:[0.36,0.36,0.4]);
+  gl.uniform3fv(L.uSun,sunDir());gl.uniform3fv(L.uSunC,(n?[0.16,0.18,0.26]:dk?[1.02,0.5,0.26]:[1.0+SY*0.33+SS*0.3,0.95+SY*0.24+SS*0.16,0.86+SY*0.15-SS*0.08]).map(v=>v*(1-ov*0.6)));
+  gl.uniform3fv(L.uSky,n?[0.13,0.165,0.28]:dk?[0.24,0.25,0.44]:[0.5-SY*0.18-SS*0.22,0.6-SY*0.17-SS*0.24,0.78-SY*0.12-SS*0.28]);gl.uniform3fv(L.uGnd,n?[0.13,0.13,0.16]:dk?[0.24,0.2,0.26]:[0.36+SY*0.17-SS*0.16,0.36+SY*0.14-SS*0.12,0.4+SY*0.1-SS*0.24]); /* an Sonnentagen wirft der Schnee viel Licht zurück: Banden, Zuschauer und Unterseiten bleiben hell */
   // Flutlicht: die nächstgelegenen Masten als Punktlichter
   {const NLc=G3.NL||4,arr=new Float32Array(NLc*3);if((n||dk)&&G3.lamps&&G3.lamps.length){const c0=G3.cam,ls=G3.lamps.slice().sort((a,b)=>((a[0]-c0[0])**2+(a[2]-c0[2])**2)-((b[0]-c0[0])**2+(b[2]-c0[2])**2));
-     for(let i=0;i<NLc;i++){const p=ls[i%ls.length];arr[i*3]=p[0];arr[i*3+1]=p[1];arr[i*3+2]=p[2];}gl.uniform1f(L.uLampI,(dk?0.6:1.25)*(ls.length>=NLc?1:ls.length/NLc));}else gl.uniform1f(L.uLampI,0);
+     for(let i=0;i<NLc;i++){const p=ls[i%ls.length];arr[i*3]=p[0];arr[i*3+1]=p[1];arr[i*3+2]=p[2];}gl.uniform1f(L.uLampI,(dk?0.45:0.98)*(ls.length>=NLc?1:ls.length/NLc));}else gl.uniform1f(L.uLampI,0);
    gl.uniform3fv(L.uLP,arr);}
-  gl.uniform1f(L.uWet,WV.wet||0);gl.uniform3fv(L.uFog,fog);gl.uniform1f(L.uFogD,n?0.0016*Math.min(WV.fogM,9):(dk?0.0008:0.00052)*WV.fogM);gl.uniform1f(L.uMist,n?0.25:(HILL&&HILL.wx==='nebel'?0.9:HILL&&HILL.wx==='schnee'?0.5:0.55));
+  gl.uniform1f(L.uWet,WV.wet||0);gl.uniform3fv(L.uFog,fog);gl.uniform1f(L.uFogD,n?0.0016*Math.min(WV.fogM,9):(dk?0.0008:0.00052-(SY+SS)*0.0002)*WV.fogM);gl.uniform1f(L.uMist,n?0.25:(HILL&&HILL.wx==='nebel'?0.9:HILL&&HILL.wx==='schnee'?0.5:0.55-SY*0.27-SS*0.33));
   const cheer=typeof CER!=='undefined'&&CER?CER.cheer||0.3:J&&(J.phase==='landed')?Math.min(1,Math.max(0,J.t-0.6))*(J.celeb==='cheer'?1:J.celeb==='ok'?0.5:J.celeb==='sad'?0.04:0.15):0.12;
   gl.uniform1f(L.uTime,G3.t);if(L.uPxA)gl.uniform1f(L.uPxA,2*Math.tan((G3.fov||0.8)/2)/Math.max(1,gl.drawingBufferHeight));gl.uniform1f(L.uTimeF,G3.t%1000);gl.uniform1f(L.uCheer,cheer);gl.uniform1f(L.uCheerF,typeof CER!=='undefined'&&CER?cheer*0.7:J?(J.phase==='flight'?0.25:cheer):0.05);
   {const mixc=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);const mf=WV.mist?0.85:0;gl.uniform3fv(L.uSkyTop,mixc(mixc(n?hex3('#030812'):dk?[0.13,0.2,0.44]:[0.2,0.44,0.78],n?hex3('#1b2230'):dk?[0.34,0.32,0.42]:[0.58,0.62,0.68],ov),fog,mf));

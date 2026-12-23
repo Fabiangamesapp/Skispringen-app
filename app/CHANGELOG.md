@@ -4,6 +4,20 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.127.0 – 23.12.2026
+
+Grafik nach dem Vorbild anderer Wintersportspiele – ohne mehr Dreiecke und ohne mehr Zeichenaufrufe.
+
+- Sonnentage: kräftige, warme Sonne gegen kühle blaue Schatten, Schnee wirft Licht zurück, klare Fernsicht statt grauem Schleier
+- Bild am Tag ohne dunkle Ränder und ohne Filmkorn auf dem Schnee
+- Bäume: Schnee liegt als Kissen auf den Ästen (kein Fischgrätmuster mehr); ferner Wald dunkel mit Schneeflecken
+- Berge: Gipfel mit Graten und Karen statt glatter Kegel
+- Nacht: tiefblauer Himmel, Flutlicht überstrahlt den Schnee nicht mehr, ganze Schanze und Ränge ausgeleuchtet, schwächere Spurstreifen
+- Schnee neben der Schanze mit Wellen und Struktur; Glitzern als kleine Funken statt Quadrate
+- Sommerschanzen: blauer Himmel, satte Wiesen, Fels statt blasser Farben
+- Bewölkung und Schneefall: neutral grauer Himmel statt braunstichig
+- Senkrechte Linie im Himmel behoben (Naht im Himmelsfoto)
+
 ## 1.126.0
 - Bäume (Mittel, Hoch, Ultra, Ultra Realistic): Schnee liegt in Flecken auf den Ästen, das Innere der Fichten ist dunkel, die Astspitzen sind hell – vorher verschwamm der Wald neben der Schanze zu einer dunklen Fläche. Bildzeit gleich.
 - „Mittel“ bekommt dieselben Fichten mit echten Zweigen wie „Hoch“ (sparsame Stufe, 196 statt 209 Dreiecke je Baum); im Test bis zu 10 % kürzere Bildzeit.
