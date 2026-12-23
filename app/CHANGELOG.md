@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.135.0
+
+- **Trainer und Helfer leben:** Sie atmen, verlagern das Gewicht und schauen dem Springer von der Anfahrt bis in den Auslauf nach.
+- **Startfahne:** Bei Rot ist sie oben, bei Grün schwingt der Trainer sie herunter, nach der Landung geht sie wieder hoch.
+- **TV-Kameras und Fotografen** schwenken mit dem Springer mit.
+- Die Bewegung rechnet die Grafikkarte (keine zusätzlichen Dreiecke, keine zusätzlichen Zeichenaufrufe). Rechenzeit pro Bild unverändert.
+
 ## 1.134.0
 
 - **Trainer, Helfer, Fotografen, Kameraleute und Startrichter** neu gebaut: gesteppte Jacken mit Kragen und Kapuze, Knie und Ellenbogen, Handschuhe, Stiefel, Gesicht, Mütze, Kappe oder Sonnenbrille. Vorher bestanden sie aus Kugeln und Röhren ohne Gesicht.
