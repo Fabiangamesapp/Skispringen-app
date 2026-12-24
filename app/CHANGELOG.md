@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.168.0
+- Leader-Box im Auslauf: Dort wartet jetzt der Springer, der gerade wirklich führt – mit Anzugfarben, Startnummer, Mütze und Ski; der Weltcup-Führende im gelben Leibchen, im Teamspringen die führende Mannschaft
+- Führt noch niemand, ist die Box leer (vorher saß dort immer dieselbe namenlose Figur)
+
 ## 1.167.0
 - Damen-Karriere: Bildschirmtexte stehen jetzt in der weiblichen Form (Springerin, Siegerin, Rivalin, Weltmeisterin, sie/ihr …) – im Wettkampf, im Hub, in Wertungen, Erfolgen, Meldungen, Siegerehrung und am Karriereende
 - Mixed: Verletzungs- und Team-Meldungen richten sich nach der jeweiligen Person

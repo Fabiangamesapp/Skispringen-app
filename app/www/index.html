@@ -5245,7 +5245,7 @@ function* glBuildGen(hill){G3.lnKey=null;
      mb.mat=16;mb.box(xl-1.4,g+0.15,zb-0.72,xl+1.4,g+0.55,zb-0.12,[0.62,0.5,0.38]);mb.mat=0;
      if(PAINT.L){mb.mat=22;mb.q([xl+1.6,g+2.8,zf-0.32],[xl-1.6,g+2.8,zf-0.32],[xl-1.6,g+3.5,zf-0.32],[xl+1.6,g+3.5,zf-0.32],[1,1,1],PAINT.L,n?0.85:0.3);mb.q([xl+2.02,g+2.82,zb-0.05],[xl+2.02,g+2.82,zf-0.25],[xl+2.02,g+3.38,zf-0.25],[xl+2.02,g+3.38,zb-0.05],[1,1,1],PAINT.L,n?0.85:0.3);mb.mat=0;}
      {const bu=ATL.banners[1],bh=ATL.banners[5];for(const [sx,uv] of [[1,bu],[-1,bh]])if(uv){const x=xl+sx*1.93,u=[uv[0],uv[1],uv[0]+(uv[2]-uv[0])*0.5,uv[3]],a=[x,g+0.18,sx>0?zb-0.1:zf],b=[x,g+0.18,sx>0?zf:zb-0.1];mb.q(a,b,[b[0],g+0.76,b[2]],[a[0],g+0.76,a[2]],[1,1,1],u,0.1);}mb.mat=15;for(const sx of [-1,1])for(const zz of [zf+0.8,zf+1.55])mb.box(xl+sx*1.86-0.04,g+0.15,zz-0.04,xl+sx*1.86+0.04,g+2.55,zz+0.04,fr);for(const sx of [-1,1])mb.box(xl+sx*1.86-0.05,g+0.76,zf,xl+sx*1.86+0.05,g+0.84,zb-0.12,fr);mb.mat=0;}
-     if(PQ2.q>=1)person(xl+0.3,g+0.0,zb-0.45,-1,[0.95,0.82,0.12],false,true);}
+     G3.ldP={x:xl,g:g+0.15,zf,zb,xe:xEnd};} /* 1.168: hier steht jetzt der wirklich Führende (ldPrep) */
    // Stadionwelt: TV-Produktion, Fanzone, Gebäude je Ort (stadium.js)
    try{stadiumBuild(mb,hill,n,{xEnd,core,side,R,sx0,sx1,ROWS,HW,person,anim:ANIM,STEP});}catch(e){console.error('stadium',e);}
   }
@@ -6677,6 +6677,7 @@ function glFrame(dt){
         gl.disable(gl.STENCIL_TEST);}
       gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.BLEND);gl.uniform3f(L.uOff,0,0,0);}
     glUse(true);gl.uniform3f(L.uOff,dx,dy,0);glDraw(G3.dyn);gl.uniform3f(L.uOff,0,0,0);gl.uniform4f(L.uYaw,0,0,0,0);glUse(false);
+    ldDraw();
     const g=buildGate();if(g.i.length){G3.gb=glUpload(g,true,G3.gb);glDraw(G3.gb);}
     gl.enable(gl.BLEND);gl.depthMask(false);
     const fx=buildFx();if(fx.i.length){G3.fx=glUpload(fx,true,G3.fx);glDraw(G3.fx,{alpha:0.45});}
@@ -6795,6 +6796,8 @@ function figur(M,o){const A=FIGP[o.pose]||FIGP.steh,q=o.q==null?GP().q:o.q,R=o.R
   const nst=q>=2?(o.vest?6:4):3,dy=0.55/nst;for(let k=0;k<nst;k++){const y=0.9+k*dy,t=k/(nst-1),w=(0.207+0.02*Math.sin(t*2.7))*W0,dp=0.15+0.012*Math.sin(t*2.5);if(q>=2)T.push([y+0.006,fv(y),w-0.013,dp-0.012,jc(y+0.006,0.74)]);T.push([y+dy*0.45,fv(y+dy*0.45),w,dp,jc(y+dy*0.45,1)]);}
   const f5=fv(1.5);T.push([1.475,f5-0.004,0.165*W0,0.118,jc(1.475,1),0.45],[1.515,f5-0.006,0.11*W0,0.092,jc(1.515,0.95),0.7],[1.53,f5-0.004,0.083,0.084,sh(acc,0.82),0.2],[1.6,f5+0.002,0.08,0.085,sh(acc,0.95)],[1.602,f5+0.002,0.062,0.066,sh(acc,0.5),0.8]);
   loft(T.map(r=>{r=r.slice();r[0]+=kn;return r;}),N0);
+  if(o.lb){const lc=D(o.lb.col||[0.93,0.93,0.94]),rt=D([0.78,0.09,0.11]),B=[];for(const [h,c,i] of [[0.985,sh(lc,0.7),-0.4],[0.99,lc],[1.12,lc],[1.25,lc],[1.33,lc],[1.335,rt],[1.4,rt],[1.405,sh(rt,0.7),0.4]])B.push([h+kn,fv(h),0.232*W0-Math.max(0,h-1.3)*0.18,0.172,c,i||0]);loft(B,N0);
+    if(o.lb.uv){M.mat=0;for(const d of [1,-1]){const f=fv(1.18)+d*0.19,w=d*0.13,q4=[[f,w,1.05+kn],[f,-w,1.05+kn],[f,-w,1.32+kn],[f,w,1.32+kn]].map(p=>P(...p));M.q(q4[0],q4[1],q4[2],q4[3],dm===1?[1,1,1]:[dm,dm,dm],o.lb.uv,0.1);}M.mat=BM;}} /* 1.168 */
   const hf=f5+lean*0.2,H=kn;
   {const p=[f5+0.155,0,1.0+H],p2=[f5+0.09,0,1.56+H];if(q>=2&&!o.vest)brett([fv(0.9)+0.154,0,0.86+H],[fv(1.4)+0.158,0,1.42+H],0.012,0.008,sh(jk,0.4));}
   if(q>=2)kug(f5-0.1,0,1.53+H,0.06,0.06,0.11,sh(jk,0.85),7); /* Kapuze */
@@ -6841,6 +6844,22 @@ function figur(M,o){const A=FIGP[o.pose]||FIGP.steh,q=o.q==null?GP().q:o.q,R=o.R
       if(jw)Ss[v*4+3]+=jw;}}
   M.mat=0;M.matW=0;}
 // alles ab Ecke v0 dreht sich gemeinsam um die Hochachse durch (px,pz) mit dem Springer mit
+// ===== 1.168: LEADER-BOX – der aktuell Führende (im Team die Mannschaft) wartet mit Anzugfarben, Startnummer und Ski =====
+// Wird nur einmal je Sprung bestimmt und nur neu gebaut, wenn jemand anderes führt. Einfache Figur: ein Zeichenaufruf, kein neues Texturbild.
+function ldWer(){const C=COMP;if(!C||!J||J.training||C.training)return [];const me=J.a&&J.a.name;
+  if(C.team){const T=(C.active||[]).map(t=>[t,t.total-(J.liveTeam&&J.liveTeam.t===t&&J.aiScore?J.aiScore.total||0:0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];if(!T)return [];
+    const t=T[0],nr=C.teams.indexOf(t)+1;return t.m.filter((a,k)=>t.j[k].some(j=>!j.dns)&&a.name!==me&&!(typeof hurt==='function'&&hurt(a.name))).slice(0,GP().q<1?2:4).map(a=>({name:a.name,nat:a.nat||t.nat,bib:nr}));}
+  if(!C.res||!C.stage)return [];const L=rankingFor(C.stage).find(x=>!x.dsq&&x.a&&x.a.name!==me);return L?[{name:L.a.name,nat:L.a.nat,bib:C.res[L.a.name]&&C.res[L.a.name].bib,gelb:C.yellow===L.a.name,gruen:C.green===L.a.name}]:[];}
+function ldBau(L,Q){const M=new MB(),n=L.length;L.forEach((w,i)=>{const lk=athleteLook({name:w.name,nat:w.nat}),h=hashStr(w.name)>>>0,x=Q.x+(n===1?0.15:(i-(n-1)/2)*0.82),z=Q.zf+0.75+(n>1?(i%2)*0.28:0),da=(c,k)=>c.map(v=>v*k);
+    figur(M,{x,y:Q.g,z,ang:-Math.PI/2+((h%9)-4)*0.05,jk:lk.A,acc:lk.B,pants:lum3(lk.A)>0.8?da(lk.A,0.9):lk.A,sk:lk.skin&&da(lk.skin,0.84),hat:lk.helmBase,hat2:lk.helmAcc,kopf:'muetze',fem:!!lk.fem,glas:false,hgt:1.77*(lk.hgt||1),q:GP().q,dim:0.92,
+      pose:'steh',still:true,yaw:((h>>>4)%7-3)*0.1,R:rng(h),lb:{col:w.gelb?[0.95,0.8,0.1]:w.gruen?[0.08,0.6,0.27]:null,uv:!w.gelb&&!w.gruen&&ATL.bibs[w.bib]||null}});
+    /* weicher Standschatten auf dem Boden */{M.mat=15;const y=Q.g+0.006,c1=HILL.night?[0.16,0.17,0.2]:[0.2,0.22,0.26],c0=c1.map(v=>v*0.5),m=M.v([x,y,z+0.03],[0,1,0],c0,null,0),s0=M.nv;for(let k=0;k<=12;k++){const a=k/12*Math.PI*2;M.v([x+Math.cos(a)*0.34,y-0.002,z+0.03+Math.sin(a)*0.26],[0,1,0],c1,null,0);}for(let k=0;k<12;k++)M.ip(m,s0+k+1,s0+k);M.mat=0;}
+    if(i<2){const sk=lk.ski||[[0.9,0.9,0.92],[0.1,0.1,0.12]];for(const k of [0,1]){const sx=Q.x+(i?1:-1)*(1.51+k*0.125),m=t=>[sx,Q.g+2.32*t,Q.zb-0.62+0.44*t];M.seg(m(0),m(0.36),0.1,0.022,sk[0]);M.seg(m(0.36),m(0.62),0.1,0.022,sk[1]);M.seg(m(0.62),m(1),0.1,0.022,sk[0]);}}});return M;}
+function ldDraw(){const Q=G3.ldP;if(!Q||!HILL||(typeof CER!=='undefined'&&CER))return;const gl=G3.gl;
+  if(G3.ldJ!==J||G3.ldQ!==Q){G3.ldJ=J;G3.ldQ=Q;let L=[];try{if(Math.abs(HILL.xAt(Math.min(HILL.S[HILL.N]-5,HILL.HS+125))-Q.xe)<0.5)L=ldWer();}catch(e){L=[];}const key=Q.x+'|'+GP().q+'|'+JSON.stringify(L);
+    if(G3.ldK!==key||(G3.ldM&&G3.ldM.gl!==gl)){G3.ldK=key;if(G3.ldM&&G3.ldM.gl===gl)glFree(G3.ldM);G3.ldM=null;if(L.length)try{G3.ldM=glUpload(ldBau(L,Q));}catch(e){console.error('leader',e);}}}
+  const m=G3.ldM;if(!m)return;const c=G3.cam,v=[Q.x-c[0],Q.g+1-c[1],(Q.zf+Q.zb)/2-c[2]],d=Math.hypot(...v);if(d>110||(d>4&&v3dot(v,G3.camF)<d*0.35))return; /* zu weit weg oder hinter der Kamera */
+  glDraw(m);}
 function drehGruppe(M,v0,px,pz,ang){const P=M.p,T=M.t,S=M.s,a64=((Math.round(ang/(2*Math.PI)*64)%64)+64)%64,w=5+(a64+0.02)/64,L=M.lg&&M.lg[0]>=v0?M.lg:null;for(let v=v0;v<M.nv;v++)if(S[v*4+2]===39){T[v*2]=P[v*3]-px;T[v*2+1]=P[v*3+2]-pz;S[v*4+3]=L&&v>=L[0]&&v<L[1]?9+(a64+0.04+0.9*Math.max(0,Math.min(1,(P[v*3+1]-L[2])/L[3])))/64:w;}M.lg=null;}
 function stPerson(M,x,y,z,ang,jk,o){M.mat=0;figur(M,Object.assign({x,y,z,ang,jk,acc:jk.map(v=>v*0.55),hat:[0.09,0.09,0.11],pose:'steh',R:rng(hashStr(x.toFixed(1)+'|'+z.toFixed(1)))},o||{}));}
 // Fotograf mit Teleobjektiv (blickt in Richtung ang); kniend = Körper tiefer, ein Knie im Schnee
