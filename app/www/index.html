@@ -7354,13 +7354,17 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
  float ro=0.6,cc=0.0,sheen=0.0,skin=0.0,suit=0.0,eye=0.0,fo=0.0,envK=1.0;vec3 f0=vec3(0.04);
  /* Längsrichtung der Gliedmaße an dieser Stelle (für Falten quer dazu) */
  vec3 Ut=vU-N*dot(vU,N);Ut*=inversesqrt(max(dot(Ut,Ut),1e-6));vec3 Np=N;
- if(m<0.5){vec3 c=texture2D(uTA,vT).rgb*255.0;float part=floor((c.r+0.5)/40.0),fd=(c.r-part*40.0)/19.0-1.0,t=c.g/255.0,lat=c.b/127.5-1.0;
+ if(m<0.5){vec3 c=texture2D(uTA,vT).rgb*255.0;float part=floor((c.r+0.5)/40.0),fd=(c.r-part*40.0)/19.0-1.0,t=c.g/255.0,lat=c.b/127.5-1.0;vec4 pc=vec4(part,t,lat,fd);/* Lage fürs Muster */
   /* 1.151 Anzugmuster: Körperteil, Höhe (t), Seite (lat) und Vorn/Hinten (fd) kommen jetzt aus der Lage am Modell statt aus dem groben Hilfsbild –
      dort liefen Kanten gezackt, im Schritt standen Kästchen, und das Flammenmuster fehlte bis auf einen Rest. Handschuhe und Schuhe (Teil 3 und 4) bleiben beim Bild. */
   if(part<2.5){float ax=abs(vL.x),y=vL.y;vec3 bn=normalize(vBN);float ar=0.172+(y>1.3?(y-1.3)*0.106:(1.3-y)*0.9);
-   if(ax>ar&&y>0.95){part=2.0;vec2 q=vec2(ax,y);float s1=dot(q-vec2(0.2104,1.4281),vec2(0.72,-0.6935)),s2=0.2858+dot(vec3(q,vL.z)-vec3(0.4162,1.2299,-0.0192),vec3(0.6309,-0.6778,0.3681));t=clamp(0.998-1.797*(q.x>0.4162+(q.y-1.2299)*1.04?s2:s1),0.0,1.0);lat=0.0;fd=bn.z;}
-   else if(y>0.885){part=0.0;t=clamp(1.653*y-1.381,0.0,1.0);lat=clamp(vL.x/(0.165+0.35*(y-1.17)*(y-1.17)),-1.0,1.0);fd=clamp(1.015*bn.z-0.032,-1.0,1.0);}
-   else{part=1.0;t=clamp(1.261*y-0.128,0.0,1.0);vec2 lc=y>0.497?mix(vec2(0.1095,0.0163),vec2(0.0884,0.0),(y-0.497)*2.512):mix(vec2(0.117,-0.0145),vec2(0.1095,0.0163),(y-0.1016)*2.529),dq=vec2(ax,vL.z)-lc;dq*=inversesqrt(max(dot(dq,dq),1e-6));lat=0.932*dq.x;fd=0.933*dq.y+0.066;}}
+   if(ax>ar&&y>0.95){part=2.0;vec2 q=vec2(ax,y);float s1=dot(q-vec2(0.2104,1.4281),vec2(0.72,-0.6935)),s2=0.2858+dot(vec3(q,vL.z)-vec3(0.4162,1.2299,-0.0192),vec3(0.6309,-0.6778,0.3681));t=clamp(0.998-1.797*(q.x>0.4162+(q.y-1.2299)*1.04?s2:s1),0.0,1.0);lat=0.0;fd=bn.z;pc=vec4(part,t,lat,fd);}
+   else if(y>0.885){part=0.0;t=clamp(1.653*y-1.381,0.0,1.0);lat=clamp(vL.x/(0.165+0.35*(y-1.17)*(y-1.17)),-1.0,1.0);fd=clamp(1.015*bn.z-0.032,-1.0,1.0);
+    /* 1.152 Das Beinmuster läuft durchgehend über die Hüfte bis unter das Leibchen, darüber geht das Rumpfmuster weich darin über –
+       vorher sprang der Seitenstreifen an der Hüftlinie um einige Zentimeter. */
+    vec2 dq=vec2(ax-0.0884,vL.z);dq*=inversesqrt(max(dot(dq,dq),1e-6));float ll=0.932*dq.x,lf=0.933*dq.y+0.066;
+    pc=y<1.055?vec4(1.0,1.261*y-0.128,ll,lf):vec4(0.0,t,sign(vL.x)*mix(max(ll,0.0),abs(lat),smoothstep(1.055,1.17,y)),fd);}
+   else{part=1.0;t=clamp(1.261*y-0.128,0.0,1.0);vec2 lc=y>0.497?mix(vec2(0.1095,0.0163),vec2(0.0884,0.0),(y-0.497)*2.512):mix(vec2(0.117,-0.0145),vec2(0.1095,0.0163),(y-0.1016)*2.529),dq=vec2(ax,vL.z)-lc;dq*=inversesqrt(max(dot(dq,dq),1e-6));lat=0.932*dq.x;fd=0.933*dq.y+0.066;pc=vec4(part,t,lat,fd);}}
   float dt=texture2D(uTB,vT).r*2.0;
   if(part>3.5){base=mix(uBoot,uBootA,step(0.93,fd))*dt;ro=0.3;cc=0.45;f0=vec3(0.045);
    /* Schuh-Details (Lage im Modell): Gummisohle mit Rand, Ristriemen mit Metallschnalle außen, glänzende Fersenkappe */
@@ -7377,11 +7381,11 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
     float cuff=1.0-smoothstep(0.012,0.02,u),stc=(1.0-smoothstep(0.0015,0.004,abs(u-0.016)))*step(0.5,fract(dot(q,vec3(0.0,0.0,1.0))*180.0+vL.y*180.0));
     base=mix(base,mix(uGlove,uSA,0.85)*0.9,cuff);base=mix(base,vec3(0.75),stc*0.6*(1.0-smoothstep(1.5,4.0,d)));
     float gr=vnz(vL*620.0);base*=0.92+0.12*gr*(1.0-cuff);ro=mix(0.5,0.7,gr);cc=0.15*(1.0-cuff);}}
-  else{base=suitOne(part,t,lat,fd);ro=0.6;sheen=0.6;f0=vec3(0.035);
+  else{base=suitOne(pc.x,pc.y,pc.z,pc.w);ro=0.6;sheen=0.6;f0=vec3(0.035);
    /* nur aus der Nähe sichtbar (aus der Ferne würde das feine Muster flimmern) */
    if(uPrint>0.5&&d<12.0){float wz=smoothstep(0.35,0.75,abs(normalize(vBN).z));float pm=mix(suitPrint(uPrint,vec2(vL.z,vL.y),t),suitPrint(uPrint,vec2(abs(vL.x),vL.y),t),wz)*(1.0-smoothstep(4.0,12.0,d));float lb=dot(base,vec3(0.3,0.59,0.11));base=mix(base,lb>0.6?base*0.9:(lb>0.3?base*0.88:min(base*1.2+0.04,vec3(1.0))),pm*0.22);}
    /* Nähte an den Farbgrenzen: schmale Vertiefung mit Steppstich */
-   {vec3 p1=suitOne(part,t+0.0045,lat,fd),p2=suitOne(part,t,lat+0.013,fd);float sm=step(0.02,length(p1-base)+length(p2-base));base*=1.0-sm*(0.1+0.06*step(0.5,fract(t*150.0+lat*40.0)));}
+   {vec3 p1=suitOne(pc.x,pc.y+0.0045,pc.z,pc.w),p2=suitOne(pc.x,pc.y,pc.z+0.013,pc.w);float sm=step(0.02,length(p1-base)+length(p2-base));base*=1.0-sm*(0.1+0.06*step(0.5,fract(t*150.0+lat*40.0)));}
    if(d<14.0&&part<2.5){float sd=part>1.5?1.0-smoothstep(0.012,0.03,t):1.0-smoothstep(0.018,0.04,abs(fd));if(part>0.5&&part<1.5)sd*=step(0.04,t)*step(t,0.97);
      float st=step(0.55,fract((part>1.5?lat*22.0:t*120.0)));base*=1.0-sd*(0.09+0.05*st)*(1.0-smoothstep(6.0,14.0,d));}
    float wv=fract(sin(dot(floor(vT*512.0),vec2(12.9898,78.233)))*43758.5453);base*=0.985+0.02*wv;

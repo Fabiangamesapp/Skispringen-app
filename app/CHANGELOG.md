@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.152.0
+
+- **Sprunganzüge:** Seitenstreifen und Nadelstreifen laufen jetzt durchgehend vom Knöchel über die Hüfte bis unter das Leibchen. Vorher sprangen sie an der Hüfte ein Stück zur Seite.
+
 ## 1.151.0
 
 - **Sprunganzüge:** Alle 16 Anzugmuster haben jetzt saubere, gerade Kanten. Ausgefranste Flächen an der Schulter und Flecken im Schritt sind weg.
