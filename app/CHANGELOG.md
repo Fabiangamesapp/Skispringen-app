@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.171.0
+- Knappe Entscheidung: Fehlen weniger als 3 Punkte zur Führung, schneidet die Kamera auf die Leader-Box – der Führende jubelt, darüber steht „Bleibt vorn“ mit dem Vorsprung in Punkten (bei Punktgleichheit „Gleichauf“)
+
 ## 1.170.0
 - Führungswechsel wie im Fernsehen: Die Kamera schneidet kurz auf die Leader-Box und zeigt, wer verdrängt wurde (mit Name und Flagge), dann zurück zum Springer
 - Gilt im Einzel und im Teamspringen, beim eigenen Sprung und beim Live-Zuschauen; Antippen überspringt wie gewohnt
