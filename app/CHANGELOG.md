@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.139.0
+
+- **Zähne beim Lächeln und Jubeln:** Die Oberlippe hebt sich jetzt mit, dadurch sieht man die obere Zahnreihe. Vorher war der offene Mund nur ein dunkles Loch, weil die Lippe die Zähne verdeckte. Gilt für Podest und Auslauf, bei Frauen und Männern.
+- Zähne heller und leicht feucht glänzend, sie bewegen sich nicht mehr mit den Mundwinkeln mit.
+
 ## 1.138.0
 
 - **Kameraleute und Fotografen:** Beim Schwenken bleiben die Füße stehen und setzen abwechselnd in kleinen Schritten nach. Vorher rutschten sie mit der Kamera über den Boden.
