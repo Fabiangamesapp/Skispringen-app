@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.167.0
+- Damen-Karriere: Bildschirmtexte stehen jetzt in der weiblichen Form (Springerin, Siegerin, Rivalin, Weltmeisterin, sie/ihr …) – im Wettkampf, im Hub, in Wertungen, Erfolgen, Meldungen, Siegerehrung und am Karriereende
+- Mixed: Verletzungs- und Team-Meldungen richten sich nach der jeweiligen Person
+
 ## 1.166.0
 - Live: Der Kommentator sagt bei jedem gezeigten Sprung der Konkurrenz Weite und das Wichtigste an (Platz, Führung, Sturz, wenn jemand direkt vor dich springt; im Team der Platz der Mannschaft)
 - Live-Sprünge bleiben im Bild, bis der Kommentar fertig ist
