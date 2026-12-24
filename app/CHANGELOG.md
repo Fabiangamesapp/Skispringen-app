@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.155.0
+
+- **Sprunganzüge:** Die feinen Stoffmuster (Winkel, Rauten, Nadelstreifen, Punkte, Höhenlinien, Facetten, Wellen) laufen jetzt sauber um Rumpf, Beine und Arme herum. Vorher brachen die Linien an den Seiten in Stufen ab.
+- Ein kleiner farbiger Strich an der Flanke des Band-Musters ist weg.
+
 ## 1.154.0
 
 - **Sprunganzüge:** Der Stoff wirkt jetzt matt wie ein echter Sprunganzug. Der helle, fast weiße Saum an Beinen, Schritt und im Flug an Brust und Rücken ist weg.
