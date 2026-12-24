@@ -2353,8 +2353,8 @@ function finishJump(){
    if(sc.dsq||J.crash)say(sc.dsq?(sc.card==='red'?(LANG==='en'?'Disqualified after the equipment check – a red card!':'Disqualifikation nach der Materialkontrolle – Rote Karte!'):sc.card?(LANG==='en'?'Disqualified after the equipment check – a yellow card.':'Disqualifikation nach der Materialkontrolle – Gelbe Karte.'):'Disqualifikation.'):J.inj&&J.inj.out?`${dd} Meter. Er bleibt nach dem Sturz liegen – die Sanitäter sind unterwegs.`:`${dd} ${LANG==='en'?'metres':'Meter'}. `+cm('crash'));
    else{const parts=cmResult(sc);
      if(J.rec)parts.push(cm('rec'));
-     else if(J.tm&&COMP&&COMP.team){const tt=J.tm.team,tot=tt.total+sc.total,pos=1+(COMP.active||[]).filter(x=>x!==tt&&x.total>tot).length;parts.push(cmTeam(tt.nat,pos));}
-     else if(!J.training&&J.rank){const rk=cmRank(J.rank);if(rk)parts.push(rk);const mg=J.margin;if(mg!=null&&mg>=0&&mg<1.5)parts.push(cm(J.rank===1?'closeLead':'closeBehind',{gap:cmNum(Math.round(mg*10)/10)}));else if(J.rank===1&&COMP&&COMP.stage==='r2'&&J.left===0)parts.push(cm('winLast',{name:J.a.name}));}
+     else if(J.tm&&COMP&&COMP.team){const tt=J.tm.team,tot=tt.total+sc.total,pos=1+(COMP.active||[]).filter(x=>x!==tt&&x.total>tot).length;parts.push(cmTeam(tt.nat,pos));const kn=cmKnapp();if(kn!=null)parts.push(cmGap(kn));}
+     else if(!J.training&&J.rank){const rk=cmRank(J.rank);if(rk)parts.push(rk);const mg=J.margin;const g1=mg==null?null:Math.round(mg*10)/10;if(g1===0)parts.push(cm('tie'));else if(g1!=null&&g1>0&&g1<(J.rank===1?1.5:LDK))parts.push(cm(J.rank===1?'closeLead':'closeBehind',{gap:cmPts(g1)}));else if(J.rank===1&&COMP&&COMP.stage==='r2'&&J.left===0)parts.push(cm('winLast',{name:J.a.name}));}
      say(parts.join(' '),true);}}
   const wantRp=RPLAY&&jj.rpf&&jj.rpf.length>40&&!sc.dsq;
   gAfter(wantRp?(jj.crash?5.6:3.4):(jj.crash?7.6:5.6),()=>{if(J===jj&&!jj.doneCalled){if(wantRp&&!RP&&rpStart(null))return;zeigTafel(jj,8);}});
@@ -2505,6 +2505,7 @@ const CM={
   win:['Der Sieg geht an {n1}! Zweiter {n2}, Dritter {n3}.','{n1} gewinnt in {city}! Dahinter {n2} und {n3}.','{n1} ist der Sieger von {city}! {n2} wird Zweiter, {n3} Dritter.','Der Tagessieg gehört {n1}. Auf dem Podest außerdem {n2} und {n3}.'],
   winMe:['Was für ein Sieg für {me}!','Unglaublich – {me} gewinnt!','{me} ist nicht zu schlagen!','Der Sieger heißt {me}!'],
   closeLead:['Hauchdünn – nur {gap} Punkte Vorsprung!','Ganz knapp! {gap} Punkte trennen ihn vom Zweiten.','Das ist eng – {gap} Punkte vorne.'],
+  tie:['Punktgleich an der Spitze!','Gleichauf – auf den Zehntelpunkt genau!'],
   closeBehind:['Ganz knapp dahinter – nur {gap} Punkte fehlen!','Haarscharf vorbei – {gap} Punkte zu wenig.','Das war denkbar knapp: {gap} Punkte Rückstand.'],
   pass:['{name} zieht an {me} vorbei auf Platz {r}!','Platz {r} – damit liegt {name} jetzt vor {me}.','{name} schiebt sich vor {me} – Platz {r}!','{me} verliert einen Platz an {name}.'],
   passLead:['Neue Führung! {name} verdrängt {me} von der Spitze!','{name} führt jetzt vor {me}!'],
@@ -2553,6 +2554,7 @@ const CM={
   win:['Victory goes to {n1}! Second {n2}, third {n3}.','{n1} wins in {city}! Behind him {n2} and {n3}.','{n1} is the winner in {city}! {n2} second, {n3} third.','The win belongs to {n1}. Also on the podium: {n2} and {n3}.'],
   winMe:['What a win for {me}!','Unbelievable – {me} wins!','{me} is unbeatable!','The winner is {me}!'],
   closeLead:['Razor-thin – only {gap} points ahead!','So close! {gap} points separate him from second.','That is tight – {gap} points in front.'],
+  tie:['Level on points at the top!','A dead heat for the lead!'],
   closeBehind:['Just behind – only {gap} points missing!','Agonisingly close – {gap} points short.','That could hardly be closer: {gap} points behind.'],
   pass:['{name} moves past {me} into place {r}!','Place {r} – that puts {name} ahead of {me}.','{name} slots in ahead of {me} – place {r}!','{me} loses a place to {name}.'],
   passLead:['A new lead! {name} knocks {me} off the top!','{name} now leads ahead of {me}!'],
@@ -2567,8 +2569,10 @@ const CMS={de:[['des besten U23-Springers','der besten U23-Springerin'],['das Ge
  [/\bHe\b/g,'She'],[/\bhe\b/g,'she'],[/\bhim\b/g,'her'],[/\bHis\b/g,'Her'],[/\bhis\b/g,'her']]};
 function cmSie(t){for(const [a,b] of CMS[LANG]||CMS.de)t=t.replace(a,b);return t;}
 function cm(k,v){const L=CM[LANG]||CM.de,a=L[k]||CM.de[k];if(!a)return '';const h=CML[k]||(CML[k]=[]),mem=Math.floor(a.length/2),ok=[...a.keys()].filter(j=>!h.includes(j)),i=ok.length?ok[Math.floor(Math.random()*ok.length)]:Math.floor(Math.random()*a.length);h.push(i);while(h.length>mem)h.shift(); /* die zuletzt gehörten Sprüche (halbe Liste) kommen nicht gleich wieder */
-  return (cmFrau(v)?cmSie(a[i]):a[i]).replace(/\{(\w+)\}/g,(_,n)=>v&&v[n]!=null?v[n]:'');}
+  const x=(cmFrau(v)?cmSie(a[i]):a[i]).replace(/\{(\w+)\}/g,(_,n)=>v&&v[n]!=null?v[n]:'');
+  return v&&v.gap==='1'?x.replace('1 Punkte fehlen','1 Punkt fehlt').replace('1 Punkte trennen','1 Punkt trennt').replace('1 Punkte','1 Punkt').replace('1 points separate','1 point separates').replace('1 points','1 point'):x;} /* 1.172: Einzahl */
 const cmNum=x=>{const t=x%1===0?String(x):fm(x);return LANG==='en'?t.replace(',','.'):t;};
+const cmPts=x=>{const v=Math.round(x*10)/10,t=v%1===0?String(v):v.toFixed(1);return LANG==='en'?t:t.replace('.',',');}; /* 1.172: Punkte auf Zehntel genau – cmNum rundet wie bei Weiten auf halbe Werte */
 const cmOrd=r=>LANG==='en'?r+(r%100>10&&r%100<14?'th':['th','st','nd','rd'][r%10]||'th'):r+'.';
 const cmNat=n=>{const t=(NAT[n]||['',''])[1];return LANG==='en'?tr(t):t;};
 // sprechen: say(t,true) = schon in der richtigen Sprache; sayQ = nur wenn gerade niemand spricht (kein Abschneiden)
@@ -2581,7 +2585,7 @@ function cmIntro(athlete){
   else if(S&&S.wc&&!J.training){const r=1+Object.entries(S.wc).filter(([n,p])=>p>(S.wc[athlete.name]||0)).length;if(S.wc[athlete.name]>0&&r<=10&&Math.random()<0.6)extra.push(cm('wcTop',{r,o:cmOrd(r)}));}
   if(HILL&&HILL.nat===athlete.nat&&Math.random()<0.7)extra.push(cm('home',v));
   if(COMP&&COMP.stage==='r2'&&COMP.res){const rows=Object.values(COMP.res).filter(r=>r.j&&r.j[0]).sort((a,b)=>b.j[0].total-a.j[0].total),i=rows.findIndex(r=>r.a.name===athlete.name);
-    if(i===0)extra.push(cm('r2lead',v));else if(i>0)extra.push(cm('r2',{p:i+1,gap:cmNum(rows[0].j[0].total-rows[i].j[0].total)}));}
+    if(i===0)extra.push(cm('r2lead',v));else if(i>0)extra.push(cm('r2',{p:i+1,gap:cmPts(rows[0].j[0].total-rows[i].j[0].total)}));}
   if(extra.length<2){try{if(S&&S.af&&S.af[athlete.name]){const f=aForm(athlete.name);if(f>=2.2)extra.push(cm('hot',v));else if(f<=-2.2)extra.push(cm('cold',v));}}catch(_){}}
   if(extra.length<2&&J.line&&HILL&&J.line>HILL.K*0.5&&J.line<HILL.HS+25)extra.push(cm('need',{need:cmNum(J.line)}));
   if(extra.length<2){if(Math.abs(J.cw||0)>=1.2)extra.push(cm('cross',v));else if(J.wind<-0.4)extra.push(cm('tail',v));else if(J.wind>1.2)extra.push(cm('head',v));}
@@ -2602,15 +2606,19 @@ function cmResult(sc){
   return t;}
 // 1.166: kurze Ansage bei Live-Sprüngen der Konkurrenz: Weite und das Wichtigste (Sturz, Rekord, überholt dich, Führung, Platz)
 const cmTeam=(n,r)=>r===1?LG(`${cmNat(n)} übernimmt die Führung!`,`${cmNat(n)} takes the lead!`):LG(`${cmNat(n)} damit auf Platz ${r}.`,`That puts ${cmNat(n)} in place ${r}.`);
+// 1.172: Rückstand zur Führung, wenn der Schnitt „Bleibt vorn“ kommt (sonst null)
+function cmKnapp(){try{G3.ldL=ldWer();return ldArt()===3?ldKnapp():null;}catch(e){return null;}}
+const cmGap=k=>k?cm('closeBehind',{gap:cmPts(k)}):cm('tie');
 function cmLive(s){const C=COMP;if(!C)return'';if(s.dsq)return LG('Disqualifikation nach der Materialkontrolle.','Disqualified after the equipment check.');
-  const v={name:J.a.name,d:cmNum(J.dist)},t=[cm('dist',v)],r=J.rank;
+  const v={name:J.a.name,d:cmNum(J.dist)},t=[cm('dist',v)],r=J.rank,kn=s.crash?null:cmKnapp();
   if(s.crash)t.push(cm('crash',v));else if(s.rec)t.push(cm('rec',v));
   else if(J.liveTeam){const T=J.liveTeam.t,M=C.myTeam,k=T.m.findIndex(a=>a.name===J.a.name);
     if(M&&M!==T&&C.active.includes(M)&&k>=0&&M.j[k].length===T.j[k].length&&T.total>M.total&&T.total-s.total<=M.total)t.push(cm(r===1?'passLead':'pass',{name:cmNat(T.nat),me:cmNat(M.nat),r}));
-    else if(r)t.push(cmTeam(T.nat,r));}
+    else if(kn!=null)t.push(cmGap(kn));else if(r)t.push(cmTeam(T.nat,r));}
   else if(r&&C.res){const me=S&&S.player?S.player.name:'',rk=rankingFor(C.stage).filter(x=>!x.dsq),mi=me===J.a.name?0:rk.findIndex(x=>x.a.name===me)+1;
-    if(r===1&&C.stage==='r2'&&C.order.length-C.idx===0)t.push(cm('winLast',v));
-    else if(mi&&mi===r+1)t.push(cm(r===1?'passLead':'pass',{name:J.a.name,me,r}));
+    if(r===1&&kn==null&&C.stage==='r2'&&C.order.length-C.idx===0)t.push(cm('winLast',v));
+    else if(mi&&mi===r+1&&kn!==0)t.push(cm(r===1?'passLead':'pass',{name:J.a.name,me,r}));
+    else if(kn!=null)t.push(cmGap(kn));
     else if(s.touch)t.push(cm('touch',v));
     else if(r===1||rk.length>=8)t.push(cmRank(r)||cm(J.dist>=HILL.K*0.97?'good':'short',v));}
   return t.filter(Boolean).join(' ');}
@@ -2656,7 +2664,7 @@ function autoTouchdown(){
   {const la=s.parts?s.parts.la||0:0;J.wob=J.crash?0:clamp((la-0.8)/3.2+(s.touch?0.5:0),0,1.3);J.touch=!!s.touch;J.wobS=R()<0.5?1:-1;} // auch die Konkurrenz wackelt nach schlechten Landungen
   J.score=s;J.ltxt=s.crash?'Sturz':s.touch?'Schneeberührung':rp.tele?'Telemark':'ohne Telemark';
   J.rank=null;J.stageTotal=s.total;
-  if(COMP&&COMP.res&&COMP.res[J.a.name]){const st=COMP.stage,r=COMP.res[J.a.name];J.stageTotal=st==='quali'?s.total:r.total;J.rank=rankingFor(st).filter(x=>!x.dsq).findIndex(x=>x.a.name===J.a.name)+1||null;}
+  if(COMP&&COMP.res&&COMP.res[J.a.name]){const st=COMP.stage,r=COMP.res[J.a.name];J.stageTotal=st==='quali'?s.total:r.total;const Lr=rankingFor(st).filter(x=>!x.dsq),mr=Lr.find(x=>x.a.name===J.a.name);J.rank=mr?1+Lr.filter(x=>stageVal(x)>stageVal(mr)).length:null;} /* 1.172: Punktgleiche teilen sich den Platz, wie in der Ergebnisliste */
   if(J.liveTeam){const C=COMP,t=J.liveTeam.t;J.rank=teamRank(C.active).indexOf(t)+1;J.stageTotal=t.total;}
   J.rec=!!s.rec; /* 1.165: Rekord der Konkurrenz – Hinweis in der Leiste, Jubel und Kommentar */
   J.celeb=celebOf(J.a.name,J.dist,J.rank,{crash:J.crash,touch:s.touch,rec:J.rec});
@@ -6798,7 +6806,7 @@ function figur(M,o){const A=FIGP[o.pose]||FIGP.steh,q=o.q==null?GP().q:o.q,R=o.R
   const f5=fv(1.5);T.push([1.475,f5-0.004,0.165*W0,0.118,jc(1.475,1),0.45],[1.515,f5-0.006,0.11*W0,0.092,jc(1.515,0.95),0.7],[1.53,f5-0.004,0.083,0.084,sh(acc,0.82),0.2],[1.6,f5+0.002,0.08,0.085,sh(acc,0.95)],[1.602,f5+0.002,0.062,0.066,sh(acc,0.5),0.8]);
   loft(T.map(r=>{r=r.slice();r[0]+=kn;return r;}),N0);
   if(o.lb){const lc=D(o.lb.col||[0.93,0.93,0.94]),rt=D([0.78,0.09,0.11]),B=[];for(const [h,c,i] of [[0.985,sh(lc,0.7),-0.4],[0.99,lc],[1.12,lc],[1.25,lc],[1.33,lc],[1.335,rt],[1.4,rt],[1.405,sh(rt,0.7),0.4]])B.push([h+kn,fv(h),0.232*W0-Math.max(0,h-1.3)*0.18,0.172,c,i||0]);loft(B,N0);
-    if(o.lb.uv){const MN=o.lb.netz||M;MN.mat=0;for(const d of [1,-1]){const f=fv(1.18)+d*0.19,w=d*0.13,q4=[[f,w,1.05+kn],[f,-w,1.05+kn],[f,-w,1.32+kn],[f,w,1.32+kn]].map(p=>P(...p));MN.q(q4[0],q4[1],q4[2],q4[3],dm===1?[1,1,1]:[dm,dm,dm],o.lb.uv,0.1);}M.mat=BM;}} /* 1.168 */
+    if(o.lb.uv){const MN=o.lb.netz||M;MN.mat=0;for(const d of [1,-1]){const f=fv(1.18)+d*0.19,w=d*0.13,q4=[[f,w,1.05+kn],[f,-w,1.05+kn],[f,-w,1.32+kn],[f,w,1.32+kn]].map(p=>P(...p));MN.q(q4[0],q4[1],q4[2],q4[3],(o.lb.col||[1,1,1]).map(v=>v*dm),o.lb.uv,0.1);} /* 1.172: Nummer auch auf Gelb und Grün */M.mat=BM;}} /* 1.168 */
   const hf=f5+lean*0.2,H=kn;
   {const p=[f5+0.155,0,1.0+H],p2=[f5+0.09,0,1.56+H];if(q>=2&&!o.vest)brett([fv(0.9)+0.154,0,0.86+H],[fv(1.4)+0.158,0,1.42+H],0.012,0.008,sh(jk,0.4));}
   if(q>=2)kug(f5-0.1,0,1.53+H,0.06,0.06,0.11,sh(jk,0.85),7); /* Kapuze */
@@ -6853,7 +6861,7 @@ function ldWer(){const C=COMP;if(!C||!J||J.training||C.training)return [];const 
   if(!C.res||!C.stage)return [];const L=rankingFor(C.stage).find(x=>!x.dsq&&x.a&&x.a.name!==me);G3.ldV=L?stageVal(L):null;return L?[{name:L.a.name,nat:L.a.nat,bib:C.res[L.a.name]&&C.res[L.a.name].bib,gelb:C.yellow===L.a.name,gruen:C.green===L.a.name}]:[];}
 function ldBau(L,Q){const M=new MB(),N=new MB(),TL=[],n=L.length;L.forEach((w,i)=>{const lk=athleteLook({name:w.name,nat:w.nat}),h=hashStr(w.name)>>>0,x=Q.x+(n===1?0.15:(i-(n-1)/2)*0.82),z=Q.zf+0.8,da=(c,k)=>c.map(v=>v*k);
     figur(M,{x,y:Q.g,z,ang:-Math.PI/2,jk:lk.A,acc:lk.B,pants:lum3(lk.A)>0.8?da(lk.A,0.9):lk.A,sk:lk.skin&&da(lk.skin,0.84),hat:lk.helmBase,hat2:lk.helmAcc,kopf:'muetze',fem:!!lk.fem,glas:false,hgt:1.77*(lk.hgt||1),q:GP().q,dim:0.92,
-      pose:'steh',yaw:0,jubel:1,takt:LDT,teile:TL,R:rng(h),lb:{col:w.gelb?[0.95,0.8,0.1]:w.gruen?[0.08,0.6,0.27]:null,uv:!w.gelb&&!w.gruen&&ATL.bibs[w.bib]||null,netz:N}});
+      pose:'steh',yaw:0,jubel:1,takt:LDT,teile:TL,R:rng(h),lb:{col:w.gelb?[0.95,0.8,0.1]:w.gruen?[0.08,0.6,0.27]:null,uv:ATL.bibs[w.bib]||null,netz:N}});
     /* weicher Standschatten auf dem Boden */{M.mat=15;const y=Q.g+0.006,c1=HILL.night?[0.16,0.17,0.2]:[0.2,0.22,0.26],c0=c1.map(v=>v*0.5),m=M.v([x,y,z+0.03],[0,1,0],c0,null,0),s0=M.nv;for(let k=0;k<=12;k++){const a=k/12*Math.PI*2;M.v([x+Math.cos(a)*0.34,y-0.002,z+0.03+Math.sin(a)*0.26],[0,1,0],c1,null,0);}for(let k=0;k<12;k++)M.ip(m,s0+k+1,s0+k);M.mat=0;}
     if(i<2){const sk=lk.ski||[[0.9,0.9,0.92],[0.1,0.1,0.12]];M.mat=0;for(const k of [0,1]){const sx=Q.x+(i?1:-1)*(1.51+k*0.125),m=t=>[sx,Q.g+2.32*t,Q.zb-0.62+0.44*t];M.seg(m(0),m(0.36),0.1,0.022,sk[0]);M.seg(m(0.36),m(0.62),0.1,0.022,sk[1]);M.seg(m(0.62),m(1),0.1,0.022,sk[0]);}}});
   const K=new MB();for(const k of ['p','n','c','t','s'])K[k]=M[k];const R0=[];let a=0;for(const [u,v] of TL){for(let q=a;q<u;q++)R0.push(M.i[q]);for(let q=u;q<v;q++)K.i.push(M.i[q]);a=v;}for(let q=a;q<M.i.length;q++)R0.push(M.i[q]);M.i=R0;return [M,K,N];}

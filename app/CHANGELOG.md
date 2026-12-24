@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.172.0
+- Kommentator nennt bei knapp verpasster Führung (unter 3 Punkten) den Rückstand – live, beim eigenen Sprung und im Team; bei Punktgleichheit sagt er „Gleichauf“
+- Fehler behoben: Punktabstände im Kommentar wurden auf halbe Punkte gerundet, jetzt stimmen sie auf den Zehntelpunkt
+- Fehler behoben: Punktgleiche teilen sich beim Live-Zuschauen den Platz in der Leiste
+- Leader-Box: Startnummer auch auf dem gelben und grünen Leibchen
+
 ## 1.171.0
 - Knappe Entscheidung: Fehlen weniger als 3 Punkte zur Führung, schneidet die Kamera auf die Leader-Box – der Führende jubelt, darüber steht „Bleibt vorn“ mit dem Vorsprung in Punkten (bei Punktgleichheit „Gleichauf“)
 
