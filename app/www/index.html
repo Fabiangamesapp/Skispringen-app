@@ -7119,13 +7119,13 @@ function a3FaceTex(p,look){const F=A3.F,N=512*512,c=document.createElement('canv
   const ec=A3EYES[p.eyes]||A3EYES.braun,rd=p.red||0.4,fr=p.freckles||0,brow=Math.min(1,p.brow||1);
   const sA=look.A||[0.1,0.1,0.3],sB=look.B||[0.1,0.6,0.9],lin=v=>Math.pow(Math.max(0,Math.min(1,v)),2.2);const cA=sA.map(v=>lin(v)*0.95),cB=sB.map(lin);
   for(let i=0;i<N;i++){const q=i*4;let L=F.L[i],a=F.A[i],b=F.B[i];const head=m1[q]/255,hair=m1[q+1]/255,lp=m1[q+2]/255;
-    const lum=L/100;let r,g,bl;
+    const lum=L/100;let r,g,bl,hA=0;
     if(head>0.001){const sk=head*(1-hair);
       L=L+((tL+(L-mlab[0])*0.8)-L)*sk;a=a+((ta+(a-mlab[1])*0.85)-a)*sk;b=b+((tb+(b-mlab[2])*0.85)-b)*sk;
       L-=lp*(2.5+0.05*(tL-55));a+=lp*6;b+=lp*3.2;
       const ck=m3[q+1]/255,ns=m3[q+2]/255;a+=(ck*5.5+ns*4.5)*rd*sk;L-=(ck*1.2+ns*1.5)*rd*sk;
       [r,g,bl]=a3LabLin(L,a,b);
-      const hd=Math.max(0.4,Math.min(1.3,lum/0.16)),browR=m2[q]>2,hm=hair*(browR?brow:1),hcol=browR?bc:hc;
+      const hd=Math.max(0.4,Math.min(1.3,lum/0.16)),browR=m2[q]>2,hm=hair*(browR?brow:1),hcol=browR?bc:hc;if(!browR)hA=hair;
       r=r*(1-hm)+hcol[0]*hd*hm;g=g*(1-hm)+hcol[1]*hd*hm;bl=bl*(1-hm)+hcol[2]*hd*hm;
       const full=m2[q+1]/255,cen=m2[q+2]/255,mus=m3[q]/255;
       if(full>0.002||cen>0.002||mus>0.002){const dt=F.dots[i],md=F.mid[i];
@@ -7140,9 +7140,9 @@ function a3FaceTex(p,look){const F=A3.F,N=512*512,c=document.createElement('canv
     const co=m4[q]/255,ed=m4[q+2]/255,yy=i>>9,band=yy>=150&&yy<400;
     // Kragen nur am Hals; die Stellen am Hinterkopf unter dem Helmrand (oben/unten im Atlas) bekommen Haarfarbe statt Anzugfarbe
     if(co>0.002){if(band){const sh=Math.max(0.6,Math.min(1.15,lum/0.12));r=r*(1-co)+cA[0]*sh*co;g=g*(1-co)+cA[1]*sh*co;bl=bl*(1-co)+cA[2]*sh*co;}
-      else{const hd=Math.max(0.45,Math.min(1.2,lum/0.16));r=r*(1-co)+hc[0]*hd*co;g=g*(1-co)+hc[1]*hd*co;bl=bl*(1-co)+hc[2]*hd*co;}}
+      else{const hd=Math.max(0.45,Math.min(1.2,lum/0.16));r=r*(1-co)+hc[0]*hd*co;g=g*(1-co)+hc[1]*hd*co;bl=bl*(1-co)+hc[2]*hd*co;hA=Math.max(hA,co);}}
     if(ed>0.002&&band){r=r*(1-ed)+cB[0]*ed;g=g*(1-ed)+cB[1]*ed;bl=bl*(1-ed)+cB[2]*ed;}
-    o[q]=a3enc(r);o[q+1]=a3enc(g);o[q+2]=a3enc(bl);o[q+3]=head>0.001?255-Math.round(Math.min(1,lp*1.4)*45):255;} // Alpha: Lippen (etwas mehr Glanz im Shader)
+    o[q]=a3enc(r);o[q+1]=a3enc(g);o[q+2]=a3enc(bl);o[q+3]=hA>0.02?255-Math.round(Math.min(1,hA)*100):head>0.001?255-Math.round(Math.min(1,lp*1.4)*45):255;} /* 1.145: Haare = Alpha bis 155 */ // Alpha: Lippen (etwas mehr Glanz im Shader)
   x.putImageData(im,0,0);return c;}
 // ---------- Aufkleber: Startnummer vorne/hinten, Sponsor auf Oberschenkeln und Helm ----------
 function a3DecTex(e){const Q=e.Q||2,c=document.createElement('canvas');c.width=c.height=512*Q;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.scale(Q,Q);a3DecPaint(x,e);
@@ -7390,7 +7390,7 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
    float fp=vL.y*110.0-uTimeF*48.0+vL.x*25.0;
    Np=normalize(N-Ut*(cos(ph)*0.28*fA+cos(fp)*0.3*fl));fo=fA*smoothstep(0.15,1.0,0.5-0.5*sin(ph))*0.13;}}
  else if(m<1.5){vec4 tx=texture2D(uTA,vT);base=tx.rgb;skin=1.0;ro=0.5;f0=vec3(0.028);
-  float lip=clamp((1.0-tx.a)*5.0,0.0,1.0);ro=mix(ro,0.3,lip);
+  float hm=vL.y>1.55&&(vL.z<0.09||vL.y>1.72)?smoothstep(0.08,0.3,1.0-tx.a):0.0,lip=vL.z>0.09&&vL.y<1.66?clamp((1.0-tx.a)*5.0,0.0,1.0):0.0;ro=mix(ro,0.3,lip);
   /* 1.133 Augen: Iris mit Fasern, dunklem Rand und Pupille, Lidschatten auf dem Augapfel, Blinzeln und Blickrichtung (Augapfel = eigenes Feld im Gesichtsatlas) */
   if(vT.x>0.2&&vT.x<0.325&&vT.y>0.87&&vT.y<0.99){vec2 q=vT-vec2(0.2635,0.932);q+=uFace.zw*0.012;float r=length(q)/0.0188,aa=clamp(d*0.05,0.03,0.3),an=atan(q.y,q.x);
     vec3 sc=vec3(0.74,0.7,0.68)-vec3(0.05,0.13,0.13)*smoothstep(1.4,2.5,r);float fb=0.5+0.5*sin(an*23.0+sin(an*7.0)*2.0);
@@ -7411,8 +7411,11 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
   /* 1.139 Zähne: helle Felder im Mundatlas – weißer und feucht glänzend, Zahnfleisch bleibt rot */
   if(vT.x>0.004&&vT.x<0.15&&vT.y>0.73&&vT.y<0.895){float zl=dot(base,vec3(0.3,0.5,0.2)),zk=smoothstep(0.66,0.76,base.g/max(base.r,0.01))*smoothstep(0.2,0.42,zl);base=mix(base,vec3(1.06,1.03,0.96)*min(0.95,zl*0.75+0.33),zk*0.85);ro=0.25;}
   // Kragen des Sprunganzugs nach Lage am Hals: vorne bis unters Kinn, hinten bis zum Helmrand – rundum geschlossen
-  float ct=1.54+0.066*smoothstep(0.03,-0.07,vL.z),cw=1.0-smoothstep(ct-0.003,ct+0.003,vL.y);
-  if(vL.z<-0.093){skin=0.0;ro=0.6;f0=vec3(0.035);envK=0.15;float sx=0.5+0.5*sin(vL.x*900.0+sin(vL.y*140.0)*2.0);base=sqrt(uHair)*(0.78+0.22*sx);} // Pferdeschwanz: Haarfarbe des Gesichts, Strähnen (Ausgleich für die spätere Quadrierung) // Pferdeschwanz: Haar wie am Kopf (Ausgleich für die spätere Quadrierung), keine Hautschattierung
+  float ct=1.54+0.066*smoothstep(0.03,-0.07,vL.z),cw=vT.x+vT.y>1.995?1.0:1.0-smoothstep(ct-0.003,ct+0.003,vL.y); /* 1.145: Halsröhre (Texturecke 1/1) ist ganz Kragen – vorher lief hinten schräg ein brauner Ring um den Hals */
+  if(vL.z<-0.093||hm>0.0&&cw<0.5){/* 1.145 Haare unter dem Helm und Pferdeschwanz: Strähnen in Wuchsrichtung, eine Haarfarbe und mattes Haarlicht statt Hautlicht (vorher eine glatte Farbfläche, beim Zopf ein Muster wie Holz) */
+    float zo=step(vL.z,-0.093),hq=max(hm,zo),az=mix(atan(vL.x,vL.z+0.01)*0.09+(vL.y-1.7)*0.22,vL.x+vL.z*0.6,zo),q=az+vnz(vec3(az*22.0,vL.y*12.0,3.0))*0.003;
+    float s1=mix(0.5,vnz(vec3(q*1050.0,vL.y*9.0,1.0)),clamp(2.6-d*0.3,0.0,1.0)),fn=clamp(1.7-d*0.3,0.0,1.0),s2=mix(0.5,vnz(vec3(q*3100.0,vL.y*20.0,5.0)),fn),st=0.8+0.2*s1+0.3*(s2-0.5);vec3 hc=uHair*1.15+vec3(0.026,0.019,0.015);hc=mix(hc,vec3(dot(hc,vec3(0.4,0.45,0.15)))*vec3(1.12,0.98,0.84),0.24);
+    base=mix(base,sqrt(hc)*st,hq);if(hq>0.5){skin=0.0;ro=0.62;f0=vec3(0.03);envK=0.2;Np=normalize(N+normalize(vec3(-N.z,0.0,N.x)+1e-4)*((s1-0.5)*0.35+(s2-0.5)*0.45));fo=0.3*(1.0-s1);}}
   else if(cw>0.0){float rib=0.94+0.06*step(0.5,fract(vL.y*260.0));base=mix(base,uSA*rib,cw);skin=1.0-cw;suit=cw;sheen=0.6*cw;ro=mix(ro,0.6,cw);eye=0.0;}
   if(skin>0.5){/* Poren: feines Rauschen in Glanz und Normale */float pz=vnz(vL*900.0);Np=normalize(N+(vec3(vnz(vL*900.0+7.1),pz,vnz(vL*900.0+3.3))-0.5)*0.07*(1.0-eye));ro=mix(ro*(0.85+0.3*pz),0.07,eye);f0=mix(f0,vec3(0.025),eye);
    /* 1.141 der offene Lidrand (Kante nach unten, daher dunkel) verschwindet beim Schließen bis auf eine weiche Lidfalte */
@@ -7459,7 +7462,8 @@ function a3Griff(S,D){const P=S.bP,N=S.bN,Jn=S.bJ,Wn=S.bW,U=Float32Array.from(P)
       if(!R)continue;for(let k=0;k<3;k++)U[i*3+k]=W0[k]+f[k]*na+l[k]*nq+p[k]*nc;const v=[N[i*3],N[i*3+1],N[i*3+2]],m=R([d3(v,f),d3(v,l),d3(v,p)]);for(let k=0;k<3;k++)UN[i*3+k]=Math.max(-127,Math.min(127,Math.round(f[k]*m[0]+l[k]*m[1]+p[k]*m[2])));}}}
 // 1.142 Nasenwurzel: Das Kopfmodell hat dort nur wenige Punkte, ihre Flächenrichtung zeigt stark nach unten – unter Flutlicht wurden daraus dunkle, kantige Flecken neben der Nase.
 // Einmal beim Laden abgemildert (kein Aufwand je Bild); Lidränder und Augäpfel bleiben unberührt.
-function a3Nasenwurzel(S){const P=S.hP,N=S.hN,T=S.hT;if(!P||!N||!T)return;const st=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v);};
+function a3Nasenwurzel(S){const P=S.hP,N=S.hN,T=S.hT;if(!P||!N||!T)return;
+  for(let i=0;i<P.length/3;i++)if(Math.abs(P[i*3])>0.09&&P[i*3+1]<1.6&&P[i*3+1]>1.57&&Math.abs(P[i*3+2])<0.01){const q=P[i*3+1]<1.585?1:0;P[i*3]=Math.sign(P[i*3])*(0.0605-0.002*q);P[i*3+1]=1.612-0.006*q;P[i*3+2]=-0.003;} /* 1.145: drei Haarspitzen standen am Hals 3 cm seitlich ab */const st=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v);};
   for(let i=0;i<P.length/3;i++){const y=P[i*3+1],ny=N[i*3+1];if(ny>=0||P[i*3+2]<0.108||y<1.683||y>1.71)continue;const tx=T[i*2]/65535,ty=T[i*2+1]/65535;if(tx>0.2&&tx<0.325&&ty>0.87&&ty<0.99)continue;
     const w=(1-st(0.022,0.034,Math.abs(P[i*3])))*st(1.683,1.6855,y)*(1-st(1.703,1.71,y))*(1-st(74,96,-ny));if(w<=0)continue;
     const x=N[i*3],z=N[i*3+2],yn=ny*(1-0.78*w),l=127/(Math.hypot(x,yn,z)||1);N[i*3]=Math.round(x*l);N[i*3+1]=Math.round(yn*l);N[i*3+2]=Math.round(z*l);}}
@@ -7492,7 +7496,7 @@ function a3NeckTube(){const Y=[1.465,1.505,1.54,1.575,1.612],RX=[0.062,0.058,0.0
   const P=new Float32Array(nv*3),N=new Int8Array(nv*3),T=new Uint16Array(nv*2),J=new Uint8Array(nv*4),W=new Uint8Array(nv*4),I=[];
   for(let r=0;r<Y.length;r++)for(let k=0;k<NS;k++){const a=k/NS*Math.PI*2,sx=Math.sin(a),cz=Math.cos(a),rz=cz>0?RF[r]:RB[r],v=r*NS+k;
     P[v*3]=sx*RX[r];P[v*3+1]=Y[r];P[v*3+2]=CZ[r]+cz*rz;const nx=sx/RX[r],nz=cz/rz,l=Math.hypot(nx,nz);N[v*3]=Math.round(nx/l*127);N[v*3+2]=Math.round(nz/l*127);
-    T[v*2]=Math.round(0.08*65535);T[v*2+1]=Math.round(0.07*65535);/* Haar-Stelle im Gesichtsatlas: oberhalb des Kragens Nackenhaar */for(let q=0;q<3;q++){J[v*4+q]=WJ[r][q];W[v*4+q]=WW[r][q];}}
+    T[v*2]=65535;T[v*2+1]=65535;/* Kennung im Shader: ganz Kragen */for(let q=0;q<3;q++){J[v*4+q]=WJ[r][q];W[v*4+q]=WW[r][q];}}
   for(let r=0;r<Y.length-1;r++)for(let k=0;k<NS;k++){const a=r*NS+k,b=r*NS+(k+1)%NS,c=a+NS,d=b+NS;I.push(a,b,d,a,d,c);}
   return {nkP:P,nkN:N,nkT:T,nkJ:J,nkW:W,nkI:new Uint16Array(I)};}
 // Pferdeschwanz der Athletinnen: kommt hinten unter dem Helm hervor; oben fest am Kopf, unten liegt er dem Rücken an (Gewichte Head → Spine2)
