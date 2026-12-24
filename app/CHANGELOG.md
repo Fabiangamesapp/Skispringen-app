@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.166.0
+- Live: Der Kommentator sagt bei jedem gezeigten Sprung der Konkurrenz Weite und das Wichtigste an (Platz, Führung, Sturz, wenn jemand direkt vor dich springt; im Team der Platz der Mannschaft)
+- Live-Sprünge bleiben im Bild, bis der Kommentar fertig ist
+- Bei Springerinnen sagt der Kommentator jetzt „sie“ statt „er“ (auch auf Englisch)
+- Englisch: falscher Satz zum Teamplatz korrigiert
+
 ## 1.165.0
 - Live: Springt ein Konkurrent Schanzenrekord, erscheint der goldene Hinweis in der Leiste, er jubelt und der Kommentator sagt es an
 - Teamspringen live: Rekordsprünge werden immer gezeigt und nicht mehr übersprungen
