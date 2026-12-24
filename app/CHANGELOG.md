@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.161.0
+
+- **Kamera nach dem Sprung:** Abschnallen und Aufheben der Ski sind jetzt in ganzer Figur zu sehen, die Füße knapp über der Ergebnisleiste. Vorher verdeckte die Leiste fast alles. Erst wenn der Springer die Ski zeigt, fährt die Kamera wieder nah heran.
+
 ## 1.160.0
 
 - **Nach der Landung:** Man sieht den Springern jetzt an, wie der Sprung war. Spitzensprung: beide Fäuste hoch. Guter Sprung: geballte Faust, dann Winken. Mäßig: Schulterzucken, Kopfschütteln, Hände in die Hüften. Schlecht: Hände auf die Knie oder an den Helm.

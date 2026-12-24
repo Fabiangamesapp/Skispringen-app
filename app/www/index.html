@@ -6414,13 +6414,15 @@ function glCamera(){
     const close=J.t>2.4&&!J.crash&&J.phase==='landed'&&J.v<7,hh=1.62*athleteLook(J.a).hgt;
     const yw=(J.turn||0)*1.05*(J.turnDir||1),cy=Math.cos(yw),sy=Math.sin(yw),RY=(x,y,z)=>[J.px+x*cy+z*sy,J.py+y,-x*sy+z*cy+(J.pz||0)];
     let hy=hh;if(close){try{const jt=jointsTV();if(jt&&jt.hd&&isFinite(jt.hd[1]))hy=Math.max(hh*0.42,Math.min(hh+0.1,jt.hd[1]-J.py));}catch(_){}J.camHy=J.camHy==null?hy:J.camHy+(hy-J.camHy)*(1-Math.exp(-(G3.dt||0.016)*6));hy=J.camHy;}
-    const te=close?RY(2.5,hy+0.2,-1.25):[J.px+5.5,HILL.ground(J.px+5.5)+1.9,-6.8],tc=close?RY(0.12,hy-0.08,0.05):[J.px-0.5,J.py+1.2,2.5],nah=!close&&J.phase==='landed'&&!J.crash?sstep(1.3,2.15,J.t):0;
+    const te=close?RY(2.5,hy+0.2,-1.25):[J.px+5.5,HILL.ground(J.px+5.5)+1.9,-6.8],tc=close?RY(0.12,hy-0.08,0.05):[J.px-0.5,J.py+1.2,2.5];let fovT=0.4;
+    if(close&&J.stopT!=null){const u=J.t-J.stopT-(VIEW==='pov'&&!J.auto?2.8:0),w=sstep(0,0.5,u)*(1-sstep(2.55,3.35,u));if(w>0){const X=(Math.max(hy,0.98+0.66*sstep(1.45,2.15,u))+0.36)/0.66,E=RY(4.0,1.0+0.12*X,-1.9),Z=RY(0.15,0.21*X,0);for(let i=0;i<3;i++){te[i]+=(E[i]-te[i])*w;tc[i]+=(Z[i]-tc[i])*w;}fovT+=(2*Math.atan(X/2/4.4)-fovT)*w;}} /* 1.161: Abschnallen und Aufheben der Ski in ganzer Figur, Füße knapp über der Ergebnisleiste – vorher verdeckte sie alles bis auf den Helm */
+    const nah=!close&&J.phase==='landed'&&!J.crash?sstep(1.3,2.15,J.t):0;
     if(nah>0){const z=J.pz||0,E=[J.px+4.7,HILL.ground(J.px+4.7)+1.75,z-4.7],Z=[J.px,J.py+0.78,z+0.25];for(let i=0;i<3;i++){te[i]+=(E[i]-te[i])*nah;tc[i]+=(Z[i]-tc[i])*nah;}} /* 1.160: während Jubel oder Ärger sanft heranfahren – vorher war der Springer winzig, und bei der Nahaufnahme war die Geste schon vorbei */
     if(!J.finCam){J.finCam=true;TVC.e=te.slice();TVC.c=tc.slice();TVC.fp=null;}
     if(TVC.fp&&TVC.fp[2]===J){const dx=J.px-TVC.fp[0],dy=J.py-TVC.fp[1];if(Math.abs(dx)+Math.abs(dy)<8){TVC.e[0]+=dx;TVC.e[1]+=dy;TVC.c[0]+=dx;TVC.c[1]+=dy;}}TVC.fp=[J.px,J.py,J]; /* Bewegung des Springers genau mitfahren (kein Zittern bei ungleichmäßiger Bildzeit) */
     {const gx=te[0],gy=gx>=0?HILL.ground(gx):terrain(gx);te[1]=Math.max(te[1],gy+0.6);}
     const kf=1-Math.exp(-(G3.dt||0.016)*(close?20:13)),kc=1-Math.exp(-(G3.dt||0.016)*(close?26:17));for(let i=0;i<3;i++){TVC.e[i]+=(te[i]-TVC.e[i])*kf;TVC.c[i]+=(tc[i]-TVC.c[i])*kc;}
-    G3.fovS=G3.fovS==null?0.7:G3.fovS+((close?0.4:0.7-0.16*nah)-G3.fovS)*(1-Math.exp(-(G3.dt||0.016)*4));if(!close&&J.t<1.2)G3.fovS=0.7;eye=TVC.e;ctr=TVC.c;fov=G3.fovS;
+    G3.fovS=G3.fovS==null?0.7:G3.fovS+((close?fovT:0.7-0.16*nah)-G3.fovS)*(1-Math.exp(-(G3.dt||0.016)*(fovT>0.4?7:4)));if(!close&&J.t<1.2)G3.fovS=0.7;eye=TVC.e;ctr=TVC.c;fov=G3.fovS;
     // Ergebnistafel offen: Bild so verschieben, dass der Springer daneben sichtbar bleibt (quer: Tafel rechts -> Springer links; hoch: Tafel unten -> Springer oben)
     {const pe=typeof document!=='undefined'&&document.getElementById('panel'),on=!!(pe&&pe.classList.contains('show')),land=typeof APP!=='undefined'&&APP.classList.contains('land');
      G3.panS=(G3.panS||0)+((on?1:0)-(G3.panS||0))*(1-Math.exp(-(G3.dt||0.016)*5));const k=G3.panS;
