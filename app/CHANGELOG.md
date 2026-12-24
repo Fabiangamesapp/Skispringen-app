@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.153.0
+
+- **Startnummern-Leibchen:** Das Leibchen liegt jetzt sauber am Körper an. Der schwarze Rand an der Seite ist eine glatte Linie statt wellig und ausgefranst.
+
 ## 1.152.0
 
 - **Sprunganzüge:** Seitenstreifen und Nadelstreifen laufen jetzt durchgehend vom Knöchel über die Hüfte bis unter das Leibchen. Vorher sprangen sie an der Hüfte ein Stück zur Seite.
