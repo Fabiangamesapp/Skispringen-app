@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.143.0
+
+- **Schatten auf den Springern:** In der Sonne lagen auf Wangen und Nase feine Streifen und Schuppen. Der Schattenrand ist jetzt fließend, und der Abstand gegen Selbstschatten passt sich der Größe der Schattenkarte an (vor allem „Mittel“ und „Hoch“).
+- Der Kinnriemen wirft ab „Hoch“ einen sauberen Schatten. Gleich viele Schattenproben wie vorher.
+
 ## 1.142.0
 
 - **Gesichter bei Flutlicht:** Die dunklen, kantigen Flecken zwischen Augenbrauen und Nase sind weg. Ursache war das grobe Kopfmodell an der Nasenwurzel; es wird jetzt einmal beim Laden geglättet (kein Aufwand je Bild). Augenhöhlen behalten einen weichen Schatten.

@@ -7234,7 +7234,7 @@ function a3Entry(j,look,cer){const F=a3EntryFace(j,cer);let {mouth,smile}=F;
 function a3FootPt(e,B,side,p){const b=A3.D.B[side+' Foot']*12,q=side==='L'?p:[-p[0],p[1],p[2]];return [0,1,2].map(r=>B[b+r*4]*q[0]+B[b+r*4+1]*q[1]+B[b+r*4+2]*q[2]+B[b+r*4+3]);}
 function a3RootMul(e,A,c){if(!e.root)e.root={A,c};else{const r=e.root;e.root={A:m3mulA(A,r.A),c:a3v.add(m3vA(A,r.c),c)};}}
 // ---------- WebGL: Programm, Puffer, Texturen (je Kontext) ----------
-var A3VS=`attribute vec3 aP,aN,aQ,aM;attribute vec2 aT;attribute vec4 aJ,aW;uniform mat4 uVP,uLVP;uniform vec4 uB[75];uniform vec3 uOff;uniform vec4 uYaw;uniform float uGup,uPush,uSole,uMund;uniform vec4 uFace;uniform vec2 uGrip;
+var A3VS=`attribute vec3 aP,aN,aQ,aM;attribute vec2 aT;attribute vec4 aJ,aW;uniform mat4 uVP,uLVP;uniform vec4 uB[75];uniform vec3 uOff;uniform vec4 uYaw;uniform float uGup,uPush,uSole,uMund,uShO;uniform vec4 uFace;uniform vec2 uGrip;
 varying vec3 vN,vW,vL,vS,vU,vBN;varying vec2 vT;
 /* 1.133 Mimik: Verschiebung v rund um einen Punkt c (auf beiden Gesichtshälften gespiegelt), Normale folgt der Verformung */
 void mim(vec3 c,vec3 v,float r,float k,vec3 o,inout vec3 p,inout vec3 n){float sx=o.x<0.0?-1.0:1.0;vec3 q=vec3(abs(o.x),o.yz)-c;float w=exp(-dot(q,q)/(r*r))*k;vec3 m=vec3(v.x*sx,v.yz);p+=m*w;vec3 g=-2.0*w/(r*r)*vec3(q.x*sx,q.yz);n-=g*dot(m,n);}
@@ -7251,7 +7251,7 @@ void main(){float gk=uGup+(aP.x>0.0?uGrip.x:uGrip.y);/* 1.136: Finger schließen
  sp+=uOff;if(uYaw.w!=0.0){vec3 q=sp-uYaw.xyz;float c=cos(uYaw.w),s=sin(uYaw.w);sp=uYaw.xyz+vec3(q.x*c+q.z*s,q.y,-q.x*s+q.z*c);sn=vec3(sn.x*c+sn.z*s,sn.y,-sn.x*s+sn.z*c);su=vec3(su.x*c+su.z*s,su.y,-su.x*s+su.z*c);}
  vW=sp;vN=sn;vU=su;vL=p0.xyz;vBN=n;vT=aT;
  /* Schattenkarte: Punkt leicht entlang der Normalen versetzt (verhindert Streifen durch Selbstverschattung) */
- vS=(uLVP*vec4(sp+sn*inversesqrt(max(dot(sn,sn),1e-6))*0.011,1.0)).xyz;
+ vS=(uLVP*vec4(sp+sn*inversesqrt(max(dot(sn,sn),1e-6))*uShO,1.0)).xyz;
  gl_Position=uVP*vec4(sp,1.0);}`;
 var A3FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -7315,16 +7315,18 @@ vec3 grade(vec3 c){c=mix(c,c*c*(3.0-2.0*c),0.22);float l=dot(c,vec3(0.299,0.587,
 vec3 ggx(vec3 N,vec3 V,vec3 L,float ro,vec3 f0){vec3 H=normalize(L+V);float nl=max(dot(N,L),0.0),nv=max(dot(N,V),0.001),nh=max(dot(N,H),0.0),vh=max(dot(V,H),0.0);
  float a=max(ro*ro,0.0064),a2=a*a,dd=nh*nh*(a2-1.0)+1.0,D=a2/(PI*dd*dd),k=a*0.5,G=0.25/((nl*(1.0-k)+k)*(nv*(1.0-k)+k));
  vec3 F=f0+(1.0-f0)*pow(1.0-vh,5.0);return F*(D*G*nl);}
-float shTap(vec2 uv,float z){return step(z,upk(texture2D(uSh,uv)));}
+float shTap(vec2 uv,float z){return clamp(1.0-(z-upk(texture2D(uSh,uv)))*400.0,0.0,1.0);} /* weicher Tiefenvergleich (Übergang rund 1 cm) statt hart ja/nein */
 /* weicher Eigenschatten aus der Schattenkarte (3×3 Proben im eigenen Feld des Atlas) */
 float shadowF(float nl){if(uShOn<0.01)return 1.0;vec3 s=vS*0.5+0.5;if(s.x<=0.0||s.x>=1.0||s.y<=0.0||s.y>=1.0||s.z>=1.0)return 1.0;
  float tx=uShT.w;vec2 lo=uShT.xy+vec2(tx),hi=uShT.xy+vec2(uShT.z-tx),uv=uShT.xy+s.xy*uShT.z;float z=s.z-0.0008-0.0028*(1.0-clamp(nl,0.0,1.0)),r=0.0;
+ /* 1.143 fließender Schattenrand: Proben in der Mitte der Kartenpunkte, Gewicht nach Abstand – gleich viele Proben wie vorher, aber keine Stufen mehr (sah auf der Haut wie Streifen aus) */
+ vec2 c=floor(uv/tx)+0.5,f=uv/tx-c,wa=0.5*(0.5-f)*(0.5-f),wb=0.75-f*f,wc=0.5*(0.5+f)*(0.5+f);
 #ifdef SHQ
- for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++)r+=shTap(clamp(uv+vec2(float(i),float(j))*tx*0.9,lo,hi),z);
- return mix(1.0,r/25.0,uShOn);}
-#else
- for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)r+=shTap(clamp(uv+vec2(float(i),float(j))*tx*1.3,lo,hi),z);
+ for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){float gx=i==-2?wa.x:i==-1?wa.x+wb.x:i==0?1.0:i==1?wb.x+wc.x:wc.x,gy=j==-2?wa.y:j==-1?wa.y+wb.y:j==0?1.0:j==1?wb.y+wc.y:wc.y;r+=gx*gy*shTap(clamp((c+vec2(float(i),float(j)))*tx,lo,hi),z);}
  return mix(1.0,r/9.0,uShOn);}
+#else
+ for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){float gx=i==-1?wa.x:i==0?wb.x:wc.x,gy=j==-1?wa.y:j==0?wb.y:wc.y;r+=gx*gy*shTap(clamp((c+vec2(float(i),float(j)))*tx,lo,hi),z);}
+ return mix(1.0,r,uShOn);}
 #endif
 float hsh(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
 float vnz(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
@@ -7437,7 +7439,7 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
  lit=grade(aces(lit*1.5));
  float f=(1.0-exp(-d*uFogD))*(1.0-uNoFog);f=min(f,0.92);
  gl_FragColor=vec4(mix(lit,uFog,f),a*uAlpha);}`;
-var A3UN=['uMund','uGrip','uPrint','uHair','uPush','uSole','uVP','uLVP','uB','uOff','uYaw','uGup','uSun','uSunC','uSky','uGnd','uFog','uCam','uSkyTop','uSkyHor','uSA','uSB','uSC','uGlove','uBoot','uBootA','uHB','uHA','uHF0','uHF1','uL0','uL1','uFogD','uNoFog','uAlpha','uNight','uLampI','uWet','uStyle','uMat','uHS','uLP','uTA','uTB','uSh','uPov','uPovY','uDepth','uShOn','uShT','uFld','uFlutter','uTimeF','uEnvT','uEnvPh','uFace','uIris','uLid'];
+var A3UN=['uMund','uGrip','uPrint','uHair','uPush','uSole','uVP','uLVP','uB','uOff','uYaw','uGup','uSun','uSunC','uSky','uGnd','uFog','uCam','uSkyTop','uSkyHor','uSA','uSB','uSC','uGlove','uBoot','uBootA','uHB','uHA','uHF0','uHF1','uL0','uL1','uFogD','uNoFog','uAlpha','uNight','uLampI','uWet','uStyle','uMat','uHS','uLP','uTA','uTB','uSh','uPov','uPovY','uDepth','uShOn','uShO','uShT','uFld','uFlutter','uTimeF','uEnvT','uEnvPh','uFace','uIris','uLid'];
 // 1.136: geschlossene Hand als zweite Form der Finger (Handfläche ist im Modell offen, Finger haben keine eigenen Knochen): jeder Finger wird entlang seiner Länge gebogen,
 // der Daumen legt sich davor. Der Shader blendet über uGrip zwischen offen und geschlossen.
 function a3Griff(S,D){const P=S.bP,N=S.bN,Jn=S.bJ,Wn=S.bW,U=Float32Array.from(P),UN=Int8Array.from(N),st=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t);};S.bU=U;S.bUN=UN;
@@ -7527,7 +7529,7 @@ function a3Draw(e,opt,gl0,env){const gl=gl0||G3.gl;if(!A3.ok)return;const C=a3Ct
   if(L.uTA)gl.uniform1i(L.uTA,4);if(L.uTB)gl.uniform1i(L.uTB,5);
   if(L.uDepth)gl.uniform1f(L.uDepth,0);gl.uniform2fv(L.uFld,a3Fold(e));if(!e.hair){const fp=a3FaceOf(look);e.hair=A3HAIR[fp.hair]||A3HAIR.braun;}u3('uHair',e.hair);
   {const SP=typeof G3!=='undefined'&&G3.gl===gl?G3.skyPh:null;if(L.uEnvPh){gl.uniform4f(L.uEnvPh,SP?1:0,SP?SP.gain:1,((G3.t||0)*0.00004)%1,SP?SP.mix:1);if(SP){gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,SP.t);gl.activeTexture(gl.TEXTURE0);}}}
-  {const sh=C.sh,on=!!(sh&&e.sh&&e.sh.f===C.shF&&!e.pov);u1('uShOn',on?e.sh.k:0);if(on){gl.uniformMatrix4fv(L.uLVP,false,e.sh.LVP);gl.uniform4fv(L.uShT,e.sh.T);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,sh.t);gl.activeTexture(gl.TEXTURE0);}}
+  {const sh=C.sh,on=!!(sh&&e.sh&&e.sh.f===C.shF&&!e.pov);u1('uShOn',on?e.sh.k:0);if(on){u1('uShO',e.sh.o);gl.uniformMatrix4fv(L.uLVP,false,e.sh.LVP);gl.uniform4fv(L.uShT,e.sh.T);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,sh.t);gl.activeTexture(gl.TEXTURE0);}}
   a3Parts(C,e,R,false);
   if(!gl0&&typeof G3!=='undefined')gl.useProgram(G3.curA?G3.progA:G3.prog);}
 // Teile des Athleten zeichnen; dep: nur Tiefe für die Schattenkarte (ohne Aufkleber und Glas)
@@ -7584,7 +7586,7 @@ function a3ShadowPass(gl,list,S,sun){if(typeof A3==='undefined'||!A3.ok)return;c
   const full=lk!==sh.lk;if(full){sh.lk=lk;sh.tk=[];}const dirty=[];
   list.forEach((it,i)=>{const e=it.e,k=it.k===undefined?1:Math.min(1,it.k);if(k<=0.01){e.sh=null;return;}
     if(!e.sid)e.sid=A3.sidN=(A3.sidN||0)+1;if(!e.B)e.B=a3Bones(e);if(!e.bx)e.bx=a3Box(e);
-    const tx=(i%g)*ts,ty=Math.floor(i/g)*ts;e.sh={LVP:a3LVP(a3OffYaw(e.bx.c,it.off||[0,0,0],it.yaw),e.bx.r,sun),T:new Float32Array([tx/S,ty/S,ts/S,1/S]),f:C.shF,vp:[tx,ty,ts],k};
+    const tx=(i%g)*ts,ty=Math.floor(i/g)*ts;e.sh={LVP:a3LVP(a3OffYaw(e.bx.c,it.off||[0,0,0],it.yaw),e.bx.r,sun),T:new Float32Array([tx/S,ty/S,ts/S,1/S]),f:C.shF,vp:[tx,ty,ts],k,o:Math.max(0.011,Math.min(0.026,0.005+1.9*2*e.bx.r/ts))/* 1.143: Abstand gegen Selbstschatten wächst mit der Punktgröße der Karte (Mittel auf dem Podest: 1 Punkt ≈ 1 cm) */};
     const tk=e.sid+':'+(it.yaw?(+it.yaw[3]).toFixed(4):0);if(sh.tk[i]!==tk){sh.tk[i]=tk;dirty.push(it);}});
   if(!dirty.length)return;
   gl.bindFramebuffer(gl.FRAMEBUFFER,sh.fb);gl.disable(gl.BLEND);gl.disable(gl.STENCIL_TEST);gl.disable(gl.POLYGON_OFFSET_FILL);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.colorMask(true,true,true,true);
