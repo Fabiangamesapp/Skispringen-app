@@ -7411,7 +7411,10 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
  if(suit>0.5)base*=0.8;
  if(uWet>0.0){ro=mix(ro,ro*0.45,uWet);base*=1.0-0.15*uWet*suit;}
  float nl=dot(Np,uSun),dif=max(nl,0.0),shd=shadowF(dot(N,uSun));vec3 amb=mix(uGnd*1.7,uSky,Np.y*0.5+0.5)*(1.0-fo);
- vec3 lamp=vec3(0.0);if(uLampI>0.0){for(int i=0;i<NL;i++){vec3 dl=uLP[i]-vW;float r2=dot(dl,dl);lamp+=vec3(max(dot(Np,dl*inversesqrt(r2)),0.0)/(1.0+r2*0.0012));}lamp*=uLampI*vec3(1.0,0.95,0.86);if(skin>0.5)lamp+=uLampI*vec3(0.4,0.37,0.33)*(0.45+0.55*max(dot(Np,V),0.0));} /* Streulicht vom beleuchteten Schnee und Kameralicht: Gesichter waren nachts viel zu dunkel */
+ vec3 lamp=vec3(0.0),lgl=vec3(0.0);if(uLampI>0.0){vec3 ld=vec3(0.0,0.02,0.0);float li=0.0;for(int i=0;i<NL;i++){vec3 dl=uLP[i]-vW;float r2=dot(dl,dl),w=1.0/(1.0+r2*0.0012);dl*=inversesqrt(r2);float c=dot(Np,dl);if(skin>0.5){c=(c+0.18)/1.18;ld+=dl*w;li+=w;}lamp+=vec3(max(c,0.0)*w);}lamp*=uLampI*vec3(1.0,0.95,0.86);
+  /* 1.140 Haut im Flutlicht: Schatten unter Brauen, Nase und Kinn, weicher roter Übergang, Glanz von den Masten – vorher überstrahlt und flach */
+  if(skin>0.5){float lm=lamp.g,hk=1.2*lm/(1.0+1.1*lm),kk=uNight*smoothstep(1.1,1.65,li),ob=smoothstep(-0.75,0.55,Np.y),vf=max(dot(Np,V),0.0);vec3 weich=lamp*0.93+uLampI*vec3(0.4,0.37,0.33)*(0.45+0.55*vf),hell=vec3(1.04,0.95,0.86)*(hk*0.92*mix(0.62,1.0,ob)+uLampI*0.13*(0.4+0.6*vf))+vec3(0.05,0.008,0.0)*smoothstep(0.02,0.3,lm)*(1.0-smoothstep(0.25,0.6,lm));
+   lamp=mix(weich,hell,kk); /* schwaches oder fernes Flutlicht: weiches Streulicht wie bisher */lgl=vec3(1.0,0.96,0.88)*uLampI*min(li,1.0)*min(ggx(Np,V,normalize(ld),max(ro,0.42),f0)*0.45,vec3(0.22))*kk;}} /* Streulicht vom beleuchteten Schnee und Kameralicht: Gesichter waren nachts viel zu dunkel */
  float nv=max(dot(Np,V),0.001);vec3 R=reflect(-V,Np);
  vec3 Fe=f0+(max(vec3(1.0-ro),f0)-f0)*pow(1.0-nv,5.0);
  vec3 sun=uSunC*shd;
@@ -7419,7 +7422,7 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
  if(sheen>0.0)lit+=mix(base,vec3(0.9),0.25)*sheen*(amb*0.55+sun*dif*0.7)*pow(1.0-nv,3.0);
  if(skin>0.5){float wr=max((nl+0.28)/1.28,0.0),ss=smoothstep(-0.35,0.15,nl)*(1.0-smoothstep(0.15,0.6,nl)),shs=mix(shd,1.0,0.22);
   lit=base*(amb*0.74+uSunC*shs*wr*0.95+lamp)+vec3(0.075,0.018,0.004)*ss*shs+vec3(0.03,0.006,0.001)*(1.0-shd)*step(0.0,nl)
-   +sun*(ggx(Np,V,uSun,ro*0.8,f0)*0.55+ggx(Np,V,uSun,min(1.0,ro*1.5),f0)*0.35)+mix(envC(R,ro),amb,ro*ro)*(f0+(Fe-f0)*0.35)*(0.35+eye*4.0)+sun*ggx(Np,V,uSun,0.09,vec3(0.03))*eye*0.6;}
+   +sun*(ggx(Np,V,uSun,ro*0.8,f0)*0.55+ggx(Np,V,uSun,min(1.0,ro*1.5),f0)*0.35)+mix(envC(R,ro),amb,ro*ro)*(f0+(Fe-f0)*0.35)*(0.35+eye*4.0)+sun*ggx(Np,V,uSun,0.09,vec3(0.03))*eye*0.6+lgl;}
  if(cc>0.0){float Fc=0.04+0.96*pow(1.0-max(dot(N,V),0.0),5.0);vec3 R0=reflect(-V,N);lit=lit*(1.0-Fc*cc)+cc*(Fc*envC(R0,0.04)+sun*ggx(N,V,uSun,0.08,vec3(0.04)));}
  if(m>4.5&&m<5.5){float F=0.04+0.96*pow(1.0-nv,5.0);vec3 R0=reflect(-V,N);lit=envC(R0,0.03)*mix(base*1.6,vec3(1.0),F)*0.9+sun*ggx(N,V,uSun,0.09,mix(base,vec3(1.0),0.4))*1.4;}
  lit=grade(aces(lit*1.5));

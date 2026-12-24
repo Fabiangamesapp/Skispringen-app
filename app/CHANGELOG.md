@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.140.0
+
+- **Gesichter bei Nachtspringen:** Unter starkem Flutlicht waren sie überstrahlt und flach. Jetzt haben sie natürliche Hautfarbe, Schatten unter Brauen, Nase und Kinn und einen leichten Glanz von den Masten.
+- Schanzen mit schwächerem Flutlicht (z. B. Lillehammer, Engelberg) sowie Tag und Dämmerung bleiben fast unverändert.
+
 ## 1.139.0
 
 - **Zähne beim Lächeln und Jubeln:** Die Oberlippe hebt sich jetzt mit, dadurch sieht man die obere Zahnreihe. Vorher war der offene Mund nur ein dunkles Loch, weil die Lippe die Zähne verdeckte. Gilt für Podest und Auslauf, bei Frauen und Männern.
