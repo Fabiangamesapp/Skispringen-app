@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.144.0
+
+- **Leistung im Auslauf und auf dem Podest („Hoch“ bis „Ultra Realistic“):** Zuschauer, die nicht im Bild sind, werden nicht mehr gezeichnet. Bisher wurde ein ganzer Tribünenblock gezeichnet, sobald eine Ecke davon zu sehen war. Podest auf „Ultra“: 1,22 → 0,57 Mio. Dreiecke, 218 → 153 Zeichenaufrufe. Das Bild bleibt gleich.
+
 ## 1.143.0
 
 - **Schatten auf den Springern:** In der Sonne lagen auf Wangen und Nase feine Streifen und Schuppen. Der Schattenrand ist jetzt fließend, und der Abstand gegen Selbstschatten passt sich der Größe der Schattenkarte an (vor allem „Mittel“ und „Hoch“).

@@ -3528,7 +3528,7 @@ function glDrawChunks(sets,lodD){
   const pl=[];for(const [i,s] of [[0,1],[0,-1],[1,1],[1,-1],[2,1],[2,-1]])pl.push([m[3]+s*m[i],m[7]+s*m[4+i],m[11]+s*m[8+i],m[15]+s*m[12+i]]);
   const vis=[];
   for(const M of sets){if(!M||!M.chunks)continue;for(const c of M.chunks){let ok=true;for(const p of pl){if(p[0]*(p[0]>0?c.mx[0]:c.mn[0])+p[1]*(p[1]>0?c.mx[1]:c.mn[1])+p[2]*(p[2]>0?c.mx[2]:c.mn[2])+p[3]<0){ok=false;break;}}
-    if(ok&&c.dyn){c.d=(c.c[0]-cam[0])**2+(c.c[1]-cam[1])**2+(c.c[2]-cam[2])**2;const fm=Math.sqrt(c.ld2);fanSplit(c,cam,Math.min(fm,1.7*fpx/FANPX_HI),Math.min(fm,1.7*fpx/FANPX_LO));vis.push(c);c.md.d=c.d+1;vis.push(c.md);c.lo.d=c.d+2;vis.push(c.lo);continue;}
+    if(ok&&c.dyn){c.d=(c.c[0]-cam[0])**2+(c.c[1]-cam[1])**2+(c.c[2]-cam[2])**2;const fm=Math.sqrt(c.ld2);fanSplit(c,cam,Math.min(fm,1.7*fpx/FANPX_HI),Math.min(fm,1.7*fpx/FANPX_LO),pl);vis.push(c);c.md.d=c.d+1;vis.push(c.md);c.lo.d=c.d+2;vis.push(c.lo);continue;}
     if(ok){c.d=(c.c[0]-cam[0])**2+(c.c[1]-cam[1])**2+(c.c[2]-cam[2])**2;const lp=c.lpx&&c.lo?(c.lpx*fpx)**2:0; /* Fans: einfache Figur, sobald sie im Bild kleiner als ~32 Pixel sind (Weitwinkel, kleine Auflösung) – höchstens bis zur festen Grenze */
       vis.push(c.nr&&c.d<2500?Object.assign(c.nr,{d:c.d}):c.lo!==undefined&&(c.d>(c.ld2||ld2)||lp&&c.d>lp)&&c.lo?Object.assign(c.lo,{d:c.d}):c.md&&c.d>md2?Object.assign(c.md,{d:c.d}):c);}}} /* Waldstück nah an der Kamera: Bäume mit Seitenzweigen */
   vis.sort((a,b)=>a.d-b.d);
@@ -3734,13 +3734,18 @@ const FANPX_HI=(()=>{const v=+(/[?&]fanhi=([\d.]+)/.exec(location.search)||[])[1
 // Zuschauer je Figur: ausführlich, solange sie im Bild über ~46 Pixel hoch sind, darunter dieselbe Figur gröber gerundet, unter ~16 Pixel als einfache Figur.
 // Vorher je 80-m-Block: im Auslauf standen alle Tribünen in 4 Blöcken knapp vor der Kamera und wurden komplett ausführlich gezeichnet (über 1 Mio. Dreiecke).
 // Neu verteilt wird nur, wenn sich Kamera oder Schwellen merklich ändern; ein Zeichenaufruf je Stufe und Vorlage.
-function fanSplit(c,cam,tH,tM){if(c._cam&&Math.abs(c._cam[0]-cam[0])+Math.abs(c._cam[1]-cam[1])+Math.abs(c._cam[2]-cam[2])<2.5&&Math.abs(tH-c._tH)<tH*0.06&&Math.abs(tM-c._tM)<tM*0.06)return;
-  c._cam=cam.slice();c._tH=tH;c._tM=tM;const gl=G3.gl,h2=tH*tH,m2=tM*tM;
+// 1.144: Außerdem fällt jeder Fan einzeln weg, der nicht im Bild ist (vorher: ganzer Block, sobald eine Ecke zu sehen war – im Auslauf und auf dem Podest gut 80 % umsonst).
+// Der Rand (5 m + 10 % der Entfernung) deckt genau das ab, was sich Kamera und Blickrichtung bis zur nächsten Neuverteilung bewegen dürfen – am Bildrand fehlt also nie jemand.
+function fanSplit(c,cam,tH,tM,pl){const Q=c._q||(c._q=new Float64Array(16)),O=c._qo||(c._qo=new Float64Array(16));let turn=false;
+  for(let k=0;k<4;k++){const p=pl[k],l=1/(Math.hypot(p[0],p[1],p[2])||1),o=k*4;Q[o]=p[0]*l;Q[o+1]=p[1]*l;Q[o+2]=p[2]*l;Q[o+3]=p[3]*l;if(Math.hypot(Q[o]-O[o],Q[o+1]-O[o+1],Q[o+2]-O[o+2])>0.1)turn=true;}
+  if(!turn&&c._cam&&Math.abs(c._cam[0]-cam[0])+Math.abs(c._cam[1]-cam[1])+Math.abs(c._cam[2]-cam[2])<2.5&&Math.abs(tH-c._tH)<tH*0.06&&Math.abs(tM-c._tM)<tM*0.06)return;
+  O.set(Q);c._cam=cam.slice();c._tH=tH;c._tM=tM;const gl=G3.gl,h2=tH*tH,m2=tM*tM;
   for(const G of c.trip){const F=G[0].f,N=F.length/12;for(const g of G)if(!g.buf)g.buf=new Float32Array(F.length);const n=[0,0,0];let sig=0;
-    const g0=G[0],ord=g0.ord||(g0.ord=new Uint32Array(N)),dd=g0.dd||(g0.dd=new Float32Array(N));for(let i=0;i<N;i++){const o=i*12,dx=F[o]-cam[0],dy=F[o+1]-cam[1],dz=F[o+2]-cam[2];dd[i]=dx*dx+dy*dy+dz*dz;ord[i]=i;}
-    if(!window.NOFSORT)ord.subarray(0,N).sort((x,y)=>dd[x]-dd[y]); /* vorn zuerst: verdeckte Figuren dahinter fallen früh durch den Tiefentest */
-    for(let q=0;q<N;q++){const i=ord[q],o=i*12,d=dd[i],t=d<h2?0:d<m2?1:2;G[t].buf.set(F.subarray(o,o+12),n[t]*12);n[t]++;sig+=(q+1)*(i+1)*(t+1)%1000003;}
-    if(G[0].sig===sig&&G[0].cnt===n[0]&&G[1].cnt===n[1])continue;G[0].sig=sig;
+    const g0=G[0],ord=g0.ord||(g0.ord=new Uint32Array(N)),dd=g0.dd||(g0.dd=new Float32Array(N));let K=0;for(let i=0;i<N;i++){const o=i*12,x=F[o],y=F[o+1],z=F[o+2],dx=x-cam[0],dy=y-cam[1],dz=z-cam[2],q=dx*dx+dy*dy+dz*dz;dd[i]=q;
+      if(!window.NOFCULL){const r=-5-0.1*Math.sqrt(q);if(Q[0]*x+Q[1]*y+Q[2]*z+Q[3]<r||Q[4]*x+Q[5]*y+Q[6]*z+Q[7]<r||Q[8]*x+Q[9]*y+Q[10]*z+Q[11]<r||Q[12]*x+Q[13]*y+Q[14]*z+Q[15]<r)continue;}ord[K++]=i;}
+    if(!window.NOFSORT)ord.subarray(0,K).sort((x,y)=>dd[x]-dd[y]); /* vorn zuerst: verdeckte Figuren dahinter fallen früh durch den Tiefentest */
+    for(let q=0;q<K;q++){const i=ord[q],o=i*12,d=dd[i],t=d<h2?0:d<m2?1:2;G[t].buf.set(F.subarray(o,o+12),n[t]*12);n[t]++;sig+=(q+1)*(i+1)*(t+1)%1000003;}
+    if(G[0].sig===sig&&G[0].cnt===n[0]&&G[1].cnt===n[1]&&G[2].cnt===n[2])continue;G[0].sig=sig;
     for(let t=0;t<3;t++){const g=G[t];gl.bindBuffer(gl.ARRAY_BUFFER,g.b);gl.bufferData(gl.ARRAY_BUFFER,n[t]?g.buf.subarray(0,n[t]*12):F.subarray(0,12),gl.DYNAMIC_DRAW);g.cnt=n[t];}}}
 function drawInst(c,L,cut){const gl=G3.gl,X=G3.instX;cut=!!cut;if(!c.I.some(g=>!!g.p.cut===cut))return;gl.uniform1f(L.uInst,1);gl.uniform1f(L.uTSnow,c.snow||0);
   if(L.aT>=0){gl.disableVertexAttribArray(L.aT);gl.vertexAttrib2f(L.aT,0.001,0.001);}if(L.aS>=0){gl.disableVertexAttribArray(L.aS);gl.vertexAttrib4f(L.aS,1,1,2,0);}
