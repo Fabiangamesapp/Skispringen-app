@@ -5348,6 +5348,23 @@ function armBlend(A,B,w,o){if(!(w>0&&w<1))return o;const fr=armFr(o);
 // Zeiten und Winkel nach Messungen an echten Landungen (Bessone, Petrat, Schwirtz – TU München): Knie beim Aufsetzen schon gebeugt, tiefster Punkt nach rund 0,2 s, Rücken rundet sich um etwa 40°.
 // Spurrillen und Farblinien liegen als Bänder bis 2,2 cm über dem Boden – Ski und Springer im Auslauf etwas höher, sonst verschwinden die quergestellten Ski stellenweise darunter
 const landHub=()=>J.phase==='landed'?0.014*sstep(0,0.3,J.t):0,landDreh=()=>J.phase==='landed'?(J.turn||0)*1.05*(J.turnDir||1):0;
+// 1.160: Man sieht dem Springer im Auslauf an, wie der Sprung war – vorher stand er bei „gut“, „mäßig“ und „schlecht“ fast gleich steif da.
+// gut: geballte Faust (oder beide), danach Winken · mäßig: Schulterzucken und Kopfschütteln, Hände in die Hüften · schlecht: Hände auf die Knie oder an den Helm
+// u = Sekunden seit dem Aufrichten, k = Ausblenden vor dem Abschnallen, h = Spielart je Springer
+function gefuehl(A,fin,u,k,h){const S=(a,b)=>sstep(a,b,u),G={gr:[0,0],gy:0};
+  const vor=(a,dx,dy)=>{const c=Math.cos(a),s=Math.sin(a),P=A.pc,R=v=>{const x=v[0]-P[0],y=v[1]-P[1];return [P[0]+x*c+y*s+dx,P[1]-x*s+y*c+dy,v[2]];}; /* Oberkörper vorbeugen, Hüfte gegenhalten */
+    A.sc=R(A.sc);A.hd=R(A.hd);A.el=A.el.map(R);A.ha=A.ha.map(R);A.pc=add3(P,[dx,dy,0]);A.hp=A.hp.map(v=>add3(v,[dx,dy,0]));A.kn=A.kn.map(v=>add3(v,[-dy*0.6,dy*0.35,0]));};
+  const arm=(i,H,E,w)=>{w*=k;if(w<=0)return;const sd=i?-1:1,fr=armFr(A),sh=add3(A.sc,[0,0,sd*0.19]);A.ha[i]=armPt(sh,A.ha[i],H,w,fr,sd);A.el[i]=armPt(sh,A.el[i],E,w,fr,sd);};
+  if(fin==='ok'){const w=S(0.05,0.38)*(1-S(1.4,1.75)),q=S(0.42,0.57)-0.8*S(0.7,0.92)+0.8*S(0.95,1.1); /* zweimal kräftig herunterreißen */
+    vor(0.13*q*w*k,-0.02*q*w*k,-0.045*q*w*k);A.tilt-=0.1*q*w*k;
+    for(const i of h%2?[0,1]:[1]){const sd=i?-1:1;arm(i,add3(A.sc,[0.33-0.12*q,0.03-0.36*q,sd*0.25]),add3(A.sc,[0.13-0.3*q,-0.22-0.07*q,sd*0.31]),w);G.gr[i]=w*k;}}
+  else if(fin==='meh'){const w=S(0.2,0.6)*(1-S(1.35,1.75)),v=S(1.45,2.0);A.sc=add3(A.sc,[0,0.018*w*k,0]);A.tilt-=(0.06*w+0.16*v)*k;G.gy=0.3*Math.sin((u-0.45)*6.2)*S(0.4,0.7)*(1-S(2.1,2.6))*k;
+    for(const i of [0,1]){const sd=i?-1:1;arm(i,add3(A.sc,[0.26,-0.27,sd*0.47]),add3(A.sc,[0.02,-0.26,sd*0.31]),w);arm(i,add3(A.pc,[0.03,0.1,sd*0.185]),add3(A.pc,[-0.1,0.26,sd*0.42]),v);}}
+  else if(h%2){const w=S(0.15,0.75)*(1-S(2.0,2.8)),wk=w*k;vor(0.8*wk,-0.17*wk,-0.11*wk);A.tilt-=(0.3*w+0.2*(1-w)*S(0.2,0.8))*k;G.gy=0.26*Math.sin((u-0.9)*5.4)*S(0.9,1.3)*(1-S(3.0,3.5))*k;
+    for(const i of [0,1]){const sd=i?-1:1,H=add3(A.kn[i],[0.045,0.085,sd*0.015]);arm(i,H,add3(lerp3(add3(A.sc,[0,0,sd*0.19]),H,0.5),[-0.05,0.02,sd*0.09]),w);G.gr[i]=0.35*wk;}}
+  else{const w=S(0.15,0.6)*(1-S(1.9,2.5)),wk=w*k;vor(0.16*S(0.2,0.8)*k,-0.03*wk,-0.03*wk);A.tilt-=0.24*S(0.2,0.8)*k;G.gy=0.24*Math.sin((u-0.7)*5.6)*S(0.7,1.1)*(1-S(2.9,3.4))*k;
+    for(const i of [0,1]){const sd=i?-1:1;arm(i,add3(A.hd,[0.0,0.115,sd*0.15]),add3(A.hd,[0.13,-0.04,sd*0.33]),w);G.gr[i]=0.3*wk;}}
+  return G;}
 function landeWerte(){const b=J.crash?0:clamp(J.wob||0,0,1),hand=!!J.touch&&!J.crash,ch=J.celeb==='cheer'&&MC_ON()&&!J.crash,
     tw=J.landPress!==null?(hand?0.1:1-0.85*sstep(0.5,1,b)):0, /* sauber = Telemark, schlecht = fast beidbeinig */
     a0=ch?1.0:1.1+0.15*b+(hand?0.1:0),a1=a0+0.65+0.2*b;
@@ -5493,16 +5510,19 @@ function jointsTV(){
     // Jubel mit Bewegungsaufnahme beginnt gleich nach dem Landestoß (noch in der Ausfahrt), alles andere wie bisher nach dem Abschwingen
     const early=J.celeb==='cheer'&&MC_ON()&&!J.crash,a0=LW.a0,a1=LW.a1; /* Telemark wie im echten Sprung gut 1 s halten, dann in Ruhe aufrichten; nach schlechter Landung dauert es länger */
     if(lt>a0){const fin=J.celeb==='cheer'?'cheer':J.celeb==='sad'?'sad':J.celeb==='meh'?'meh':(lt>3.3?'wave':'stand');
-      const mcK=MC_ON()?mcFor(J.a,fin,J.crash):null,mcT=lt-(fin==='wave'?3.3:a1);
-      const mkF=f=>mcK?mk(mcPose(mcK,mcT,true),th,th):f==='meh'?lerpJ(mk('stand',th,th),mk('sad',th,th),0.5):mk(f,th,th);
+      const gf=!J.crash&&(fin==='meh'||fin==='sad'),mcK=MC_ON()&&!gf?mcFor(J.a,fin,J.crash):null,mcT=lt-(fin==='wave'?3.3:a1);
+      const mkF=f=>gf?mk('stand',th,th):mcK?mk(mcPose(mcK,mcT,true),th,th):f==='meh'?lerpJ(mk('stand',th,th),mk('sad',th,th),0.5):mk(f,th,th);
       const B=lt<a1?mk('stand',th,th):mkF(fin);A=lerpJ(A,B,sstep(a0,a1,lt));
       if(lt>a1&&fin!=='stand'){A=lerpJ(mk('stand',th,th),mkF(fin),fin==='wave'?sstep(3.3,3.7,lt):sstep(a1,a1+0.35,lt));pose=fin==='meh'?'sad':fin;}else pose='stand';
       if(fin==='cheer'&&lt>2.5&&!mcK){const pu=(0.5-0.5*Math.cos((lt-2.5)*5.5))*0.14;for(const i of [0,1]){A.el[i]=add3(A.el[i],[0,pu*0.6,0]);A.ha[i]=add3(A.ha[i],[0,pu,0]);}}
       if(fin==='wave'&&lt>3.3&&!mcK){A.ha[1]=add3(A.ha[1],[0,0,Math.sin(J.t*6)*0.12]);}}
+    let MG=null;if(lt>a1&&!J.crash){const S1=J.stopT,k=S1!=null?1-sstep(S1,S1+0.45,lt):1,h=J.a&&J.a.name?J.a.name.length+J.a.name.charCodeAt(0):0;
+      if(k>0&&J.celeb!=='cheer')MG=gefuehl(A,J.celeb==='sad'||J.celeb==='meh'?J.celeb:'ok',lt-a1,k,h);else if(k>0)MG={gr:[0.9*k,0.9*k].map(v=>v*sstep(a1,a1+0.3,lt)),gy:0};
+      if(MG){A.gr=MG.gr;A.gy=MG.gy;}}
     // Spitzensprung: beide Arme weit nach oben (V), im Takt kräftig nachgestoßen, dazu leichtes Federn in den Knien – endet vor dem Abschnallen
     if(lt>a1&&J.celeb==='cheer'&&!J.crash){const S1=J.stopT,k=sstep(a1,a1+0.4,lt)*(S1!=null?1-sstep(S1,S1+0.6,lt):1);
-      if(k>0){const ph=(lt-a1)*5.2,pm=0.5-0.5*Math.cos(ph),C={};for(const kk of ['pc','sc','hd'])C[kk]=A[kk];
-        const up=[0,1,0],sc=A.sc,fr=armFr(A);for(const i of [0,1]){const sd=i?-1:1,tH=add3(sc,[0.06+0.05*pm,0.5+0.12*pm,sd*(0.34+0.04*pm)]),tE=add3(sc,[0.05,0.22+0.06*pm,sd*0.3]),sh=add3(sc,[0,0,sd*0.19]);
+      if(k>0){const ph=(lt-a1)*5.6,pm=0.5-0.5*Math.cos(ph),C={};for(const kk of ['pc','sc','hd'])C[kk]=A[kk];
+        const up=[0,1,0],sc=A.sc,fr=armFr(A);for(const i of [0,1]){const sd=i?-1:1,pm=0.5-0.5*Math.cos(ph-i*0.55),tH=add3(sc,[0.06+0.07*pm,0.42+0.2*pm,sd*(0.34+0.04*pm)]),tE=add3(sc,[0.05,0.22+0.06*pm,sd*0.3]),sh=add3(sc,[0,0,sd*0.19]);
           A.ha[i]=armPt(sh,A.ha[i],tH,k,fr,sd);A.el[i]=armPt(sh,A.el[i],tE,k,fr,sd);}
         const dip=0.05*pm*k;for(const kk of ['pc','sc','hd'])A[kk]=add3(A[kk],[0,-dip,0]);for(const i of [0,1]){A.hp[i]=add3(A.hp[i],[0,-dip,0]);A.kn[i]=add3(A.kn[i],[dip*0.6,-dip*0.5,0]);A.el[i]=add3(A.el[i],[0,-dip,0]);A.ha[i]=add3(A.ha[i],[0,-dip,0]);}}}
     if(J.turnT>0&&!J.crash){const tT=J.turnT,k=sstep(0,0.25,tT)*(1-sstep(0.75,1.25,tT)),sd=-(J.turnDir||1);
@@ -5519,7 +5539,7 @@ function jointsTV(){
       A=lerpJ(A,B,sstep(0.03,0.5,u));if(u>0.4)pose=u<1.6?'bend':'skis';
       // Ski und Griffpunkte in Weltkoordinaten (für buildDyn), Schuhe ab dem Aussteigen frei
       const ct=Math.cos(tu),st=Math.sin(tu),W=v=>[ox+v[0]*ct-v[1]*st,oy+v[0]*st+v[1]*ct,v[2]],R=v=>[v[0]*ct-v[1]*st,v[0]*st+v[1]*ct,v[2]];
-      A.sk={k:SP.sk.k,g:SP.sk.g,G:SP.sk.G.map(W),d:R(SP.sk.d),n:R(SP.sk.n)};A.frei=SP.frei;A.gr=SP.gr;A.gy=SP.gy*sstep(0.03,0.5,u);A.hO=SP.hO.map(h=>h&&{f:R(h.f),p:R(h.p),w:h.w});}}
+      A.sk={k:SP.sk.k,g:SP.sk.g,G:SP.sk.G.map(W),d:R(SP.sk.d),n:R(SP.sk.n)};A.frei=SP.frei;A.gr=MG?SP.gr.map((v,i)=>Math.max(v,MG.gr[i])):SP.gr;A.gy=SP.gy*sstep(0.03,0.5,u)+(MG?MG.gy:0);A.hO=SP.hO.map(h=>h&&{f:R(h.f),p:R(h.p),w:h.w});}}
     // Aufstellen und Bindungen sind zu hören (je einmal)
     if(SP&&J.a&&typeof sndClack==='function'){const u=lt-J.stopT-(povW?2.8:0),n=u>2.52?3:u>1.04?2:u>0.81?1:0;if((J.skS||0)<n){J.skS=n;try{sndClack(0,n===3?0.1:0.14);}catch(_){}}}
     o=A;if(SP){o.an=SP.an.map(v=>L(v[0],v[1],th,v[2]));o.bootP=SP.bootP;o.offS=[0,0];}else landeFuss(o,LW.off,L,th,fz);
@@ -6394,12 +6414,13 @@ function glCamera(){
     const close=J.t>2.4&&!J.crash&&J.phase==='landed'&&J.v<7,hh=1.62*athleteLook(J.a).hgt;
     const yw=(J.turn||0)*1.05*(J.turnDir||1),cy=Math.cos(yw),sy=Math.sin(yw),RY=(x,y,z)=>[J.px+x*cy+z*sy,J.py+y,-x*sy+z*cy+(J.pz||0)];
     let hy=hh;if(close){try{const jt=jointsTV();if(jt&&jt.hd&&isFinite(jt.hd[1]))hy=Math.max(hh*0.42,Math.min(hh+0.1,jt.hd[1]-J.py));}catch(_){}J.camHy=J.camHy==null?hy:J.camHy+(hy-J.camHy)*(1-Math.exp(-(G3.dt||0.016)*6));hy=J.camHy;}
-    const te=close?RY(2.5,hy+0.2,-1.25):[J.px+5.5,HILL.ground(J.px+5.5)+1.9,-6.8],tc=close?RY(0.12,hy-0.08,0.05):[J.px-0.5,J.py+1.2,2.5];
+    const te=close?RY(2.5,hy+0.2,-1.25):[J.px+5.5,HILL.ground(J.px+5.5)+1.9,-6.8],tc=close?RY(0.12,hy-0.08,0.05):[J.px-0.5,J.py+1.2,2.5],nah=!close&&J.phase==='landed'&&!J.crash?sstep(1.3,2.15,J.t):0;
+    if(nah>0){const z=J.pz||0,E=[J.px+4.7,HILL.ground(J.px+4.7)+1.75,z-4.7],Z=[J.px,J.py+0.78,z+0.25];for(let i=0;i<3;i++){te[i]+=(E[i]-te[i])*nah;tc[i]+=(Z[i]-tc[i])*nah;}} /* 1.160: während Jubel oder Ärger sanft heranfahren – vorher war der Springer winzig, und bei der Nahaufnahme war die Geste schon vorbei */
     if(!J.finCam){J.finCam=true;TVC.e=te.slice();TVC.c=tc.slice();TVC.fp=null;}
     if(TVC.fp&&TVC.fp[2]===J){const dx=J.px-TVC.fp[0],dy=J.py-TVC.fp[1];if(Math.abs(dx)+Math.abs(dy)<8){TVC.e[0]+=dx;TVC.e[1]+=dy;TVC.c[0]+=dx;TVC.c[1]+=dy;}}TVC.fp=[J.px,J.py,J]; /* Bewegung des Springers genau mitfahren (kein Zittern bei ungleichmäßiger Bildzeit) */
     {const gx=te[0],gy=gx>=0?HILL.ground(gx):terrain(gx);te[1]=Math.max(te[1],gy+0.6);}
     const kf=1-Math.exp(-(G3.dt||0.016)*(close?20:13)),kc=1-Math.exp(-(G3.dt||0.016)*(close?26:17));for(let i=0;i<3;i++){TVC.e[i]+=(te[i]-TVC.e[i])*kf;TVC.c[i]+=(tc[i]-TVC.c[i])*kc;}
-    G3.fovS=G3.fovS==null?0.7:G3.fovS+((close?0.4:0.7)-G3.fovS)*(1-Math.exp(-(G3.dt||0.016)*4));if(!close&&J.t<1.2)G3.fovS=0.7;eye=TVC.e;ctr=TVC.c;fov=G3.fovS;
+    G3.fovS=G3.fovS==null?0.7:G3.fovS+((close?0.4:0.7-0.16*nah)-G3.fovS)*(1-Math.exp(-(G3.dt||0.016)*4));if(!close&&J.t<1.2)G3.fovS=0.7;eye=TVC.e;ctr=TVC.c;fov=G3.fovS;
     // Ergebnistafel offen: Bild so verschieben, dass der Springer daneben sichtbar bleibt (quer: Tafel rechts -> Springer links; hoch: Tafel unten -> Springer oben)
     {const pe=typeof document!=='undefined'&&document.getElementById('panel'),on=!!(pe&&pe.classList.contains('show')),land=typeof APP!=='undefined'&&APP.classList.contains('land');
      G3.panS=(G3.panS||0)+((on?1:0)-(G3.panS||0))*(1-Math.exp(-(G3.dt||0.016)*5));const k=G3.panS;

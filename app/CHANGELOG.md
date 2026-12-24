@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.160.0
+
+- **Nach der Landung:** Man sieht den Springern jetzt an, wie der Sprung war. Spitzensprung: beide Fäuste hoch. Guter Sprung: geballte Faust, dann Winken. Mäßig: Schulterzucken, Kopfschütteln, Hände in die Hüften. Schlecht: Hände auf die Knie oder an den Helm.
+- **Kamera im Auslauf:** Sie fährt während dieser Momente sanft heran, der Springer ist deutlich größer im Bild.
+
 ## 1.159.0
 
 - **Medaillen bei WM und Winterspielen:** Die Medaillen liegen auf kleinen Kissen vor den Springern. Jeder nimmt seine am Band auf, hebt sie über den Helm und hängt sie sich um, danach wird gejubelt und gewinkt.
