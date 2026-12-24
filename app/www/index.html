@@ -7273,7 +7273,9 @@ float upk(vec4 v){return dot(v,vec4(1.0,1.0/255.0,1.0/65025.0,1.0/16581375.0));}
 /* Umgebung für Spiegelungen: Himmel, dunkle Wald-/Bergkante am Horizont, Schnee darunter; raue Flächen sehen sie verschwommen */
 vec3 envC(vec3 R,float ro){vec3 sky=mix(uSkyHor,uSkyTop,pow(max(R.y,0.0),0.6));
  // Foto-Himmel spiegelt sich in Helm und Brille (Mipmap-Stufe je Rauheit); raue Stoffe wie der Anzug sehen nur den weichen Verlauf
- if(uEnvPh.x>0.5&&R.y>-0.02){float az=atan(R.z,R.x)*0.159155,el=asin(clamp(R.y,-0.1,1.0))*57.29578;vec3 p=texture2D(uEnvT,vec2(fract(az+uEnvPh.z),clamp((90.0-el)/96.0,0.002,0.998)),1.0+ro*7.0).rgb;
+ /* 1.150: Wo das Himmelsbild rundherum wieder anfängt, sprang die Bildstufe – im Brillenglas und Helm als feine gestrichelte Linie zu sehen. Zwei Abfragen mit gegenüberliegender Naht, je Seite die nahtlose.
+    Ab Rauheit 0,55 zählt das Foto ohnehin nicht mehr: Abfrage gespart (Anzug, Haut) */
+ if(uEnvPh.x>0.5&&R.y>-0.02&&ro<0.55){float az=atan(R.z,R.x)*0.159155,a2=az<0.0?az+1.0:az,el=clamp((90.0-asin(clamp(R.y,-0.1,1.0))*57.29578)/96.0,0.002,0.998);vec3 p1=texture2D(uEnvT,vec2(az+uEnvPh.z,el),1.0+ro*7.0).rgb,p2=texture2D(uEnvT,vec2(a2+uEnvPh.z,el),1.0+ro*7.0).rgb,p=R.x>0.0?p1:p2;
   sky=mix(p*uEnvPh.y,sky,max(uEnvPh.w,smoothstep(0.28,0.55,ro)));}vec3 snow=vec3(0.92,0.94,0.97)*max(0.3,uSunC.r);
  vec3 c=R.y>0.0?sky:mix(uSkyHor,snow,min(1.0,-R.y*4.0));
  float az=atan(R.z,R.x),hz=0.045+0.03*sin(az*3.0+1.3)+0.016*sin(az*7.0+0.4)+0.007*sin(az*19.0+2.0),bw=0.008+ro*0.08;
@@ -7348,7 +7350,7 @@ float suitPrint(float k,vec2 P,float t){
  float w=fract(P.y*12.0+0.25*sin(P.x*25.0));return smoothstep(0.84,0.89,w)*(1.0-smoothstep(0.95,0.99,w));}
 void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
  if(uPov>0.5&&(!gl_FrontFacing||length(vW-uCam)<0.3||vL.y>uPovY))discard;
- vec3 N=normalize(vN);if(!gl_FrontFacing){if(uMat<0.5&&uDepth<0.5&&vL.y<0.95&&abs(vL.x)<0.25)discard;N=-N;}vec3 V=normalize(uCam-vW);float d=length(vW-uCam);float m=uMat,band=0.0;vec3 base;float a=1.0;
+ vec3 N=normalize(vN);if(!gl_FrontFacing){if(uMat<0.5&&uDepth<0.5&&vL.y<0.95&&abs(vL.x)<0.25)discard;N=-N;}vec3 V=normalize(uCam-vW);float d=length(vW-uCam);float m=uMat,band=0.0;vec3 base;float a=1.0;if(m>4.5&&m<5.5&&!gl_FrontFacing)discard;/* 1.150 Brillenglas: nur die zugewandte Schicht – die hintere steckt bei hochgeschobener Brille halb im Helm und zerstückelte die Schrift dahinter */
  float ro=0.6,cc=0.0,sheen=0.0,skin=0.0,suit=0.0,eye=0.0,fo=0.0,envK=1.0;vec3 f0=vec3(0.04);
  /* Längsrichtung der Gliedmaße an dieser Stelle (für Falten quer dazu) */
  vec3 Ut=vU-N*dot(vU,N);Ut*=inversesqrt(max(dot(Ut,Ut),1e-6));vec3 Np=N;
@@ -7432,7 +7434,9 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
    float bq=-1.0,bl=0.0;if(vT.x<0.8215&&vT.y<0.9458&&(vT.y>0.785||vT.y>0.772&&vT.x>0.6)){bq=vT.y<0.866?(vT.y-0.786)*12.9:(vT.y-0.8686)*13.0;bl=vT.x;}
    else if(vT.x>0.825&&vT.x<0.9027&&vT.y>0.0535&&vT.y<0.8896){bq=(vT.x-0.8255)*13.0;bl=vT.y;}else if(vT.x>0.9065&&vT.y<0.7958){bq=(vT.x-0.9068)*12.85;bl=vT.y;}
    if(bq>-0.5){float q=abs(clamp(bq,0.0,1.0)-0.5),aa=clamp(d*0.012,0.008,0.09),li=1.0-smoothstep(0.02,0.02+aa,abs(q-0.36)),nf=clamp(1.6-d*0.5,0.0,1.0);
-    base=vec3(0.115,0.165,0.265)*(1.0+0.1*nf*sin(bl*1500.0)*sin(bq*90.0))*(1.0-0.3*smoothstep(0.42,0.5,q));base=mix(base,vec3(0.86,0.9,0.96),li*min(1.0,0.35+0.03/aa));ro=0.75;cc=0.0;envK=0.35;sheen=0.3;band=1.0;}}
+    base=vec3(0.115,0.165,0.265)*(1.0+0.1*nf*sin(bl*1500.0)*sin(bq*90.0))*(1.0-0.3*smoothstep(0.42,0.5,q));base=mix(base,vec3(0.86,0.9,0.96),li*min(1.0,0.35+0.03/aa));ro=0.75;cc=0.0;envK=0.35;sheen=0.3;band=1.0;}
+   /* 1.150 Rahmen: an Kanten kippt die Flächenrichtung vom Betrachter weg und spiegelte den Himmel mit voller Stärke (weiße Zacken) – Richtung bis zum sichtbaren Rand zurückbiegen, Schaumstoff matter */
+   else{float nv0=dot(N,V);if(nv0<0.3){N=normalize(N+V*(0.3-nv0));Np=N;}cc=0.2;}}
  else if(m<5.5){float g=clamp((vL.y-1.63+uGup*0.12)/0.08,0.0,1.0);base=mix(uL1,uL0,g);a=0.88;}
  else{vec4 tx=texture2D(uTA,vT);if(tx.a<0.5)discard;base=tx.rgb;ro=0.5;if(vL.y>1.6){ro=0.55;f0=vec3(0.02);cc=0.9;}else sheen=0.4;}
  base=skin>0.5?mix(base,base*base*1.15,0.55)*mix(vec3(1.05,0.985,0.945),vec3(1.0),eye):base*base*1.15; /* Haut etwas wärmer – wirkte im Schatten grau */
