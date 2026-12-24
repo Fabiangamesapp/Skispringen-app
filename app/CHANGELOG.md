@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.165.0
+- Live: Springt ein Konkurrent Schanzenrekord, erscheint der goldene Hinweis in der Leiste, er jubelt und der Kommentator sagt es an
+- Teamspringen live: Rekordsprünge werden immer gezeigt und nicht mehr übersprungen
+- Ein Rekordsprung bleibt etwas länger im Bild
+
 ## 1.164.0
 - Schanzenrekorde zählen jetzt auch im Teamspringen, Mixed-Team und Super Team, mit Hinweis in der Ergebnistafel
 - Fehler behoben: Der Erfolg „Schanzenrekord“ konnte bisher nie freigeschaltet werden

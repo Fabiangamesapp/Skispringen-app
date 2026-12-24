@@ -2628,11 +2628,13 @@ function autoTouchdown(){
   J.rank=null;J.stageTotal=s.total;
   if(COMP&&COMP.res&&COMP.res[J.a.name]){const st=COMP.stage,r=COMP.res[J.a.name];J.stageTotal=st==='quali'?s.total:r.total;J.rank=rankingFor(st).filter(x=>!x.dsq).findIndex(x=>x.a.name===J.a.name)+1||null;}
   if(J.liveTeam){const C=COMP,t=J.liveTeam.t;J.rank=teamRank(C.active).indexOf(t)+1;J.stageTotal=t.total;}
-  J.celeb=celebOf(J.a.name,J.dist,J.rank,{crash:J.crash,touch:s.touch});
+  J.rec=!!s.rec; /* 1.165: Rekord der Konkurrenz – Hinweis in der Leiste, Jubel und Kommentar */
+  J.celeb=celebOf(J.a.name,J.dist,J.rank,{crash:J.crash,touch:s.touch,rec:J.rec});
+  if(J.rec&&J.live)say(cm('dist',{name:J.a.name,d:cmNum(J.dist)})+' '+cm('rec'),true);
   prompt(`<span class="big">${fm(J.dist)} m</span><br>${J.ltxt}`,true);
   const jj=J;J.finish=()=>{if(jj.doneCalled)return;jj.doneCalled=true;prompt('',false);const b=jj.watchBack;if(J===jj)J=null;b&&b();};
   gAfter(1.3,()=>{if(J===jj&&!jj.doneCalled)prompt('',false);});
-  gAfter(jj.live?4.3:5.2,()=>{if(J===jj)jj.finish();});
+  gAfter(jj.live?(jj.rec?6:4.3):5.2,()=>{if(J===jj)jj.finish();});
 }
 function autoStep(dt){
   const rp=J.auto;
@@ -8587,7 +8589,7 @@ function drawTVScore(s){
   if(J.rank){const rb=58*s,rx=bx+bw-rb-10*s;cx.fillStyle=J.rank===1?'#CFAE63':J.rank===2?'#C4CCD6':J.rank===3?'#B98258':'rgba(214,228,245,.1)';rr(rx,by+8*s,rb,h-16*s,6*s);cx.fill();
     cx.fillStyle=J.rank<=3?'#141008':'#fff';cx.textAlign='center';cx.font=`400 ${Math.round(28*s)}px ${FD}`;cx.fillText(J.rank+'.',rx+rb/2,by+h/2+6*s);cx.font=`600 ${Math.round(8.5*s)}px ${FT}`;cx.fillText(J.rank===1?'FÜHRUNG':'RANG',rx+rb/2,by+h-14*s);}
   if(sc.dsq){cx.fillStyle=CBc('#F0675E');cx.textAlign='left';cx.font=`600 ${Math.round(24*s)}px ${FT}`;cx.fillText('DSQ',L,by+54*s);cx.restore();return;}
-  if(J.rec){cx.fillStyle=TH.ac;cx.font=`600 ${Math.round(11*s)}px ${FT}`;cx.textAlign='right';cx.fillText('★ SCHANZENREKORD ★',bx+bw-(J.rank?78:12)*s,by+22*s);}
+  if(J.rec){cx.fillStyle='#ffd166';cx.font=`600 ${Math.round(11*s)}px ${FT}`;cx.textAlign='right';cx.fillText('★ SCHANZENREKORD ★',bx+bw-(J.rank?78:12)*s,by+22*s);}
   cx.textAlign='left';cx.fillStyle=TH.ac;cx.font=`400 ${Math.round(34*s)}px ${FD}`;cx.fillText(fm(sc.dist)+' m',L,by+56*s);
   const dw=cx.measureText(fm(sc.dist)+' m').width;
   cx.fillStyle='#EAF1F8';cx.font=`400 ${Math.round(24*s)}px ${FD}`;cx.fillText(f1(sc.total)+' P.',L+dw+16*s,by+55*s);
@@ -9503,7 +9505,7 @@ function startStage(){
   runUntilPlayer();
 }
 function checkRec(name,s){if(!S||!COMP||COMP.training||s.dsq||s.crash||s.touch||(s.parts&&s.parts.out>0))return false; /* nur gestandene Sprünge */const h=COMP.ev.hill,r=S.hillRec[h];if(!r||s.dist>r.d){S.hillRec[h]={d:s.dist,name,season:S.season};COMP.ticker.push(`Schanzenrekord! ${name} springt ${fm(s.dist)} m`);return true;}return false;}
-function record(a,s){if(a.ai)checkRec(a.name,s);const r=COMP.res[a.name];if(s.dsq){r.dsq=true;if(a.ai&&s.dsqTxt&&COMP.ticker&&!COMP.training)COMP.ticker.push(`🟨 ${a.name} nach der Materialkontrolle disqualifiziert: ${s.dsqTxt}`);}if(COMP.stage==='quali')r.quali=s;else{r.j.push(s);r.total+=s.total;}}
+function record(a,s){if(a.ai&&checkRec(a.name,s))s.rec=true;const r=COMP.res[a.name];if(s.dsq){r.dsq=true;if(a.ai&&s.dsqTxt&&COMP.ticker&&!COMP.training)COMP.ticker.push(`🟨 ${a.name} nach der Materialkontrolle disqualifiziert: ${s.dsqTxt}`);}if(COMP.stage==='quali')r.quali=s;else{r.j.push(s);r.total+=s.total;}}
 // ===== WETTER-DRAMATIK: das Wetter ändert sich während des Wettkampfs =====
 // Schneefall wird stärker (Spur langsamer → Jury erhöht), Nebelbänke ziehen durch, der Wind dreht, Windpausen auf dem Balken.
 const rInt=(a,b)=>a+Math.floor(R()*(b-a+1));
@@ -9920,7 +9922,7 @@ function runTeam(){
     if(!a.ai&&C.wd===a.name){t.j[slot].push({dist:0,total:0,dns:true,parts:{},judges:[],crash:false});C.ticker.push(`${a.name} kann verletzt nicht antreten – 0 Punkte für das Team`);C.idx++;continue;}
     if(!a.ai){preJumpTeam(t,slot);return;}
     if(hurt(a.name)){t.j[slot].push({dist:0,total:0,dns:true,parts:{},judges:[],crash:false});C.idx++;continue;}
-    const s=aiJump(HILL,a,C.jw(),C.gateRound,C.gate);checkRec(a.name,s);t.j[slot].push(s);t.total+=s.total;juryCheck(s);logJump(a,s,{stage:'team',tag:flag(t.nat)+' Team'});
+    const s=aiJump(HILL,a,C.jw(),C.gateRound,C.gate);if(checkRec(a.name,s))s.rec=true;t.j[slot].push(s);t.total+=s.total;juryCheck(s);logJump(a,s,{stage:'team',tag:flag(t.nat)+' Team'});
     if(s.crash&&aiCrashInj(a.name,C.ev.city))C.ticker.push(`🚑 ${a.name} verletzt sich bei einem Sturz – ${NAT[t.nat][1]} fehlt ab jetzt ein Springer`);C.idx++;}
   teamRoundEnd();
 }
@@ -9931,11 +9933,11 @@ function liveRunTeam(mode){
   while(C.idx<C.order.length){const [t,slot]=C.order[C.idx];const a=t.m[slot];
     if(!a.ai)break;
     if(hurt(a.name)){t.j[slot].push({dist:0,total:0,dns:true,parts:{},judges:[],crash:false});C.idx++;continue;}
-    const s=aiJump(HILL,a,C.jw(),C.gateRound,C.gate);checkRec(a.name,s);t.j[slot].push(s);t.total+=s.total;juryCheck(s);logJump(a,s,{stage:'team',tag:flag(t.nat)+' Team'});
+    const s=aiJump(HILL,a,C.jw(),C.gateRound,C.gate);if(checkRec(a.name,s))s.rec=true;t.j[slot].push(s);t.total+=s.total;juryCheck(s);logJump(a,s,{stage:'team',tag:flag(t.nat)+' Team'});
     if(s.crash&&aiCrashInj(a.name,C.ev.city))C.ticker.push(`🚑 ${a.name} verletzt sich bei einem Sturz – ${NAT[t.nat][1]} fehlt ab jetzt ein Springer`);C.idx++;
     const rk=teamRank(C.active),tp=rk.indexOf(t)+1,left=C.order.length-C.idx;
-    // dein Team immer, sonst die Top 3, Stürze und die letzten Springer des Durchgangs
-    if(s.rp&&(mode==='all'||t.nat===myNat||tp<=3||left<3||s.crash)){hidePanel();const bib=(C.teams.indexOf(t)+1)+'-'+(slot+1);
+    // dein Team immer, sonst die Top 3, Stürze, Rekorde und die letzten Springer des Durchgangs
+    if(s.rp&&(mode==='all'||t.nat===myNat||tp<=3||left<3||s.crash||s.rec)){hidePanel();const bib=(C.teams.indexOf(t)+1)+'-'+(slot+1);
       topbar(C.ev,teamName(C.ev)+' · 🔴 LIVE · noch '+left+' Springer',a,bib);
       setupJump(a,s.wind,null,s.rp.gate,{auto:s.rp,aiScore:s,bib,live:true,liveTeam:{t,pos:tp,mine:t.nat===myNat},watchBack:()=>liveRunTeam(C.live)});J.redDur=0.6;prompt('',false);liveBtn(true);return;}
   }
