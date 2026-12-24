@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.159.0
+
+- **Medaillen bei WM und Winterspielen:** Die Medaillen liegen auf kleinen Kissen vor den Springern. Jeder nimmt seine am Band auf, hebt sie über den Helm und hängt sie sich um, danach wird gejubelt und gewinkt.
+- Die Medaille hängt jetzt sichtbar auf der Brust. Vorher steckte sie beim detaillierten Modell unsichtbar im Körper.
+
 ## 1.158.0
 
 - **Siegerehrung – Aufsteigen:** Die Springer steigen mit echten Schritten über eine kleine Stufe aufs Podest, statt starr hinaufzuschweben.

@@ -5553,6 +5553,9 @@ function jointsTV(){
 POSES.hold={an:[[0,0.11],[0,0.11]],kn:[[0.12,0.5],[0.12,0.5]],hp:[0,0.93],sh:[0.08,1.49],hd:[0.11,1.68],el:[0.2,1.06,0.25],ha:[0.36,0.98,0.07],tilt:1.5};
 POSES.sieg={an:[[0,0.11],[0,0.11]],kn:[[0.1,0.5],[0.1,0.5]],hp:[-0.01,0.935],sh:[0.03,1.5],hd:[0.03,1.695],el:[0.09,1.68,0.4],ha:[0.12,2.02,0.47],tilt:1.66}; /* 1.158: Siegerjubel, beide Arme in V-Form hoch */
 POSES.pick={an:[[0,0.11],[0,0.11]],kn:[[0.24,0.43],[0.24,0.43]],hp:[-0.2,0.5],sh:[0.22,0.875],hd:[0.35,1.01],el:[0.26,0.62,0.27],ha:[0.44,0.42,0.17],tilt:1.25}; /* 1.158: in die Hocke, Pokal an den Henkeln fassen */
+POSES.pickM=Object.assign({},POSES.pick,{ha:[0.46,0.43,0.085],el:[0.27,0.62,0.25]}); /* 1.159 Medaille: Band vom Kissen nehmen, über den Helm heben, im Nacken ablegen */
+POSES.umh={an:[[0,0.11],[0,0.11]],kn:[[0.11,0.5],[0.11,0.5]],hp:[-0.01,0.932],sh:[0.07,1.492],hd:[0.13,1.67],el:[0.2,1.72,0.36],ha:[0.13,1.95,0.2],tilt:1.3};
+POSES.nack={an:[[0,0.11],[0,0.11]],kn:[[0.11,0.5],[0.11,0.5]],hp:[-0.01,0.932],sh:[0.08,1.488],hd:[0.15,1.655],el:[0.2,1.32,0.37],ha:[0.29,1.5,0.125],tilt:1.22};
 POSES.lift={an:[[0,0.11],[0,0.11]],kn:[[0.1,0.5],[0.1,0.5]],hp:[0,0.94],sh:[0.05,1.5],hd:[0.07,1.69],el:[0.14,1.72,0.3],ha:[0.16,2.04,0.09],tilt:1.62};
 POSES.skis={an:[[0,0.11],[0,0.11]],kn:[[0.12,0.5],[0.12,0.5]],hp:[0,0.93],sh:[0.08,1.49],hd:[0.1,1.68],el:[[0.12,1.22,0.27],[0.1,1.24,0.37]],ha:[[0.2,0.98,0.3],[0.14,1.2,0.45]],tilt:1.45};
 POSES.heart={an:[[0,0.11],[0,0.11]],kn:[[0.12,0.5],[0.12,0.5]],hp:[0,0.93],sh:[0.08,1.49],hd:[0.1,1.68],el:[[0.24,1.17,0.22],[0.12,1.22,0.27]],ha:[[0.24,1.37,0.04],[0.2,0.98,0.3]],tilt:1.45};
@@ -5581,6 +5584,7 @@ function cerStatic(C){const mb=new MB(),Ly=C.lay,x=Ly.x,g=Ly.g,zw=Ly.zw,navy=[0.
     const ph=Math.min(0.36,B.h-0.12),uv=ATL.nums[''+B.p];
     if(uv)mb.q([x1+0.004,y1-0.08-ph,B.zc+ph*1.05],[x1+0.004,y1-0.08-ph,B.zc-ph*1.05],[x1+0.004,y1-0.08,B.zc-ph*1.05],[x1+0.004,y1-0.08,B.zc+ph*1.05],[1,1,1],uv,0.1);
     mb.q([x1+0.005,y1-0.05,z1],[x1+0.005,y1-0.05,z0],[x1+0.005,y1,z0],[x1+0.005,y1,z1],med[B.p-1],null,0.15);}
+  if(C.medals)for(const A of C.ath){const cx=x+0.49,y0=A.top+0.006,z=A.z;mb.mat=7;mb.matW=0.25;mb.box(cx-0.1,y0,z-0.12,cx+0.1,y0+0.34,z+0.12,[0.9,0.91,0.94]);mb.matW=0.1;mb.box(cx-0.115,y0+0.34,z-0.135,cx+0.115,y0+0.378,z+0.135,navy);mb.mat=0;mb.matW=0;} /* 1.159: kleiner Ständer mit Kissen für die Medaille */
   // Sponsorwand (drei Bandenreihen) mit Rahmen
   // Sponsorwand wie bei echten Siegerehrungen: dunkle Wand mit kleinen, versetzt wiederholten Logos (vorher drei riesige, grelle Bandenreihen über die ganze Wand)
   const xw=Ly.xw,WB=[0.05,0.08,0.17];mb.q([xw,g+0.05,zw],[xw,g+0.05,-zw],[xw,g+3.29,-zw],[xw,g+3.29,zw],WB,null,0.12);
@@ -5605,7 +5609,7 @@ function cerJoints(a,ox,oy,pA,pB,w,at){const look=athleteLook(a),HS_=look.hgt;
     o.an=[0,1].map(i=>L(D.an[i][0],D.an[i][1],0,(i?-1:1)*0.12));o.kn=[0,1].map(i=>L(D.kn[i][0],D.kn[i][1],0,(i?-1:1)*0.11));
     o.hp=[0,1].map(i=>L(D.hp[0],D.hp[1],0,(i?-1:1)*0.095));o.pc=L(D.hp[0],D.hp[1],0,0);o.sc=L(D.sh[0],D.sh[1],0,0);o.hd=L(D.hd[0],D.hd[1],0,0);
     o.el=[0,1].map(i=>{const e=arm(D.el,i);return L(e[0],e[1],0,(i?-1:1)*e[2]);});o.ha=[0,1].map(i=>{const e=arm(D.ha,i);return L(e[0],e[1],0,(i?-1:1)*e[2]);});return o;};
-  const at2=Array.isArray(at)?at:[at,at];let o=mk(pA,at2[0]);if(pB&&w>0){const b=mk(pB,at2[1]),k=Math.min(1,w),A0={sc:o.sc,el:o.el,ha:o.ha};o.tilt+=(b.tilt-o.tilt)*k;for(const q of ['an','kn','hp','el','ha'])o[q]=[0,1].map(i=>lerp3(o[q][i],b[q][i],k));for(const q of ['pc','sc','hd'])o[q]=lerp3(o[q],b[q],k);if((pA==='hold'&&pB==='lift')||(pA==='lift'&&pB==='hold')){const f=0.2*Math.sin(Math.PI*k);for(const i of [0,1]){o.ha[i]=add3(o.ha[i],[f,0,0]);o.el[i]=add3(o.el[i],[f*0.4,0,(i?-1:1)*f*0.5]);}} /* 1.158: Hände bleiben am Pokal, er wandert vor dem Gesicht nach oben */ else armBlend(A0,b,k,o);}
+  const at2=Array.isArray(at)?at:[at,at];let o=mk(pA,at2[0]);if(pB&&w>0){const b=mk(pB,at2[1]),k=Math.min(1,w),A0={sc:o.sc,el:o.el,ha:o.ha};o.tilt+=(b.tilt-o.tilt)*k;for(const q of ['an','kn','hp','el','ha'])o[q]=[0,1].map(i=>lerp3(o[q][i],b[q][i],k));for(const q of ['pc','sc','hd'])o[q]=lerp3(o[q],b[q],k);if((pA==='hold'&&pB==='lift')||(pA==='lift'&&pB==='hold')||pB==='umh'||pB==='nack'){const f=(pB==='nack'?0:0.2)*Math.sin(Math.PI*k);for(const i of [0,1]){o.ha[i]=add3(o.ha[i],[f,0,0]);o.el[i]=add3(o.el[i],[f*0.4,0,(i?-1:1)*f*0.5]);}} /* 1.158: Hände bleiben am Pokal, er wandert vor dem Gesicht nach oben */ else armBlend(A0,b,k,o);}
   o.th=0;o.tb=0;o.pose='stand';o.L=L;o.sh=[0,1].map(i=>add3(o.sc,[0,0,(i?-1:1)*0.19]));
   {const dn=v3norm(v3sub(o.sc,o.hd));o.hd=add3(o.hd,dn,0.04);}
   o.spine=v3norm(v3sub(o.sc,o.pc));o.front=[o.spine[1],-o.spine[0],0];o.hf=v3norm(rot2(o.spine,-o.tilt));o.hu=v3norm(rot2(o.hf,Math.PI/2));return o;}
@@ -5643,7 +5647,7 @@ function cerAthMesh(C,A,nurSki){const mb=new MB(),look0=athleteLook(A.a),look=A.
       for(const i of [0,1]){const b=g(q-i*0.5),sd=i?-1:1;j.ha[i]=add3(j.ha[i],[0.1*b*K,-0.17*b*K-kb,-sd*0.05*b*K]);j.el[i]=add3(j.el[i],[0.03*b*K,-0.13*b*K-kb,sd*0.03*b*K]);}j.gr=[0.9,0.9];}
     else if((A.bA||0)>0.01&&!(mcA&&(A.pose==='cheer'||A.pose==='wave'))){const b=(0.5-0.5*Math.cos(A.at*7))*0.11*A.bA;for(const i of [0,1]){j.ha[i]=add3(j.ha[i],[0,b,0]);j.el[i]=add3(j.el[i],[0,b*0.6,0]);}}
     if((A.wA||0)>0.01&&!mcA){j.ha[0]=add3(j.ha[0],[0,0,Math.sin(A.at*6)*0.12*A.wA]);}
-    if(A.bib&&ATL.bibs[A.bib]){j.bibUV=ATL.bibs[A.bib];j.bibN=A.bib;}if(A.skis==='hold')j.gr=[0,0.75];else if(A.item==='trophy'&&(A.pose==='hold'||A.pose==='lift'||A.pose==='pick'))j.gr=[0.45,0.45]; /* 1.136: Finger schließen sich um Ski und Pokal */G3.a3cer=true;const sA0=G3.skiAnch;G3.skiAnch=null;/* 1.157: niemand trägt hier Ski an den Füßen – sonst galt die Skirichtung des zuletzt gezeigten Springers weiter (Füße senkrecht im Podest) */try{buildBody(mb,j,look);}finally{G3.a3cer=false;G3.skiAnch=sA0;}
+    if(A.bib&&ATL.bibs[A.bib]){j.bibUV=ATL.bibs[A.bib];j.bibN=A.bib;}if(A.skis==='hold')j.gr=[0,0.75];else if(A.item==='trophy'&&(A.pose==='hold'||A.pose==='lift'||A.pose==='pick'))j.gr=[0.45,0.45];else if(A.item==='medalH')j.gr=[0.8,0.8]; /* 1.136: Finger schließen sich um Ski und Pokal */G3.a3cer=true;const sA0=G3.skiAnch;G3.skiAnch=null;/* 1.157: niemand trägt hier Ski an den Füßen – sonst galt die Skirichtung des zuletzt gezeigten Springers weiter (Füße senkrecht im Podest) */try{buildBody(mb,j,look);}finally{G3.a3cer=false;G3.skiAnch=sA0;}
     const gold=[[0.88,0.67,0.22],[0.66,0.69,0.74],[0.64,0.36,0.18]][A.p-1];mb.mat=7;mb.matW=0.95; /* dunklerer Metallton: in der Sonne überstrahlten Pokale und Medaillen zu flachen gelb/weißen Flächen */
     const metal=(i,d)=>{const a=d[2],b=0.34+0.8*Math.exp(-Math.pow((a-0.34)/0.27,2))+0.38*Math.exp(-Math.pow((a+0.68)/0.16,2))+0.12*d[1];return gold.map(v=>v*b);}; /* Lichtstreifen und dunkle Spiegelungen wie bei poliertem Metall */
     if(A.item==='trophy'||A.item==='trophyDown'){const s=A.p===1?1.5:A.p===2?1.32:1.2,c0=[Ly.x+0.49,A.top+0.006+0.1*s,0];let c=c0;if(A.item==='trophy'){const c1=add3(lerp3(j.ha[0],j.ha[1],0.5),[0,0.02,0]),q=A.tg==null?1:A.tg;c=lerp3(c0,c1,q);}
@@ -5666,9 +5670,13 @@ function cerAthMesh(C,A,nurSki){const mb=new MB(),look0=athleteLook(A.a),look=A.
       mb.mat=7;mb.matW=0.5;mb.cap([c[0],c[1]+0.262*s,c[2]],[c[0],c[1]+0.266*s,c[2]],0.078*s,0.078*s,gold.map(v=>v*0.55),18);mb.mat=8;mb.matW=1; /* dunklere Innenseite des Kelchs */
       for(const sd of [1,-1]){const H=[[0.235,0.072],[0.245,0.1],[0.232,0.122],[0.205,0.128],[0.178,0.112],[0.16,0.084],[0.152,0.06]].map(([y,z])=>[c[0],c[1]+y*s,c[2]+sd*z*s]);
         mb.tube(H,H.map(()=>[0.007*s,0.007*s]),metal,8,null,0);}mb.mat=7;mb.matW=0.95;}}
-    if(A.item==='medal'){const ch=add3(add3(lerp3(j.sc,j.pc,0.32),j.front,0.135),[0,0,0]),nk=add3(j.sc,j.hu,0.05);
-      mb.mat=7;mb.matW=0.2;const rib=A.p===1?[0.85,0.12,0.16]:[0.12,0.3,0.7];for(const sd of [1,-1])mb.seg(add3(add3(nk,j.front,0.07),[0,0,sd*0.07]),add3(ch,[0,0.035,sd*0.012]),0.025,0.006,rib);
-      mb.mat=7;mb.matW=0.95;mb.cap(add3(ch,j.front,-0.005),add3(ch,j.front,0.008),0.042,0.042,gold,16);}
+    if(A.item==='medal'||A.item==='medalH'||A.item==='medalT'){const a3m=a3Hub>0,ch=add3(lerp3(j.sc,j.pc,0.34),j.front,a3m?0.192:0.135),nk=add3(add3(j.sc,j.spine,a3m?0.085:0.05),j.front,a3m?0.015:0.07),k1=add3(add3(j.sc,j.spine,0.03),j.front,a3m?0.105:0.1),kb=add3(add3(j.sc,j.spine,-0.045),j.front,a3m?0.158:0.12),/* 1.159: am detaillierten Modell steckte die Medaille unsichtbar im Brustkorb */T0=[Ly.x+0.49,A.top+0.395,0],rib=A.p===1?[0.85,0.12,0.16]:[0.12,0.3,0.7];
+      let E=[1,-1].map(sd=>add3(nk,[0,0,sd*(a3m?0.082:0.07)])),c=ch,ax=j.front;
+      if(A.item==='medalH'){const g=A.tg==null?1:A.tg,w=A.mw||0,m=lerp3(j.ha[0],j.ha[1],0.5),v=lerp3(T0,add3(m,[0.09+0.05*g,-0.33,0]),g);E=[0,1].map(i=>lerp3(j.ha[i],E[i],w));c=lerp3(v,ch,w);ax=v3norm(lerp3([0,1,0],j.front,Math.min(1,g*1.6)));}
+      else if(A.item==='medalT'){c=T0;ax=[0,1,0];}
+      mb.mat=7;mb.matW=0.2;if(A.item==='medalT')for(const sd of [1,-1]){mb.box(T0[0]-0.05,T0[1]-0.008,sd*0.075-0.013,T0[0]+0.05,T0[1]-0.002,sd*0.075+0.013,rib);mb.box(T0[0]-0.076,T0[1]-0.008,Math.min(0,sd*0.075),T0[0]-0.05,T0[1]-0.003,Math.max(0,sd*0.075),rib);} /* Band liegt zusammengelegt auf dem Kissen */
+      else for(const sd of [1,-1]){const e=E[sd>0?0:1],z=add3(c,[0,0.035,sd*0.012]),w=A.item==='medal'?1:A.mw||0,q=lerp3(lerp3(e,z,0.25),add3(k1,[0,0,sd*0.073]),w),k=lerp3(lerp3(e,z,0.5),add3(kb,[0,0,sd*0.052]),w);mb.seg(e,q,0.024,0.006,rib);mb.seg(q,k,0.024,0.006,rib);mb.seg(k,z,0.024,0.006,rib);} /* Band knickt am Schlüsselbein */
+      mb.mat=8;mb.matW=1;{const Q=[[-0.005,0.002],[-0.0045,0.041],[0,0.044],[0.0045,0.041],[0.005,0.034],[0.003,0.031],[0.0034,0.002]];mb.tube(Q.map(v=>add3(c,ax,v[0])),Q.map(v=>[v[1],v[1]]),metal,24,null,0);}mb.mat=7; /* flache Scheibe mit Rand statt Kugel */}
     mb.mat=0;mb.matW=0;
   }catch(e){J=sJ;G3.lowBody=lb0;throw e;}
   try{
@@ -5684,7 +5692,7 @@ function cerAthMesh(C,A,nurSki){const mb=new MB(),look0=athleteLook(A.a),look=A.
 // Springer der Siegerehrung: nur neu aufbauen, wenn sich die Haltung ändert (höchstens zwei/drei pro Bild – spart auf Handys Rechenzeit)
 function cerPrep(){const C=CER;if(!C||!C.lay)return;C.prepF=G3.fid;
   let budget=GP().q>=2?3:2;const a3on=typeof a3Use==='function'&&a3Use(),b0=budget,neu=A=>{if(A.mesh)glFree(A.mesh);G3.cerOhneSki=true;try{A.mesh=glUpload(cerAthMesh(C,A),true);}finally{G3.cerOhneSki=false;}A.ruh=Math.floor((A.at||0)*8);};
-  for(const A of C.ath){const sk=A.skis?A.skis+(A.skis==='hold'?A.x.toFixed(2)+A.y.toFixed(2):''):'';if(A.skk!==sk){if(A.skm)glFree(A.skm);A.skm=sk?glUpload(cerAthMesh(C,A,true),true):null;A.skk=sk;} /* 1.158: Ski nur neu aufbauen, wenn sie woanders stehen */const key=[A.x.toFixed(2),A.y.toFixed(2),A.pose,A.pose2||'',(A.w||0).toFixed(2),A.item||'',A.kl?Math.floor(A.kl.k*(C.team?5:14)):'',(A.tg==null?1:A.tg).toFixed(2),A.celeb||'',A.bounce||A.waveA||A.celeb==='cheer'||A.pose==='clap'||A.pose2?Math.floor((A.at||0)*(C.team?8:a3on?30:11)):0,A.yellow?1:0,typeof a3Use==='function'&&a3Use()?1:0].join('|'); /* 3D-Modell erst später geladen: Figur neu aufbauen statt einfach zu lassen */
+  for(const A of C.ath){const sk=A.skis?A.skis+(A.skis==='hold'?A.x.toFixed(2)+A.y.toFixed(2):''):'';if(A.skk!==sk){if(A.skm)glFree(A.skm);A.skm=sk?glUpload(cerAthMesh(C,A,true),true):null;A.skk=sk;} /* 1.158: Ski nur neu aufbauen, wenn sie woanders stehen */const key=[A.x.toFixed(2),A.y.toFixed(2),A.pose,A.pose2||'',(A.w||0).toFixed(2),A.item||'',A.kl?Math.floor(A.kl.k*(C.team?5:14)):'',(A.tg==null?1:A.tg).toFixed(2),(A.mw||0).toFixed(2),A.celeb||'',A.bounce||A.waveA||A.celeb==='cheer'||A.pose==='clap'||A.pose2?Math.floor((A.at||0)*(C.team?8:a3on?30:11)):0,A.yellow?1:0,typeof a3Use==='function'&&a3Use()?1:0].join('|'); /* 3D-Modell erst später geladen: Figur neu aufbauen statt einfach zu lassen */
     if((!A.mesh||A.key!==key)&&(budget>0||!A.mesh)){budget--;neu(A);A.key=key;}}
   /* Atmen der Wartenden: höchstens eine Figur pro Bild und nur, wenn sich gerade niemand bewegt */
   if(a3on&&!C.team&&budget===b0)for(const A of C.ath)if(A.ruh!==Math.floor((A.at||0)*8)){neu(A);break;}
@@ -10155,30 +10163,31 @@ function cerSay(key){const C=CER,ev=C.ev||{},en=LANG==='en',ol=ev.champ==='ol',L
   else if(key==='a1'){if(team)s=champ?(en?`And the gold medal: team ${na(1)}!`:`Und Gold für das Team aus ${na(1)}!`):(en?`And the winners: team ${na(1)}!`:`Und die Sieger: das Team aus ${na(1)}!`);
     else if(champ)s=en?`And the ${ol?'Winter Games':'World'} champion, representing ${na(1)}: ${nm(1)}!`:`Und ${ol?'Winterspiele-Sieger':'Weltmeister'} – aus ${na(1)}: ${nm(1)}!`;
     else s=en?`And in first place, the winner, representing ${na(1)}: ${nm(1)}!`:`Und der Sieger, aus ${na(1)}: ${nm(1)}!`;}
-  else if(key==='pr')s=C.medals?(en?'The medals are presented by representatives of the federation and the organising committee.':'Die Medaillen überreichen Vertreter des Weltverbands und des Organisationskomitees.'):(en?'And now the trophies for the three best athletes!':'Und jetzt die Pokale für die drei Besten!');
+  else if(key==='pr')s=C.medals?(en?'And now the medals!':'Und jetzt die Medaillen!'):(en?'And now the trophies for the three best athletes!':'Und jetzt die Pokale für die drei Besten!');
   else if(key==='anA')s=en?`Please rise for the national anthem of ${na(1)}.`:`Wir hören die Nationalhymne von ${na(1)}.`;
   else if(key==='sk')s=en?'And finally, the photo with the skis!':'Und zum Abschluss das Foto mit den Ski!';
   else if(key==='ld'&&C.leader)s=en?`The yellow bib of the World Cup leader goes to ${C.leader.name}!`:`Das Gelbe Trikot des Weltcup-Führenden trägt ${C.leader.name}!`;
   if(s)say(s,true);}
 function cerApply(C){const t=C.t,T=C.T,Ly=C.lay,xb=Ly.x-1.3,xt=Ly.x+0.05;
-  for(const A of C.ath){const up=T['u'+A.p],hand=T['h'+A.p],KD=cerKD(A.p),B=Ly.blocks[A.p-1],pok=!C.medals;let x,y,pose='stand',item=pok?'trophyDown':null,skis='wall',celeb='ok',bounce=false,waveA=false,kl=null,tg=0;
+  for(const A of C.ath){const up=T['u'+A.p],hand=T['h'+A.p],KD=cerKD(A.p),B=Ly.blocks[A.p-1],pok=!C.medals;let x,y,pose='stand',item=pok?'trophyDown':'medalT',skis='wall',celeb='ok',bounce=false,waveA=false,kl=null,tg=0,mw=0;
     const st=t-up-(A.i||0)*0.12; /* Teams steigen leicht versetzt hinauf */
     if(st<0){x=xb;y=Ly.g;}else if(st<KD){kl=cerSteig(A.p,B.h,st);x=Ly.x+kl.x;y=Ly.g+kl.y;}else{x=xt;y=A.top;}
     const ob=t>=up+KD+(A.i||0)*0.12;
     if(A.p!==1&&t>=T.u1+cerKD(1)-0.3&&t<T.ph1+1.4&&ob){pose='clap';} // Platz 2 und 3 applaudieren, solange der Sieger jubelt
     else if(ob){if(A.p===1&&t<T.ph1+1.4){pose='cheer';bounce=true;celeb='cheer';}else if(t<up+KD+1.7||(t>=T.ph1&&t<T.pr)){pose='wave';waveA=true;}}
     // 1.158 Pokal: in die Hocke (0,5 s), an den Henkeln fassen, vor die Brust heben; der Sieger stemmt ihn danach hoch. Vorher tauchte er zwischen den Händen auf.
-    if(t>=hand){if(!pok){item='medal';if(t<hand+1.6){pose='wave';waveA=true;}}
+    if(t>=hand){if(!pok){const h=t-hand;waveA=bounce=false;if(h<0.62)pose='pickM';else if(h<2.05){item='medalH';tg=clamp((h-0.62)/0.5,0,1);pose=h<1.5?'umh':'nack';mw=clamp((h-1.6)/0.4,0,1);}
+        else{item='medal';tg=1;if(A.p===1&&h<3.75){pose='cheer';bounce=true;celeb='cheer';}else if(h<3.9){pose='wave';waveA=true;}}}
       else{const h=t-hand;waveA=bounce=false;if(h<0.62)pose='pick';else{item='trophy';tg=clamp((h-0.62)/0.6,0,1);pose='hold';if(A.p===1&&h>=1.45&&h<3.4){pose='lift';bounce=h>1.95;celeb='cheer';}}}}
     if(t>=T.anA&&t<T.sk){bounce=false;waveA=false;celeb='ok';pose=C.medals?'heart':'hold';}
     if(t>=T.sk){bounce=waveA=false;celeb='ok';const h=t-T.sk-[0,0,0.13,0.27][A.p]-(A.i||0)*0.08;if(pok){pose=h<0?'hold':h<0.72?'pick':'stand';if(h<0.6){item='trophy';tg=1-clamp(h/0.55,0,1);}else item='trophyDown';}else pose='stand';
       if(t>=T.sk2){skis='hold';pose='skis';celeb=A.p===1?'cheer':'ok';}}
     if(T.ld&&t>=T.ld&&A.yellow){waveA=false;celeb='cheer';}
     if(A.cur!==pose){A.from=A.cur||pose;A.t0=A.tf==null?t:A.tf;A.cur=pose;A.tf=t;}
-    const bd=pose==='skis'?0.001:pose==='pick'||pose==='lift'?0.5:A.from==='pick'?0.6:A.from==='lift'?0.55:pose==='cheer'?0.45:0.35,bw=Math.min(1,(t-A.tf)/bd);
+    const bd=pose==='skis'?0.001:pose==='umh'?0.7:pose==='nack'?0.42:pose==='pick'||pose==='pickM'||pose==='lift'?0.5:A.from==='pick'?0.6:A.from==='lift'?0.55:pose==='cheer'?0.45:0.35,bw=Math.min(1,(t-A.tf)/bd);
     {const dtA=Math.max(0,Math.min(0.1,t-(A.lt==null?t:A.lt))),ap=(v,g)=>v+(g-v)*Math.min(1,dtA*7);A.lt=t;A.bA=ap(A.bA||0,bounce?1:0);A.wA=ap(A.wA||0,waveA?1:0);} /* Wippen/Winken weich ein- und ausblenden */
     const m1=cerMt(A.a,pose,t-A.tf),m0=cerMt(A.a,A.from,t-(A.t0||0));
-    Object.assign(A,{x,y,kl,tg:tg*tg*(3-2*tg),mt:bw<1?[m0,m1]:[m1,m1],pose:bw<1?A.from:pose,pose2:bw<1?pose:null,w:bw<1?bw*bw*(3-2*bw):0,item,skis,celeb,bounce,waveA,at:t+A.p*0.37+A.i*0.21,eagle:C.kind==='tour'&&/tournee/i.test(C.tourName||'')&&A.p===1});}
+    Object.assign(A,{x,y,kl,tg:tg*tg*(3-2*tg),mw:mw*mw*(3-2*mw),mt:bw<1?[m0,m1]:[m1,m1],pose:bw<1?A.from:pose,pose2:bw<1?pose:null,w:bw<1?bw*bw*(3-2*bw):0,item,skis,celeb,bounce,waveA,at:t+A.p*0.37+A.i*0.21,eagle:C.kind==='tour'&&/tournee/i.test(C.tourName||'')&&A.p===1});}
   // Kamera
   let shot='wide',fz=0,fp=0;
   if(t<2.8)shot='wide0';
