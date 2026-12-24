@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.146.0
+
+- **Helm innen:** Neben der Stirn leuchtete die Innenseite des Helms weiß wie außen. Sie hat jetzt ein dunkles Polster.
+- **Kopfform:** Stirn, Wangen, Kiefer und Nase haben einen runden Umriss statt sichtbarer Ecken (Kopfmodell vorne einmal beim Laden verfeinert, 3.774 → 5.848 Dreiecke je Kopf).
+
 ## 1.145.0
 
 - **Haare:** Unter dem Helm waren sie glatte, einfarbige Platten mit Hautlicht. Jetzt haben sie Strähnen in Wuchsrichtung, eine einheitliche Haarfarbe und mattes Haarlicht. Der Zopf der Athletinnen hat dieselben Strähnen statt eines Musters wie Holz.
