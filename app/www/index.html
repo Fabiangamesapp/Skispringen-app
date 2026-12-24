@@ -3379,7 +3379,7 @@ function treeMesh(M,k,x,y,z,sy,sxz,rot,tint){const d=treeDec(k),A=treePre(k),cs=
 // Netz verschoben/gespiegelt (z) an ein anderes anhängen – Spiegeln dreht die Dreiecke um, damit die Vorderseiten außen bleiben
 function mbXf(D,S,dx,dy,sz){const o=D.nv,P=S.p,N=S.n;for(let k=0;k<P.length;k+=3){D.p.push(P[k]+dx,P[k+1]+dy,P[k+2]*sz);D.n.push(N[k],N[k+1],N[k+2]*sz);}
  for(let k=0;k<S.c.length;k++)D.c.push(S.c[k]);for(let k=0;k<S.t.length;k++)D.t.push(S.t[k]);for(let k=0;k<S.s.length;k++)D.s.push(S.s[k]);
- if(sz!==1){const T=D.t,Q=D.s;for(let v=o;v<D.nv;v++)if(Q[v*4+2]===39){const W=Math.floor(Q[v*4+3]/10)*10,w=Q[v*4+3]-W,kd=Math.floor(w);if(kd>0&&kd<6)T[v*2+1]*=sz;if(sz<0){if(kd===3)Q[v*4+3]=w+W+1;else if(kd!==4){const f=(w-kd)*64,a=Math.floor(f);Q[v*4+3]=W+kd+((64-a)%64+(f-a))/64;}}}} /* bewegte Figuren: Drehpunkt und Blickrichtung mitspiegeln */
+ if(sz!==1){const T=D.t,Q=D.s;for(let v=o;v<D.nv;v++)if(Q[v*4+2]===39){const W=Math.floor(Q[v*4+3]/10)*10,w=Q[v*4+3]-W,kd=Math.floor(w);if(kd>0&&kd<6||kd===9)T[v*2+1]*=sz;if(sz<0){if(kd===3)Q[v*4+3]=w+W+1;else if(kd!==4){const f=(w-kd)*64,a=Math.floor(f);Q[v*4+3]=W+kd+((64-a)%64+(f-a))/64;}}}} /* bewegte Figuren: Drehpunkt und Blickrichtung mitspiegeln */
  const I=S.i;for(let k=0;k<I.length;k+=3){if(sz<0)D.i.push(I[k]+o,I[k+2]+o,I[k+1]+o);else D.i.push(I[k]+o,I[k+1]+o,I[k+2]+o);}}
 // Netz um die Hochachse drehen (lokal z → Welt x bei 90°) und verschieben, dann anhängen
 function mbRotY(D,S,a,dx,dy,dz){const o=D.nv,P=S.p,N=S.n,c=Math.cos(a),s=Math.sin(a);for(let k=0;k<P.length;k+=3){const x=P[k],z=P[k+2],nx=N[k],nz=N[k+2];D.p.push(x*c+z*s+dx,P[k+1]+dy,-x*s+z*c+dz);D.n.push(nx*c+nz*s,N[k+1],-nx*s+nz*c);}
@@ -3784,7 +3784,8 @@ void main(){vec3 aP=aP0,aN=aN0;vec4 aC=aC0,aS=aS0;vec2 aT=aT0;
    if(aS.z<20.5)nn=normalize(vec3(-cos(uTime*4.6-u*5.5+ph*1.3)*0.9*u*sign(aN.z),0.0,aN.z));}if(aS.z>27.5&&aS.z<28.5){float an=sin(uTime*0.3+aS.w*6.28)*0.55;vec2 q=p.xz-aT;float c=cos(an),s=sin(an);p.xz=aT+vec2(q.x*c-q.y*s,q.x*s+q.y*c);nn.xz=vec2(nn.x*c-nn.z*s,nn.x*s+nn.z*c);}
  if(aS.z>38.5&&aS.z<39.5){float kd=floor(aS.w),fr=fract(aS.w)*64.0,ph=fract(fr),yw=floor(fr)*0.0981748,jw=floor(aS.w*0.1),jb=jw>0.5&&abs(jw-uJub.x)<0.5?uJub.y:0.0;kd-=jw*10.0; /* 1.135: Trainer und Helfer – atmen, verlagern das Gewicht, Köpfe folgen dem Springer (uJp), Startfahne geht bei Grün nach vorn herunter */
   p.y+=jb*abs(sin(uTime*5.6+ph*9.0))*0.075;
-  if(kd>5.5){float th=jb*((kd<6.5?0.0:kd<7.5?2.5:1.95)+(kd<6.5?0.08:0.3)*sin(uTime*8.0+ph*5.0)),c=cos(th),s=sin(th),hg=1.42+aT.y,sw=(sin(uTime*(0.45+0.25*ph)+ph*17.0)*0.6+sin(uTime*0.23+ph*41.0)*0.4)*0.013*hg;vec2 q=vec2(aT.x*c-aT.y*s,aT.x*s+aT.y*c)-aT,dr=vec2(cos(yw),sin(yw));p.xz+=dr*q.x;p.y+=q.y;float nf=dot(nn.xz,dr);nn.xz+=dr*(nf*c-nn.y*s-nf);nn.y=nf*s+nn.y*c;p.x-=sin(yw)*sw;p.z+=cos(yw)*sw;} /* 1.137: Arme der Trainer – der eigene Trainer reißt sie nach einem Spitzensprung hoch */
+  if(kd>8.5){vec2 dj=uJp.xz-(p.xz-aT);float da=atan(dj.y,dj.x)-yw;da-=6.2831853*floor(da/6.2831853+0.5);float a=clamp(da,-0.8,0.8)*(1.0-smoothstep(1.7,2.7,abs(da)))*uJp.w,sl=aT.y*cos(yw)-aT.x*sin(yw)>0.0?0.5:0.0,u=a/0.36+sl,f=smoothstep(0.32,0.68,fract(u)),af=(floor(u)+f-sl)*0.36,h=clamp((ph-0.04)/0.9,0.0,1.0),g=mix(af,a,smoothstep(0.12,0.95,h)),c=cos(g),s=sin(g);p.xz+=vec2(aT.x*c-aT.y*s,aT.x*s+aT.y*c)-aT;nn.xz=vec2(nn.x*c-nn.z*s,nn.x*s+nn.z*c);p.y+=f*(1.0-f)*0.26*(1.0-h);} /* 1.138: Füße bleiben beim Schwenken stehen und setzen abwechselnd in kleinen Schritten nach */
+  else if(kd>5.5){float th=jb*((kd<6.5?0.0:kd<7.5?2.5:1.95)+(kd<6.5?0.08:0.3)*sin(uTime*8.0+ph*5.0)),c=cos(th),s=sin(th),hg=1.42+aT.y,sw=(sin(uTime*(0.45+0.25*ph)+ph*17.0)*0.6+sin(uTime*0.23+ph*41.0)*0.4)*0.013*hg;vec2 q=vec2(aT.x*c-aT.y*s,aT.x*s+aT.y*c)-aT,dr=vec2(cos(yw),sin(yw));p.xz+=dr*q.x;p.y+=q.y;float nf=dot(nn.xz,dr);nn.xz+=dr*(nf*c-nn.y*s-nf);nn.y=nf*s+nn.y*c;p.x-=sin(yw)*sw;p.z+=cos(yw)*sw;} /* 1.137: Arme der Trainer – der eigene Trainer reißt sie nach einem Spitzensprung hoch */
   else if(kd>4.5){vec2 dj=uJp.xz-(p.xz-aT);float da=atan(dj.y,dj.x)-yw;da-=6.2831853*floor(da/6.2831853+0.5);float a=clamp(da,-0.8,0.8)*(1.0-smoothstep(1.7,2.7,abs(da)))*uJp.w,c=cos(a),s=sin(a);p.xz+=vec2(aT.x*c-aT.y*s,aT.x*s+aT.y*c)-aT;nn.xz=vec2(nn.x*c-nn.z*s,nn.x*s+nn.z*c);} /* TV-Kamera samt Kameramann und Fotografen schwenken mit */
   else if(kd>1.5){vec2 q=aT;if(kd>2.5){float w=fract(aS.w)/0.98,f=clamp(uJp.y,0.0,1.0),l=w*0.85*f;q.y+=sin(uTime*5.2-w*5.5)*0.11*w*(1.0-f);p.x+=(sin(uTime*3.1-w*4.0)*0.09+sin(uTime*2.2+p.z*5.0)*0.06)*w*f-l*0.95;p.y-=l*0.94;nn=normalize(mix(nn,vec3(1.0,0.0,0.15),f*0.98));ph=0.0;} /* gesenkt hängt das Tuch von der Stange herab */float a=uJp.y*1.42+sin(uTime*1.3)*0.03,c=cos(a),s=sin(a)*(kd>3.5||kd<2.5&&sin(yw)<0.0?-1.0:1.0);p.y+=q.x*c-q.y*s-aT.x;p.z+=q.x*s+q.y*c-aT.y;p.x+=abs(q.x*s)*0.38;}
   else{float hg=kd>0.5?1.68:aT.x,sw=(sin(uTime*(0.45+0.25*ph)+ph*17.0)*0.6+sin(uTime*0.23+ph*41.0)*0.4)*0.013*hg;
@@ -3902,11 +3903,14 @@ void main(){
   /* 1.132: Häuser im Tal – Fensterraster und Dach; die Fenster werden mit der Entfernung weich, statt zu flimmern */
   if(m>37.5&&m<38.5){float kd=floor(vS.w),sd=floor(fract(vS.w)*97.0+0.5),px=d*uPxA*0.34;base=vC.rgb;
     if(kd<1.5){vec2 ci=floor(vT),f=abs(vT-ci-vec2(0.5,0.52));float e=clamp(px*0.7,0.02,0.45),in1=step(0.0,vT.y),rn=h21(ci+sd);
+      float tz=step(39.5,ci.x)*step(0.0,vT.y)*step(vT.y,0.98); /* 1.138: Türfeld (Zelle 40) */
       if(kd>0.5&&vT.y>1.08)base=mix(vec3(0.235,0.17,0.125),base,0.13)*(0.88+0.24*vC.a); /* Chalet: gemauertes Erdgeschoss, darüber Holz */
-      float w=(1.0-smoothstep(0.24-e,0.24+e,f.x))*(1.0-smoothstep(0.27-e,0.27+e,f.y))*in1;
+      float w=(1.0-smoothstep(0.24-e,0.24+e,f.x))*(1.0-smoothstep(0.27-e,0.27+e,f.y))*in1*(1.0-tz*step(ci.x,40.5));
       if(kd>0.5)base*=1.0-0.35*(1.0-smoothstep(0.05,0.05+e,abs(vT.y-1.08)));
       base=mix(base,mix(vec3(0.13,0.16,0.21),vec3(0.4,0.5,0.62),rn*rn*0.7),w*0.86);
-      hl=w*step(rn,0.55)*uNight*(0.65+0.7*fract(rn*17.0));}
+      hl=w*step(rn,0.55)*uNight*(0.65+0.7*fract(rn*17.0));
+      if(tz>0.5){float dx=abs(vT.x-40.5),e2=clamp(px*0.7,0.008,0.3),rs=fract(sd*0.377),rm=(1.0-smoothstep(0.235-e2,0.235+e2,dx))*(1.0-smoothstep(0.785-e2,0.785+e2,vT.y)),dr=(1.0-smoothstep(0.175-e2,0.175+e2,dx))*(1.0-smoothstep(0.735-e2,0.735+e2,vT.y)),gl2=(1.0-smoothstep(0.09-e2,0.09+e2,dx))*(1.0-smoothstep(0.1-e2,0.1+e2,abs(vT.y-0.55)));
+        base=mix(base,vec3(0.8,0.79,0.76)*(kd>0.5?0.55:1.0),rm);base=mix(base,rs<0.3?vec3(0.3,0.18,0.1):rs<0.55?vec3(0.16,0.25,0.2):rs<0.8?vec3(0.4,0.1,0.08):vec3(0.17,0.22,0.32),dr);base=mix(base,vec3(0.2,0.25,0.31),gl2*dr);hl+=gl2*dr*uNight*0.75;}}
     else base*=(1.0-0.45*(1.0-smoothstep(0.04,0.1+px*0.25,vT.y)))*(0.93+0.1*vT.x);}
  if(m>31.5&&m<32.5&&vS.w>3.5){float k=1.0-d*uPxA*42.0;if(k>0.0){float y=fract(vT.y*12.0)-0.5; /* Jacken: Steppnähte (etwa jede zweite) und Reißverschluss, nur solange sie breiter als ein paar Bildpunkte sind */
   if(fract(fract(vS.w)*7.3)>0.5){base*=1.0-k*max(0.0,abs(y)*2.1-0.72);N.y+=y*0.55*k;}if(abs(vT.x)<0.011&&vT.y<1.45)base*=1.0-0.42*k;}}
@@ -4700,6 +4704,9 @@ function* kulisseBuildGen(mb,hill,K,n,ctx){const {cx0,cy0,xEnd,gx0,gx1,gz,side,c
     for(const r of RF){if(r<=rT+60)continue;row.push([cx0+Math.cos(th)*r,Hf(th,r),Math.sin(th)*r]);}
     rows.push([th,row]);}
   for(let a=0;a<NA;a++){if((a&63)===63)yield 0.55+0.04*a/NA;const [th,A]=rows[a],B=rows[a+1][1],m=Math.min(A.length,B.length);for(let k=0;k<m-1;k++)quad(A[k],B[k],B[k+1],A[k+1],th,k);}
+  // tatsächliche Höhe des gezeichneten Geländefächers zwischen Schanzen-Umgebung und Tal (für Häuser am Rand)
+  G3.kulB=(x,z)=>{if(x<gx1-1&&x>gx0+1&&Math.abs(z)<gz-1)return side(x,z);const r=Math.hypot(x-cx0,z),th=Math.atan2(z,x-cx0),r0=Math.max(30,rB(th)),y0=side(Math.min(Math.max(cx0+Math.cos(th)*r0,gx0+5),gx1-5),Math.max(-gz+5,Math.min(gz-5,Math.sin(th)*r0)))-1.2,rT=Math.max(r0+260,Math.min(900,r0+420)),yE=rT>=900?Hf(th,Math.max(900,rT)):floorY(th)+(1-vm(th))*70*Math.min(1,rT/600),k=clamp((r-r0)/(rT-r0)*2.1,0,2.1);
+    let i=0;while(i<RR.length-2&&RR[i+1]<k)i++;const ka=RR[i],kb=RR[i+1],f=clamp((k-ka)/((kb-ka)||1),0,1),t=sm(ka/2.1)*(1-f)+sm(kb/2.1)*f;return y0*(1-t)+yE*t;};
   const gY=(x,z)=>{const r=Math.hypot(x-cx0,z),th=Math.atan2(z,x-cx0);return r>=900?Hf(th,r):floorY(th);};
   // See / Fjord
   if(LK){const lc=LK.ice?(n?[0.5,0.56,0.68]:[0.86,0.9,0.95]):(n?[0.03,0.05,0.09]:[0.2,0.27,0.34]),ly=floorY(Math.atan2(LK.z,LK.x-cx0))-3.5,c=Math.cos(LK.a),s=Math.sin(LK.a),NS=48,c0=mb.nv;mb.mat=LK.ice?0:17;
@@ -4720,7 +4727,7 @@ function* kulisseBuildGen(mb,hill,K,n,ctx){const {cx0,cy0,xEnd,gx0,gx1,gz,side,c
       if(stl!=='city'&&Math.abs(pa)<26&&Math.abs(pv)<20)continue; /* Platz für die Kirche */
       for(let o=o0;o<=o1;o++)occ.add(row+'|'+sg+'|'+o);
       const g=gY(x,z),rot=ta+Math.atan2(bend(pa+6,row)-bend(pa-6,row),12)+(R()-0.5)*0.12+(!tall&&R()<0.4?Math.PI/2:0),cr=Math.cos(rot),sr=Math.sin(rot),P=(a,b,y)=>[x+a*cr-b*sr,y,z+a*sr+b*cr];
-      hausBau(mb,{x,z,g,rot,stl,tall,chal,fl,hw,hd,hh,w0:PAL[Math.floor(R()*PAL.length)],R,n,sm:sm0});
+      hausBau(mb,{x,z,g,rot,stl,tall,chal,fl,hw,hd,hh,w0:PAL[Math.floor(R()*PAL.length)],R,n,sm:sm0,zu:[sg*sa,-sg*ca]});
       placed++;}
     mb.mat=0;mb.matW=0;
     G3.kulInfo={placed,nH};
@@ -6670,6 +6677,7 @@ function figur(M,o){const A=FIGP[o.pose]||FIGP.steh,q=o.q==null?GP().q:o.q,R=o.R
     if(o.knie){if(sd<0){rohr([[0,-0.1,0.46],[0.1,-0.1,0.12],[0.02,-0.1,0.07],[-0.34,-0.1,0.07]],[0.095,0.078,0.07,0.055],pants,NL);rohr([[-0.35,-0.1,0.12],[-0.41,-0.1,0.07],[-0.43,-0.1,0.03]],[0.05,0.052,0.036],boot,NL);}else{rohr([[0,0.1,0.47],[0.3,0.12,0.5],[0.36,0.12,0.42],[0.32,0.12,0.12]],[0.095,0.078,0.07,0.056],pants,NL);schuh(0.38,0.12);}continue;}
     rohr([[-lean*0.3,sd*0.09+gw,0.9],[k1,sd*(st+0.004),0.5],[k1*0.6+fv*0.6,sd*(st+0.01),0.3],[fv,sd*(st+0.015),0.1]],[0.1,0.074,0.07,0.06],pants,NL);
     rohr([[fv,sd*(st+0.015),0.07],[fv,sd*(st+0.015),0.2]],[0.062,0.068],boot,NL);rohr([[fv-0.035,sd*(st+0.017),0.05],[fv+0.07,sd*(st+0.024),0.048],[fv+0.145,sd*(st+0.032),0.04]],[0.052,0.053,0.04],boot,NL);}
+  M.lg=[v0,M.nv,o.y,S*(o.knie?0.47:0.9)]; /* Beine (für schwenkende Personen) */
   // --- Jacke: Saum, Steppnähte, Farbfeld an den Schultern, Weste mit Leuchtstreifen, Stehkragen ---
   const T=[],fv=h=>lean*Math.max(0,h-0.9)*1.6+0.004,W0=fem?0.94:1,sh=(c,k)=>c.map(v=>v*k),jc=(h,k)=>o.vest&&h>0.93&&h<1.44?a=>{const x=Math.abs(a);return h>1.0&&h<1.06||x>0.55&&x<0.85&&h>1.06?D([0.62,0.64,0.66]):sh(D(o.vest),k*0.86);}:sh(h>1.33?acc:jk,k);
   T.push([0.83,0.004,0.185*W0,0.125,sh(jk,0.55),-0.5],[0.835,0.004,0.2*W0,0.146,sh(jk,0.85)],[0.88,0.004,0.207*W0,0.152,jk]);
@@ -6722,7 +6730,7 @@ function figur(M,o){const A=FIGP[o.pose]||FIGP.steh,q=o.q==null?GP().q:o.q,R=o.R
       if(jw)Ss[v*4+3]+=jw;}}
   M.mat=0;M.matW=0;}
 // alles ab Ecke v0 dreht sich gemeinsam um die Hochachse durch (px,pz) mit dem Springer mit
-function drehGruppe(M,v0,px,pz,ang){const P=M.p,T=M.t,S=M.s,w=5+((((Math.round(ang/(2*Math.PI)*64)%64)+64)%64)+0.02)/64;for(let v=v0;v<M.nv;v++)if(S[v*4+2]===39){T[v*2]=P[v*3]-px;T[v*2+1]=P[v*3+2]-pz;S[v*4+3]=w;}}
+function drehGruppe(M,v0,px,pz,ang){const P=M.p,T=M.t,S=M.s,a64=((Math.round(ang/(2*Math.PI)*64)%64)+64)%64,w=5+(a64+0.02)/64,L=M.lg&&M.lg[0]>=v0?M.lg:null;for(let v=v0;v<M.nv;v++)if(S[v*4+2]===39){T[v*2]=P[v*3]-px;T[v*2+1]=P[v*3+2]-pz;S[v*4+3]=L&&v>=L[0]&&v<L[1]?9+(a64+0.04+0.9*Math.max(0,Math.min(1,(P[v*3+1]-L[2])/L[3])))/64:w;}M.lg=null;}
 function stPerson(M,x,y,z,ang,jk,o){M.mat=0;figur(M,Object.assign({x,y,z,ang,jk,acc:jk.map(v=>v*0.55),hat:[0.09,0.09,0.11],pose:'steh',R:rng(hashStr(x.toFixed(1)+'|'+z.toFixed(1)))},o||{}));}
 // Fotograf mit Teleobjektiv (blickt in Richtung ang); kniend = Körper tiefer, ein Knie im Schnee
 function stPhoto(M,x,y,z,ang,vest,kneel){const v0=M.nv;stPerson(M,x,y,z,ang,[0.13,0.14,0.19],{pose:'foto',vest,knie:kneel,yaw:0,glas:false});drehGruppe(M,v0,x,z,ang);}
@@ -6745,7 +6753,7 @@ function stPlatform(M,x,z,g,h,ang,q,jk,gf){M.mat=15;const sc=[0.55,0.57,0.62],C=
 // ---------- Stadion ----------
 function stadiumBuild(mb,hill,n,ctx){if(window.NOSTAD)return;const {xEnd,core,side,R,sx0,sx1,ROWS,HW:HWc,person}=ctx,q=GP().q,ST=stadiumOf(hill),lit=n||DUSK(),PL=G3.pal||hillPal(hill),AC=PL.acc;
   // Häuser rund um den Zielraum (Farben je Schanze)
-  for(const h of (G3.vil||[])){mb.mat=0;R();hausBau(mb,{...h,R:rng(hashStr(hill.city+h.x.toFixed(1))),n,sm:!!hill.summer,fein:true});}
+  for(const h of (G3.vil||[])){mb.mat=0;R();const bod=G3.kulB||side;hausBau(mb,{...h,g:bod(h.x,h.z),R:rng(hashStr(hill.city+h.x.toFixed(1))),n,sm:!!hill.summer,fein:true,zu:v3norm([xEnd-h.x,0,-h.z]).filter((v,i)=>i!==1),bod});}
   // Rettungswagen im Zielraum (wie bei jedem Weltcup)
   if(q>=1&&kitHas()){const xa=xEnd-6,za=-(venueOf(hill).side||1)*(HWc+5.5);kitMesh(mb,'ambulance',xa,side(xa,za),za,0,1.85,null,0);}
   const KH=hill.xAt(hill.K),sgnC=(venueOf(hill).side||1),tvC=hexC(ST.tv),jk=[[0.1,0.12,0.18],[0.85,0.1,0.12],[0.15,0.3,0.6]][hashStr(hill.city)%3],anim=ctx.anim;
@@ -6892,7 +6900,10 @@ function hausBau(mb,o){const {x,z,g,rot,stl,tall,chal,fl,hw,hd,hh,w0,R,n,sm}=o,c
       const lm=(w0[0]+w0[1]+w0[2])/3,c=w0.map(v=>(tall&&stl!=='alp'?(lm*0.62+v*0.38):v)*(0.7+0.12*R())),sd=(1+Math.floor(R()*94))/97,e=R(),nu=Math.max(2,Math.round(hw*2/3.1)),nd=Math.max(2,Math.round(hd*2/3.1)),tf=o.fein?4.5:2,v0=-tf/2.9,v1=fl+0.12;
       mb.mat=38;mb.matW=(chal?1:0)+sd;
       const A=P(-hw,-hd,g-tf),B=P(hw,-hd,g-tf),C=P(hw,hd,g-tf),Dd=P(-hw,hd,g-tf),A2=P(-hw,-hd,g+hh),B2=P(hw,-hd,g+hh),C2=P(hw,hd,g+hh),D2=P(-hw,hd,g+hh);
-      W4(B,A,A2,B2,c,nu,v0,v1,e);W4(C,B,B2,C2,c,nd,v0,v1,e);W4(Dd,C,C2,D2,c,nu,v0,v1,e);W4(A,Dd,D2,A2,c,nd,v0,v1,e);
+      // Haustür: an der Wand zur Straße bzw. zum Zielraum, wo der Boden davor nicht höher liegt als die Schwelle
+      const tw=(()=>{if(!o.zu)return -1;const N=[[sr,-cr,0,-hd],[cr,sr,hw,0],[-sr,cr,0,hd],[-cr,-sr,-hw,0]];let b=-1,bw=-9;N.forEach((q,i)=>{let w=q[0]*o.zu[0]+q[1]*o.zu[1];if(o.bod){const p=P(q[2]*1.12,q[3]*1.12,0),d=o.bod(p[0],p[2])-g;w-=Math.max(0,d-0.12)*4+Math.max(0,-d-0.5)*0.8;}if(w>bw){bw=w;b=i;}});return b;})(),
+        W5=(i,a,b,c2,d,nk)=>{const u0=i===tw?40-(nk>>1):0,nr=v3norm(v3cross(v3sub(b,a),v3sub(d,a))),k=HV(a,nr,c,u0,v0,e);HV(b,nr,c,u0+nk,v0,e);HV(c2,nr,c,u0+nk,v1,e);HV(d,nr,c,u0,v1,e);mb.ip(k,k+1,k+2,k,k+2,k+3);};
+      W5(0,B,A,A2,B2,nu);W5(1,C,B,B2,C2,nd);W5(2,Dd,C,C2,D2,nu);W5(3,A,Dd,D2,A2,nd);
       const rf=ROOF[Math.floor(R()*ROOF.length)],sn=sm?0:R()<0.72?0.92:0.45,roofC=rf.map((v,i)=>v*(1-sn)+(n?[0.62,0.66,0.76]:[0.9,0.92,0.96])[i]*sn);
       if(tall&&stl!=='alp'){mb.matW=2+sd;W4(A2,B2,C2,D2,roofC,1,0.5,1,0);}
       else{const rs=stl==='alp'?0.42:stl==='nord'?0.62:0.7,rh=hd*rs,ov=stl==='alp'?1.3:0.6,ye=g+hh-ov*rs,M1=P(-hw,0,g+hh+rh),M2=P(hw,0,g+hh+rh),nL=[-cr,0,-sr],nR=[cr,0,sr];
@@ -6901,6 +6912,12 @@ function hausBau(mb,o){const {x,z,g,rot,stl,tall,chal,fl,hw,hd,hh,w0,R,n,sm}=o,c
         W4(P(hw+ov,-hd-ov,ye+0.25),P(-hw-ov,-hd-ov,ye+0.25),m1,m2,roofC,1,0,1,0);W4(P(-hw-ov,hd+ov,ye+0.25),P(hw+ov,hd+ov,ye+0.25),m2,m1,roofC,1,0,1,0);}
       if(o.fein&&!(tall&&stl!=='alp')){const s0=R()<0.5?-1:1,a=hw*(0.25+0.35*R())*s0,b=hd*0.35,y0=g+hh,y1=g+hh+hd*(stl==='alp'?0.42:0.65)+1.1,cc=[0.42,0.36,0.33],cs=sm?cc:n?[0.6,0.64,0.74]:[0.9,0.92,0.96],q=0.45;mb.mat=0;mb.matW=0; /* Kamin mit Schneehaube, nur bei den Häusern am Zielraum */
         const E=[P(a-q,b-q,y0),P(a+q,b-q,y0),P(a+q,b+q,y0),P(a-q,b+q,y0)],F=[P(a-q,b-q,y1),P(a+q,b-q,y1),P(a+q,b+q,y1),P(a-q,b+q,y1)];for(let k=0;k<4;k++){const l=(k+1)%4;mb.q(E[l],E[k],F[k],F[l],cc);}mb.q(F[3],F[2],F[1],F[0],cs);}
+      // Vor der Haustür am Zielraum: Podest mit Stufen bis zum Schnee und kleines Vordach
+      if(o.fein&&tw>=0){const lg=tw%2?hd:hw,dp=tw%2?hw:hd,nk=tw%2?nd:nu,N=[[sr,-cr],[cr,sr],[-sr,cr],[-cr,-sr]][tw],U=[-N[1],N[0]],m=(1-2*((nk>>1)+0.5)/nk)*lg,W=(u,d,y)=>[x+U[0]*(m+u)+N[0]*(dp+d),y,z+U[1]*(m+u)+N[1]*(dp+d)],
+          kast=(u,d0,d1,y0,y1,c1,c2)=>{const a=W(-u,d0,y0),b=W(u,d0,y0),c3=W(u,d1,y0),d=W(-u,d1,y0),t=p=>[p[0],y1,p[2]];mb.q(d,c3,t(c3),t(d),c1);mb.q(c3,b,t(b),t(c3),c1);mb.q(a,d,t(d),t(a),c1);mb.q(t(d),t(c3),t(b),t(a),c2);},
+          st=n?[0.3,0.3,0.33]:[0.5,0.49,0.48],sw=sm?st:n?[0.6,0.64,0.74]:[0.9,0.92,0.96],bo=d=>{const p=W(0,d,0);return o.bod(p[0],p[2]);};mb.mat=0;mb.matW=0;
+        kast(0.95,0,0.95,g+2.45,g+2.57,n?[0.14,0.1,0.08]:[0.3,0.21,0.15],sw);
+        if(bo(0.6)<g-0.06){kast(0.85,0,1.1,Math.min(bo(0),bo(1.1))-0.3,g,st,sw);for(let k=1;k<=9;k++){const y=g-k*0.18,d0=1.1+(k-1)*0.3;if(y<bo(d0+0.15))break;kast(0.75,d0,d0+0.3,bo(d0+0.3)-0.3,y,st,sw);}}}
       mb.mat=0;mb.matW=0;}
 // Häuser rund um den Zielraum: vor dem Wald geplant, damit dort keine Bäume wachsen
 function stadiumPlan(hill,ctx){const {xEnd,side,HW,ROWS}=ctx,q=GP().q,P=G3.pal||hillPal(hill),K=kulOf(hill),st=P.style,R=rng(hashStr(hill.city+'|village')),out=[];

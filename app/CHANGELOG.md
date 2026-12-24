@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.138.0
+
+- **Kameraleute und Fotografen:** Beim Schwenken bleiben die Füße stehen und setzen abwechselnd in kleinen Schritten nach. Vorher rutschten sie mit der Kamera über den Boden.
+- **Häuser mit Haustür:** Tür mit Rahmen und kleinem Fenster (nachts beleuchtet), zur Straße oder zum Zielraum hin. Rund um den Zielraum dazu Vordach und Stufen bis in den Schnee.
+- **Häuser am Rand des Geländes** standen teilweise nicht auf der Höhe des sichtbaren Schnees. Behoben.
+
 ## 1.137.0
 
 - **Sturz neu:** Der Springer fällt jetzt als Körper mit Gewicht: Arme, Beine und Rumpf bremsen einzeln am Schnee, Gelenke haben echte Grenzen, und er reagiert mit den Armen. Jeder Sturz sieht anders aus. Vorher drehte sich eine starre Figur, rutschte im Kopfstand und lag danach mit Kopf und Armen im Boden.
