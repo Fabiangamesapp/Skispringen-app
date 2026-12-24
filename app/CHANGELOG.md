@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.156.0
+
+- **Sprunganzüge:** Die Seitennaht läuft in einer durchgehenden Linie von der Achsel bis zum Knöchel.
+- **Druckmuster:** Klar und ruhig statt fein schraffiert. Der Farbverlauf geht jetzt über den ganzen Anzug, ohne harte Kante an der Hüfte.
+- **Beine:** Eine kleine Stufe in der Kontur der Oberschenkel ist geglättet.
+
 ## 1.155.0
 
 - **Sprunganzüge:** Die feinen Stoffmuster (Winkel, Rauten, Nadelstreifen, Punkte, Höhenlinien, Facetten, Wellen) laufen jetzt sauber um Rumpf, Beine und Arme herum. Vorher brachen die Linien an den Seiten in Stufen ab.

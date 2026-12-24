@@ -6998,6 +6998,15 @@ function a3Fair(S,D){const P=S.bP;if(!P)return 0;const BP=D.P,nv=P.length/3,O=Fl
   const Dd=S.dP;if(Dd)for(let i=0;i<Dd.length/3;i++){const x=Dd[i*3],y=Dd[i*3+1],z=Dd[i*3+2];let bd=1e9,bi=-1;for(let j=0;j<nv;j++){const e=(O[j*3]-x)**2+(O[j*3+1]-y)**2+(O[j*3+2]-z)**2;if(e<bd){bd=e;bi=j;}}
     if(bi>=0&&bd<0.0009){Dd[i*3]+=P[bi*3]-O[bi*3];Dd[i*3+1]+=P[bi*3+1]-O[bi*3+1];Dd[i*3+2]+=P[bi*3+2]-O[bi*3+2];}}
   return n;}
+// 1.156: Rest vom Hosensaum der Vorlage am Oberschenkel glätten – die Beinkontur sprang außen in 63 cm Höhe um 6 mm nach innen und wieder heraus.
+// Je Punkt eine gewichtete Gerade durch die Nachbarn (Höhe ± 4 cm, Winkel ± 20°): die Beinform bleibt, nur die Stufe verschwindet.
+function a3BeinGlatt(S,D){const P=S.bP,N=S.bN;if(!P||!N)return;const st=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
+  for(const sd of ['L','R']){const th=D.P(sd+' Thigh'),ca=D.P(sd+' Calf'),sg=Math.sign(th[0]),V=[];
+    for(let i=0;i<P.length/3;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(x*sg<0.004||x*sg>0.25||y<0.46||y>0.84)continue;const f=Math.max(0,Math.min(1,(y-ca[1])/(th[1]-ca[1]))),cx=ca[0]+(th[0]-ca[0])*f,cz=ca[2]+(th[2]-ca[2])*f;V.push([i,y,Math.atan2(z-cz,x-cx),Math.hypot(x-cx,z-cz),cx,cz]);}
+    for(const [i,y,a,r,cx,cz] of V){const inn=st(0.2,0.8,-Math.cos(a)*sg),m=st(0.53,0.58,y)*(1-st(0.74-0.06*inn,0.8-0.07*inn,y));if(m<=0)continue;let w=0,sy=0,sr=0,yy=0,yr=0;
+      for(const [,y2,a2,r2] of V){const dy=y2-y;if(Math.abs(dy)>0.09)continue;let d=Math.abs(a2-a);d=Math.min(d,2*Math.PI-d);if(d>0.8)continue;const g=Math.exp(-dy*dy/0.0018-d*d/0.12);w+=g;sy+=g*dy;sr+=g*r2;yy+=g*dy*dy;yr+=g*dy*r2;}
+      const det=w*yy-sy*sy,b=det>1e-9?(w*yr-sy*sr)/det:0,q=(sr-b*sy)/w,n=r+(q-r)*m,l=Math.hypot(1,b);
+      P[i*3]=cx+Math.cos(a)*n;P[i*3+2]=cz+Math.sin(a)*n;if(m>0.5){N[i*3]=Math.round(Math.cos(a)/l*127);N[i*3+1]=Math.round(-b/l*127);N[i*3+2]=Math.round(Math.sin(a)/l*127);}}}}
 // Ärmelsaum der Vorlage (T-Shirt, 6–11 cm über dem Ellenbogen) einebnen: jeder Punkt im Band liegt auf dem glatten Schlauch zwischen den Ringen darüber und darunter – vorher blieb im Einteiler ein Wulst mit feinen Rissen
 function a3FairArm(S,D,cut){const P=S.bP,N=S.bN,V=a3v,del=new Map();if(!P)return;for(const sd of ['L','R']){const ua=D.P(sd+' UpperArm'),fa=D.P(sd+' Forearm'),u=V.norm(V.sub(fa,ua)),e1=V.norm(V.cross(u,[0,0,1])),e2=V.cross(u,e1),sg=sd==='L'?1:-1,Q=[];
   for(let i=0;i<P.length/3;i++){if(P[i*3]*sg<0.2)continue;const d=V.sub([P[i*3],P[i*3+1],P[i*3+2]],fa),t=V.dot(d,u);if(t>-0.17&&t<0)Q.push([i,t,V.dot(d,e1),V.dot(d,e2)]);}
@@ -7346,7 +7355,7 @@ float suitPrint(float k,vec2 P,float t){
  if(k<3.5){vec2 q=abs(fract(vec2(P.x+P.y,P.x-P.y)*13.0)-0.5);return 1.0-smoothstep(0.03,0.07,min(q.x,q.y));}
  if(k<4.5){float f=fract(vnz(vec3(P*7.0,1.7))*6.0);return 1.0-smoothstep(0.0,0.08,min(f,1.0-f));}
  if(k<5.5){float c=fract(P.y*14.0+P.x*9.0);return smoothstep(0.7,0.75,c)*(1.0-smoothstep(0.95,1.0,c));}
- if(k<6.5)return smoothstep(0.25,0.95,t)*0.8;
+ if(k<6.5)return smoothstep(0.35,1.35,P.y)*0.85;/* 1.156 ein Verlauf über den ganzen Anzug – vorher begann er an der Hüfte neu (harte Kante) */
  if(k<7.5){vec2 f=fract(P*8.0);float e=min(min(min(f.x,1.0-f.x),min(f.y,1.0-f.y)),abs(f.x-f.y)*0.71);return (1.0-smoothstep(0.018,0.045,e))*0.8;}
  float w=fract(P.y*12.0+0.25*sin(P.x*25.0));return smoothstep(0.84,0.89,w)*(1.0-smoothstep(0.95,0.99,w));}
 /* 1.155 Lage des Druckmusters: x = Weg um Rumpf bzw. Bein herum (Mitte/Innenseite 0, Außenseite rund 0,24 m, vorne und hinten gespiegelt), y = Höhe.
@@ -7393,14 +7402,20 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
     float cuff=1.0-smoothstep(0.012,0.02,u),stc=(1.0-smoothstep(0.0015,0.004,abs(u-0.016)))*step(0.5,fract(dot(q,vec3(0.0,0.0,1.0))*180.0+vL.y*180.0));
     base=mix(base,mix(uGlove,uSA,0.85)*0.9,cuff);base=mix(base,vec3(0.75),stc*0.6*(1.0-smoothstep(1.5,4.0,d)));
     float gr=vnz(vL*620.0);base*=0.92+0.12*gr*(1.0-cuff);ro=mix(0.5,0.7,gr);cc=0.15*(1.0-cuff);}}
-  else{base=suitOne(pc.x,pc.y,pc.z,pc.w);ro=0.6;sheen=0.6;f0=vec3(0.035);
+  else{base=suitOne(pc.x,pc.y,pc.z,pc.w);vec3 p0=base;/* ohne Druck, für die Nahterkennung */ro=0.6;sheen=0.6;f0=vec3(0.035);
    /* nur aus der Nähe sichtbar (aus der Ferne würde das feine Muster flimmern) */
    if(uPrint>0.5&&d<12.0){float am=vL.y>0.95?smoothstep(-0.02,0.02,abs(vL.x)-0.172-(vL.y>1.3?(vL.y-1.3)*0.106:(1.3-vL.y)*0.9)):0.0; /* Ärmelnaht: 4 cm weicher Übergang */
-    float pm=0.0;if(am<1.0)pm=suitPrint(uPrint,druckRumpf(vL),t)*(1.0-am);if(am>0.0)pm+=suitPrint(uPrint,druckArm(vL),t)*am;pm*=1.0-smoothstep(4.0,12.0,d);float lb=dot(base,vec3(0.3,0.59,0.11));base=mix(base,lb>0.6?base*0.9:(lb>0.3?base*0.88:min(base*1.2+0.04,vec3(1.0))),pm*0.22);}
+    float pm=0.0;if(am<1.0)pm=suitPrint(uPrint,druckRumpf(vL),t)*(1.0-am);if(am>0.0)pm+=suitPrint(uPrint,druckArm(vL),t)*am;pm*=1.0-smoothstep(4.0,12.0,d);float lb=dot(base,vec3(0.3,0.59,0.11));base=mix(base,mix(base+0.035,base*0.86,smoothstep(0.1,0.2,lb)),pm);}
    /* Nähte an den Farbgrenzen: schmale Vertiefung mit Steppstich */
-   {vec3 p1=suitOne(pc.x,pc.y+0.0045,pc.z,pc.w),p2=suitOne(pc.x,pc.y,pc.z+0.013,pc.w);float sm=step(0.02,length(p1-base)+length(p2-base));base*=1.0-sm*(0.1+0.06*step(0.5,fract(t*150.0+lat*40.0)));}
-   if(d<14.0&&part<2.5){float sd=part>1.5?1.0-smoothstep(0.012,0.03,t):1.0-smoothstep(0.018,0.04,abs(fd));if(part>0.5&&part<1.5)sd*=step(0.04,t)*step(t,0.97);
-     float st=step(0.55,fract((part>1.5?lat*22.0:t*120.0)));base*=1.0-sd*(0.09+0.05*st)*(1.0-smoothstep(6.0,14.0,d));}
+   {vec3 p1=suitOne(pc.x,pc.y+0.0045,pc.z,pc.w),p2=suitOne(pc.x,pc.y,pc.z+0.013,pc.w);float sm=step(0.02,length(p1-p0)+length(p2-p0));/* 1.156 vorher galt jedes Druckmuster als Naht und wurde schraffiert */base*=1.0-sm*(0.1+0.06*step(0.5,fract(t*150.0+lat*40.0)));}
+   /* 1.156 Die Seitennaht folgt einer festen Linie am Körper (Knöchel – Knie – Hüfte – Achsel). Vorher hing sie an der Flächenrichtung,
+      die für Rumpf und Bein verschieden berechnet wird: an der Hüfte war sie unterbrochen und sprang zur Seite. */
+   if(d<14.0&&part<2.5){float y=vL.y,sd;
+     if(part>1.5)sd=1.0-smoothstep(0.012,0.03,t);
+     else if(y>1.31)sd=1.0-smoothstep(0.018,0.04,abs(fd));
+     else{float zs=y>0.895?-0.02*smoothstep(0.895,1.25,y):(y>0.497?0.0163*(0.895-y)*2.512:mix(-0.0145,0.0163,(y-0.1016)*2.529));
+      sd=(1.0-smoothstep(0.0013,0.0032,abs(vL.z-zs)))*step(0.13,y)*max(step(0.1,abs(vL.x)),step(y,0.8));}
+     float st=step(0.55,fract((part>1.5?lat*22.0:y*150.0)));base*=1.0-sd*(0.09+0.05*st)*(1.0-smoothstep(6.0,14.0,d));}
    float wv=fract(sin(dot(floor(vT*512.0),vec2(12.9898,78.233)))*43758.5453);base*=0.985+0.02*wv;
    /* Reißverschluss vorne: dunkles Band mit Metallzähnen, oben der Zipper */
    if(part<0.5){float zp=(1.0-smoothstep(0.022,0.045,abs(lat)))*step(0.55,fd)*step(t,0.965)*(1.0-step(0.04,abs(vL.x)))*step(0.9,vL.y)*step(0.0,vL.z);float nah=1.0-smoothstep(2.5,6.0,d),th=mix(0.45,step(0.45,fract(t*170.0)),nah)*(1.0-smoothstep(0.008,0.016,abs(lat)))*(0.35+0.65*nah);/* 1.151 Zähne nur aus der Nähe einzeln, sonst ruhige Linie statt abgehackter Striche */
@@ -7589,7 +7604,7 @@ function a3Ctx(gl){let C=A3.ctx.get(gl);const NLv=(typeof G3!=='undefined'&&G3.g
     const D=A3.D,S=D.S,buf=(arr,tgt)=>{const b=gl.createBuffer();gl.bindBuffer(tgt||gl.ARRAY_BUFFER,b);gl.bufferData(tgt||gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);return b;};
     const mk=(pre,up)=>{const o={n:S[pre+'I'].length,it:S[pre+'I'] instanceof Uint32Array?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,P:buf(S[pre+'P']),N:buf(S[pre+'N']),T:buf(S[pre+'T']),J:buf(S[pre+'J']),W:buf(S[pre+'W']),I:buf(S[pre+'I'],gl.ELEMENT_ARRAY_BUFFER)};
       if(up){o.Q=buf(S[pre+'U']);o.M=buf(S[pre+'UN']);}return o;};
-    if(!S._tap){a3Taper(S,A3.D);a3Fair(S,A3.D);a3FairArm(S,A3.D);a3Nasenwurzel(S);a3KopfFein(S);a3HelmSchale(S);a3KleberSeite(S,A3.D);a3KleberBein(S,A3.D);S._tap=1;}if(!S._sub){a3SmoothN(S,'b') /* gleiche Normalen an Nahtstellen, sonst reißt das Unterteilen dort feine Spalten auf */;a3FairArm(S,A3.D);a3Subdiv(S,'b');a3SmoothN(S,'b');a3FairArm(S,A3.D,true); /* Normalen im eingeebneten Saum: die umgeklappten Flächen dort würden sie verfälschen (weiße Glanzstreifen) */a3Subdiv(S,'d');a3Leibchen(S,A3.D);a3TwistW(S,A3.D,'b');S._sub=1;}if(!S.nkP)Object.assign(S,a3NeckTube());if(!S.ptP)Object.assign(S,a3Ponytail());
+    if(!S._tap){a3Taper(S,A3.D);a3Fair(S,A3.D);a3BeinGlatt(S,A3.D);a3FairArm(S,A3.D);a3Nasenwurzel(S);a3KopfFein(S);a3HelmSchale(S);a3KleberSeite(S,A3.D);a3KleberBein(S,A3.D);S._tap=1;}if(!S._sub){a3SmoothN(S,'b') /* gleiche Normalen an Nahtstellen, sonst reißt das Unterteilen dort feine Spalten auf */;a3FairArm(S,A3.D);a3Subdiv(S,'b');a3SmoothN(S,'b');a3FairArm(S,A3.D,true); /* Normalen im eingeebneten Saum: die umgeklappten Flächen dort würden sie verfälschen (weiße Glanzstreifen) */a3Subdiv(S,'d');a3Leibchen(S,A3.D);a3TwistW(S,A3.D,'b');S._sub=1;}if(!S.nkP)Object.assign(S,a3NeckTube());if(!S.ptP)Object.assign(S,a3Ponytail());
     if(!S.bU)a3Griff(S,A3.D);C.m={b:mk('b',1),h:mk('h'),hs:mk('hs'),hp:mk('hp'),gf:mk('gf',1),gl:mk('gl',1),d:mk('d'),nk:mk('nk'),pt:mk('pt')};
     const tex=(im,nearest)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);
       if(nearest){gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);}else{gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);}
