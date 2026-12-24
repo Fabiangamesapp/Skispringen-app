@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.169.0
+- Leader-Box: Der Führende reagiert auf den Sprung – er jubelt, wenn er vorn bleibt, und senkt den Kopf, wenn er verdrängt wird; vorher folgt sein Blick dem Springer
+- Im Teamspringen reagiert die ganze Mannschaft und jubelt mit dem eigenen Springer mit
+
 ## 1.168.0
 - Leader-Box im Auslauf: Dort wartet jetzt der Springer, der gerade wirklich führt – mit Anzugfarben, Startnummer, Mütze und Ski; der Weltcup-Führende im gelben Leibchen, im Teamspringen die führende Mannschaft
 - Führt noch niemand, ist die Box leer (vorher saß dort immer dieselbe namenlose Figur)
