@@ -2338,7 +2338,7 @@ function finishJump(){
   if(COMP&&COMP.res&&!J.training&&!sc.dsq){const me=COMP.res[J.a.name];J.stageTotal=(COMP.stage==='quali'?0:me.total)+sc.total;
     const vals=rankingFor(COMP.stage).filter(r=>!r.dsq&&r.a.name!==J.a.name).map(r=>stageVal(r));J.rank=1+vals.filter(v=>v>J.stageTotal).length;{const o=vals.slice().sort((x,y)=>y-x);J.margin=J.rank===1?(o.length?J.stageTotal-o[0]:null):o[0]-J.stageTotal;J.left=COMP.order?Math.max(0,COMP.order.length-1-(COMP.idx||0)):null;}}
   else if(COMP&&COMP.team&&J.tm&&J.tm.team&&!J.training){const tt=J.tm.team;J.stageTotal=tt.total+(sc.dsq?0:sc.total);J.rank=1+(COMP.active||COMP.teams||[]).filter(x=>x!==tt&&x.total>J.stageTotal).length;}
-  if(!J.training&&COMP&&COMP.res&&!J.a.ai){J.rec=checkRec(J.a.name,sc);}
+  if(!J.training&&COMP&&(COMP.res||COMP.team)&&!J.a.ai){J.rec=checkRec(J.a.name,sc);if(J.rec)(COMP.playerRec=COMP.playerRec||{})[J.a.name]=1;} /* 1.164: auch im Teamspringen; playerRec löst den Erfolg „Schanzenrekord“ aus */
   J.celeb=celebOf(J.a.name,J.dist,J.rank,{crash:J.crash,dsq:sc.dsq,touch:sc.parts&&sc.parts.out>0,rec:J.rec,training:J.training});
   {const ct=!J.auto&&!sc.dsq?coachTip(sc.an):'';prompt(`<span class="big">${fm(J.dist)} m</span><br>${J.ltxt}${gustTxt()}${ct?`<br><small>🧑‍🏫 ${ct}</small>`:''}`,true);}
   const jj=J; J.finish=()=>{if(jj.doneCalled)return;jj.doneCalled=true;prompt('',false);COMP.onPlayerDone(sc,jj);};
@@ -9502,7 +9502,7 @@ function startStage(){
   C.gateInfo={round:C.gateRound,jury:C.gate};
   runUntilPlayer();
 }
-function checkRec(name,s){if(!S||!COMP||COMP.training||s.dsq||s.crash)return false;const h=COMP.ev.hill,r=S.hillRec[h];if(!r||s.dist>r.d){S.hillRec[h]={d:s.dist,name,season:S.season};COMP.ticker.push(`Schanzenrekord! ${name} springt ${fm(s.dist)} m`);return true;}return false;}
+function checkRec(name,s){if(!S||!COMP||COMP.training||s.dsq||s.crash||s.touch||(s.parts&&s.parts.out>0))return false; /* nur gestandene Sprünge */const h=COMP.ev.hill,r=S.hillRec[h];if(!r||s.dist>r.d){S.hillRec[h]={d:s.dist,name,season:S.season};COMP.ticker.push(`Schanzenrekord! ${name} springt ${fm(s.dist)} m`);return true;}return false;}
 function record(a,s){if(a.ai)checkRec(a.name,s);const r=COMP.res[a.name];if(s.dsq){r.dsq=true;if(a.ai&&s.dsqTxt&&COMP.ticker&&!COMP.training)COMP.ticker.push(`🟨 ${a.name} nach der Materialkontrolle disqualifiziert: ${s.dsqTxt}`);}if(COMP.stage==='quali')r.quali=s;else{r.j.push(s);r.total+=s.total;}}
 // ===== WETTER-DRAMATIK: das Wetter ändert sich während des Wettkampfs =====
 // Schneefall wird stärker (Spur langsamer → Jury erhöht), Nebelbänke ziehen durch, der Wind dreht, Windpausen auf dem Balken.
@@ -9852,7 +9852,7 @@ function simTeamAI(ev,EI){
   for(let rd=1;rd<=NR;rd++){const g=juryGate(hill,bw);for(const [t,slot] of teamOrder(active)){const a=t.m[slot];if(hurt(a.name)){t.j[slot].push({dist:0,total:0,dns:true,parts:{},judges:[],crash:false});continue;}const s=aiJump(hill,a,jw(),g,g);t.j[slot].push(s);t.total+=s.total;if(s.crash)aiCrashInj(a.name,ev.city);}
     if(rd<NR)active=teamRank(active).slice(0,teamKeep(ev,rd)).reverse();
     if(wx==='sturm'&&!ev.wm&&R()<0.35)break;}
-  const rk=teamRank(teams);teamApply(ev,rk,EI);
+  const rk=teamRank(teams);teamApply(ev,rk,EI);aiRec(ev,teams.flatMap(t=>t.m.map((a,i)=>({a,j:t.j[i]}))));
   if(rk[0])news(`👥 ${flag(rk[0].nat)} ${NAT[rk[0].nat][1]} gewinnt ${ev.wm?goldTxt(ev):'das '+teamName(ev)+' in'} ${ev.city}`);
   return rk;
 }
@@ -9954,7 +9954,7 @@ function preJumpTeam(t,slot){duoAct(t.m[slot].name);
   $('#go').onclick=()=>{hidePanel();topbar(C.ev,teamName(C.ev)+' · '+C.round+'. Durchgang · Luke '+C.gate,me);const tp=teamRank(C.active).indexOf(t)+1;setupJump(me,w,line,C.gate,{lineFn:lineFor,bib:(C.teams.indexOf(t)+1)+'-'+(slot+1),tm:{team:t,nat:t.nat,slot,size:t.m.length,pos:t.total>0?tp:0}});};
   C.onPlayerDone=sc=>{t.j[slot].push(sc);t.total+=sc.total;juryCheck(sc);C.idx++;
     const pos=teamRank(C.active).indexOf(t)+1;
-    panel(`<h2 class="ptog"><span>${sc.dsq?'Disqualifiziert':fm(sc.dist)+' m · '+f1(sc.total)+' P.'}${sc.crash?' · Sturz':''}</span><span class="chev">▾ Details</span></h2><p class="rank">Team ${flag(t.nat)} aktuell auf Platz <b>${pos}.</b> (${f1(t.total)} P.)</p>${injHtml(sc)}${teamBoard(C.active,6,t.nat)}<div class="pdet">${sc.dsq?'':scoreTable(sc).join('')}</div>${rpBtnHtml()}${liveButtons(C.order.length-C.idx).replace('wer dich noch überholt','wie sich dein Team schlägt')}`);rpBind();
+    panel(`<h2 class="ptog"><span>${sc.dsq?'Disqualifiziert':fm(sc.dist)+' m · '+f1(sc.total)+' P.'}${sc.crash?' · Sturz':''}</span><span class="chev">▾ Details</span></h2><p class="rank">Team ${flag(t.nat)} aktuell auf Platz <b>${pos}.</b> (${f1(t.total)} P.)</p>${J&&J.rec?'<p class="rank rekz">★ SCHANZENREKORD ★</p>':''}${injHtml(sc)}${teamBoard(C.active,6,t.nat)}<div class="pdet">${sc.dsq?'':scoreTable(sc).join('')}</div>${rpBtnHtml()}${liveButtons(C.order.length-C.idx).replace('wer dich noch überholt','wie sich dein Team schlägt')}`);rpBind();
     $('#nx').onclick=()=>{hidePanel();J=null;runTeam();};
     if($('#nxL')){$('#nxL').onclick=()=>{hidePanel();C.liveSkip=false;liveRunTeam('smart');};$('#nxA').onclick=()=>{hidePanel();C.liveSkip=false;liveRunTeam('all');};}
   };
@@ -9976,6 +9976,9 @@ function teamFinal(cut){
     prize=pos<=8?Math.round(PRIZE[pos-1]*0.5):0;earned+=pos<=3?3:pos<=8?1:0;const si=my.m.findIndex(a=>a.name===me);
     (S.evRes[me]=S.evRes[me]||{})[EI]=['T'+pos,0,my.j[si].map(j=>j.dist)];
     if(pos<=3){const u=unlock('team');if(u)lines.push(u);}
+    // 1.164: Bestweite und Weiten-Erfolge zählen auch im Teamspringen
+    {const good=my.j[si].filter(j=>j&&!j.dsq&&!j.crash&&!j.dns&&j.dist),U=id=>{const u=unlock(id);if(u)lines.push(u);};for(const j of good){if(j.dist>=HILL.K)U('k');if(j.dist>=HILL.HS)U('hs');if(ev.flying&&j.dist>=200)U('f200');if(ev.flying&&j.dist>=240)U('f240');if(j.js&&j.js.j.every(v=>v===20))U('perfect');}
+      if(good.length){const b=Math.max(...good.map(j=>j.dist));if(!S.pb[ev.hill]||b>S.pb[ev.hill])S.pb[ev.hill]=b;}if(C.playerRec&&C.playerRec[me])U('rec');}
     if(ev.wm&&pos<=3)medal(ev,pos,lines);
     earned=Math.max(1,Math.round(earned*dif().tp));S.player.tp+=earned;S.player.money+=prize;
     lines.push(...careerAfterEvent({myRk:pos||99,crash:my.j.flat().some(j=>j.crash),team:true}));
@@ -10068,7 +10071,7 @@ function finalIndividual(){
   const good=[myR.quali,...myR.j].filter(j=>j&&!j.dsq&&!j.crash);
   good.forEach(j=>{if(!C.coc&&j.dist>=HILL.K){earned+=1;push(unlock('k'));}if(j.dist>=HILL.HS)push(unlock('hs'));if(ev.flying&&j.dist>=200)push(unlock('f200'));if(ev.flying&&j.dist>=240)push(unlock('f240'));if(j.js&&j.js.j.every(v=>v===20))push(unlock('perfect'));});
   if(good.length){const best=Math.max(...good.map(j=>j.dist));if(!S.pb[ev.hill]||best>S.pb[ev.hill])S.pb[ev.hill]=best;}
-  if(C.playerRec&&(C.playerRec===true||C.playerRec===me))push(unlock('rec'));
+  if(C.playerRec&&C.playerRec[me])push(unlock('rec'));
   const sp=sponsorPay(myRk);if(sp)lines.push(`💼 Sponsor ${esc(S.sponsor.name)}: +${euro(sp)}`);
   earned=Math.max(1,Math.round(earned*dif().tp));S.player.tp+=earned;S.player.money+=(prize||0)+(sp||0);
   if(!C.coc&&!isDuo())rivalAfter(EI,myRk,lines);

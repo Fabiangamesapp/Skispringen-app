@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.164.0
+- Schanzenrekorde zählen jetzt auch im Teamspringen, Mixed-Team und Super Team, mit Hinweis in der Ergebnistafel
+- Fehler behoben: Der Erfolg „Schanzenrekord“ konnte bisher nie freigeschaltet werden
+- Bestweite und Weiten-Erfolge (K-Punkt, Hillsize, 200 m, 240 m, fünfmal die 20) zählen auch im Teamspringen
+- Ein Rekord zählt nur noch, wenn der Sprung gestanden ist (keine Hand im Schnee)
+
 ## 1.163.0
 - Auslauf: Sobald die Ergebnistafel offen ist, blendet die untere Leiste aus (Weite und Punkte standen doppelt, „Tippen zum Fortfahren“ passte nicht mehr zu den Knöpfen)
 - Kamera zeigt neben der Tafel den ganzen Springer mit seinen Ski
