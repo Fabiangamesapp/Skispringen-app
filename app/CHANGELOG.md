@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.151.0
+
+- **Sprunganzüge:** Alle 16 Anzugmuster haben jetzt saubere, gerade Kanten. Ausgefranste Flächen an der Schulter und Flecken im Schritt sind weg.
+- **Sponsor am Oberschenkel:** Die Schrift läuft jetzt groß und senkrecht am Bein entlang und bleibt auf hellen und dunklen Anzügen lesbar, auch in der Hocke.
+- **Reißverschluss:** Aus der Entfernung eine ruhige Linie statt abgehackter Striche.
+
 ## 1.150.0
 
 - **Brillenglas:** Die feine gestrichelte Linie ist weg (Nahtstelle des gespiegelten Himmels, betraf auch den Helm). Der Aufkleber hinter der hochgeschobenen Brille ist nicht mehr zerstückelt.
