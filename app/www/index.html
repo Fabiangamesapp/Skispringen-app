@@ -7388,9 +7388,16 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
   if(vT.x>0.2&&vT.x<0.325&&vT.y>0.87&&vT.y<0.99){vec2 q=vT-vec2(0.2635,0.932);q+=uFace.zw*0.012;float r=length(q)/0.0188,aa=clamp(d*0.05,0.03,0.3),an=atan(q.y,q.x);
     vec3 sc=vec3(0.74,0.7,0.68)-vec3(0.05,0.13,0.13)*smoothstep(1.4,2.5,r);float fb=0.5+0.5*sin(an*23.0+sin(an*7.0)*2.0);
     vec3 ir=uIris*(0.5+0.5*smoothstep(0.35,0.8,r)*(0.55+0.45*fb));ir*=1.0-0.72*smoothstep(0.76,1.0,r);ir=mix(vec3(0.02),ir,smoothstep(0.36-aa,0.42+aa,r));
-    base=mix(ir,sc,smoothstep(1.0-aa,1.0+aa,r));float ly=vL.y-1.686,lid=mix(0.0105,-0.0075,uFace.y);
+    base=mix(ir,sc,smoothstep(1.0-aa,1.0+aa,r));float ly=vL.y-1.686;
     base*=mix(0.34,1.0,smoothstep(0.0075,0.0012,ly))*mix(0.75,1.0,smoothstep(-0.0085,-0.0045,ly));eye=1.0;
-    float cl=smoothstep(lid-0.0007,lid+0.0007,ly);base=mix(base,uLid*(0.86+0.14*smoothstep(0.0,0.008,ly-lid)),cl);base=mix(base,vec3(0.09,0.07,0.06),(1.0-smoothstep(0.0,0.0013,abs(ly-lid)))*step(0.02,uFace.y)*0.8);eye*=1.0-cl;}
+    /* 1.141 Blinzeln: Das Lid folgt der Form der Augenöffnung, nimmt die Haut vom Oberlid desselben Gesichts und hat Lidfalte, Wölbung und Wimpern */
+    if(uFace.y>0.0){float ax=abs(vL.x),ex=clamp((ax-0.0342)/0.0127,-1.1,1.1),up=0.0049-0.0058*ex*ex,lo=-0.0045+0.0018*smoothstep(0.5,1.1,ex)+0.0006*smoothstep(0.0,-0.9,ex),lid=mix(up+0.003,lo+0.0003,min(1.0,uFace.y*1.08)),h=ly-lid,v=clamp(h/max(up-lid,0.0012),0.0,1.0);
+     float cl=smoothstep(-0.0003,0.0003,h),hy=up+0.001+0.0028*(1.0-v);
+     vec3 lh=texture2D(uTA,vec2(0.5001+sign(vL.x)*(0.0676+(ax-0.034)*1.79),0.2613+(0.011-hy)*1.58)).rgb;lh=mix(lh,uLid,0.3);
+     lh*=(1.0-0.2*smoothstep(0.72,1.0,v))*(1.0-0.16*smoothstep(0.5,1.0,abs(ex)))*(0.93+0.12*smoothstep(0.0,0.45,v)*(1.0-smoothstep(0.45,0.85,v)));
+     base*=1.0-0.45*smoothstep(-0.0035,0.0,h);base=mix(base,lh,cl);
+     float hr=0.5+0.28*sin(ax*8300.0)+0.22*sin(ax*4900.0+ex*ex*9.0+2.0),wd=0.0006+0.0009*hr*smoothstep(1.6,0.7,d),wi=(1.0-smoothstep(wd*0.5,wd,-h))*(1.0-smoothstep(0.0001,0.0008,h))*smoothstep(0.02,0.12,uFace.y);
+     base=mix(base,vec3(0.17,0.125,0.1),max(wi*0.8,(1.0-cl)*smoothstep(0.8,0.95,uFace.y)));eye*=(1.0-cl)*(1.0-wi)*smoothstep(0.95,0.8,uFace.y);}}
   /* Lachfalte von der Nase zum Mundwinkel und weiche Kante am Mundwinkel */
   else if(uFace.x>0.0&&vL.z>0.09){float ax=abs(vL.x),t=clamp((1.643-vL.y)/0.03,0.0,1.0),fx=0.0185+0.0165*sqrt(t);float w=(1.0-smoothstep(0.0,0.0055,abs(ax-fx)))*smoothstep(1.648,1.638,vL.y)*smoothstep(1.606,1.616,vL.y);base*=1.0-vec3(0.1,0.14,0.15)*w*uFace.x;
     float rosy=exp(-(pow((ax-0.043)/0.016,2.0)+pow((vL.y-1.645)/0.014,2.0)));base*=1.0+vec3(0.05,-0.035,-0.03)*rosy*uFace.x;}
@@ -7400,7 +7407,9 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
   float ct=1.54+0.066*smoothstep(0.03,-0.07,vL.z),cw=1.0-smoothstep(ct-0.003,ct+0.003,vL.y);
   if(vL.z<-0.093){skin=0.0;ro=0.6;f0=vec3(0.035);envK=0.15;float sx=0.5+0.5*sin(vL.x*900.0+sin(vL.y*140.0)*2.0);base=sqrt(uHair)*(0.78+0.22*sx);} // Pferdeschwanz: Haarfarbe des Gesichts, Strähnen (Ausgleich für die spätere Quadrierung) // Pferdeschwanz: Haar wie am Kopf (Ausgleich für die spätere Quadrierung), keine Hautschattierung
   else if(cw>0.0){float rib=0.94+0.06*step(0.5,fract(vL.y*260.0));base=mix(base,uSA*rib,cw);skin=1.0-cw;suit=cw;sheen=0.6*cw;ro=mix(ro,0.6,cw);eye=0.0;}
-  if(skin>0.5){/* Poren: feines Rauschen in Glanz und Normale */float pz=vnz(vL*900.0);Np=normalize(N+(vec3(vnz(vL*900.0+7.1),pz,vnz(vL*900.0+3.3))-0.5)*0.07*(1.0-eye));ro=mix(ro*(0.85+0.3*pz),0.07,eye);f0=mix(f0,vec3(0.025),eye);}}
+  if(skin>0.5){/* Poren: feines Rauschen in Glanz und Normale */float pz=vnz(vL*900.0);Np=normalize(N+(vec3(vnz(vL*900.0+7.1),pz,vnz(vL*900.0+3.3))-0.5)*0.07*(1.0-eye));ro=mix(ro*(0.85+0.3*pz),0.07,eye);f0=mix(f0,vec3(0.025),eye);
+   /* 1.141 der offene Lidrand (Kante nach unten, daher dunkel) verschwindet beim Schließen bis auf eine weiche Lidfalte */
+   if(uFace.y>0.0&&vL.z>0.09){float ex=(abs(vL.x)-0.0342)/0.0127,rm=(1.0-smoothstep(0.0007,0.0024,abs(vL.y-1.6915+0.0058*ex*ex)))*(1.0-smoothstep(1.05,1.3,abs(ex)))*min(1.0,uFace.y*1.3)*(1.0-eye);Np=normalize(mix(Np,normalize(V+vec3(0.0,0.3,0.0)),rm*0.8));base=mix(base,uLid*0.88,rm*0.6);}}}
  else if(m<2.5){base=helmPat(normalize(vL-vec3(0.0,1.69,-0.004)))*texture2D(uTA,vT).r*2.0;ro=0.55;f0=vec3(0.02);cc=1.0;}
  else if(m<3.5){base=texture2D(uTA,vT).rgb;ro=0.55;cc=0.15;}
  else if(m<4.5){base=texture2D(uTA,vT).rgb;ro=0.4;cc=0.35;}

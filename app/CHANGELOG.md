@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.141.0
+
+- **Blinzeln:** Geschlossene Augen waren glatte, einfarbige Flächen. Jetzt folgt das Lid der Form des Auges, hat die Haut des jeweiligen Gesichts, eine weiche Lidfalte, eine leichte Wölbung und Wimpern.
+- Der dunkle Strich am alten Lidrand (vor allem bei Flutlicht) verschwindet, wenn das Auge zugeht. Offene Augen sind unverändert.
+
 ## 1.140.0
 
 - **Gesichter bei Nachtspringen:** Unter starkem Flutlicht waren sie überstrahlt und flach. Jetzt haben sie natürliche Hautfarbe, Schatten unter Brauen, Nase und Kinn und einen leichten Glanz von den Masten.
