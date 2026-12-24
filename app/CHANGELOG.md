@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.142.0
+
+- **Gesichter bei Flutlicht:** Die dunklen, kantigen Flecken zwischen Augenbrauen und Nase sind weg. Ursache war das grobe Kopfmodell an der Nasenwurzel; es wird jetzt einmal beim Laden geglättet (kein Aufwand je Bild). Augenhöhlen behalten einen weichen Schatten.
+
 ## 1.141.0
 
 - **Blinzeln:** Geschlossene Augen waren glatte, einfarbige Flächen. Jetzt folgt das Lid der Form des Auges, hat die Haut des jeweiligen Gesichts, eine weiche Lidfalte, eine leichte Wölbung und Wimpern.
