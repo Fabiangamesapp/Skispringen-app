@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.162.0
+
+- **Technische Hinweise** („Gerät gemessen …“, „Handy warm …“) erscheinen nicht mehr mitten im Sprung über dem Springer. Sie warten und stehen danach klein in der Ergebnistafel oder am Start.
+
 ## 1.161.0
 
 - **Kamera nach dem Sprung:** Abschnallen und Aufheben der Ski sind jetzt in ganzer Figur zu sehen, die Füße knapp über der Ergebnisleiste. Vorher verdeckte die Leiste fast alles. Erst wenn der Springer die Ski zeigt, fährt die Kamera wieder nah heran.
