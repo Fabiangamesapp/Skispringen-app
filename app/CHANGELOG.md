@@ -4,6 +4,14 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.158.0
+
+- **Siegerehrung – Aufsteigen:** Die Springer steigen mit echten Schritten über eine kleine Stufe aufs Podest, statt starr hinaufzuschweben.
+- **Siegerehrung – Pokale:** Die Pokale stehen von Anfang an auf dem Podest. Die Springer nehmen sie mit beiden Händen auf, der Sieger stemmt seinen hoch, und zum Schluss werden sie wieder abgestellt.
+- **Siegerehrung – Jubel:** Der Sieger reißt sofort beide Fäuste hoch, Platz 2 und 3 applaudieren.
+- **Siegerehrung – Foto mit den Ski:** Mit Kameraschnitt wie im Fernsehen.
+- Alle Bewegungen laufen flüssiger, und wer wartet, steht nicht mehr völlig reglos da.
+
 ## 1.157.0
 
 - **Siegerehrung:** Die Springer stehen jetzt immer mit flachen Füßen auf dem Podest. Vorher konnten die Füße senkrecht nach unten zeigen und im Podest stecken, je nachdem, wie der letzte Sprung endete.
