@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.163.0
+- Auslauf: Sobald die Ergebnistafel offen ist, blendet die untere Leiste aus (Weite und Punkte standen doppelt, „Tippen zum Fortfahren“ passte nicht mehr zu den Knöpfen)
+- Kamera zeigt neben der Tafel den ganzen Springer mit seinen Ski
+- Ein neuer Schanzenrekord steht jetzt auch in der Ergebnistafel
+
 ## 1.162.0
 
 - **Technische Hinweise** („Gerät gemessen …“, „Handy warm …“) erscheinen nicht mehr mitten im Sprung über dem Springer. Sie warten und stehen danach klein in der Ergebnistafel oder am Start.

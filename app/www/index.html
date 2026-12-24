@@ -57,6 +57,7 @@ input,select{display:block;width:100%;margin-top:6px;padding:12px;border-radius:
 #panel h2.ptog{display:flex;align-items:baseline;justify-content:space-between;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #panel h2.ptog .chev{flex:none;font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.12);color:#cfe0ff}
 #panel.col .pdet{display:none}
+#panel .rekz{color:#ffd166;font-weight:800;letter-spacing:.04em;margin-top:2px}
 .olym{margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,rgba(232,196,90,.22),rgba(232,196,90,.06));border:1px solid rgba(232,196,90,.45);font-size:14px}.olym .rings{letter-spacing:-3px;color:#E8C45A;font-weight:900}
 .tbl tr.me td{background:rgba(255,204,51,.16);font-weight:700}
 #panel.col .rank{margin:4px 0 2px}
@@ -6422,7 +6423,7 @@ function glCamera(){
     const yw=(J.turn||0)*1.05*(J.turnDir||1),cy=Math.cos(yw),sy=Math.sin(yw),RY=(x,y,z)=>[J.px+x*cy+z*sy,J.py+y,-x*sy+z*cy+(J.pz||0)];
     let hy=hh;if(close){try{const jt=jointsTV();if(jt&&jt.hd&&isFinite(jt.hd[1]))hy=Math.max(hh*0.42,Math.min(hh+0.1,jt.hd[1]-J.py));}catch(_){}J.camHy=J.camHy==null?hy:J.camHy+(hy-J.camHy)*(1-Math.exp(-(G3.dt||0.016)*6));hy=J.camHy;}
     const te=close?RY(2.5,hy+0.2,-1.25):[J.px+5.5,HILL.ground(J.px+5.5)+1.9,-6.8],tc=close?RY(0.12,hy-0.08,0.05):[J.px-0.5,J.py+1.2,2.5];let fovT=0.4;
-    if(close&&J.stopT!=null){const u=J.t-J.stopT-(VIEW==='pov'&&!J.auto?2.8:0),w=sstep(0,0.5,u)*(1-sstep(2.55,3.35,u));if(w>0){const X=(Math.max(hy,0.98+0.66*sstep(1.45,2.15,u))+0.36)/0.66,E=RY(4.0,1.0+0.12*X,-1.9),Z=RY(0.15,0.21*X,0);for(let i=0;i<3;i++){te[i]+=(E[i]-te[i])*w;tc[i]+=(Z[i]-tc[i])*w;}fovT+=(2*Math.atan(X/2/4.4)-fovT)*w;}} /* 1.161: Abschnallen und Aufheben der Ski in ganzer Figur, Füße knapp über der Ergebnisleiste – vorher verdeckte sie alles bis auf den Helm */
+    if(close&&J.stopT!=null){const u=J.t-J.stopT-(VIEW==='pov'&&!J.auto?2.8:0),pn=G3.panS||0,w=sstep(0,0.5,u)*(1-(0.55-0.47*pn)*sstep(2.55,3.35,u)); /* 1.163: zum Schluss halbnah; mit offener Tafel Springer und Ski in voller Länge daneben */if(w>0){const X=(Math.max(hy,0.98+0.66*sstep(1.45,2.15,u))+0.36)/0.66,E=RY(4.0,1.0+0.12*X,-1.9),Z=RY(0.15,(0.21+0.145*pn)*X,-0.12*pn);for(let i=0;i<3;i++){te[i]+=(E[i]-te[i])*w;tc[i]+=(Z[i]-tc[i])*w;}fovT+=(2*Math.atan(X/2/4.4)-fovT)*w;}} /* 1.161: Abschnallen und Aufheben der Ski in ganzer Figur, Füße knapp über der Ergebnisleiste – vorher verdeckte sie alles bis auf den Helm */
     const nah=!close&&J.phase==='landed'&&!J.crash?sstep(1.3,2.15,J.t):0;
     if(nah>0){const z=J.pz||0,E=[J.px+4.7,HILL.ground(J.px+4.7)+1.75,z-4.7],Z=[J.px,J.py+0.78,z+0.25];for(let i=0;i<3;i++){te[i]+=(E[i]-te[i])*nah;tc[i]+=(Z[i]-tc[i])*nah;}} /* 1.160: während Jubel oder Ärger sanft heranfahren – vorher war der Springer winzig, und bei der Nahaufnahme war die Geste schon vorbei */
     if(!J.finCam){J.finCam=true;TVC.e=te.slice();TVC.c=tc.slice();TVC.fp=null;}
@@ -8571,11 +8572,13 @@ function drawTVTeamBoard(s,right,top){const C=COMP;if(!C||!C.team||!J||J.trainin
     cx.fillStyle='rgba(234,241,248,.6)';cx.font=`600 ${Math.round(10*s)}px ${FT}`;cx.fillText(p===1?'':'−'+f1(lead-tot(t)),x+w-9*s,yy);});
 }
 function drawTVScore(s){
+  // 1.163: Sobald die Ergebnistafel offen ist, blendet die Leiste aus – Weite und Punkte standen doppelt im Bild, und „Tippen zum Fortfahren“ passte nicht mehr zu den Knöpfen
+  let aus=0;{const pe=$('#panel'),on=!!(J.doneCalled&&pe&&pe.classList.contains('show')),n=performance.now();if(!on)J.tafT=null;else{if(J.tafT==null)J.tafT=n;aus=Math.min(1,(n-J.tafT)/260);if(aus>=1)return;}}
   // Ergebnisfeld rechts offen (kleine Querformat-Handys): Bauchbinde links daneben und bei Bedarf kleiner, statt darunter zu verschwinden
   let PX=null;{const pe=$('#panel');if(pe&&pe.classList.contains('show')&&pe.offsetWidth){const z=parseFloat(getComputedStyle(pe).zoom)||1,pl=(pe.offsetLeft-(pe.classList.contains('col')?pe.offsetWidth/2:0))*z-SA.l,pb=(pe.offsetTop+pe.offsetHeight)*z;
     if(pb>H-100*s&&pl>40&&pl<W-40){const av=pl-24;if(av<Math.min(600*Math.max(1,s),W-24)){s=s*Math.max(0.6,Math.min(1,av/440));PX=av;}}}}
   const sc=J.score, n=NAT[J.a.nat]||['','','#fff','#333'], bw=PX!=null?Math.min(PX,600*Math.max(1,s)):Math.min(600*Math.max(1,s),W-24), bx=PX!=null?12:(W-bw)/2, h=Math.round(86*s), by=H-h-10;
-  const a=Math.min(1,(J.t-1.3)*3);cx.save();cx.globalAlpha=a;
+  const a=Math.min(1,(J.t-1.3)*3)*(1-aus);cx.save();cx.globalAlpha=a;
   cx.fillStyle=thP(.92);rr(bx,by,bw,h,8*s);cx.fill();cx.strokeStyle='rgba(214,228,245,.14)';cx.lineWidth=1;cx.stroke();
   cx.fillStyle=n[3];cx.fillRect(bx,by+8*s,5*s,h-16*s);cx.fillStyle=n[2]==='#000'?'#222':n[2];cx.fillRect(bx+5*s,by+8*s,3*s,h-16*s);
   const L=bx+18*s;cx.textBaseline='alphabetic';
@@ -9597,7 +9600,7 @@ function preJump(me){duoAct(me.name);
   if(onlRemote(me.name))onlPanel(me,{w,g:C.gate,line:lineFor(C.gate),bib:r.bib,label:stageLabel()},render);else render();
   C.onPlayerDone=(sc)=>{record(me,sc);juryCheck(sc);C.idx++;
     const rk=rankingFor(C.stage), rki=rk.findIndex(x=>x.a.name===me.name), rank=rki<0?0:tieRanks(rk,r=>r.dsq?-1:stageVal(r))[rki];
-    panel(`<h2 class="ptog"><span>${sc.dsq?'Disqualifiziert':fm(sc.dist)+' m · '+f1(sc.total)+' P.'}${sc.crash?' · Sturz':''}</span><span class="chev">▾ Details</span></h2>${sc.dsq?'':`<p class="rank">Zwischenrang: <b>${rank}.</b></p>`}${injHtml(sc)}<div class="pdet">${sc.dsq?`<p class="sub">❌ ${esc(sc.dsqTxt)}</p>`:scoreTable(sc).join('')}
+    panel(`<h2 class="ptog"><span>${sc.dsq?'Disqualifiziert':fm(sc.dist)+' m · '+f1(sc.total)+' P.'}${sc.crash?' · Sturz':''}</span><span class="chev">▾ Details</span></h2>${sc.dsq?'':`<p class="rank">Zwischenrang: <b>${rank}.</b></p>`}${J&&J.rec?'<p class="rank rekz">★ SCHANZENREKORD ★</p>':''}${injHtml(sc)}<div class="pdet">${sc.dsq?`<p class="sub">❌ ${esc(sc.dsqTxt)}</p>`:scoreTable(sc).join('')}
       ${sc.control&&!sc.dsq?'<p class="sub">✅ Materialkontrolle bestanden</p>':''}</div>${rpBtnHtml()}${liveButtons(C.order.length-C.idx,sc.inj&&sc.inj.out?'Wettkampf weiter verfolgen':'')}`);rpBind();
     $('#nx').onclick=()=>{hidePanel();J=null;runUntilPlayer();};
     if($('#nxL')){$('#nxL').onclick=()=>{hidePanel();C.liveSkip=false;liveRun('smart');};$('#nxA').onclick=()=>{hidePanel();C.liveSkip=false;liveRun('all');};}
