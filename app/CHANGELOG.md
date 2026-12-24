@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.149.0
+
+- **Brillenband:** Hinten am Helm hatte das Band schwarze Dreiecke, und die hellen Streifen brachen ab. Es ist jetzt rundherum gleich gewebt mit zwei durchgehenden Randstreifen. Zwei falsche Schattenflecken auf der Sonnenseite sind weg.
+
 ## 1.148.0
 
 - **Helm-Aufkleber:** Der Sponsor links und rechts am Helm stand in Spiegelschrift und ist jetzt richtig herum lesbar.
