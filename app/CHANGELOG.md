@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.147.0
+
+- **Lichtflecken auf der Stirn:** Die Sonne schien durch die Lüftungsschlitze des Helms und machte kleine, zackige Flecken über der Augenbraue. Der Helm hat jetzt eine Innenschale. Durch die oberen Schlitze sieht man Polster statt quer durch den Helm hindurch.
+
 ## 1.146.0
 
 - **Helm innen:** Neben der Stirn leuchtete die Innenseite des Helms weiß wie außen. Sie hat jetzt ein dunkles Polster.
