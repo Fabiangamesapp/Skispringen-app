@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.157.0
+
+- **Siegerehrung:** Die Springer stehen jetzt immer mit flachen Füßen auf dem Podest. Vorher konnten die Füße senkrecht nach unten zeigen und im Podest stecken, je nachdem, wie der letzte Sprung endete.
+- **Sprunganzüge:** Eckige Schattenflecken über dem Knie sind weg.
+
 ## 1.156.0
 
 - **Sprunganzüge:** Die Seitennaht läuft in einer durchgehenden Linie von der Achsel bis zum Knöchel.

@@ -5609,10 +5609,10 @@ function cerJoints(a,ox,oy,pA,pB,w,at){const look=athleteLook(a),HS_=look.hgt;
 // Ein Springer mit Pokal/Medaille und Ski (an der Wand lehnend oder in der Hand)
 function cerAthMesh(C,A){const mb=new MB(),look0=athleteLook(A.a),look=A.yellow?Object.assign({},look0,{bib:[1,0.85,0.1]}):look0,Ly=C.lay;
   const sJ=J,lb0=G3.lowBody;J={a:A.a,phase:'landed',crash:false,turn:1,celeb:A.celeb||'ok',t:A.at||0,bib:A.bib};G3.lowBody=GP().q<1; // auch bei Team-Ehrungen das echte 3D-Modell (nur Grafik „niedrig“ nutzt die einfache Figur)
-  try{const mcA=MC_ON(),j=cerJoints(A.a,A.x,A.y,A.pose,A.pose2,A.w||0,mcA?(A.at||0):null);
+  try{const mcA=MC_ON(),j=cerJoints(A.a,A.x,A.y+(typeof a3Use==='function'&&a3Use()?Math.max(0,0.127*(look.hgt||1)-0.103):0),A.pose,A.pose2,A.w||0,mcA?(A.at||0):null);/* 1.157: Sohle auf der Deckfläche (6 mm über A.y) statt 1–2 cm darin */
     if((A.bA||0)>0.01&&!(mcA&&(A.pose==='cheer'||A.pose==='wave'))){const b=(0.5-0.5*Math.cos(A.at*7))*0.11*A.bA;for(const i of [0,1]){j.ha[i]=add3(j.ha[i],[0,b,0]);j.el[i]=add3(j.el[i],[0,b*0.6,0]);}}
     if((A.wA||0)>0.01&&!mcA){j.ha[0]=add3(j.ha[0],[0,0,Math.sin(A.at*6)*0.12*A.wA]);}
-    if(A.bib&&ATL.bibs[A.bib]){j.bibUV=ATL.bibs[A.bib];j.bibN=A.bib;}if(A.skis==='hold')j.gr=[0,0.75];else if(A.item==='trophy'&&(A.pose==='hold'||A.pose==='lift'))j.gr=[0.45,0.45]; /* 1.136: Finger schließen sich um Ski und Pokal */G3.a3cer=true;try{buildBody(mb,j,look);}finally{G3.a3cer=false;}
+    if(A.bib&&ATL.bibs[A.bib]){j.bibUV=ATL.bibs[A.bib];j.bibN=A.bib;}if(A.skis==='hold')j.gr=[0,0.75];else if(A.item==='trophy'&&(A.pose==='hold'||A.pose==='lift'))j.gr=[0.45,0.45]; /* 1.136: Finger schließen sich um Ski und Pokal */G3.a3cer=true;const sA0=G3.skiAnch;G3.skiAnch=null;/* 1.157: niemand trägt hier Ski an den Füßen – sonst galt die Skirichtung des zuletzt gezeigten Springers weiter (Füße senkrecht im Podest) */try{buildBody(mb,j,look);}finally{G3.a3cer=false;G3.skiAnch=sA0;}
     const gold=[[0.88,0.67,0.22],[0.66,0.69,0.74],[0.64,0.36,0.18]][A.p-1];mb.mat=7;mb.matW=0.95; /* dunklerer Metallton: in der Sonne überstrahlten Pokale und Medaillen zu flachen gelb/weißen Flächen */
     const metal=(i,d)=>{const a=d[2],b=0.34+0.8*Math.exp(-Math.pow((a-0.34)/0.27,2))+0.38*Math.exp(-Math.pow((a+0.68)/0.16,2))+0.12*d[1];return gold.map(v=>v*b);}; /* Lichtstreifen und dunkle Spiegelungen wie bei poliertem Metall */
     if(A.item==='trophy'||A.item==='trophyDown'){let c;if(A.item==='trophy')c=add3(lerp3(j.ha[0],j.ha[1],0.5),[0,0.02,0]);else c=[A.x+0.34,A.y+0.1,0.0];
@@ -6999,11 +6999,11 @@ function a3Fair(S,D){const P=S.bP;if(!P)return 0;const BP=D.P,nv=P.length/3,O=Fl
     if(bi>=0&&bd<0.0009){Dd[i*3]+=P[bi*3]-O[bi*3];Dd[i*3+1]+=P[bi*3+1]-O[bi*3+1];Dd[i*3+2]+=P[bi*3+2]-O[bi*3+2];}}
   return n;}
 // 1.156: Rest vom Hosensaum der Vorlage am Oberschenkel glätten – die Beinkontur sprang außen in 63 cm Höhe um 6 mm nach innen und wieder heraus.
-// Je Punkt eine gewichtete Gerade durch die Nachbarn (Höhe ± 4 cm, Winkel ± 20°): die Beinform bleibt, nur die Stufe verschwindet.
+// Je Punkt eine gewichtete Gerade durch die Nachbarn (Höhe ± 4 cm, Winkel ± 20°): die Beinform bleibt, nur die Stufe verschwindet. 1.157: ebenso der Sockenrand unter dem Knie (36–50 cm).
 function a3BeinGlatt(S,D){const P=S.bP,N=S.bN;if(!P||!N)return;const st=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
   for(const sd of ['L','R']){const th=D.P(sd+' Thigh'),ca=D.P(sd+' Calf'),sg=Math.sign(th[0]),V=[];
-    for(let i=0;i<P.length/3;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(x*sg<0.004||x*sg>0.25||y<0.46||y>0.84)continue;const f=Math.max(0,Math.min(1,(y-ca[1])/(th[1]-ca[1]))),cx=ca[0]+(th[0]-ca[0])*f,cz=ca[2]+(th[2]-ca[2])*f;V.push([i,y,Math.atan2(z-cz,x-cx),Math.hypot(x-cx,z-cz),cx,cz]);}
-    for(const [i,y,a,r,cx,cz] of V){const inn=st(0.2,0.8,-Math.cos(a)*sg),m=st(0.53,0.58,y)*(1-st(0.74-0.06*inn,0.8-0.07*inn,y));if(m<=0)continue;let w=0,sy=0,sr=0,yy=0,yr=0;
+    for(let i=0;i<P.length/3;i++){const x=P[i*3],y=P[i*3+1],z=P[i*3+2];if(x*sg<0.004||x*sg>0.25||y<0.27||y>0.84)continue;const f=Math.max(0,Math.min(1,(y-ca[1])/(th[1]-ca[1]))),cx=ca[0]+(th[0]-ca[0])*f,cz=ca[2]+(th[2]-ca[2])*f;V.push([i,y,Math.atan2(z-cz,x-cx),Math.hypot(x-cx,z-cz),cx,cz]);}
+    for(const [i,y,a,r,cx,cz] of V){const inn=st(0.2,0.8,-Math.cos(a)*sg),m=Math.max(st(0.53,0.58,y)*(1-st(0.74-0.06*inn,0.8-0.07*inn,y)),st(0.345,0.39,y)*(1-st(0.46,0.5,y)));if(m<=0)continue;let w=0,sy=0,sr=0,yy=0,yr=0;
       for(const [,y2,a2,r2] of V){const dy=y2-y;if(Math.abs(dy)>0.09)continue;let d=Math.abs(a2-a);d=Math.min(d,2*Math.PI-d);if(d>0.8)continue;const g=Math.exp(-dy*dy/0.0018-d*d/0.12);w+=g;sy+=g*dy;sr+=g*r2;yy+=g*dy*dy;yr+=g*dy*r2;}
       const det=w*yy-sy*sy,b=det>1e-9?(w*yr-sy*sr)/det:0,q=(sr-b*sy)/w,n=r+(q-r)*m,l=Math.hypot(1,b);
       P[i*3]=cx+Math.cos(a)*n;P[i*3+2]=cz+Math.sin(a)*n;if(m>0.5){N[i*3]=Math.round(Math.cos(a)/l*127);N[i*3+1]=Math.round(-b/l*127);N[i*3+2]=Math.round(Math.sin(a)/l*127);}}}}
@@ -7420,7 +7420,7 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
    /* Reißverschluss vorne: dunkles Band mit Metallzähnen, oben der Zipper */
    if(part<0.5){float zp=(1.0-smoothstep(0.022,0.045,abs(lat)))*step(0.55,fd)*step(t,0.965)*(1.0-step(0.04,abs(vL.x)))*step(0.9,vL.y)*step(0.0,vL.z);float nah=1.0-smoothstep(2.5,6.0,d),th=mix(0.45,step(0.45,fract(t*170.0)),nah)*(1.0-smoothstep(0.008,0.016,abs(lat)))*(0.35+0.65*nah);/* 1.151 Zähne nur aus der Nähe einzeln, sonst ruhige Linie statt abgehackter Striche */
     base=mix(base,mix(vec3(0.05,0.05,0.06),uSB*0.55,0.55),zp*0.85);f0=mix(f0,vec3(0.5,0.5,0.52),zp*th);ro=mix(ro,0.3,zp*th);}
-   base*=dt;suit=1.0;
+   suit=1.0;/* 1.157 ohne Schattierungskarte: darin sind noch Knieschoner und Säume anderer Kleidung eingemalt (eckige Flecken) */
    /* Falten: hinter dem Knie, in der Hüftbeuge und am Bauch je nach Haltung; im Flug flattert der Stoff leicht */
    float fk=uFld.x*(1.0-smoothstep(0.035,0.075,abs(vL.y-0.5)))*step(fd,-0.15);
    float fh=uFld.y*(1.0-smoothstep(0.03,0.07,abs(vL.y-0.86)))*step(0.15,fd)*step(0.03,abs(vL.x));
