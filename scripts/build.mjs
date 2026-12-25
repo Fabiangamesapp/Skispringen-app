@@ -13,10 +13,24 @@ const bridgeSrc = readFileSync(R('hub', 'bridge.js'), 'utf8');
 const bridge = cfg => `<script>${bridgeSrc.replace('__CFG__', () => JSON.stringify(cfg))}</script>`;
 const inBody = (html, code) => { const i = html.lastIndexOf('</body>'); if (i < 0) throw new Error('</body> fehlt'); return html.slice(0, i) + code + '\n' + html.slice(i); };
 
+// Knopf „Alle Spiele“ und Rückfrage beim Verlassen in den Sprachen des Skisprungspiels
+const BRUECKE = {
+  en: ['All games', 'Back to all games?', 'A jump in progress will be cancelled.', 'Keep playing', 'To all games'],
+  no: ['Alle spill', 'Tilbake til alle spill?', 'Et pågående hopp avbrytes.', 'Fortsett å spille', 'Til alle spill'],
+  sv: ['Alla spel', 'Tillbaka till alla spel?', 'Ett pågående hopp avbryts.', 'Fortsätt spela', 'Till alla spel'],
+  fi: ['Kaikki pelit', 'Takaisin kaikkiin peleihin?', 'Käynnissä oleva hyppy keskeytyy.', 'Jatka peliä', 'Kaikkiin peleihin'],
+  pl: ['Wszystkie gry', 'Wrócić do wszystkich gier?', 'Trwający skok zostanie przerwany.', 'Graj dalej', 'Do wszystkich gier'],
+  sl: ['Vse igre', 'Nazaj na vse igre?', 'Skok v teku bo prekinjen.', 'Igraj naprej', 'Na vse igre'],
+  cs: ['Všechny hry', 'Zpět na všechny hry?', 'Probíhající skok se přeruší.', 'Hrát dál', 'Na všechny hry'],
+  it: ['Tutti i giochi', 'Tornare a tutti i giochi?', 'Un salto in corso verrà interrotto.', 'Continua a giocare', 'A tutti i giochi'],
+  fr: ['Tous les jeux', 'Retour à tous les jeux ?', 'Un saut en cours sera interrompu.', 'Continuer à jouer', 'Vers tous les jeux'],
+  ja: ['ゲーム一覧', 'ゲーム一覧に戻りますか？', '進行中のジャンプは中断されます。', 'プレイを続ける', 'ゲーム一覧へ'],
+};
+
 function skisprung(dst, home) {
   cpSync(R('app', 'www'), dst, { recursive: true });
   const f = join(dst, 'index.html');
-  const cfg = { home, menu: '#menu.show #mNew', run: 'Sprung', into: '#app', css: '#fgHome{left:calc(14px + var(--sal,0px));top:calc(14px + var(--sat,0px))}' };
+  const cfg = { home, menu: '#menu.show #mNew', run: 'Sprung', into: '#app', t: BRUECKE, css: '#fgHome{left:calc(14px + var(--sal,0px));top:calc(14px + var(--sat,0px))}' };
   const code = bridge(cfg);
   writeFileSync(f, inBody(readFileSync(f, 'utf8'), code));
   // Cache-Name des Service Workers auch dann ändern, wenn sich nur die Brücke geändert hat
