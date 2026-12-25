@@ -153,7 +153,7 @@ class MenuScene{constructor(C,tr){this.C=C;this.T=tr;this.i=260;this.n=tr.length
   dispose(){this.S.dispose();GX.cam.clearViewOffset();}}
 // ---------- TV-Zeitanzeige: Abstände je Zwischenzeit zum Führenden, grün = vorn, rot = zurück ----------
 function tvInit(n,two){const c=(k,t)=>`<i data-k="${k}"><small>${t}</small><b>–</b></i>`;let h=two?c('S','Start'):'';for(let i=0;i<n;i++)h+=c(i,'Z'+(i+1));$('#hSpl').innerHTML=h+c('Z','Ziel');$('#hSpl').className=n+(two?1:0)>4?'eng':'';$('#hSpl').hidden=false;$('#hTop').hidden=true;$('#hDelta').className='';}
-function tvCell(k,t,c){const e=$('#hSpl [data-k="'+k+'"]');if(!e)return;e.className=c?'on '+c:'on';e.lastChild.textContent=t;e.lastChild.style.fontSize=String(t).length>6?'11.5px':'';}
+function tvCell(k,t,c){const e=$('#hSpl [data-k="'+k+'"]');if(!e)return;e.className=c?'on '+c:'on';e.lastChild.textContent=t;const lg=String(t).length>6;e.lastChild.style.cssText=lg?'font-size:'+(e.parentNode.className==='eng'?'10px':'11.5px')+';letter-spacing:-.3px':'';}
 function tvShow(k,d,rk,o,stay){const c=d<=0?'good':'bad',el=$('#hDelta');tvCell(k,Math.abs(d)>=10?(d<0?'−':'+')+Math.abs(d).toFixed(1):fmtG(d),c);el.innerHTML=(rk?'<em>'+rk+'.</em>':'')+fmtG(d);el.className='on '+c;clearTimeout(o.dt);if(!stay)o.dt=setTimeout(()=>el.classList.remove('on'),3800);}
 // Zwischenstand im Ziel: die Besten, dazu der eigene Platz mit Abstand
 function tvTop(prev,a,T){const L=prev.map(x=>({a:x[0].a||x[0],t:x[1]})).concat([{a,t:T,me:1}]).sort((x,y)=>x.t-y.t||(x.me?-1:1));let rk=0,l=null;L.forEach((x,i)=>{if(x.t!==l){rk=i+1;l=x.t;}x.rk=rk;});const m=L.findIndex(x=>x.me),S=m<5?L.slice(0,5):L.slice(0,4).concat([L[m]]);

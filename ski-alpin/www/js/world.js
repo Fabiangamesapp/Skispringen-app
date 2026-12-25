@@ -20,7 +20,7 @@ var SPECS=['tech','speed','gs','all','sl','dh'];
 function newTalent(W,sx,y,r,used,o){o=o||{};const nat=o.nat||pickNat(r),age=o.age||r.int(16,18),top=o.top||r.range(42,58),pot=o.pot||clamp(74+Math.abs(r.gauss())*10.5,68,99);
   return mkAth(o.id||'n'+(W.nid++),genName(sx,nat,r,used),nat,sx,y-1-age,discProfile(r,top,r.pick(SPECS)),{pot:Math.round(pot),sty:Math.round(r()*10)/10,con:Math.round(r.range(50,82)),src:'N'});}
 function newWorld(seed){
-  const r=RNG(seed),W={v:1,cv:6,tg:6,seed,year:2027,nid:1,ath:{},rec:{},hist:[],hof:[],day:0,pts:null,ev:{},log:[]},used=new Set();
+  const r=RNG(seed),W={v:1,cv:6,tg:7,seed,year:2027,nid:1,ath:{},rec:{},hist:[],hof:[],day:0,pts:null,ev:{},log:[]},used=new Set();
   const add=a=>{W.ath[a.id]=a;used.add(a.n);};
   for(const [sx,L] of [['M',ALPIN_M],['W',ALPIN_W]])L.forEach((a,i)=>{const h=RNG('a|'+a[0]),r4=a.slice(3,7),top=Math.max(...r4),age=2026-a[2];
     add(mkAth('a'+sx+i,a[0],a[1],sx,a[2],r4,{sty:a[7],con:Math.round(62+h()*28),pot:Math.round(clamp(top+(age<24?6:age<27?3:0)+h()*2,top,99)),wr:0}));});
