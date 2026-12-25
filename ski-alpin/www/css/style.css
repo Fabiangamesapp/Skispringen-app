@@ -204,3 +204,6 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .g2 .blue{grid-column:1/-1;order:-1}@media(min-width:620px){.g2 .blue{grid-column:auto;order:0}}
 @media(orientation:landscape) and (min-width:660px) and (max-width:859px){.scr:not(.char) .two{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.scr:not(.char) section{margin-bottom:16px}}
 .btn.blue{background:#1a5fe0}
+
+/* Wertungen: Klasse, Herren/Damen und Disziplin im Querformat in einer Zeile, damit die Tabelle Platz hat */
+@media (min-width:640px){.wf{display:flex;gap:8px;align-items:center}.wf .seg{flex:1 1 0;margin:0 0 6px}.wf .seg:first-child{flex-grow:1.25}.wf .seg:last-child{flex-grow:1.55}.wf .seg button{min-width:0;padding-left:4px;padding-right:4px}.wf.w3 .seg:first-child{flex-grow:1.9}.wf.w3 .seg button{font-size:13px!important;padding-left:2px;padding-right:2px}}

@@ -16,8 +16,8 @@ var BRANDS=[
  {id:'b4',n:'Volare',d:'Hohes Fixum, solides Material',pay:1.7,win:.6,fx:{grip:.7,glide:1}}];
 var CAMPS=[{id:'k1',n:'Gletscherwoche Sölden',cost:3500,ap:2,g:['tech','edge'],v:1.7},{id:'k2',n:'Speedcamp Chile',cost:12000,ap:2,g:['glide','air','DH','SG'],v:2.1},{id:'k3',n:'Slalomcamp Neuseeland',cost:11000,ap:2,g:['edge','tech','SL','GS'],v:2.1},{id:'k4',n:'Athletikblock Olympiazentrum',cost:5000,ap:2,g:['fit','bal'],v:2.3}];
 var LVL=x=>{let l=1;while(x>=lvlXp(l+1))l++;return l;},lvlXp=l=>Math.round(90*Math.pow(l-1,1.62));
-// Fahrhilfen (aid: Pfeile, Ideallinie, Lenkhilfe, Bremshilfe, Torhilfe) gibt es nur auf Leicht. Mittel und Schwer unterscheiden sich allein durch den Ski: lv = wie schnell er reagiert und wie viel er verzeiht (nur beim Selbstfahren, x = alle übrigen Disziplinen)
-var DIFFS={leicht:{n:'Leicht',aid:1,boost:{grip:.04,mu:.86,aero:.94,loss:.86,bal:1.5},cap:1,pen:2,assist:.62,cue:1,hu:2.6,ab:1,tol:.5,kx:.1,d:'Alle Fahrhilfen an: Pfeile, Ideallinie, Hilfe beim Lenken, beim Bremsen und am Tor. Jeder Torfehler kostet 2 s, auch wenn nur ein Fuß falsch vorbeifährt'},
+// Fahrhilfen (Pfeile, Lenkhilfe, Bremshilfe, Torhilfe) gibt es nur auf Leicht. Mittel und Schwer unterscheiden sich allein durch den Ski: lv = wie schnell er reagiert und wie viel er verzeiht (nur beim Selbstfahren, x = alle übrigen Disziplinen)
+var DIFFS={leicht:{n:'Leicht',boost:{grip:.04,mu:.86,aero:.94,loss:.86,bal:1.5},cap:1,pen:2,assist:.62,cue:1,hu:2.6,ab:1,tol:.5,kx:.1,d:'Alle Fahrhilfen an: Pfeile, Hilfe beim Lenken, beim Bremsen und am Tor. Jeder Torfehler kostet 2 s, auch wenn nur ein Fuß falsch vorbeifährt'},
  mittel:{n:'Mittel',boost:{grip:.03,mu:.92,aero:.96,loss:.9,bal:1.25},lv:{SL:{grip:1.3,loss:.75,edge:5,bal:1.2},GS:{grip:1.16,loss:.88,edge:2.8,bal:1.1},x:{grip:1.125,loss:.95,edge:2.4,bal:1.08}},cap:1,pen:0,assist:0,hu:2.2,tol:0,kx:.1,d:'Ohne Fahrhilfen. Der Ski reagiert schnell und verzeiht kleine Fehler, ein Torfehler bedeutet Ausscheiden'},
  schwer:{n:'Schwer',boost:{grip:.012,mu:.97,aero:.99,loss:.95,bal:1.05},lv:{SL:{grip:1.18,loss:.82,edge:2.8,bal:1.1},x:{grip:1.057,loss:.95,edge:1.5,bal:1.1}},cap:1.04,pen:0,assist:0,hu:2,tol:0,kx:.04,d:'Ohne Fahrhilfen. Der Ski verzeiht wenig, Überdruck lässt ihn ausbrechen'},
  extrem:{n:'Simulation',boost:{grip:0,mu:1,aero:1,loss:1,bal:1},cap:1.1,pen:0,assist:0,hu:1.8,tol:0,d:'Ohne Fahrhilfen und mit derselben Physik wie die KI. Nur für geübte Fahrer'}};
@@ -39,8 +39,7 @@ function addNews(S,t,b,k){S.news.unshift({t,b,k:k||'info',d:dateStr(S.W.day,S.W.
 // ---- Terminplan ----
 function mySchedule(S){const W=S.W;if(S.mode!=='career'||S.tier===4)return W.cal[ME(S).sx].map(e=>Object.assign({tier:4},e));
   if(S.tier===3){return [{id:'q'+S.quali,day:Math.max(W.day+6,S.quali?W.day+18:0),v:'kranjska',disc:S.qd||'GS',tier:3,q:1}];}
-  if(S.tier===2)return EC[ME(S).sx].map(([d,v,disc],i)=>({id:'e'+i,day:dayOf(d),v,disc,tier:2}));
-  return TIERS[S.tier].races.map(([d,v,disc],i)=>({id:'t'+S.tier+'_'+i,day:dayOf(d),v,disc,tier:S.tier}));}
+  return lgCal(S.tier,ME(S).sx);}
 function doneEv(S,e){return e.tier===4?!!S.W.ev[e.id]:(S.tr||[]).includes(e.id);}
 function eligible(S,e){if(S.mode!=='career'||e.tier!==2&&e.tier<4)return true;const a=ME(S),r=myRating(S,e.disc);if(e.tier===2)return r>=Math.min(54,Math.max(...DIDS.map(d=>myRating(S,d)))-14);if(e.major){return S.W.ath&&(a.wl[e.disc]>140||r>=76);}if(e.fin)return (S.W.pts[a.sx][e.disc][a.id]||0)>=60&&standings(S.W,a.sx,e.disc).findIndex(x=>x.a.id===a.id)<25;return r>=58;}
 function nextEvent(S){const now=S.W.day;return mySchedule(S).filter(e=>e.day>=now&&!doneEv(S,e)&&!S.skip.includes(e.id)&&eligible(S,e))[0]||null;}
@@ -63,12 +62,16 @@ function camp(S,id){const c=CAMPS.find(x=>x.id===id);if(S.ap<c.ap||S.money<c.cos
 function startVal(S,d){if(S.sr&&S.sr[d]!=null)return S.sr[d];const T=TIERS[S.tier],n=S.tstat&&S.tstat.n||0,own=myRating(S,d);if(S.tier>2||!n)return own;
   const a=(S.tp[S.tier]||0)/n;let p=WCP.findIndex(x=>x<=a);if(p<0)p=WCP.length;return Math.max(own,lerp(T.hi-3,T.lo,clamp(p/T.field,0,1)));} // ältere Spielstände: aus dem Punkteschnitt dieser Saison
 function noteStart(S,R,rk){const d=R.disc,o=startVal(S,d);S.sr=S.sr||{};if(rk){const L=R.list.filter(e=>!e.a.me).map(e=>e.a.r[d]).sort((a,b)=>b-a),v=L[Math.min(rk-1,L.length-1)]||o;S.sr[d]=Math.round((o*.5+v*.5)*10)/10;}else S.sr[d]=Math.round((o-.4)*10)/10;const w=S.sr[d]-o;if(w>0)for(const k of DIDS)if(k!==d)S.sr[k]=Math.min(S.sr[d],Math.round((startVal(S,k)+w*.35)*10)/10);return [Math.round(o*10)/10,S.sr[d]];}
-// ---- Klassentabelle: alle Rennen der Klasse zählen, auch die ohne eigenen Start ----
-function tierBook(S){if(S.tier>2)return null;if(!S.tb||S.tb.t!==S.tier||S.tb.y!==S.W.year)S.tb={t:S.tier,y:S.W.year,p:{},ev:[]};return S.tb;}
-function bookTier(S,R){const B=S.tb&&S.tb.t===R.tier&&S.tb.y===S.W.year?S.tb:null;if(!B||B.ev.includes(R.ev.id))return;B.ev.push(R.ev.id);for(const x of R.final||classify(R))if(x.rk&&!x.e.a.me&&WCP[x.rk-1])B.p[x.e.id]=(B.p[x.e.id]||0)+WCP[x.rk-1];}
-function tierMissing(S,day){const B=tierBook(S);return B?mySchedule(S).filter(e=>e.day<day&&!B.ev.includes(e.id)):[];}
-function tierSim(S,e){const R=createRace(S.W,e,ME(S).sx,{tier:e.tier});simulateRun(S.W,R,1);if(R.runs===2){R.run=2;simulateRun(S.W,R,2);}bookTier(S,R);}
-function tierTable(S){const B=tierBook(S),me=ME(S);if(!B)return [];return Object.entries(B.p).map(([id,p])=>({a:S.W.ath[id],p})).filter(x=>x.a).concat({a:me,p:S.tp[S.tier]||0}).sort((x,y)=>y.p-x.p||(x.a===me?-1:0));}
+// ---- Wertungen der Klassen unter dem Weltcup (0 Nachwuchs, 1 FIS, 2 Europacup): Gesamt und je Disziplin, für Herren und Damen. Alle Rennen zählen, auch die ohne eigenen Start ----
+function lgBook(W,t,sx){if(!W.lg||W.lg.y!==W.year)W.lg={y:W.year};return W.lg[t+sx]=W.lg[t+sx]||{ev:[],p:{O:{},SL:{},GS:{},SG:{},DH:{}}};}
+function lgCal(t,sx){return t===2?EC[sx].map(([d,v,disc],i)=>({id:'e'+i,day:dayOf(d),v,disc,tier:2})):TIERS[t].races.map(([d,v,disc],i)=>({id:'t'+t+'_'+i,day:dayOf(d),v,disc,tier:t}));}
+function lgAdd(W,R){const t=R.tier;if(t>2)return;const B=lgBook(W,t,R.sx);if(B.ev.includes(R.ev.id))return;B.ev.push(R.ev.id);for(const x of R.final||classify(R)){const p=x.rk&&!x.e.a.me&&WCP[x.rk-1];if(p)for(const k of ['O',R.disc])B.p[k][x.e.id]=(B.p[k][x.e.id]||0)+p;}}
+function lgMissing(W,t,sx,day){const B=lgBook(W,t,sx);return lgCal(t,sx).filter(e=>e.day<day&&!B.ev.includes(e.id));}
+function lgSim(W,sx,e){const R=createRace(W,e,sx,{tier:e.tier});simulateRun(W,R,1);if(R.runs===2){R.run=2;simulateRun(W,R,2);}lgAdd(W,R);}
+function lgTable(W,t,sx,k,S){const L=Object.entries(lgBook(W,t,sx).p[k]).map(([id,p])=>({a:W.ath[id],p})).filter(x=>x.a);let me=null;
+  if(S&&S.mode==='career'&&ME(S).sx===sx&&(S.tier===t||S.tp[t])){me=ME(S);const p=k==='O'?S.tp[t]||0:lgCal(t,sx).reduce((s,e)=>s+(e.disc===k&&S.res&&S.res[e.id]&&WCP[S.res[e.id][0]-1]||0),0);L.push({a:me,p});}
+  return L.sort((x,y)=>y.p-x.p||(y.a===me)-(x.a===me));}
+var tierMissing=(S,day)=>S.tier>2?[]:lgMissing(S.W,S.tier,ME(S).sx,day),tierSim=(S,e)=>lgSim(S.W,ME(S).sx,e),tierTable=S=>S.tier>2?[]:lgTable(S.W,S.tier,ME(S).sx,'O',S);
 // ---- Aufstieg: was noch fehlt ----
 var UPN=[2,2,4],UPP=[170,200,400];
 function promo(S){const t=S.tier;return t<3?{up:S.up||0,need:UPN[t],p:S.tp[t]||0,pts:UPP[t]}:null;}
@@ -100,7 +103,7 @@ function pickRivals(S){const W=S.W,me=ME(S),d=bestD(me),L=Object.values(W.ath).f
 function afterRace(S,R){ // R ist gewertet (commitRace). Liefert Zusammenfassung für die Oberfläche
   const W=S.W,me=ME(S),res=R.final,x=res.find(q=>q.e.id===me.id)||{rk:null,dnf:'DNS'},t=R.tier,rk=x.rk,o={rk,lines:[],up:null};
   if(S.mode!=='career')return o;
-  const auf=raceTasks(S,R.ev.tier==null?Object.assign({tier:t},R.ev):R.ev);tierBook(S);bookTier(S,R);o.start=noteStart(S,R,rk);S.res=S.res||{};S.res[R.ev.id]=[rk,x.t,x.t==null?(x.b?'aus2':x.dnf==='nq'?'nq':R.runs===2?'aus1':'aus'):null];
+  const auf=raceTasks(S,R.ev.tier==null?Object.assign({tier:t},R.ev):R.ev);lgAdd(W,R);o.start=noteStart(S,R,rk);S.res=S.res||{};S.res[R.ev.id]=[rk,x.t,x.t==null?(x.b?'aus2':x.dnf==='nq'?'nq':R.runs===2?'aus1':'aus'):null];
   if(t<4)S.tr.push(R.ev.id);S.fatigue=clamp(S.fatigue+(DISC[R.disc].runs===2?11:9)*(t===2||t===4?.5:1),0,100);S.tstat.n++;
   const pz=rk?Math.round((SHARED.prize[rk-1]||0)*2.4*TIERS[t].pay*(R.ev.major?.6:1)/10)*10:0;let sp=0;if(S.spons){sp+=S.spons.fix;if(rk===1)sp+=S.spons.win;if(S.spons.goal&&rk&&rk<=3){S.spons.c++;if(S.spons.c===S.spons.goal.n){sp+=S.spons.bonus;addNews(S,'Sponsorenziel erfüllt',`${S.spons.n} zahlt den Bonus von ${fmtM(S.spons.bonus)}.`,'goal');}}}
   const br=BRANDS.find(b=>b.id===S.brand),bp=Math.round(br.pay*[60,200,700,900,2600][t])+(rk===1?Math.round(br.win*[200,700,2500,0,14000][t]):0);
@@ -139,7 +142,7 @@ function finishSeason(S){const W=S.W,me=ME(S),sx=me.sx;advanceTo(W,220);const o=
     if(S.tier===4&&o.pts<25&&S.hist[0].n>=5){S.tier=2;S.up=1;addNews(S,'Zurück in den Europacup','Zu wenige Weltcuppunkte: Der Verband setzt dich vorerst im Europacup ein.','info');o.down=1;}
     const age=ageOf(me,W.year);if(age>30){const f=(age-30)*.35;for(const k in S.at)S.at[k]=Math.round(Math.max(40,S.at[k]-f*(k==='fit'||k==='air'?1.3:.7))*100)/100;for(const d of DIDS)me.r[d]=Math.max(40,me.r[d]-f*.6);}
     const c=COACHES.find(x=>x.id===S.coach);if(c.cost){if(S.money>=c.cost)S.money-=c.cost;else{S.coach='c0';addNews(S,'Trainerwechsel',`${c.n} ist nicht mehr bezahlbar.`,'info');}}
-    S.tr=[];S.skip=[];S.res={};S.tb=null;S.tp={};S.tstat={n:0,p:0,w:0};S.fatigue=0;S.form=0;S.inj=S.inj&&S.inj.w>26?Object.assign(S.inj,{w:S.inj.w-26}):null;S.spons=null;S.quali=S.tier===3?0:S.quali;makeOffers(S);setGoals(S);pickRivals(S);S.summer=8;S.ap=0;if(age>=34)o.old=age;}
+    S.tr=[];S.skip=[];S.res={};S.tp={};S.tstat={n:0,p:0,w:0};S.fatigue=0;S.form=0;S.inj=S.inj&&S.inj.w>26?Object.assign(S.inj,{w:S.inj.w-26}):null;S.spons=null;S.quali=S.tier===3?0:S.quali;makeOffers(S);setGoals(S);pickRivals(S);S.summer=8;S.ap=0;if(age>=34)o.old=age;}
   else{S.tr=[];S.skip=[];}
   syncMe(S);return o;}
 function summerTrain(S,k){if(!S.summer)return 0;S.summer--;const g=gainOf(S,k,1.25);bump(S,k,g);syncMe(S);if(!S.summer)S.ap=gapAp(S,nextEvent(S));return g;}
@@ -157,4 +160,4 @@ function newSeasonMode(o){const W=newWorld('s'+(o.seed||Date.now()));let id=o.id
 function customAth(c){return mkAth('c'+c.id,c.n,c.nat,c.sx,c.b||2000,DIDS.map(d=>c.r[d]),{src:'C',con:c.con||75,sty:c.sty||.6,pot:Math.min(99,Math.max(...DIDS.map(d=>c.r[d]))+3),look:c.look||{},wl:{SL:0,GS:0,SG:0,DH:0}});}
 // Rennen simulieren lassen statt selbst fahren
 function autoMyRun(S,R,run,pos){const e=R.list.find(x=>x.id===ME(S).id),C=raceCourse(R,run);return simRun(C,S.mode==='career'?myPerf(S,R.disc,{raw:1}):aiPerf(e.a,R.disc,{r:RNG(R.seed+'me'+run)}).perf,S.mode==='career'?myBot(S,R.disc):aiPerf(e.a,R.disc,{r:RNG(R.seed+'mb'+run)}).bot,R.cond,R.seed+'|me|'+run,{wear:Math.min(1,pos/45)});}
-if(typeof module!=='undefined')Object.assign(globalThis,{ATTR,DW,COACHES,BRANDS,CAMPS,LVL,lvlXp,DIFFS,applyDiff,newCareer,ME,myRating,myPerf,myBot,mySchedule,nextEvent,upcoming,travelTo,train,rest,media,camp,makeOffers,takeSponsor,pickRivals,afterRace,finishSeason,summerTrain,retire,legendRank,ACH,newSeasonMode,autoMyRun,setGoals,goalText,addNews,customAth,gapAp,eligible,startVal,tierBook,bookTier,tierMissing,tierSim,tierTable,promo,raceTasks,taskText,taskDone,autoPlan,planPick,afterRace,syncMe,bump,gainOf,unlock});
+if(typeof module!=='undefined')Object.assign(globalThis,{ATTR,DW,COACHES,BRANDS,CAMPS,LVL,lvlXp,DIFFS,applyDiff,newCareer,ME,myRating,myPerf,myBot,mySchedule,nextEvent,upcoming,travelTo,train,rest,media,camp,makeOffers,takeSponsor,pickRivals,afterRace,finishSeason,summerTrain,retire,legendRank,ACH,newSeasonMode,autoMyRun,setGoals,goalText,addNews,customAth,gapAp,eligible,startVal,lgBook,lgCal,lgAdd,lgMissing,lgSim,lgTable,tierMissing,tierSim,tierTable,promo,raceTasks,taskText,taskDone,autoPlan,planPick,afterRace,syncMe,bump,gainOf,unlock});

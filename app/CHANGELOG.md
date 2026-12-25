@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.44.0
+- Ski Alpin: Der Europacup steht jetzt in den Wertungen, für Herren und Damen, gesamt und je Disziplin, in der Karriere, in der Saison und in den Ranglisten
+- Ski Alpin: Ideallinie entfernt
+- Ski Alpin: Torstangen sind aus der Entfernung besser zu sehen und leuchten bei Flutlicht, Wolken, Nebel und Schneefall kräftiger
+
 ## 2.43.0
 - Ski Alpin: Slalom und Riesenslalom auf Mittel und Schwer neu abgestimmt, der Ski zieht den Schwung ohne Fahrhilfe besser durch
 

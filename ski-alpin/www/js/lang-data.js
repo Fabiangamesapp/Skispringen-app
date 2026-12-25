@@ -68,8 +68,6 @@ Pfeil links/rechts lenkt.|Left/right arrow steers.|Les flèches gauche/droite di
 Beide Seiten gleichzeitig drücken bremst.|Press both sides at once to brake.|Appuie des deux côtés à la fois pour freiner.|Premi entrambi i lati insieme per frenare.|Pulsa ambos lados a la vez para frenar.
 Automatische Hocke|Automatic tuck|Position de recherche auto|Uovo automatico|Schuss automático
 Aus: Eine Taste „Hocke“ erscheint zum Halten.|Off: a “Tuck” button appears for you to hold.|Non : un bouton « Schuss » à maintenir apparaît.|No: appare un tasto “Uovo” da tenere premuto.|No: aparece un botón «Schuss» para mantener pulsado.
-Ideallinie anzeigen|Show racing line|Afficher la ligne idéale|Mostra linea ideale|Mostrar línea ideal
-Grün laufen lassen, Gelb vorsichtig, Rot enger Radius.|Green: let it run. Yellow: careful. Red: tight turn.|Vert : laisse filer. Jaune : prudence. Rouge : virage serré.|Verde: lascia correre. Giallo: attenzione. Rosso: curva stretta.|Verde: deja correr. Amarillo: cuidado. Rojo: giro cerrado.
 Vibration|Vibration|Vibration|Vibrazione|Vibración
 Schwierigkeit der Karriere|Career difficulty|Difficulté de la carrière|Difficoltà della carriera|Dificultad de la carrera
 Am Start mehrmals nach unten ziehen.|At the start, swipe down several times.|Au départ, glisse plusieurs fois vers le bas.|Alla partenza scorri più volte verso il basso.|En la salida, desliza varias veces hacia abajo.
@@ -135,14 +133,13 @@ Bronze|Bronze|Bronze|Bronzo|Bronce
 Leicht|Easy|Facile|Facile|Fácil
 Schwer|Hard|Difficile|Difficile|Difícil
 Simulation|Simulation|Simulation|Simulazione|Simulación
-Alle Fahrhilfen an: Pfeile, Ideallinie, Hilfe beim Lenken, beim Bremsen und am Tor.|All driving aids on: arrows, racing line, help with steering, braking and at the gates.|Toutes les aides activées : flèches, ligne idéale, aide à la direction, au freinage et aux portes.|Tutti gli aiuti attivi: frecce, linea ideale, aiuto nella sterzata, in frenata e alle porte.|Todas las ayudas activas: flechas, línea ideal, ayuda al girar, al frenar y en las puertas.
+Alle Fahrhilfen an: Pfeile, Hilfe beim Lenken, beim Bremsen und am Tor.|All driving aids on: arrows, help with steering, braking and at the gates.|Toutes les aides activées : flèches, aide à la direction, au freinage et aux portes.|Tutti gli aiuti attivi: frecce, aiuto nella sterzata, in frenata e alle porte.|Todas las ayudas activas: flechas, ayuda al girar, al frenar y en las puertas.
 Jeder Torfehler kostet 2 s, auch wenn nur ein Fuß falsch vorbeifährt|Every missed gate costs 2 s, even if only one foot passes wrong|Chaque porte manquée coûte 2 s, même pour un seul pied|Ogni porta saltata costa 2 s, anche con un solo piede|Cada puerta fallada cuesta 2 s, aunque sea con un solo pie
 Ohne Fahrhilfen.|No driving aids.|Sans aides.|Senza aiuti.|Sin ayudas.
 Der Ski reagiert schnell und verzeiht kleine Fehler, ein Torfehler bedeutet Ausscheiden|The ski responds quickly and forgives small mistakes, a missed gate means you are out|Le ski réagit vite et pardonne les petites erreurs, une porte manquée élimine|Lo sci reagisce in fretta e perdona i piccoli errori, una porta saltata significa eliminazione|El esquí responde rápido y perdona pequeños errores, fallar una puerta es eliminación
 Der Ski verzeiht wenig, Überdruck lässt ihn ausbrechen|The ski forgives little, too much pressure makes it break away|Le ski pardonne peu, trop de pression le fait décrocher|Lo sci perdona poco, troppa pressione lo fa scappare|El esquí perdona poco, demasiada presión lo hace derrapar
 Ohne Fahrhilfen und mit derselben Physik wie die KI.|No driving aids and the same physics as the AI.|Sans aides et avec la même physique que l’IA.|Senza aiuti e con la stessa fisica dell’IA.|Sin ayudas y con la misma física que la IA.
 Nur für geübte Fahrer|For experienced skiers only|Réservé aux skieurs expérimentés|Solo per sciatori esperti|Solo para esquiadores expertos
-Nur auf Leicht.|Easy only.|Facile uniquement.|Solo su Facile.|Solo en Fácil.
 Sonne|Sun|Soleil|Sole|Sol
 Bewölkt|Cloudy|Nuageux|Nuvoloso|Nublado
 Schneefall|Snowfall|Neige|Nevicata|Nevada
@@ -210,7 +207,6 @@ Allein gegen die Uhr und deinen eigenen Geist.|Alone against the clock and your 
 Ohne Bestzeit fährt der Geist die Goldzeit.|Without a best time, the ghost skis the gold time.|Sans record, le fantôme skie le temps en or.|Senza record, il fantasma scia il tempo da oro.|Sin mejor marca, el fantasma baja el tiempo de oro.
 Gold, Silber und Bronze als Zielzeiten.|Gold, silver and bronze as target times.|Or, argent et bronze comme temps à battre.|Oro, argento e bronzo come tempi da battere.|Oro, plata y bronce como tiempos objetivo.
 Ohne Ausscheiden.|No disqualification.|Sans élimination.|Senza eliminazione.|Sin eliminación.
-Mit Ideallinie auf Leicht.|With racing line on Easy.|Avec la ligne idéale en Facile.|Con linea ideale su Facile.|Con línea ideal en Fácil.
 Zum Kennenlernen der Strecken.|To get to know the courses.|Pour découvrir les pistes.|Per conoscere le piste.|Para conocer las pistas.
 Die Favoriten in der TV-Perspektive, jeder Lauf ist echt gefahren.|The favourites as on TV, every run is really skied.|Les favoris comme à la télé, chaque manche est vraiment skiée.|I favoriti come in TV, ogni manche è davvero sciata.|Los favoritos como en la tele, cada manga se esquía de verdad.
 Rennen starten|Start race|Lancer la course|Avvia gara|Empezar carrera
@@ -815,7 +811,7 @@ Der Ski rutscht hier zu viel.|The ski skids too much here.|Le ski dérape trop i
 Setz den Schwung früher an und halte die Taste dafür weniger lang.|Start the turn earlier and hold the button for less time.|Engage le virage plus tôt et appuie moins longtemps.|Imposta la curva prima e premi meno a lungo.|Empieza el giro antes y mantén pulsado menos tiempo.
 Du warst nur {} der Strecke in der Hocke, {} {}.|You were tucked for only {1} of the section, {2} for {3}.|Tu n’étais en schuss que sur {1} du secteur, {2} sur {3}.|Eri a uovo solo per il {1} del tratto, {2} per il {3}.|Solo ibas en schuss el {1} del tramo, {2} el {3}.
 Lass auf den Geraden die Lenkung los.|Let go of the steering on the straights.|Lâche la direction dans les lignes droites.|Lascia lo sterzo nei rettilinei.|Suelta la dirección en las rectas.
-Du fährst im Schnitt {} m neben der Ideallinie.|On average you are {1} m off the racing line.|Tu es en moyenne à {1} m de la ligne idéale.|In media sei a {1} m dalla linea ideale.|De media vas a {1} m de la línea ideal.
+Du fährst im Schnitt {} m neben der schnellsten Linie.|On average you are {1} m off the fastest line.|Tu es en moyenne à {1} m de la ligne la plus rapide.|In media sei a {1} m dalla linea più veloce.|De media vas a {1} m de la línea más rápida.
 Beginne die Schwünge früher, dann passt der Weg zum nächsten Tor.|Start your turns earlier, then the way to the next gate fits.|Commence tes virages plus tôt pour bien viser la porte suivante.|Inizia prima le curve, così arrivi bene alla porta dopo.|Empieza antes los giros y llegarás bien a la siguiente puerta.
 Du kommst schon mit {} km/h weniger an.|You already arrive {1} km/h slower.|Tu arrives déjà avec {1} km/h de moins.|Arrivi già con {1} km/h in meno.|Ya llegas con {1} km/h menos.
 Das Tempo fehlt also aus dem Stück davor.|So the speed was lost in the section before.|La vitesse manque donc depuis le secteur d’avant.|La velocità manca quindi dal tratto prima.|La velocidad se perdió en el tramo anterior.
@@ -1171,4 +1167,5 @@ Slalom +{}|Slalom +{1}|Slalom +{1}|Slalom +{1}|Eslalon +{1}
 Riesenslalom +{}|Giant slalom +{1}|Slalom géant +{1}|Slalom gigante +{1}|Eslalon gigante +{1}
 Super-G +{}|Super-G +{1}|Super-G +{1}|Super-G +{1}|Supergigante +{1}
 Abfahrt +{}|Downhill +{1}|Descente +{1}|Discesa +{1}|Descenso +{1}
+Wertungen {}|Standings {1}|Classements {1}|Classifiche {1}|Clasificaciones {1}
 `);
