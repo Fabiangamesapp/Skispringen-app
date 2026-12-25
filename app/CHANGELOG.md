@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.15.0
+- Skisprung: Zuschauer wirken aus der Nähe natürlicher – freundliche Gesichter statt starrer Mienen, wärmere Haut, schmaleres Kinn
+- Skisprung: Jacken sehen nach Stoff statt nach Lack aus, Körper sind runder schattiert, Mützen und Schals weniger grell und abwechslungsreicher
+- Skisprung: lockerer Stand, unterschiedlich lange Jacken und natürlichere Haltung mit Händen in den Taschen – bei gleicher Leistung
+
 ## 2.14.2
 - Ski Alpin: Nach dem Loslassen der Lenkung fährt der Athlet geradeaus weiter, statt sich von selbst Richtung Tal zu drehen
 - Ski Alpin: Kein Zucken der Figur mehr beim Kantenwechsel
