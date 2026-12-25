@@ -1,22 +1,34 @@
-# Skisprung Weltcup – Website von FabianGames
+# FabianGames – Website, Spiele und Android-App
 
-Eigenständige Website mit dem Spiel zum Direkt-Spielen, der Android-App (APK) und dem App-Paket (ZIP).
-Läuft auf GitHub Pages: kostenlos, über https, **Besucher brauchen kein Konto** – weder bei GitHub noch bei Claude.
+FabianGames ist der Herausgeber, die Spiele liegen als eigene Ordner in diesem Repository. Die Website läuft auf GitHub Pages:
+kostenlos, über https, **Besucher brauchen kein Konto** – weder bei GitHub noch bei Claude.
 
 ```
-website/                 die Startseite (index.html), Bilder, Schriften (alles lokal, keine fremden Server)
-app/                     das Spiel (www/) und das Android-Projekt (Capacitor)
-.github/workflows/       baut bei jeder Änderung automatisch die APK und veröffentlicht die Website
+website/                 Startseite von FabianGames, Seite je Spiel (skisprung/, ski-alpin/), Impressum, Datenschutz, Bilder, Schriften
+app/www/                 Spiel „Skisprung Weltcup“ (Quelle)
+ski-alpin/www/           Spiel „Ski Alpin World Cup“ (Quelle), ski-alpin/sw.js = Vorlage für den Offline-Speicher
+hub/                     Startbildschirm der App (Spielauswahl) und bridge.js (Knopf „Alle Spiele“, Zurück-Taste)
+app/                     Android-Projekt (Capacitor). Inhalt der App ist app/dist, das scripts/build.mjs erzeugt
+scripts/build.mjs        setzt App (app/dist) und Website (_site) zusammen; die Spielquellen bleiben dabei unverändert
+.github/workflows/       baut bei jeder Änderung an main die App und veröffentlicht die Website
 ```
-
-Nach dem Veröffentlichen liegt unter deiner Adresse:
 
 | Adresse | Inhalt |
 |---|---|
-| `…/` | Startseite mit Download-Knopf |
-| `…/spielen/` | das Spiel im Browser (auch iPhone; „Zum Home-Bildschirm“ macht es zur App, läuft offline) |
-| `…/Skisprung-Weltcup.apk` | Android-App |
-| `…/download/Skisprung-Weltcup-App.zip` | Spiel + App-Projekt als ZIP |
+| `…/` | Startseite von FabianGames mit allen Spielen und App-Download |
+| `…/spielen/` | Skisprung Weltcup im Browser (Adresse unverändert, Spielstände bleiben) |
+| `…/ski-alpin/spielen/` | Ski Alpin World Cup im Browser |
+| `…/skisprung/`, `…/ski-alpin/` | Seite zum jeweiligen Spiel |
+| `…/FabianGames.apk` | Android-App mit beiden Spielen (`…/Skisprung-Weltcup.apk` ist dieselbe Datei für alte Links) |
+| `…/download/Skisprung-Weltcup-App.zip` | Skisprung + App-Projekt als ZIP |
+
+**Wichtig:** Die App-Kennung `de.fabiangames.skisprung` und der Schlüssel dürfen sich nicht ändern, sonst lässt sich die App nicht mehr
+über die alte installieren und die Karrieren wären weg.
+
+**Neues Spiel aufnehmen:** Quelle in einen eigenen Ordner legen, in `scripts/build.mjs` eintragen, Karte in `hub/index.html` und
+`website/index.html` ergänzen, `tests/hub.mjs` erweitern.
+
+**Erst testen, dann veröffentlichen:** Zweige mit dem Namen `fabiangames-…` werden gebaut und getestet, aber nicht veröffentlicht.
 
 ## Einrichten (einmalig)
 
@@ -34,13 +46,9 @@ Nach dem Veröffentlichen liegt unter deiner Adresse:
 
 Jede spätere Änderung (z. B. eine neue `app/www/index.html`) baut die APK neu und aktualisiert die Website automatisch.
 
-## Vor dem Veröffentlichen beachten
-
-Eine öffentliche Website aus Deutschland braucht in der Regel ein **Impressum** und eine **Datenschutzerklärung** (mit echtem Namen und ladungsfähiger Anschrift). Beides ist in diesem Paket noch nicht enthalten.
-
 ## Entwicklung, Version und Release
 
 - **Version:** nur in `app/package.json` → `"version"`. Der Build überträgt sie in die App (`versionName`, `versionCode` = MAJOR·1 000 000 + MINOR·1000 + PATCH), auf die Website und in den Cache-Namen des Service Workers (`scripts/stamp.mjs`, `scripts/android-config.mjs`, `scripts/site.mjs`).
 - **Neues Release:** Version erhöhen, Abschnitt in `app/CHANGELOG.md` ergänzen, pushen → GitHub Actions testet, baut APK + AAB, veröffentlicht die Website mit Prüfsummen und legt das Release `v<version>` an.
-- **Tests:** `node tests/run.mjs app/www` (braucht `playwright-core` und Google Chrome) – Punktewertung, Physik (reproduzierbar), Online-Prüfung, Offline-Start.
+- **Tests:** `node tests/hub.mjs app/dist _site` (App-Paket und Website) und `node tests/run.mjs app/www` (braucht `playwright-core` und Google Chrome) – Punktewertung, Physik (reproduzierbar), Online-Prüfung, Offline-Start.
 - Weitere Unterlagen: [Modulplan](docs/MODULPLAN.md) · [Vertrieb: Release, Google Play, F-Droid](docs/VERTRIEB.md) · [Checkliste Gerätetest](docs/GERAETETEST.md)

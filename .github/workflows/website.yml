@@ -5,14 +5,14 @@ name: App bauen und Website veröffentlichen
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'fabiangames-*']   # Zweige „fabiangames-…“ werden nur gebaut und getestet, nicht veröffentlicht
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -60,6 +60,12 @@ jobs:
           (cd app && npm install --no-save --no-audit --no-fund playwright-core@1)
           CHROME=$(command -v google-chrome) node tests/run.mjs app/www
 
+      - name: FabianGames-App zusammensetzen (Startbildschirm + beide Spiele) und testen
+        run: |
+          node scripts/build.mjs app
+          node scripts/build.mjs site _site
+          CHROME=$(command -v google-chrome) node tests/hub.mjs app/dist _site
+
       - name: Android-Projekt aus dem Spiel erzeugen (Capacitor)
         working-directory: app
         run: |
@@ -83,28 +89,30 @@ jobs:
             echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/fg.jks"
             ALIAS=$(keytool -list -keystore "$RUNNER_TEMP/fg.jks" -storepass:env KS_PASS | awk -F, '/PrivateKeyEntry/{print $1; exit}')
             "$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
-            "$BT/apksigner" sign --ks "$RUNNER_TEMP/fg.jks" --ks-pass env:KS_PASS --key-pass env:KS_PASS --out "$RUNNER_TEMP/Skisprung-Weltcup.apk" "$RUNNER_TEMP/aligned.apk"
+            "$BT/apksigner" sign --ks "$RUNNER_TEMP/fg.jks" --ks-pass env:KS_PASS --key-pass env:KS_PASS --out "$RUNNER_TEMP/FabianGames.apk" "$RUNNER_TEMP/aligned.apk"
             # AAB für Google Play (mit demselben Schlüssel als Upload-Schlüssel signiert)
-            cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/Skisprung-Weltcup.aab"
-            jarsigner -keystore "$RUNNER_TEMP/fg.jks" -storepass:env KS_PASS -keypass:env KS_PASS -sigalg SHA256withRSA -digestalg SHA-256 "$RUNNER_TEMP/Skisprung-Weltcup.aab" "$ALIAS"
+            cp app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/FabianGames.aab"
+            jarsigner -keystore "$RUNNER_TEMP/fg.jks" -storepass:env KS_PASS -keypass:env KS_PASS -sigalg SHA256withRSA -digestalg SHA-256 "$RUNNER_TEMP/FabianGames.aab" "$ALIAS"
             rm -f "$RUNNER_TEMP/fg.jks"
           else
             echo "::warning::Keine Schlüssel-Secrets gesetzt – es wird eine Debug-APK gebaut (kein AAB)."
             ./gradlew assembleDebug --no-daemon
-            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Skisprung-Weltcup.apk"
+            cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/FabianGames.apk"
           fi
-          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/Skisprung-Weltcup.apk" | head -3
+          "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/FabianGames.apk" | head -3
           # Version im fertigen APK prüfen
-          "$BT/aapt2" dump badging "$RUNNER_TEMP/Skisprung-Weltcup.apk" | head -1
+          "$BT/aapt2" dump badging "$RUNNER_TEMP/FabianGames.apk" | head -1
 
       - name: Website zusammenstellen
         run: |
-          mkdir -p _site/spielen _site/download
-          cp -r website/* _site/
-          cp -r app/www/* _site/spielen/
-          cp "$RUNNER_TEMP/Skisprung-Weltcup.apk" _site/Skisprung-Weltcup.apk
-          (cd app && zip -qr ../_site/download/Skisprung-Weltcup-App.zip www android-extras resources package.json capacitor.config.json ANLEITUNG.md CHANGELOG.md)
-          node scripts/site.mjs _site "$RUNNER_TEMP/Skisprung-Weltcup.apk" $( [ -f "$RUNNER_TEMP/Skisprung-Weltcup.aab" ] && echo "$RUNNER_TEMP/Skisprung-Weltcup.aab" )
+          mkdir -p _site/download
+          cp "$RUNNER_TEMP/FabianGames.apk" _site/FabianGames.apk
+          cp "$RUNNER_TEMP/FabianGames.apk" _site/Skisprung-Weltcup.apk   # alte Download-Adresse bleibt gültig
+          # ZIP: nur Skisprung zum Selberbauen, deshalb mit eigener App-Konfiguration (webDir www)
+          mkdir -p "$RUNNER_TEMP/zip" && cp -r app/www app/android-extras app/resources app/package.json app/capacitor.config.json app/ANLEITUNG.md app/CHANGELOG.md "$RUNNER_TEMP/zip/"
+          sed -i 's/"appName": "FabianGames"/"appName": "Skisprung Weltcup"/;s/"webDir": "dist"/"webDir": "www"/' "$RUNNER_TEMP/zip/capacitor.config.json"
+          (cd "$RUNNER_TEMP/zip" && zip -qr "$GITHUB_WORKSPACE/_site/download/Skisprung-Weltcup-App.zip" .)
+          node scripts/site.mjs _site "$RUNNER_TEMP/FabianGames.apk" $( [ -f "$RUNNER_TEMP/FabianGames.aab" ] && echo "$RUNNER_TEMP/FabianGames.aab" )
           touch _site/.nojekyll
           if grep -l '%%' _site/*.html; then echo "::error::Im Impressum/Datenschutz fehlen noch Angaben (Platzhalter %%…%%) – nicht veröffentlicht."; exit 1; fi
           cat _site/download/SHA256SUMS.txt
@@ -116,8 +124,8 @@ jobs:
       # Dateien für das Release an den nächsten Job weitergeben
       - name: Release-Dateien sammeln
         run: |
-          mkdir -p rel && cp "$RUNNER_TEMP"/Skisprung-Weltcup.apk _site/download/SHA256SUMS.txt release-notes.md rel/
-          [ -f "$RUNNER_TEMP/Skisprung-Weltcup.aab" ] && cp "$RUNNER_TEMP/Skisprung-Weltcup.aab" rel/ || true
+          mkdir -p rel && cp "$RUNNER_TEMP"/FabianGames.apk _site/download/SHA256SUMS.txt release-notes.md rel/
+          [ -f "$RUNNER_TEMP/FabianGames.aab" ] && cp "$RUNNER_TEMP/FabianGames.aab" rel/ || true
       - uses: actions/upload-artifact@v4
         with:
           name: release
@@ -125,6 +133,7 @@ jobs:
 
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -153,4 +162,4 @@ jobs:
           V: ${{ needs.build.outputs.version }}
         run: |
           if gh release view "v$V" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "v$V gibt es schon – kein neues Release"; exit 0; fi
-          gh release create "v$V" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Skisprung Weltcup $V" --notes-file rel/release-notes.md rel/Skisprung-Weltcup.apk rel/SHA256SUMS.txt $( [ -f rel/Skisprung-Weltcup.aab ] && echo rel/Skisprung-Weltcup.aab )
+          gh release create "v$V" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "FabianGames $V" --notes-file rel/release-notes.md rel/FabianGames.apk rel/SHA256SUMS.txt $( [ -f rel/FabianGames.aab ] && echo rel/FabianGames.aab )

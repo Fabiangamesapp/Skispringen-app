@@ -1,0 +1,79 @@
+// Tests für das FabianGames-Paket: App-Startbildschirm, beide Spiele, Zurück-Taste, Website-Links, Offline-Start Ski Alpin.
+//   node tests/hub.mjs app/dist _site        (vorher: scripts/stamp.mjs, scripts/build.mjs app, scripts/build.mjs site _site)
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, statSync } from 'node:fs';
+import { join, extname, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+const HERE = dirname(fileURLToPath(import.meta.url));
+const { chromium } = (() => { try { return createRequire(join(HERE, '..', 'app', 'package.json'))('playwright-core'); } catch (_) { return createRequire(import.meta.url)(process.env.PW || 'playwright-core'); } })();
+const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
+const [APP, SITE] = process.argv.slice(2), SHOTS = process.env.SHOTS;
+let failed = 0, passed = 0;
+const ok = (c, n, i = '') => { if (c) { passed++; console.log(`  ✔ ${n}`); } else { failed++; console.log(`  ✘ ${n} ${i}`); } };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
+const serve = root => new Promise(r => { const s = createServer((q, a) => {
+  let p = join(root, decodeURIComponent(new URL(q.url, 'http://x').pathname)); if (existsSync(p) && statSync(p).isDirectory()) p = join(p, 'index.html');
+  if (!existsSync(p)) { a.writeHead(404); a.end(); return; } a.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream', 'cache-control': 'no-cache' }); a.end(readFileSync(p)); }).listen(0, () => r({ s, url: `http://localhost:${s.address().port}/` })); });
+const INIT = "try{localStorage.setItem('skisprung_gfx','niedrig');localStorage.setItem('skisprung_lang','de');localStorage.setItem('skisprung_tut','1');if(!localStorage.getItem('fgski_cfg'))localStorage.setItem('fgski_cfg',JSON.stringify({q:'niedrig',snd:0,voice:0}));}catch(e){}";
+// nachgebildete App-Umgebung: merkt sich Aufrufe, __back() löst die Zurück-Taste aus
+const NATIVE = "(()=>{const cb=[];window.__calls=[];const p=n=>new Proxy({},{get:(_,m)=>(...a)=>{__calls.push(n+'.'+String(m)+(a[0]&&a[0].orientation?':'+a[0].orientation:''));if(m==='addListener'&&a[0]==='backButton')cb.push(a[1]);return Promise.resolve({remove(){}});}});window.Capacitor={isNativePlatform:()=>true,Plugins:{App:p('App'),ScreenOrientation:p('ScreenOrientation'),StatusBar:p('StatusBar'),KeepAwake:p('KeepAwake')}};window.__back=()=>cb.forEach(f=>f({canGoBack:true}));})();";
+const browser = () => chromium.launch({ executablePath: CHROME, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio'] });
+async function page(o = {}) { const b = await browser(), c = await b.newContext({ viewport: o.vp || { width: 844, height: 390 } }), p = await c.newPage(), err = []; p.on('pageerror', e => err.push(String(e))); await p.addInitScript(INIT); if (o.native) await p.addInitScript(NATIVE); return { b, c, p, err }; }
+const T = 120000;
+
+try {
+  console.log('App-Startbildschirm');
+  const A = await serve(APP);
+  {
+    const { b, p, err } = await page({ native: true, vp: { width: 390, height: 844 } });
+    await p.goto(A.url); await p.waitForLoadState('load');
+    ok(await p.evaluate(() => [...document.images].every(i => i.complete && i.naturalWidth > 0)), 'alle Bilder geladen');
+    ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight && [...document.querySelectorAll('.peak .btn')].every(x => { const r = x.getBoundingClientRect(); return r.bottom <= innerHeight && r.right <= innerWidth && r.width > 0; })), 'passt ohne Scrollen (Hochformat)');
+    ok(!/__[A-Z_]+__/.test(await p.content()), 'Version eingetragen');
+    if (SHOTS) await p.screenshot({ path: SHOTS + '/hub-hoch.png' });
+    await p.setViewportSize({ width: 844, height: 390 });
+    ok(await p.evaluate(() => [...document.querySelectorAll('.peak')].every(k => { const r = k.querySelector('h2').getBoundingClientRect(), q = k.getBoundingClientRect(), z = k.querySelector('.btn').getBoundingClientRect(); return r.top >= q.top && z.bottom <= q.bottom; })), 'passt ohne Scrollen (Querformat)');
+    if (SHOTS) await p.screenshot({ path: SHOTS + '/hub-quer.png' });
+    await p.evaluate(() => __back()); ok(await p.evaluate(() => __calls.includes('App.exitApp')), 'Zurück-Taste beendet die App');
+
+    console.log('Skisprung in der App');
+    await p.click('#g1'); await p.waitForURL('**/skisprung/index.html'); await p.waitForSelector('#menu.show #mNew', { timeout: T }); await p.waitForSelector('#fgHome:not([hidden])', { timeout: T });
+    ok(await p.evaluate(() => __calls.includes('ScreenOrientation.lock:landscape')), 'Querformat wird gesperrt');
+    ok(await p.evaluate(() => { const r = document.querySelector('#fgHome').getBoundingClientRect(), e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e.closest('#fgHome'); }), 'Knopf „Alle Spiele“ ist erreichbar');
+    if (SHOTS) await p.screenshot({ path: SHOTS + '/app-sprung.png' });
+    await p.click('#mTrain'); await p.waitForTimeout(900);
+    const inMenu = await p.evaluate(() => !!document.querySelector('#menu.show #mNew'));
+    if (!inMenu) { ok(await p.evaluate(() => document.querySelector('#fgHome').hidden), 'Knopf außerhalb des Hauptmenüs ausgeblendet'); await p.evaluate(() => __back()); ok(await p.evaluate(() => !document.querySelector('#fgAsk').hidden), 'Zurück-Taste fragt nach'); await p.click('#fgAsk button:nth-of-type(2)'); } else await p.click('#fgHome');
+    await p.waitForURL(u => !/skisprung/.test(String(u))); ok(await p.locator('#g2').count() === 1, 'zurück auf dem Startbildschirm');
+
+    console.log('Ski Alpin in der App');
+    await p.click('#g2'); await p.waitForSelector('.home', { timeout: T }); await p.waitForFunction(() => document.querySelector('#load').classList.contains('off'), null, { timeout: T }); await p.waitForSelector('#fgHome:not([hidden])');
+    ok(await p.evaluate(() => __calls.includes('ScreenOrientation.unlock')), 'Hoch- und Querformat erlaubt');
+    if (SHOTS) await p.screenshot({ path: SHOTS + '/app-alpin.png' });
+    for (const vp of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1280, height: 800 }]) { await p.setViewportSize(vp); await p.waitForTimeout(150); ok(await p.evaluate(() => { const a = document.querySelector('#fgHome').getBoundingClientRect(); return a.right <= innerWidth && a.bottom <= innerHeight && ![...document.querySelectorAll('.home button,.home h1')].some(e => { const r = document.createRange(); r.selectNodeContents(e); const q = e.tagName === 'H1' ? r.getBoundingClientRect() : e.getBoundingClientRect(); return q.left < a.right && q.right > a.left && q.top < a.bottom && q.bottom > a.top; }); }), `Knopf „Alle Spiele“ verdeckt nichts (${vp.width}×${vp.height})`); }
+    await p.evaluate(() => { draw('shop'); __back(); }); ok(await p.evaluate(() => UI.cur === 'home'), 'Zurück-Taste geht im Menü eine Seite zurück');
+    const r = await p.evaluate(async () => { Object.assign(QK, { m: 'train', v: 'schladming', d: 'SL', sx: 'M', id: null, diff: 'leicht' }); quickGo(); const t0 = performance.now(); while (!(LIVE && LIVE.R)) { if (performance.now() - t0 > 90000) return 'kein Start'; await new Promise(r => setTimeout(r, 100)); }
+      const l = LIVE; __back(); const paused = l.paused; l.resume(); l.o.auto = true; let k = 0; while (l.st !== 'glide' && l.st !== 'crash' && k++ < 9000) l.frame(1 / 30); return { paused, st: l.st, t: l.res && l.res.time, btn: document.querySelector('#fgHome').hidden }; });
+    ok(r.paused === true, 'Zurück-Taste pausiert den Lauf', JSON.stringify(r)); ok(r.t > 25 && r.t < 80, 'Trainingslauf kommt ins Ziel', JSON.stringify(r));
+    ok(err.length === 0, 'keine Skriptfehler', err.join(' | ')); await b.close();
+  }
+  A.s.close();
+
+  console.log('Website');
+  const W = await serve(SITE);
+  {
+    const seen = new Set(), bad = [], todo = ['index.html', 'skisprung/index.html', 'ski-alpin/index.html', 'impressum.html', 'datenschutz.html', 'spielen/index.html', 'ski-alpin/spielen/index.html'];
+    for (const pg of todo) { const h = await (await fetch(W.url + pg)).text(); if (/spielen/.test(pg)) { for (const m of h.matchAll(/<(?:script|link)[^>]+(?:src|href)="([^"]+)"/g)) check(m[1], pg); continue; } for (const m of h.matchAll(/(?:src|href)="([^"]+)"/g)) check(m[1], pg); }
+    function check(u, pg) { if (/^(https?:|mailto:|#|data:)/.test(u)) return; const a = new URL(u, W.url + pg); a.hash = ''; if (/\.apk$|\/download\//.test(a.pathname)) return; seen.add(a.href); }
+    for (const u of seen) if ((await fetch(u)).status !== 200) bad.push(u);
+    ok(seen.size > 30 && !bad.length, `${seen.size} interne Adressen erreichbar`, bad.join(', '));
+    for (const vp of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) { const { b, p, err } = await page({ vp }); for (const pg of ['', 'skisprung/', 'ski-alpin/']) { await p.goto(W.url + pg); await p.waitForLoadState('load'); const o = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(o <= 0, `/${pg} ohne seitliches Scrollen bei ${vp.width} px`, String(o)); await p.evaluate(async () => { for (const i of document.images) { i.loading = 'eager'; if (!i.complete) await new Promise(r => { i.onload = i.onerror = r; }); } }); ok(await p.evaluate(() => [...document.images].every(i => i.naturalWidth > 0)), `/${pg} alle Bilder da`); if (SHOTS) await p.screenshot({ path: `${SHOTS}/web-${pg.replace('/', '') || 'start'}-${vp.width}.png`, fullPage: true }); } ok(!err.length, 'keine Skriptfehler', err.join(' | ')); await b.close(); }
+    const { b, c, p, err } = await page(); await p.goto(W.url + 'ski-alpin/spielen/index.html'); await p.waitForSelector('.home', { timeout: T }); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: T });
+    await c.setOffline(true); await p.reload(); await p.waitForSelector('.home', { timeout: T }); await p.waitForFunction(() => document.querySelector('#load').classList.contains('off'), null, { timeout: T }); ok(true, 'Ski Alpin startet offline'); await c.setOffline(false);
+    await p.waitForSelector('#fgHome:not([hidden])'); await p.click('#fgHome'); await p.waitForSelector('#spiele'); ok(true, '„Alle Spiele“ führt zur Startseite'); ok(!err.length, 'keine Skriptfehler', err.join(' | ')); await b.close();
+  }
+  W.s.close();
+} catch (e) { failed++; console.error('  ✘ Abbruch:', e); }
+console.log(`\n${passed} bestanden, ${failed} fehlgeschlagen`);
+process.exit(failed ? 1 : 0);

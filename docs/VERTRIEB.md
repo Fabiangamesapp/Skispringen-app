@@ -10,7 +10,7 @@
    - veröffentlicht die Website mit APK, ZIP und `download/SHA256SUMS.txt` (die APK-Prüfsumme steht auch auf der Startseite),
    - legt das Release `v1.80.0` mit APK, AAB, Prüfsummen und den Changelog-Notizen an. Gibt es das Release schon, passiert nichts.
 
-Prüfsumme kontrollieren: `sha256sum -c SHA256SUMS.txt` (Linux/macOS: `shasum -a 256 Skisprung-Weltcup.apk`, Windows: `certutil -hashfile Skisprung-Weltcup.apk SHA256`).
+Prüfsumme kontrollieren: `sha256sum -c SHA256SUMS.txt` (Linux/macOS: `shasum -a 256 FabianGames.apk`, Windows: `certutil -hashfile FabianGames.apk SHA256`).
 
 ## Wichtig ab 2027: Android-Entwicklerverifizierung (auch für die APK von der Website)
 
@@ -25,12 +25,12 @@ Für Hobby-Entwickler gibt es ein Konto mit begrenzter Verbreitung. Aktueller St
 
 1. Entwicklerkonto unter play.google.com/console anlegen (einmalig 25 US-$, Identitätsprüfung). Neue Konten müssen vor der
    Veröffentlichung einen geschlossenen Test mit mindestens 12 Testern über 14 Tage durchführen.
-2. App anlegen: Name „Skisprung Weltcup“, Paketname ist fest `de.fabiangames.skisprung`.
+2. App anlegen: Name „FabianGames“, Paketname ist fest `de.fabiangames.skisprung`.
 3. **Play App Signing** einschalten und den eigenen Schlüssel (`fabiangames.jks`) als **Upload-Schlüssel** verwenden.
    Google signiert die ausgelieferte App mit einem eigenen App-Signaturschlüssel. Folge: Die Play-Version und die APK von
    der Website haben verschiedene Signaturen und lassen sich **nicht gegenseitig** überinstallieren. Alternativ beim
    Einrichten „App-Signaturschlüssel hochladen“ wählen (Export mit Googles PEPK-Werkzeug) – dann bleibt es ein Schlüssel.
-4. `Skisprung-Weltcup.aab` aus dem Release hochladen (Interner Test → Geschlossener Test → Produktion).
+4. `FabianGames.aab` aus dem Release hochladen (Interner Test → Geschlossener Test → Produktion).
 5. Pflichtangaben: Datenschutz-URL (`…/datenschutz.html`), Fragebogen **Datensicherheit** (keine Daten erhoben/geteilt;
    Online-Duell: verschlüsselte Übertragung des Spielernamens, nicht gespeichert), **Inhaltseinstufung** (IARC), Zielgruppe
    (nicht für Kinder unter 13 vorgesehen, sonst gelten die Familien-Richtlinien), Screenshots 16:9, Symbol 512 px, Grafik 1024×500.

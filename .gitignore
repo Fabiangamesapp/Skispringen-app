@@ -6,3 +6,5 @@ _site/
 *.keystore
 release-notes.md
 tests/artifacts/
+app/dist/
+_site/

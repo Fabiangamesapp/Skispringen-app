@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FabianGames</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="site.css">
+<style>
+/* Startbildschirm der App: füllt den Bildschirm, kein Scrollen */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.top{flex:none;padding:calc(12px + var(--sat)) calc(20px + var(--sar)) 12px calc(20px + var(--sal));width:auto}
+.top small{font-size:15px;color:var(--soft)}
+main{flex:1;min-height:0}
+.peaks{height:100%;min-height:0}
+.peak{display:block;text-decoration:none}
+.peak:nth-child(1) .txt{left:calc(20px + var(--sal))}
+.peak h2{font-size:clamp(36px,min(6vw,14vh),76px)}.peak p{margin:8px 0 14px}
+.peak .btn{pointer-events:none}.peak:active>img{transform:scale(1.02)}.peak>img{transition:transform .15s}
+.foot{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:0 22px;padding:4px calc(20px + var(--sar)) calc(6px + var(--sab)) calc(20px + var(--sal));font-size:15px;color:var(--soft)}
+.foot a{padding:10px 0}
+@media(max-width:760px),(orientation:portrait) and (max-width:900px){.peaks{height:100%;grid-template-rows:1fr 1fr}.peak{height:auto}.peak:nth-child(1){margin-bottom:calc(var(--cut)/-2 + 4px)}.peak:nth-child(2){margin-top:calc(var(--cut)/-2 + 4px)}}
+@media(max-width:480px){.top small{display:none}}
+@media(max-height:480px){.peak h2{font-size:clamp(30px,5vw,46px)}.logo{font-size:22px}.logo img{width:26px;height:33px}.top{padding-top:calc(7px + var(--sat));padding-bottom:7px}.peak .txt{bottom:18px}.peak p{font-size:15px}.foot a,.foot span{padding:4px 0}}
+</style>
+</head>
+<body>
+<header class="top"><div class="logo"><img src="fabiangames.svg" alt=""><span>FabianGames</span></div><small>Such dir deinen Berg aus</small></header>
+<main class="peaks">
+  <a class="peak" id="g1" href="skisprung/index.html"><img src="skisprung.jpg" alt="" style="object-position:62% 30%"><div class="txt"><h2>Skisprung Weltcup</h2><p>Absprung, Flug, Telemark. Im Querformat.</p><span class="btn">Spielen</span></div></a>
+  <a class="peak" id="g2" href="ski-alpin/index.html"><img src="ski-alpin.jpg" alt="" style="object-position:34% 55%"><div class="txt"><h2>Ski Alpin World Cup</h2><p>Vom Slalom bis zur Abfahrt, mit eigenem Charakter.</p><span class="btn">Spielen</span></div></a>
+</main>
+<footer class="foot"><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span style="padding:10px 0">Version __APP_VERSION__</span></footer>
+<script>
+(function(){try{var P=window.Capacitor&&Capacitor.Plugins;if(!P)return;
+if(P.ScreenOrientation)P.ScreenOrientation.unlock().catch(function(){});
+if(P.StatusBar)P.StatusBar.hide().catch(function(){});
+if(P.App)P.App.addListener('backButton',function(){P.App.exitApp();});}catch(e){}})();
+</script>
+</body>
+</html>

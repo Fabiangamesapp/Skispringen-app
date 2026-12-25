@@ -1,0 +1,28 @@
+'use strict';
+// ===== Start, Hauptschleife, Menühintergrund =====
+var MENU=null,LASTT=0,menuOn=false,menuBusy=false;
+function menuScene(on){menuOn=on;if(MENU instanceof CharScene){MENU.dispose();MENU=null;}if(on&&!LIVE)startMenu();else if(MENU&&!on){MENU.dispose();MENU=null;}}
+async function startMenu(){if(MENU||menuBusy||!GX.ok)return;menuBusy=true;try{await frame2();const C=makeCourse('altabadia','GS','M','menue',1),cond={wx:'sonne',snow:'kompakt',sn:SNOW.kompakt,wind:0};SK.decode();const W=loadWorld(C,cond,{});const x=simRun(C,perfFrom({tech:97},{disc:'GS'}),{err:0,errA:0,margin:.45,wob:.3,react:1,risk:.97,press:1},cond,4,{trace:1});if(menuOn&&!LIVE)MENU=new MenuScene(C,x.trace);}finally{menuBusy=false;}}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-LASTT)/1000||.016);LASTT=t;if(!GX.ok||GX.lost||document.hidden)return;const o=LIVE||MENU;
+  if(!o){return;}if(o===MENU&&GX.q==='niedrig'){loop.k=(loop.k||0)+1;if(loop.k%2)return;}
+  try{o.frame(o===MENU&&GX.q==='niedrig'?dt*2:dt);}catch(e){if(!loop.err){loop.err=1;console.error(e);}}
+  if(GX.world&&GX.scene)GX.r.render(GX.scene,GX.cam);gfxAdapt(dt);}
+function autoQual(){try{const c=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl'),e=c&&c.getExtension('WEBGL_debug_renderer_info'),n=e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):'',mem=navigator.deviceMemory||6,cores=navigator.hardwareConcurrency||4,mob=/iPhone|iPad|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
+    if(/SwiftShader|llvmpipe|Mali-(4|T|G3|G5[0-2])|Adreno.*[345]\d\d|PowerVR/i.test(n)||mem<=3)return 'niedrig';if(mob)return /Apple|Adreno.*7[3-9]\d|Adreno.*8\d\d|Mali-G(71[05]|72\d|9)/i.test(n)&&cores>=6?'hoch':'mittel';return /NVIDIA|Radeon|Apple|Arc/i.test(n)?'hoch':'mittel';}catch(e){return 'mittel';}}
+async function boot(){applyMode();new MutationObserver(applyMode).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyMode);}catch(e){}
+  loadP(.1,'Spielstand wird geladen');loadAll();if(DBX.quick)Object.assign(QK,DBX.quick);SND.on=!!CFG.snd;SND.voice=!!CFG.voice;
+  try{await Promise.race([Promise.all([document.fonts.load('800 40px "Barlow Condensed"'),document.fonts.load('600 16px Barlow')]),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
+  loadP(.3,'Grafik wird vorbereitet');await frame2();
+  try{gfxInit($('#gl'),CFG.q&&QUAL[CFG.q]?CFG.q:autoQual());}catch(e){loadOff();$('#app').innerHTML='<div class="scr"><div class="body"><h1>3D-Grafik nicht verfügbar</h1><p>Dieses Gerät oder dieser Browser unterstützt kein WebGL. Bitte einen aktuellen Browser verwenden.</p></div></div>';return;}
+  GX.onRestore=()=>{const w=GX.world;if(!w)return;toast('Grafik wiederhergestellt');};
+  addEventListener('resize',gfxSize);addEventListener('orientationchange',()=>setTimeout(gfxSize,250));bindInput();loadP(.55,'Berge werden aufgebaut');await frame2();
+  $('#bPause').onclick=()=>{if(LIVE&&LIVE.pause)LIVE.pause();};$('#bCam').onclick=()=>LIVE&&LIVE.nextCam&&LIVE.nextCam();
+  $('#repCam').onclick=()=>LIVE&&LIVE.nextCam();$('#repSlow').onclick=e=>{if(!(LIVE instanceof Replay))return;LIVE.rate=LIVE.rate===1?.3:1;e.target.textContent=LIVE.rate===1?'Zeitlupe':'Normal';};$('#repEnd').onclick=()=>{if(FL&&FL.wt)clearTimeout(FL.wt);repEnd();};
+  $('#pause').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;if(k==='resume')LIVE.resume();else if(k==='restart'){if(FL.restart){$('#pause').hidden=true;FL.restart();}}else{$('#pause').hidden=true;const F=FL;if(F.solo){F.after();return;}LIVE.paused=false;const R=LIVE.R;R.done=true;R.dnf='Aufgegeben';LIVE.end();}};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(LIVE&&LIVE.pause)LIVE.pause();if(SND.c)SND.c.suspend();sayStop();}else sndResume();});
+  UI.stack=[];draw('home');await startMenu();loadP(1,'Fertig');loadOff();requestAnimationFrame(loop);cloudInit();}
+// App-Hülle: Zurück-Taste (true = im Spiel erledigt) und Gerätetemperatur (0 normal … 3 heiß)
+window.onAppBack=()=>{if(LIVE){if(LIVE instanceof LiveRun&&LIVE.st!=='glide'&&LIVE.st!=='crash'&&!LIVE.paused){LIVE.pause();return true;}return false;}if(['home','race','x'].includes(UI.cur))return false;back();return true;};
+window.setThermal=l=>{GX.cap=l>=3?.6:l>=2?.8:1;if(GX.ok&&GX.rs>GX.cap){GX.rs=GX.cap;gfxSize();}};
+new MutationObserver(()=>{const p=$('#pause [data-p=restart]');if(p)p.hidden=!(FL&&FL.restart);}).observe($('#pause'),{attributes:true});
+boot();

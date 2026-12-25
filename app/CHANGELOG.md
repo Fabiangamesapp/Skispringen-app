@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.0.0
+- Die App heißt jetzt FabianGames und enthält zwei Spiele: Skisprung Weltcup und neu Ski Alpin World Cup. Beim Start wählst du dein Spiel
+- Neu: Ski Alpin World Cup mit Slalom, Riesenslalom, Super-G und Abfahrt, Karriere mit eigenem Charakter, Weltcup, Meisterschaften und Strecken nach echtem Vorbild
+- Update über die alte Skisprung-App möglich, Karrieren und Einstellungen bleiben erhalten
+- Skisprung: Knopf „Alle Spiele“ im Hauptmenü; die Zurück-Taste fragt nach, bevor das Spiel verlassen wird
+- Website: neue Startseite von FabianGames mit beiden Spielen, eigene Seite je Spiel; die bisherigen Adressen gelten weiter
+
 ## 1.172.0
 - Kommentator nennt bei knapp verpasster Führung (unter 3 Punkten) den Rückstand – live, beim eigenen Sprung und im Team; bei Punktgleichheit sagt er „Gleichauf“
 - Fehler behoben: Punktabstände im Kommentar wurden auf halbe Punkte gerundet, jetzt stimmen sie auf den Zehntelpunkt

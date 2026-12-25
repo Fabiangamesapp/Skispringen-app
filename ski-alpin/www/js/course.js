@@ -1,0 +1,97 @@
+'use strict';
+// ===== Streckenbau: Verlauf, Höhenprofil, Kurssetzung und Ideallinie. Rechnet ohne Grafik, damit KI und Simulation dieselbe Strecke fahren =====
+// Koordinaten: s = Weg entlang der Piste (m), u = seitlich (m, + = rechts), Fahrtrichtung θ: vorwärts (sinθ, −cosθ) in x/z
+var DP={
+ SL:{L:560,hw:13,gap:[9.2,10.8],amp:[1.0,1.45],w:6,mar:.42,cMax:.235,eT:.26,loss:.0215,kU:.0036,kT:.003,grip:19.5,Tp:.42,reb:.24,vs:11,lead:.1,err:.0085,errA:.95,split:3},
+ GS:{L:1220,hw:17,gap:[24,28],amp:[2.5,3.4],w:7,mar:.55,cMax:.082,eT:.42,loss:.0066,kU:.0032,kT:.0023,grip:21,Tp:.75,reb:.3,vs:19,lead:.1,err:.0046,errA:1.7,split:3},
+ SG:{L:0,hw:17,gap:[46,60],amp:[4.2,6.0],w:9,mar:.8,cMax:.038,eT:.62,loss:.0044,kU:.0031,kT:.002,grip:19.5,Tp:1.1,reb:.35,vs:26,lead:.12,err:.0085,errA:2.6,split:4},
+ DH:{L:0,hw:17.5,gap:[100,140],amp:[4,7.5],w:12,mar:1,cMax:.022,eT:.8,loss:.0034,kU:.003,kT:.00178,grip:18.5,Tp:1.6,reb:.35,vs:31,lead:.15,err:.012,errA:3.2,split:5}};
+var COURSE_CACHE=new Map(),TRACKS={},GRADS={};
+// Einheitliche Streckendefinition in Metern: Originaldaten aus tracks.js, sonst aus den Kurzangaben des Ortes abgeleitet
+function trackDef(vid,disc){const sp=disc==='SG'||disc==='DH',k=vid+(sp?'s':disc);if(TRACKS[k])return TRACKS[k];const v=VENUES[vid];let D;
+  if(sp){if(SPEED[vid])D=SPEED[vid];else{const o=v.s;if(!o)return null;const L=o.len,m=x=>Math.round(x*L);D={L,drop:0,sg:Math.round(L*.72),w:Math.round(L*.07),g:o.prof.map((p,i)=>[m(i/(o.prof.length-1)),p]),b:o.bends.map(([p,d])=>[m(p),130,d*1.25]),j:o.jumps.map(([p,H,n])=>[m(p),H,n]),sec:o.sec.map(([p,n])=>[m(p),n]),rocks:(o.rocks||[]).map(m)};}}
+  else{const o=v.t;if(!o)return null;const T=TECH[vid]||{},z=T[disc]||[DP[disc].L*o.len,0],L=Math.round(z[0]),m=x=>Math.round(x*L),pr=T.prof||o.prof;let mx=Math.max(...pr),sc=T.mx?T.mx/mx:1;D={real:T.real&&T[disc],am:disc==='GS'?T.am:0,L,drop:z[1],g:pr.map((p,i)=>[m(i/(pr.length-1)),p*(p>mx*.8?sc:1)]),b:(T.bends||o.bends).map(([p,d])=>[m(p),Math.min(110,L*.16),d]),j:[],sec:(T.sec||o.sec).map(([p,n])=>[m(p),n]),c:T.c&&disc==='GS'?[[L*.45,L*.22,T.c]]:null};}
+  return TRACKS[k]=D;}
+// Gefälle je Meter (Sinus des Hangwinkels), auf den echten Höhenunterschied abgeglichen, Steilstücke bleiben erhalten
+function gradOf(D,k){if(GRADS[k])return GRADS[k];const n=D.L+1;let g=new Float32Array(n);const si=p=>p/100/Math.sqrt(1+p*p/1e4);
+  if(D.a){for(let q=0;q<D.a.length-1;q++){const [m0,h0]=D.a[q],[m1,h1]=D.a[q+1];for(let s=m0;s<=m1&&s<n;s++)g[s]=(h0-h1)/(m1-m0);}for(let ps=0;ps<2;ps++){const b=new Float32Array(n),w=22;for(let s=0;s<n;s++){let t=0,c=0;for(let q=-w;q<=w;q+=2){const x=s+q;if(x>=0&&x<n){t+=g[x];c++;}}b[s]=t/c;}g=b;}}
+  else{let q=0;const G=D.g;for(let s=0;s<n;s++){while(q<G.length-2&&s>G[q+1][0])q++;const f=clamp((s-G[q][0])/(G[q+1][0]-G[q][0]),0,1);g[s]=si(lerp(G[q][1],G[q+1][1],f*f*(3-2*f)));}}
+  const keep=new Float32Array(n);for(const [m,W,p] of D.x||[]){const a=si(p);for(let s=Math.max(0,m-W);s<Math.min(n,m+W);s++){const w=sstep(W,W*.35,Math.abs(s-m));g[s]=lerp(g[s],Math.max(g[s],a),w);keep[s]=Math.max(keep[s],w);}}
+  if(D.drop){const mx=Math.max(...g);for(let it=0;it<30;it++){let t=0;for(let s=0;s<n;s++)t+=g[s];const e=D.drop/t-1;if(Math.abs(e)<.0004)break;for(let s=0;s<n;s++){const fr=(1-keep[s])*Math.pow(clamp(1-g[s]/mx,0,1),.6);g[s]=clamp(g[s]+e*fr*(.12+g[s])*1.7,.045,mx);}}}
+  return GRADS[k]=g;}
+function natSpline(X,Y,n){ // natürlicher kubischer Spline durch die Tor-Durchfahrten = Linie mit der kleinsten Krümmung
+  const m=X.length,a=new Float64Array(m),b=new Float64Array(m),c=new Float64Array(m),d=new Float64Array(m),M=new Float64Array(m);
+  b[0]=b[m-1]=1;for(let i=1;i<m-1;i++){const h0=X[i]-X[i-1],h1=X[i+1]-X[i];a[i]=h0;b[i]=2*(h0+h1);c[i]=h1;d[i]=6*((Y[i+1]-Y[i])/h1-(Y[i]-Y[i-1])/h0);}
+  for(let i=1;i<m;i++){const w=a[i]/b[i-1];b[i]-=w*c[i-1];d[i]-=w*d[i-1];}
+  M[m-1]=d[m-1]/b[m-1];for(let i=m-2;i>=0;i--)M[i]=(d[i]-c[i]*M[i+1])/b[i];
+  const u=new Float32Array(n),u1=new Float32Array(n),u2=new Float32Array(n);let k=0;
+  for(let s=0;s<n;s++){const x=clamp(s,X[0],X[m-1]);while(k<m-2&&x>X[k+1])k++;const h=X[k+1]-X[k],A=(X[k+1]-x)/h,B=1-A;
+    u[s]=A*Y[k]+B*Y[k+1]+((A*A*A-A)*M[k]+(B*B*B-B)*M[k+1])*h*h/6;u1[s]=(Y[k+1]-Y[k])/h+((3*B*B-1)*M[k+1]-(3*A*A-1)*M[k])*h/6;u2[s]=A*M[k]+B*M[k+1];}
+  return {u,u1,u2};}
+function makeCourse(vid,disc,sex,seed,run){
+  const key=[vid,disc,sex,seed,run||1].join('|');let C=COURSE_CACHE.get(key);if(C){return C;}
+  const v=VENUES[vid],P=DP[disc],sp=disc==='SG'||disc==='DH',D=trackDef(vid,disc);if(!D)throw Error('Keine Strecke '+vid+' '+disc);
+  const r=RNG('gelände|'+vid+(sp?'s':disc)),k=RNG('kurs|'+key),FL0=D.L;
+  // Super-G startet weiter unten auf der Abfahrtsstrecke, Damenabfahrt je nach Ort ebenfalls
+  const from=disc==='SG'?FL0-D.sg:disc==='DH'&&sex==='W'?(D.w||0):!sp&&sex==='W'?Math.round(FL0*.07):0,L=Math.round(FL0-from);
+  const PRE=60,RUN=130,N=PRE+L+RUN+2; // Vorlauf hinter dem Start und Auslauf im Zielraum
+  const kap=new Float32Array(N),sin=new Float32Array(N),h=new Float32Array(N),px=new Float32Array(N),pz=new Float32Array(N),th=new Float32Array(N),cs=new Float32Array(N),hw=new Float32Array(N);
+  const at=s=>clamp(Math.round(s+PRE),0,N-1),bends=[];
+  for(const [m,W0,d0] of D.b){const big=sp&&Math.abs(d0)>40,W=W0*(big?1.4:sp?1.15:1),deg=d0*(big?.84:1),c=m-from,a=deg*Math.PI/180;if(c<W*.5+15)continue;bends.push({s:c,W,a});for(let s=Math.max(0,c-W/2)|0;s<c+W/2&&s<L-20;s++)kap[at(s)]+=a/W*(1-Math.cos((s-c+W/2)/W*6.28318));}
+  const jumps=[];for(const [m,H,n] of D.j||[]){const s=m-from;if(s>90&&s<L-70)jumps.push({s:Math.round(s),H:H*(disc==='SG'?.75:1)*(sex==='W'?.88:1),n});}
+  const waves=[0,1,2,3].map(()=>[r.range(38,86),r.range(0,6.28),sp?r.range(.08,.2):r.range(.03,.09)]);
+  const dh=new Float32Array(N),G=gradOf(D,vid+(sp?'s':disc));
+  for(let i=0;i<N;i++){const s=i-PRE;let g=G[clamp(Math.round(s+from),0,G.length-1)];if(s<0)g=s<-14?.02:lerp(.05,g,.6);if(s>L-12)g=lerp(g,-.02,sstep(L-12,L+62,s));if(s>L+62)g=lerp(-.02,-.13,sstep(L+62,L+RUN,s));
+    sin[i]=g;
+    let w=0;const en=sstep(10,60,s)*sstep(L+5,L-40,s);for(const [l,ph,A] of waves)w+=A*en*6.28318/l*Math.cos(s/l*6.28318+ph);
+    for(const J of jumps){const x=s-J.s,R=16;if(x>-R&&x<=0)w+=J.H*2*(x+R)/(R*R);else if(x>0&&x<=9)w-=J.H/9*1.0;if(x>0&&x<70)w-=J.H*.035*Math.sin(x/70*Math.PI);}
+    dh[i]=Math.max(-.72,-sin[i]+w);}
+  for(let i=0;i<N;i++){const s=i-PRE;let w=P.hw*(1+.1*Math.sin(s/160+hashStr(vid)%7)+.07*Math.sin(s/61));for(const [m,W,b] of D.n||[]){const d=Math.abs(s+from-m-W/2)-W/2;w=lerp(Math.min(w,b),w,sstep(0,55,d));}
+    if(sp&&D.rocks)for(const q of D.rocks)w*=1-.36*Math.exp(-Math.pow((s+from-q)/42,2));
+    hw[i]=w*(s>L-50?lerp(1,1.45,sstep(L-50,L+40,s)):1);
+    let c=sp?.045*Math.sin(s/210+hashStr(vid+'q')%6):.03*Math.sin(s/130+hashStr(vid)%5);for(const [m,W,t] of D.c||[])c+=(t-c)*sstep(W/2+50,W/2-20,Math.abs(s+from-m));cs[i]=c*sstep(0,60,s)*sstep(L,L-120,s);}
+  h[PRE]=0;for(let i=PRE+1;i<N;i++){h[i]=h[i-1]+dh[i];th[i]=th[i-1]+kap[i];const c=Math.sqrt(Math.max(.2,1-dh[i]*dh[i]));px[i]=px[i-1]+Math.sin(th[i])*c;pz[i]=pz[i-1]-Math.cos(th[i])*c;}
+  for(let i=PRE-1;i>=0;i--){h[i]=h[i+1]-dh[i];pz[i]=pz[i+1]+1;px[i]=px[i+1];}
+  // geglättete Gelände-Krümmung (Druck in Mulden, Entlastung auf Kuppen)
+  const dd=new Float32Array(N);for(let i=4;i<N-4;i++)dd[i]=(dh[i+4]+dh[i+3]-dh[i-3]-dh[i-4])/14;
+  // --- Kurssetzung ---
+  const gates=[],X=[0],Y=[0];let s=disc==='SL'?14:disc==='GS'?26:sp&&disc==='SG'?46:74,side=k()<.5?1:-1,gi=0,comb=0,ct=0;
+  const hard=bends.filter(b=>Math.abs(b.a)>.55&&sp&&!jumps.some(J=>Math.abs(J.s-b.s)<b.W*.4+30));
+  const free=x=>{for(const J of jumps)if(x>J.s-34&&x<J.s+62)return J;return null;};
+  X.push(s*.35);Y.push(0);
+  while(s<L-(disc==='SL'?9:disc==='GS'?20:disc==='SG'?34:60)){
+    const J=sp&&free(s);
+    const B=!J&&hard.find(b=>s>b.s-b.W*.62&&s<b.s+b.W*.2);
+    if(B){const g0=Math.sign(B.a),h1=Math.max(3,hw[at(B.s)]-6),en=clamp(-g0*h1*.55,-9,9),ap=clamp(g0*h1*.6,-9,9),lx=X[X.length-1],q=(x,p,t)=>{if(x<=X[X.length-1]+14)return;X.push(x);Y.push(p);if(t)gates.push({s:x,p,t,u:0,k:'o',i:gi++});};
+      const ly=Y[Y.length-1],d1=B.s-B.W*.5-lx,f1=clamp((d1-25)/125,.12,1),nb=bends.find(b=>b.s>B.s+5),f2=nb&&Math.abs(nb.a)>.45&&Math.sign(nb.a)!==g0?clamp((nb.s-B.s-60)/200,.25,1):1;
+      q(B.s-B.W*.5,ly+(en-ly)*f1,0);q(B.s,ap*(.55+.45*f1),g0);q(B.s+B.W*.5,en*.8*f2,g0);side=g0;s=Math.max(s+20,B.s+B.W*.5+k.range(P.gap[0],P.gap[1])*.62);continue;}
+    if(J){const uu=clamp((Y[Y.length-1]||0)*.35,-3,3);const s0=Math.max(X[X.length-1]+22,J.s-34);for(const [x,g] of [[s0,1],[J.s+4,0],[J.s+48,0],[J.s+66,1]]){if(x<=X[X.length-1]+6)continue;X.push(x);Y.push(uu);if(g)gates.push({s:x,p:uu,t:0,u:uu,k:'d',i:gi++});}
+      s=J.s+66+k.range(P.gap[0],P.gap[1])*.75;continue;}
+    let A=k.range(P.amp[0],P.amp[1]),g=k.range(P.gap[0],P.gap[1]);const steep=sstep(.3,.6,sin[at(s)]);A*=D.am||1;if(sp)A*=lerp(.45,1,sstep(.12,.3,sin[at(s)]));A*=lerp(.88,disc==='GS'?1.32:1.1,steep);
+    if(disc==='SL'){if(comb<=0&&k()<.11&&s>50&&s<L-60){comb=k()<.6?2:3;ct=comb;}if(comb>0){g=lerp(6.6,7.2,k());A*=.5;comb--;if(comb===0)g=k.range(10.6,11.8);}}
+    if(disc==='GS'&&k()<.08){g*=1.22;A*=1.2;}
+    const lim=hw[at(s)]-3.5-(sp?3:0),ctr=(disc==='SL'?1.5:disc==='GS'?2.6:sp?3:0)*Math.sin(s/(sp?260:95)+hashStr(key)%6),p=clamp(ctr+side*A,-lim,lim);
+    X.push(s);Y.push(p);gates.push({s,p,t:-side,u:0,k:comb>0||ct>0?'v':'o',i:gi++});ct=comb;side=-side;
+    // in Kurven der Piste folgt die Kurssetzung dem Gelände
+    s+=g;}
+  X.push(L);Y.push(Y[Y.length-1]*.3);X.push(L+60);Y.push(0);
+  // Linie runden: Spline glätten und die Durchfahrten nachführen, damit die Krümmung nicht an jeder Stange spitz zuläuft
+  const W=Math.max(1,Math.round((P.gap[0]+P.gap[1])*.5*.17)),YT=Y.slice(),m=L+61;let sm=null;
+  for(let it=0;it<5;it++){sm=natSpline(X,Y,m);let a=sm.u;for(let ps=0;ps<3;ps++){const b=new Float32Array(m);let acc=0;const w=W;for(let i=-w;i<=w;i++)acc+=a[clamp(i,0,m-1)];for(let i=0;i<m;i++){b[i]=acc/(2*w+1);acc+=a[Math.min(m-1,i+w+1)]-a[Math.max(0,i-w)];}a=b;}
+    sm.u=a;if(it<4)for(let i=1;i<X.length-1;i++)Y[i]+=(YT[i]-a[Math.round(X[i])])*.95;}
+  for(let i=0;i<m;i++){const a=sm.u[Math.max(0,i-2)],b=sm.u[i],c=sm.u[Math.min(m-1,i+2)];sm.u1[i]=(c-a)/4;sm.u2[i]=(c-2*b+a)/4;}
+  for(const g of gates)g.p=sm.u[Math.round(g.s)]!=null?g.p:g.p;const lu=new Float32Array(N),l1=new Float32Array(N),lc=new Float32Array(N);
+  for(let i=0;i<=L+60;i++){lu[i+PRE]=sm.u[i];l1[i+PRE]=sm.u1[i];lc[i+PRE]=sm.u2[i]/Math.pow(1+sm.u1[i]*sm.u1[i],1.5)+kap[i+PRE];}
+  // Innenstange: knapp innen neben der Linie, Drehrichtung aus der tatsächlichen Krümmung der Linie
+  for(const g of gates){const i=at(g.s),c=lc[i]-kap[i];if(!g.t)g.t=0;if(g.t)g.u=g.p+g.t*P.mar;g.w=P.w;}
+  const M=P.split,splits=[];for(let i=1;i<=M;i++)splits.push(Math.round(L*(i/(M+1)+(i===1?.0:0))));
+  C={key,vid,disc,sex,seed,run:run||1,v,P,L,PRE,N,kap,sin,h,dh,dd,px,pz,th,cs,hw,gates,jumps,lu,l1,lc,splits,
+    sec:(D.sec||[]).map(([p,n])=>({s:Math.max(0,p-from),n})).filter((x,i,a)=>!(x.s===0&&a[i+1]&&a[i+1].s===0)),rocks:(sp&&D.rocks||[]).map(q=>q-from).filter(s=>s>40),
+    bridge:D.bridge&&D.bridge-from>60?D.bridge-from:0,huts:(D.huts||[]).map(([m,q])=>[m-from,q]).filter(x=>x[0]>30&&x[0]<L-80),kf:sp&&D.kf||1,real:!!D.real,maxG:(()=>{let m=0;for(let i=from;i<=FL0;i++)m=Math.max(m,G[i]);return m/Math.sqrt(1-m*m);})(),
+    drop:!from&&D.drop?D.drop:h[PRE]-h[PRE+L],speed:sp};
+  COURSE_CACHE.set(key,C);if(COURSE_CACHE.size>6)COURSE_CACHE.delete(COURSE_CACHE.keys().next().value);return C;}
+function secName(C,s){let n='';for(const x of C.sec)if(s>=x.s)n=x.n;return n;}
+// Weltposition zu (s,u)
+function coursePos(C,s,u,o){const q=clamp(s+C.PRE,0,C.N-1.01),i=q|0,f=q-i,j=i+1;o=o||{};const t=lerp(C.th[i],C.th[j],f);
+  o.x=lerp(C.px[i],C.px[j],f)+Math.cos(t)*u;o.z=lerp(C.pz[i],C.pz[j],f)+Math.sin(t)*u;o.y=lerp(C.h[i],C.h[j],f)+lerp(C.cs[i],C.cs[j],f)*u;o.th=t;o.dh=lerp(C.dh[i],C.dh[j],f);o.cs=C.cs[i];return o;}
+if(typeof module!=='undefined')Object.assign(globalThis,{DP,trackDef,makeCourse,secName,coursePos,COURSE_CACHE});
