@@ -14,16 +14,19 @@
     for (const L of [ALPIN_M, ALPIN_W, LEGENDS_M, LEGENDS_W]) for (const a of L) { const e = M.get(a[0]); if (!e) continue; a[0] = e; if (Y[e]) a[2] = Y[e]; }
     for (const L of [SHARED.jumpersM, SHARED.jumperTalentsM, SHARED.jumpersW]) for (const a of L || []) { const q = J.get(a[0]); if (q) { a[0] = q[1]; a[1] = q[2]; if (q[3]) a[3] = q[3]; } else if (M.has(a[0])) a[0] = M.get(a[0]); } };
   listen();
-  // Spielstände tragen eine Marke (pkR): 0 Namen des Spiels, 1 echte Namen mit Skispringern (Pakete ohne p.j), 2 echte Namen mit Skirennläufern
-  const W = ['career', 'season', 'champ'], me = o => { try { return o.W.ath[o.W.seasonMe].n; } catch (e) { return ''; } }, ziel = () => ON ? (PK.p.j ? 2 : 1) : 0;
-  const um = () => { if (!PK) return; const z = ziel(), J = ersatz(); for (const w of W) { const o = DBX[w], v = o && o.pkR || 0; if (!o || typeof o !== 'object' || v === z) continue;
-    const own = new Set([me(o), ...(DBX.custom || []).map(c => c && c.n)]), P = PK.p.n.map(([f, e]) => { const q = J.get(f), T = [f, e, q ? q[1] : e]; return [T[v], T[z]]; }).filter(q => q[0] !== q[1] && !own.has(q[0]) && !own.has(q[1]));
-    try { const n = JSON.parse(repl(P)(JSON.stringify(o)));
-      // Nation und Jahrgang der Quereinsteiger passend zum neuen Namen
-      const A = n.W && n.W.ath || {}, L = new Map([...SHARED.jumpersM, ...SHARED.jumperTalentsM, ...SHARED.jumpersW].map(a => [a[0], a])); for (const id in A) if (/^j[MTW]\d+$/.test(id)) { const x = A[id], a = z === 2 && L.get(x.n); if (a) { x.jo = [x.nat, x.b]; x.nat = a[1]; if (a[3]) x.b = a[3]; } else if (x.jo) { [x.nat, x.b] = x.jo; delete x.jo; } }
-      n.pkR = z; DBX[w] = n; } catch (e) {} } };
+  // Spielstände bei jedem Laden abgleichen: jede bekannte Schreibweise (Name im Spiel, frühere Namen aus p.o, echter Name, Ersatz) wird zur gerade gültigen.
+  // Geschützt sind nur selbst erstellte Athleten, nicht ein Fahrer aus den Listen, mit dem man eine Saison spielt
+  const W = ['career', 'season', 'champ', 'pb', 'ghost'], LISTE = /^[aj][MTW]\d+$/;
+  const eigene = () => { const s = new Set((DBX.custom || []).map(c => c && c.n)); for (const w of ['career', 'season']) { const x = DBX[w] && DBX[w].W; if (x && x.ath && !LISTE.test(x.seasonMe) && x.ath[x.seasonMe]) s.add(x.ath[x.seasonMe].n); } return s; };
+  const um = () => { if (!PK) return; const J = ersatz(), own = eigene(), alt = new Map(), P = [], neu = !!PK.p.j;
+    for (const [a, f] of PK.p.o || []) alt.has(f) ? alt.get(f).push(a) : alt.set(f, [a]);
+    for (const [f, e] of PK.p.n) { const q = J.get(f), z = ON ? (q ? q[1] : e) : f; if (own.has(z)) continue; for (const n of new Set([f, e, ...(q ? [q[1]] : []), ...(alt.get(f) || [])])) if (n !== z && !own.has(n)) P.push([n, z]); }
+    const f = repl(P), L = new Map([...SHARED.jumpersM, ...SHARED.jumperTalentsM, ...SHARED.jumpersW].map(a => [a[0], a]));
+    for (const w of W) { const o = DBX[w]; if (!o || typeof o !== 'object') continue; try { const t = JSON.stringify(o), u = f(t), n = u === t ? o : JSON.parse(u), A = n.W && n.W.ath || {};
+      // Nation und Jahrgang der Quereinsteiger passend zum Namen, das Original bleibt in jo gemerkt
+      for (const id in A) if (/^j/.test(id) && LISTE.test(id)) { const x = A[id], a = ON && neu && L.get(x.n); if (a && !x.jo) { x.jo = [x.nat, x.b]; x.nat = a[1]; if (a[3]) x.b = a[3]; } else if (!a && x.jo) { [x.nat, x.b] = x.jo; delete x.jo; } }
+      DBX[w] = n; } catch (e) {} } };
   const mig = migrate; migrate = function () { um(); return mig(); };
-  const sv = save; save = function (w) { const o = DBX[w]; if (PK && W.includes(w) && o && typeof o === 'object') o.pkR = ziel(); return sv(w); };
   // Code prüfen und ablegen: nur Text und Zahlen, keine Zeichen für HTML
   const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
   async function lesen(txt) { const m = /FGP1\.([\w+/-]{40,})\.([0-9a-z]{4,8})/.exec(String(txt || '').replace(/\s+/g, '')); if (!m) throw Error('Das ist kein gültiger Paket-Code.'); if (hash(m[1]) !== m[2]) throw Error('Der Code ist unvollständig oder verändert. Bitte noch einmal komplett kopieren.');

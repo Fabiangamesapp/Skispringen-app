@@ -6,7 +6,7 @@ import { gzipSync } from 'node:zlib';
 import { chromium, CHROME, ARGS, serve } from './lib-browser.mjs';
 const [dir = 'app/dist', codeFile] = process.argv.slice(2), web = existsSync(join(dir, 'spielen')), J = web ? 'spielen/index.html' : 'skisprung/index.html', A = web ? 'ski-alpin/spielen/index.html' : 'ski-alpin/index.html';
 const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
-const probe = { v: 1, t: 'Probe', d: 'Test', n: [['Doman Praluz', 'Probe Adler'], ['Nike Praluz', 'Probe Adlerin'], ['Marek Oderbach', 'Probe Fahrer'], ['Mikayla Shefferson', 'Probe Fahrerin']], w: { de: [['Neujahrstournee', 'Probetournee']] }, y: { 'Probe Fahrer': 1990 }, j: [['Doman Praluz', 'Probe Abfahrer', 'BEL', 1991]] };
+const probe = { v: 1, t: 'Probe', d: 'Test', n: [['Doman Praluz', 'Probe Adler'], ['Nike Praluz', 'Probe Adlerin'], ['Marek Oderbach', 'Probe Fahrer'], ['Mikayla Shefferson', 'Probe Läuferin']], w: { de: [['Neujahrstournee', 'Probetournee']] }, y: { 'Probe Fahrer': 1990 }, j: [['Doman Praluz', 'Probe Abfahrer', 'BEL', 1991]], o: [['Marlo Oderbach', 'Marek Oderbach']] };
 const b64 = gzipSync(Buffer.from(JSON.stringify(probe))).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const code = codeFile ? readFileSync(codeFile, 'utf8').trim() : `FGP1.${b64}.${hash(b64)}`;
 let fail = 0; const ok = (v, t, x = '') => { console.log((v ? '  ✔ ' : '  ✘ ') + t, x); if (!v) fail++; };
@@ -33,6 +33,9 @@ await alpin(); const a1 = await p.evaluate(() => { loadAll(); const x = JSON.str
 ok(a1[6] === a1[5] && a1[7] === 'BEL' && a1[5] !== j1[1], 'Ski Alpin: Skirennläufer statt Skispringer', `${a1[6]} (${a1[7]})`);
 ok(a1[0] !== 'Marek Oderbach' && !a1[3] && a1[4], 'Ski Alpin: derselbe Code gilt, Spielstand umgestellt', a1.join(' · '));
 await p.evaluate(() => { CFT = 'save'; draw('cfg'); }); ok(/Paket ist eingeschaltet/.test(await p.evaluate(() => document.querySelector('#app').innerText)), 'Ski Alpin: Anzeige in den Einstellungen');
+// Spielstand aus einer sehr alten Fassung (frühere Namen), gespielt als Fahrer aus der Liste
+const a3 = await p.evaluate(() => { const alt = DBX.season, neu = ALPIN_M[0][0]; DBX.season = JSON.parse(JSON.stringify(alt).split(neu).join('Marlo Oderbach')); DBX.season.W.seasonMe = 'aM0'; DBX.season.W.ath.aM0.me = 1; migrate(); const r = [ME(DBX.season).n, neu, JSON.stringify(DBX.season).includes('Oderbach')]; DBX.season = alt; return r; });
+ok(a3[0] === a3[1] && !a3[2], 'Ski Alpin: auch alte Namen und der gespielte Fahrer werden getauscht', a3[0]);
 // Ausschalten in Ski Alpin: beide Spielstände wieder genau wie vorher
 await p.evaluate(() => save('season')); await Promise.all([p.waitForEvent('framenavigated', { timeout: 30000 }), p.evaluate(() => ACT.pkT())]);
 await alpin(); const a2 = await p.evaluate(() => { loadAll(); save('season'); return [localStorage.getItem('fgski_season'), ALPIN_M[0][0]]; }); ok(a2[1] === a0[1] && ohne(a2[0]) === ohne(a0[0]), 'Ski Alpin: ausgeschaltet, Spielstand wie vorher');

@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.40.0
+- Ski Alpin: Das Namenspaket erkennt auch Spielstände aus älteren Versionen und tauscht den Namen des Fahrers, mit dem du eine Saison spielst
+
 ## 2.39.0
 - Ski Alpin: Karriere-Menü komplett neu: feste Navigation mit Zentrale, Saison, Training, Shop, Team und Profil, eigener Athlet in 3D
 - Ski Alpin: Neu in der Karriere: Tabelle jeder Klasse, Aufstiegsanzeige, zwei Aufträge je Rennen, Liste „Zu tun“, Trainer plant die Aktionen
