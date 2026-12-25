@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.9.0
+- Skisprung: Hilfe, Regeln, Grafikstufen und weitere lange Texte in allen neun neuen Sprachen (Norwegisch, Schwedisch, Finnisch, Polnisch, Slowenisch, Tschechisch, Italienisch, Französisch, Japanisch). Nur Lizenzhinweise und der Kommentator bleiben dort Englisch.
+- Skisprung: Hilfe nennt bei nicht deutscher Sprache die passenden englischen Stimmen; japanische Sätze enden mit dem richtigen Satzzeichen.
+
 ## 2.8.0
 - Skisprung: Neun neue Sprachen – Norwegisch, Schwedisch, Finnisch, Polnisch, Slowenisch, Tschechisch, Italienisch, Französisch und Japanisch; beim ersten Start passend zur Sprache des Handys, jederzeit unter Einstellungen → Sprache
 - Skisprung: Knopf „Alle Spiele“, Rückfrage beim Verlassen und Ladebild in der eingestellten Sprache
