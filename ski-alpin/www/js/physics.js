@@ -2,13 +2,13 @@
 // ===== Fahrphysik. Spieler und jeder KI-Fahrer laufen durch dieselbe Funktion stepRun() =====
 // Tordurchfahrt nach Regel: beide Füße zwischen den Stangen. FP = Platz, den der innere Fuß neben der Fahrermitte braucht, FO = der äußere (gemessen an der 3D-Figur). Ein Fuß auf der falschen Seite = Torfehler. PC = ab hier kostet die Berührung Tempo
 var FP={SL:.21,GS:.23,SG:.24,DH:.24},FO=.3,PC={SL:.45,GS:.62,SG:.8,DH:.9};
-var HT={SL:.085,GS:.11,SG:.13,DH:.15},HR={SL:.16,GS:.24,SG:.3,DH:.36},G0=9.81,LK4=[.55,1.05,1.6,2.3],LK9=[.4,.8,1.2,1.6,2,2.5,3,3.6,4.3];
+var HT={SL:.085,GS:.112,SG:.135,DH:.16},HR={SL:.16,GS:.24,SG:.3,DH:.36},G0=9.81,LK4=[.55,1.05,1.6,2.3],LK9=[.4,.8,1.2,1.6,2,2.5,3,3.6,4.3];
 // Leistungsprofil 0–100 je Bereich → Faktoren der Physik (88 = Weltcup-Schnitt)
 function perfFrom(a,o){o=o||{};const f=k=>(a[k]==null?a.tech:a[k])-88;const g=o.gear||{};
-  return {grip:(1+.0017*f('tech'))*(1+(g.grip||0)*.0026),loss:Math.max(.5,1-(o.disc==='SL'?.0052:.0085)*f('tech')),edge:Math.max(.55,1+.006*f('edge'))*(1+(g.edge||0)*.0055),
+  return {grip:(1+.0017*f('tech'))*(1+(g.grip||0)*.0026),loss:Math.max(.5,1-({SL:.004,GS:.0052,SG:.0036,DH:.002}[o.disc]||.005)*f('tech')),edge:Math.max(.55,1+.006*f('edge'))*(1+(g.edge||0)*.0055),
     mu:Math.max(.6,1-.0042*f('glide'))*(1-(g.glide||0)*.0055),aero:Math.max(.8,1-.0013*f('glide'))*(1-(g.aero||0)*.0026),bal:Math.max(.45,1+.007*f('bal'))*(1+(g.bal||0)*.02),
     air:Math.max(.5,1+.006*f('air')),fat:clamp(1-(a.fit==null?85:a.fit)/100,0,1),boost:o.boost||0};}
-function newRun(C,perf,cond,o){o=o||{};return {C,p:perf,sn:cond.sn,wind:cond.wind||0,wear:o.wear||0,s:0,u:0,v:o.v0==null?1.1:o.v0,pu:-9,np:0,psi:0,e:0,P:0,tk:0,air:false,y:C.h[C.PRE],vy:0,at:0,bal:1,t:0,skid:0,lat:0,load:1,g:0,sp:0,
+function newRun(C,perf,cond,o){o=o||{};return {C,p:perf,sn:cond.sn,wind:cond.wind||0,wear:o.wear||0,s:0,u:0,v:o.v0==null?1.1:o.v0,pu:-9,np:0,psi:0,e:0,P:0,tk:0,air:false,y:C.h[C.PRE],vy:0,at:0,bal:1,t:0,skid:0,al:0,uw:0,lat:0,load:1,g:0,sp:0,
   splits:[],vmax:0,pen:0,done:false,dnf:null,ev:null,cap:o.cap==null?1.04:o.cap,penalty:o.penalty||0,noFail:!!o.noFail,help:(o.tol||0)*{SL:1.5,GS:2.4,SG:3,DH:3.4}[C.disc],kt:0,impact:0,perfect:0,turns:0,hu:(o.hu||0)*(C.speed?.5:1),airD:0,jumpS:0,maxAir:0};}
 // Abstoß aus dem Starthaus: Kraft 0–1, wirkt bei wenig Tempo am stärksten; zu hastiges Nachsetzen verpufft
 var PUSH_MAX=6,PUSH_S={SL:11,GS:22,SG:42,DH:48};
@@ -21,27 +21,30 @@ function stepRun(R,dt,st,br,tk){
   R.tk+=clamp(+tk-R.tk,-dt*4,dt*2.6);
   let c=0,acc;const kd=(P.kU+(P.kT-P.kU)*R.tk)*C.kf*p.aero*(C.sex==='W'?1.13:1)*(1+(v>1?R.wind*.018:0));
   if(!R.air){
-    const load=clamp(Math.sqrt(1-dh*dh)+v*v*C.dd[i]/G0,.12,2.7);R.load+=(load-R.load)*Math.min(1,dt*12);
+    // Kantenwechsel: Der Körper kippt über die Ski, dabei fällt der Druck kurz unter das Körpergewicht (Weltcup-Messung: 0,8-fach) und baut sich im Schwung wieder auf
+    R.uw*=Math.exp(-dt/P.Tu);const load=clamp((Math.sqrt(1-dh*dh)+v*v*C.dd[i]/G0)*(1-.3*R.uw),.12,2.7);R.load+=(load-R.load)*Math.min(1,dt*12);
     const soft=Math.abs(R.u)>C.hw[i]?1:0,wear=1-R.wear*(sn.rough*.05);
     const G=P.grip*p.grip*sn.grip*tired*wear*(.52+.48*Math.min(R.load,1.45))*(soft?.62:1);
     const lim=R.lim=Math.min(1,R.cap*G/(v*v*P.cMax+.5)),tgt=br?clamp(st,-1,1):clamp(st,-lim,lim),k=((tgt*R.e<=0||Math.abs(tgt)<Math.abs(R.e))?1.75:1)*(R.hu?1.55:1);
+    // Anstellwinkel: Verlangt der Fahrer abrupt mehr Kante, als der Ski schon hat, stellt er quer und bremst; allmählicher Druck schneidet sauber
+    {const mi=tgt*R.e<0||Math.abs(tgt)>Math.abs(R.e)?Math.abs(tgt-R.e):0,at=P.al*clamp((mi-.3)/.8,0,1.15);R.al+=(at-R.al)*Math.min(1,dt*(at>R.al?30:P.ad));}
     // Mensch: der Kantwinkel folgt dem Finger gedämpft (schnell am Anfang, weich am Ende), KI: gleichmäßig
     if(R.hu)R.e+=(tgt-R.e)*(1-Math.exp(-dt*p.edge*tired*(Math.abs(tgt)<Math.abs(R.e)||tgt*R.e<0?1.55:1)/HT[C.disc]));else R.e+=clamp(tgt-R.e,-dt*k*p.edge*tired/P.eT,dt*k*p.edge*tired/P.eT);
     const cd=R.e*P.cMax*(1-.4*R.tk),lat=v*v*Math.abs(cd);let sk=0;
     if(lat>G){const ov=lat/G-1;c=Math.sign(cd)*G/(v*v)*(1-.16*Math.min(ov,1));sk=Math.min(1,ov*2.4);}else c=cd;
     if(br)sk=Math.max(sk,.55);R.skid+=(sk-R.skid)*Math.min(1,dt*9);
     const la=Math.min(lat,G);R.lat=la*Math.sign(cd);
-    acc=-G0*dh*cp-sn.mu*(C.speed?.6:1)*p.mu*G0*R.load*(1+(soft?2.8:0)+R.wear*sn.rough*.35)-kd*v*v-P.loss*p.loss*la*la*(1+R.skid*.6)-R.skid*4.2-(br?Math.min(6,v*.45):0)-(soft?.02*v*v*.25:0);
+    acc=-G0*dh*cp-sn.mu*P.mf*p.mu*G0*R.load*(1+(soft?2.8:0)+R.wear*sn.rough*.35)-kd*v*v-p.loss*((P.loss*la+P.mt)*la*(1+R.skid*.6)+Math.sin(R.al)*(la+3))-R.skid*4.2-(br?Math.min(6,v*.45):0)-(soft?.02*v*v*.25:0);
     // Belastung während der Kurve, Entlastung beim Kantenwechsel
     const sg=R.e>.22?1:R.e<-.22?-1:0;
     if(sg&&sg===R.sgn)R.P=Math.min(1.7,R.P+dt/P.Tp*(la/G));
-    else if(R.sgn&&!sg||sg&&sg!==R.sgn){if(R.P>.3){const ql=Math.exp(-Math.pow((R.P-.85)/.3,2));R.v+=P.reb*ql*(1-R.skid);R.turns++;R.ev='turn';R.q=ql;if(ql>.8)R.perfect++;}R.P=0;}
+    else if(R.sgn&&!sg||sg&&sg!==R.sgn){if(R.P>.3){const ql=Math.exp(-Math.pow((R.P-.85)/.3,2));R.v+=P.reb*ql*(1-R.skid);R.uw=Math.min(1,.3+R.P*.65);R.turns++;R.ev='turn';R.q=ql;if(ql>.8)R.perfect++;}R.P=0;}
     R.sgn=sg;if(R.P>1.35)acc-=1.1*(R.P-1.35);
     R.bal+=dt*(.2*p.bal-R.skid*.62/p.bal-(C.speed?sn.rough*.05*(v/30):0)-(soft?.5:0)-(R.load>2.3?.25:0)-(br&&Math.abs(R.e)>.8&&v>20?.2:0));if(R.bal>1)R.bal=1;
     // Mensch: ohne Tastendruck dreht der Ski zurück in die Falllinie
     if(R.hu)c-=R.hu*R.psi*(1-Math.min(1,Math.abs(tgt)/lim*3))/Math.max(3,v);
     c+=-.3*G0*(-dh)*sp/(v*v+9)-G0*C.cs[i]*.32/(v*v+30);
-  }else{acc=-kd*v*v*1.05;c=0;R.e*=1-Math.min(1,dt*3);R.lat=0;R.skid*=.9;R.at+=dt;R.P=0;R.sgn=0;}
+  }else{acc=-kd*v*v*1.05;c=0;R.e*=1-Math.min(1,dt*3);R.lat=0;R.skid*=.9;R.al*=.9;R.uw=0;R.at+=dt;R.P=0;R.sgn=0;}
   R.v=Math.max(.6,v+acc*dt);const vv=R.v,sd=vv*cp/Math.max(.35,1-kap*R.u);
   R.psi=clamp(R.psi+vv*c*dt-kap*sd*dt,-1.35,1.35);const s0=R.s,u0=R.u;
   R.s+=sd*dt;R.u+=vv*sp*dt;R.t+=dt;if(vv>R.vmax)R.vmax=vv;
@@ -86,7 +89,7 @@ function botInput(R,B,o){const C=R.C,P=C.P,v=R.v,b=B.b,i0=clamp(R.s+C.PRE|0,0,C.
   R.press=R.C.speed&&b.press>.5;return o;}
 // Fährt ein ganzes Rennen am Stück (Startliste, Zuschauermodus, Weltsimulation). trace: Aufzeichnung für 3D-Wiedergabe
 function simRun(C,perf,b,cond,seed,o){o=o||{};const R=newRun(C,perf,cond,{wear:o.wear,cap:1.02}),B=newBot(C,b,seed),I={st:0,br:0,tk:0},dt=o.dt||1/40;let n=0;const T=o.trace?[]:null;
-  while(!R.done){if(R.np<5&&R.t>=R.np*.6)pushOff(R,b.push||.88);if(n%2===0)botInput(R,B,I);stepRun(R,dt,I.st,I.br,I.tk);n++;if(T&&n%2===0)T.push(R.s,R.u,R.y,R.psi,R.lat,R.v,R.tk,R.air?1:0,R.skid,R.load);}
+  while(!R.done){if(R.np<5&&R.t>=R.np*.6)pushOff(R,b.push||.88);if(n%2===0)botInput(R,B,I);stepRun(R,dt,I.st,I.br,I.tk);n++;if(T&&n%2===0)T.push(R.s,R.u,R.y,R.psi,R.lat,R.v,R.tk,R.air?1:0,Math.max(R.skid,R.al*1.5),R.load);}
   return {time:R.dnf?null:R.time,dnf:R.dnf,at:R.s,splits:R.splits,vmax:R.vmax*3.6,vf:R.v*3.6,perfect:R.perfect,turns:R.turns,maxAir:R.maxAir,trace:T,tdt:dt*2};}
 // Ideallinie als gefahrene Spur: eine fehlerfreie Fahrt mit derselben Physik. u = seitliche Lage je Meter, q = Kurvendruck 0–1
 function idealTrack(C,cond){if(C.idt)return C.idt;const u=C.lu.slice(),q=new Float32Array(C.N);let r=null;try{r=simRun(C,perfFrom({tech:90},{disc:C.disc}),{err:0,errA:0,margin:.5,wob:0,react:1,risk:.97,press:1},{sn:cond.sn},1,{trace:true,dt:1/60});}catch(e){}

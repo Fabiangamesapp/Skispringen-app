@@ -2,10 +2,10 @@
 // ===== Streckenbau: Verlauf, Höhenprofil, Kurssetzung und Ideallinie. Rechnet ohne Grafik, damit KI und Simulation dieselbe Strecke fahren =====
 // Koordinaten: s = Weg entlang der Piste (m), u = seitlich (m, + = rechts), Fahrtrichtung θ: vorwärts (sinθ, −cosθ) in x/z
 var DP={
- SL:{L:560,hw:13,gap:[9.2,10.8],amp:[2.2,2.7],w:6,mar:.7,mb:.36,ap:.35,cMax:.275,eT:.165,loss:.0058,kU:.0036,kT:.003,grip:32,Tp:.42,reb:.24,vs:11,lead:.05,err:.0068,errA:.8,split:3},
- GS:{L:1220,hw:17,gap:[24,28],amp:[4.3,5.2],w:7,mar:1.2,mb:.5,ap:1.2,cMax:.098,eT:.36,loss:.0023,kU:.0032,kT:.0023,grip:30,Tp:.75,reb:.3,vs:19,lead:.045,err:.006,errA:1.7,split:3},
- SG:{L:0,hw:17,gap:[45,54],amp:[7.2,9.6],w:9,mar:1.4,mb:.8,ap:2.5,cMax:.046,eT:.62,loss:.0037,kU:.0031,kT:.002,grip:21.5,Tp:1.1,reb:.35,vs:26,lead:.12,err:.007,errA:2.6,split:4},
- DH:{L:0,hw:17.5,gap:[100,140],amp:[4,7.5],w:12,mar:1.7,mb:1,ap:4,cMax:.022,eT:.8,loss:.0034,kU:.003,kT:.00178,grip:18.5,Tp:1.6,reb:.35,vs:31,lead:.15,err:.0095,errA:3.2,split:5}};
+ SL:{L:560,hw:13,gap:[9.2,10.8],amp:[2.2,2.7],w:6,mar:.7,mb:.36,ap:.35,cMax:.275,eT:.165,loss:.0052,mt:.02,kU:.003,kT:.0026,al:.24,ad:9,Tu:.09,grip:32,Tp:.42,reb:.24,vs:11,lead:.05,err:.0068,errA:.8,split:3,mf:1},
+ GS:{L:1220,hw:17,gap:[24,28],amp:[4,4.9],w:7,mar:1.2,mb:.5,ap:1.2,cMax:.098,eT:.36,loss:.0021,mt:.075,kU:.0021,kT:.0016,al:.17,ad:6,Tu:.2,grip:30,Tp:.67,reb:.3,vs:19,lead:.045,err:.006,errA:1.7,split:3,mf:1},
+ SG:{L:0,hw:19,gap:[44,53],amp:[6.6,8.4],w:9,mar:1.4,mb:.8,ap:2.5,cMax:.046,eT:.62,loss:.0026,mt:.055,kU:.002,kT:.0013,al:.11,ad:4.5,Tu:.3,grip:23.2,Tp:.9,reb:.35,vs:26,lead:.12,err:.007,errA:2.6,split:4,mf:.9},
+ DH:{L:0,hw:19,gap:[82,116],amp:[9,13],w:12,mar:1.7,mb:1,ap:4,cMax:.022,eT:.8,loss:.003,mt:.07,kU:.0021,kT:.0012,al:.085,ad:4,Tu:.38,grip:19.5,Tp:1.6,reb:.35,vs:31,lead:.15,err:.0072,errA:3.2,split:5,mf:.9}};
 // Abstand Innenstange–Außenstange in m (im Slalom nur am ersten und letzten Tor gesteckt). Zeichnung und Regel nutzen denselben Wert
 var C_OUT={SL:5,GS:6.5,SG:8.5,DH:11};
 var COURSE_CACHE=new Map(),TRACKS={},GRADS={};
@@ -40,7 +40,7 @@ function makeCourse(vid,disc,sex,seed,run){
   const kap=new Float32Array(N),sin=new Float32Array(N),h=new Float32Array(N),px=new Float32Array(N),pz=new Float32Array(N),th=new Float32Array(N),cs=new Float32Array(N),hw=new Float32Array(N);
   const at=s=>clamp(Math.round(s+PRE),0,N-1),bends=[];
   for(const [m,W0,d0] of D.b){const big=sp&&Math.abs(d0)>40,W=W0*(big?1.4:sp?1.15:1),deg=d0*(big?.84:1),c=m-from,a=deg*Math.PI/180;if(c<W*.5+15)continue;bends.push({s:c,W,a});for(let s=Math.max(0,c-W/2)|0;s<c+W/2&&s<L-20;s++)kap[at(s)]+=a/W*(1-Math.cos((s-c+W/2)/W*6.28318));}
-  const jumps=[];for(const [m,H,n] of D.j||[]){const s=m-from;if(s>90&&s<L-70)jumps.push({s:Math.round(s),H:H*(disc==='SG'?.75:1)*(sex==='W'?.88:1),n});}
+  const jumps=[];for(const [m,H,n] of D.j||[]){const s=m-from;if(s>90&&s<L-70)jumps.push({s:Math.round(s),H:H*(disc==='SG'?.95:1)*(sex==='W'?.88:1),n});}
   const waves=[0,1,2,3].map(()=>[r.range(38,86),r.range(0,6.28),sp?r.range(.08,.2):r.range(.03,.09)]);
   const dh=new Float32Array(N),G=gradOf(D,vid+(sp?'s':disc));
   for(let i=0;i<N;i++){const s=i-PRE;let g=G[clamp(Math.round(s+from),0,G.length-1)];if(s<0)g=s<-14?.02:lerp(.05,g,.6);if(s>L-12)g=lerp(g,-.02,sstep(L-12,L+62,s));if(s>L+62)g=lerp(-.02,-.13,sstep(L+62,L+RUN,s));
@@ -62,7 +62,7 @@ function makeCourse(vid,disc,sex,seed,run){
   const gates=[],X=[0],Y=[0];let s=disc==='SL'?14:disc==='GS'?26:sp&&disc==='SG'?46:74,side=k()<.5?1:-1,gi=0,comb=0,ct=0;
   // 2. Durchgang: gleicher Hang, aber neu gesteckt wie von einem zweiten Kurssetzer: Start in die Gegenrichtung, eigener Rhythmus, Kurs auf der anderen Pistenhälfte
   const two=run===2&&!sp,ph0=hashStr([vid,disc,sex,seed,1].join('|'))%6,sty=two?(k()<.5?-1:1):0,kc=disc==='SL'&&two?(sty>0?.17:.07):.11;if(two)side=RNG('kurs|'+[vid,disc,sex,seed,1].join('|'))()<.5?-1:1;
-  const hard=bends.filter(b=>Math.abs(b.a)>.55&&sp&&!jumps.some(J=>Math.abs(J.s-b.s)<b.W*.4+30));
+  const hard=bends.filter(b=>Math.abs(b.a)>(disc==='SG'?1.05:.75)&&sp&&!jumps.some(J=>Math.abs(J.s-b.s)<b.W*.4+30));
   const free=x=>{for(const J of jumps)if(x>J.s-34&&x<J.s+62)return J;return null;};
   X.push(s*.35);Y.push(0);
   while(s<L-(disc==='SL'?9:disc==='GS'?20:disc==='SG'?34:60)){
@@ -73,7 +73,8 @@ function makeCourse(vid,disc,sex,seed,run){
       q(B.s-B.W*.5,ly+(en-ly)*f1,0);{const z=gates[gates.length-1];q(B.s,ap*(.55+.45*f1)*(z&&z.k==='d'&&B.s-z.s<115?.6:1),g0);}q(B.s+B.W*.5,en*.8*f2,g0);side=g0;s=Math.max(s+20,B.s+B.W*.5+k.range(P.gap[0],P.gap[1])*.62);continue;}
     if(J){const uu=clamp((Y[Y.length-1]||0)*.35,-3,3);const s0=Math.max(X[X.length-1]+22,J.s-34);for(const [x,g] of [[s0,1],[J.s+4,0],[J.s+48,0],[J.s+66,1]]){if(x<=X[X.length-1]+6)continue;X.push(x);Y.push(uu);if(g)gates.push({s:x,p:uu,t:0,u:uu,k:'d',i:gi++});}
       s=J.s+66+k.range(P.gap[0],P.gap[1])*.75;continue;}
-    let A=k.range(P.amp[0],P.amp[1]),g=k.range(P.gap[0],P.gap[1]);const steep=sstep(.3,.6,sin[at(s)]);A*=D.am||1;if(two){const z=sty*Math.sin(s/L*6.28318);g*=1+.045*z;A*=1+.045*z;}if(sp)A*=lerp(.45,1,sstep(.12,.3,sin[at(s)]));A*=lerp(disc==='GS'?.88:.93,disc==='GS'?1.26:disc==='SL'?1:1.1,steep);if(disc==='GS')g*=lerp(1.02,.96,steep);
+    if(sp){const q=jumps.find(J=>J.s-34>s&&J.s-34<s+(disc==='SG'?27:46));if(q&&gates.length){s=q.s-33.5;continue;}}// kein Richtungstor direkt vor einem Sprungtor
+    let A=k.range(P.amp[0],P.amp[1]),g=k.range(P.gap[0],P.gap[1]);const steep=sstep(.3,.6,sin[at(s)]);A*=D.am||1;if(sp)A*=lerp(disc==='DH'?.4:.75,1,sstep(50,disc==='DH'?330:190,s));if(two){const z=sty*Math.sin(s/L*6.28318);g*=1+.045*z;A*=1+.045*z;}if(sp)A*=lerp(disc==='SG'?.85:.6,1,sstep(.12,.3,sin[at(s)]));A*=lerp(disc==='GS'?.88:.93,disc==='GS'?1.26:1,steep);if(disc==='GS')g*=lerp(1.02,.96,steep);
     if(disc==='SL'){if(comb<=0&&k()<kc&&s>50&&s<L-60){comb=k()<.6?2:3;ct=comb;}if(comb>0){g=lerp(6.6,7.2,k());A*=.5;comb--;if(comb===0)g=k.range(10.6,11.8);}}
     if(disc==='GS'&&k()<.08){g*=1.22;A*=1.2;}
     const lim=hw[at(s)]-3.5-(sp?3:0),ctr=(disc==='SL'?2.2:disc==='GS'?3:2.5)*bow(s)*(two?.7:1)+(disc==='SL'?1.1:disc==='GS'?1.7:sp?2:0)*(two?-1.25:1)*Math.sin(s/(sp?260:95)+(two?ph0:hashStr(key)%6)),p0=clamp(ctr+side*A,-lim,lim);let p=p0;

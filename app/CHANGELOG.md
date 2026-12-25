@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.13.0
+- Ski Alpin: Fahrphysik nach Messungen aus echten Weltcuprennen überarbeitet – Druck fällt beim Kantenwechsel und baut sich im Schwung auf, Bremskraft kommt stärker vom Schnee als von der Luft
+- Ski Alpin: Super-G und Abfahrt mit weiter versetzten Toren und deutlich mehr Schwüngen, weniger Geradeausfahrt in der Hocke
+- Ski Alpin: Weiches Andrücken schneidet sauber, ruckartiges Drücken stellt den Ski quer und kostet vor allem im Riesenslalom und Super-G Tempo – sichtbar, hörbar und mit Schneestaub
+- Ski Alpin: Sprünge im Super-G weiter, kein Richtungstor mehr direkt vor einem Sprung
+- Ski Alpin: Bestzeiten im Zeitfahren und Streckenrekorde beginnen neu, weil sich Kurse und Physik geändert haben
+
 ## 2.12.0
 - Skisprung: Der Kommentator spricht jetzt auch Norwegisch, Schwedisch, Finnisch, Polnisch, Slowenisch, Tschechisch, Italienisch, Französisch und Japanisch – mit eigenen Sätzen je Sprache, auch bei Teamspringen und Siegerehrung
 - Skisprung: Fehlt auf dem Handy eine Stimme für die Sprache, spricht er Englisch, und die Einstellungen weisen darauf hin; die gewählte Stimme wird je Sprache gemerkt
