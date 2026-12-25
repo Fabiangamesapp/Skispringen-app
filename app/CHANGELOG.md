@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.15.2
+- Ski Alpin: Nach dem letzten Tor geht der Athlet in jeder Disziplin in die Hocke, auch im Slalom; im Slalom tiefere Grundhaltung
+- Ski Alpin: Hilfe im Slalom und Riesenslalom auf Leicht, Mittel und Schwer verstärkt, damit saubere Läufe im Feld mithalten
+
 ## 2.15.1
 - Ski Alpin: Slalom und Riesenslalom auf Leicht, Mittel und Schwer leichter – die Hilfe fängt zu spätes Drücken, zu langes Halten und zu frühes Loslassen besser ab
 - Ski Alpin: Wer zu schnell für den nächsten Bogen ist, rutscht mit Hilfe selbst etwas Tempo weg, statt am Tor vorbeizufahren

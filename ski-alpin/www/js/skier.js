@@ -79,13 +79,13 @@ var SK={ready:false,parts:{},B:{}};
       const w=lerp(lerp(SL?.17:.2,.15,tk),.2,ar)+s.pf*.02;
       const Rz=new THREE.Matrix4().makeRotationZ(rl),Rs=new THREE.Matrix4().makeRotationZ(rl*1.02);
       // Rolle positiv = Neigung zur linken Körperseite (−X nach unten?): makeRotationZ(+) kippt +Y nach −X, also zur rechten Seite des Fahrers
-      const hh=lerp(lerp(.7,.62,clamp((q.load||1)-1,0,1)),.5,tk)+s.air*(.02-tk*.03)+bounce+s.ext*.14,back=lerp(-.1,-.2,tk)-s.pf*.05;
+      const hh=lerp(lerp(SL?.655:.7,SL?.6:.62,clamp((q.load||1)-1,0,1)),.5,tk)+s.air*(.02-tk*.03)+bounce+s.ext*.14,back=lerp(-.1,-.2,tk)-s.pf*.05;
       const hip=v(0,hh+.09,0).applyMatrix4(Rz);hip.z=back;hip.y=Math.max(hip.y,.36);
       const adv=[.5,-.5].map(k=>k*.18*clamp(rl*1.6,-1,1)); // innerer Ski leicht voraus
       const foot=[0,1].map(i=>{const sx=i?-1:1,inner=(sx<0?1:-1)*sg>0;const f=v(sx*w,.07+(s.air>.4?Math.sin(s.ph*3+i)*.01:0),adv[i]*(-1)*1.0);if(ar>.25&&inner)f.x+=-0;return f;});
       const ankle=foot.map((f,i)=>v(0,.092,-.035).applyMatrix4(Rs).add(f));
       // Becken und Wirbelsäule
-      const lean=lerp(lerp(SL?.5:.66,.5,ar),1.2,tk)+s.air*.12-s.ext*.38+s.pf*.1+s.pb*lerp(-.12,.62,s.pq||0),tr=rl*lerp(SL?.42:.62,.55,tk),yaw=-rl*.16;
+      const lean=lerp(lerp(SL?.62:.66,.5,ar),1.2,tk)+s.air*.12-s.ext*.38+s.pf*.1+s.pb*lerp(-.12,.62,s.pq||0),tr=rl*lerp(SL?.42:.62,.55,tk),yaw=-rl*.16;
       const mk=(p,r,y)=>new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(p,y,r,'ZYX'));
       const pel=mk(lean*.62,lerp(rl,tr,.45),yaw*1.4),sp1=mk(lean*.86,lerp(rl,tr,.75),yaw),sp2=mk(lean*1.06,tr,yaw*.6),sp3=mk(lean*1.2,tr*.92,yaw*.3);
       const hc=v(0,SK.rest[SK.B['L Thigh']].y,0),p0=v().copy(hip);
