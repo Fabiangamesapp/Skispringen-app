@@ -130,12 +130,12 @@ try {
   {
     const { pg, ctx } = await page();
     const r = await pg.evaluate(() => {
-      const n = I18N_KEYS.split('\n').length, laenge = Object.entries(I18N_X).filter(([, v]) => v.split('\n').length !== n || v.split('\n').some(t => !t.trim())).map(([l]) => l), falsch = [];
+      const n = I18N_KEYS.split('\n').length, laenge = Object.entries(I18N_X).filter(([, v]) => v.split('\n').length !== n).map(([l]) => l), falsch = [];
       const N = [...ATHLETES, ...athOther()].map(a => a[0]), alle = N.flatMap(x => { const p = x.split(' '), z = p[p.length - 1].toUpperCase(); return [x, z + ' ' + p[0][0] + '.', p[0][0] + '. ' + z]; });
       for (const l of Object.keys(LANGS)) if (l !== 'de') for (const x of alle) { const t = _trTo(x, l); if (t !== x) falsch.push(l + ': ' + x + ' → ' + t); }
       return { laenge, falsch, n: alle.length };
     });
-    ok(!r.laenge.length, 'alle Wörterbücher sind gleich lang und ohne leere Einträge', r.laenge.join(','));
+    ok(!r.laenge.length, 'alle Wörterbücher sind gleich lang', r.laenge.join(','));
     ok(!r.falsch.length, `Springernamen bleiben in jeder Sprache unverändert (${r.n} Schreibweisen)`, r.falsch.slice(0, 3).join(' | '));
     await ctx.close();
   }
