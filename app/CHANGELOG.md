@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.30.0
+- Ski Alpin: Flutlicht für die Slaloms in Courchevel, Alta Badia und Garmisch wie in echt
+- Ski Alpin: Sechs Europacup-Orte nach Geodaten der echten Pisten: Val di Fassa (Alòch), Obereggen (Maierl), Zinal (Corne de Sorebois), Sestriere (Giovanni A. Agnelli), Valloire und Berchtesgaden (Krautkaser)
+- Ski Alpin: Slalom in Alta Badia mit offizieller Starthöhe (1610 m) und Tempo nach dem Rennen vom 21.12.2026
+- Ski Alpin: Bestzeiten und Bahnrekorde beginnen nur auf diesen Hängen neu
+
 ## 2.29.0
 - Skisprung: Online-Duell verbindet sich nach Funkloch, Netzwechsel (WLAN ↔ Mobilnetz) und gesperrtem Handy von selbst wieder – vorher blieb es getrennt
 - Skisprung: Online-Duell geht nach dem Neuladen mit demselben Code weiter, ein offener Sprung wird noch einmal geschickt

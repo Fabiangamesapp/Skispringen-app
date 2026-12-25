@@ -64,7 +64,7 @@ var ADS=['FABIANGAMES'].concat(SHARED.sponsors),ADC=['#e4002b','#0a55d6','#10162
   const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 
   class World{
-    constructor(C,cond,o){this.C=C;this.cond=cond;o=o||{};this.o=o;const g=this.g=new THREE.Group(),v=C.v,Q=QUAL[GX.q],T=THEME[v.theme]||THEME.alpen,night=!!v.night;this.night=night;this.anim=[];this.poleM=[];this.hits=[];this.disp=[];const r=RNG('welt|'+C.vid+C.disc);this.r=r;
+    constructor(C,cond,o){this.C=C;this.cond=cond;o=o||{};this.o=o;const g=this.g=new THREE.Group(),v=C.v,Q=QUAL[GX.q],T=THEME[v.theme]||THEME.alpen,night=nightOf(v,C.disc);this.night=night;this.anim=[];this.poleM=[];this.hits=[];this.disp=[];const r=RNG('welt|'+C.vid+C.disc);this.r=r;
       const wx=cond.wx,snowy=wx==='schnee',foggy=wx==='nebel',sunny=wx==='sonne'&&!night,dusk=/daemm/.test(v.sky)&&!night&&!snowy&&!foggy;
       this.sky=night?'nacht':dusk?v.sky:snowy||foggy?'grau':wx==='wolken'?'wolken':sunny?'klar':v.sky;
       const SC=GX.scene;SC.children.slice().forEach(c=>SC.remove(c));SC.add(g);
