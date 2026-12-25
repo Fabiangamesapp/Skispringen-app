@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.49.0
+- Ski Alpin: Kuhglocken läuten viel seltener, kürzer und leiser
+
 ## 2.48.0
 - Skisprung: Steuern im Flug lohnt sich mehr. Ab „Mittel“ verschiebt sich die Haltung langsam und sichtbar, ein still gehaltener Finger kostet deutlich mehr Weite
 - Skisprung: Weniger zufälliges Wackeln im Flug ab „Mittel“, dadurch lässt sich der Springer besser führen

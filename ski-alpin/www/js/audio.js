@@ -1,12 +1,12 @@
 'use strict';
 // ===== Ton: Publikum, Applaus, Kanten, Rutschen, Stangen und Landungen aus echten Aufnahmen (audio-data.js), Fahrtwind und Signale berechnet, Kommentator über Sprachausgabe =====
 var SND={c:null,on:true,voice:true,vol:.8};
-// Dauergeräusche: low/wind = Fahrtwind tief/hoch, edge = Kante, scr = Rutschen, crowd = Publikum, bells = Kuhglocken
-var SLOOP=['low','wind','edge','scr','crowd','bells'];
+// Dauergeräusche: low/wind = Fahrtwind tief/hoch, edge = Kante, scr = Rutschen, crowd = Publikum
+var SLOOP=['low','wind','edge','scr','crowd'];
 function sndInit(){if(SND.c||!SND.on)return;try{const c=SND.c=new (window.AudioContext||window.webkitAudioContext)();const m=SND.m=c.createGain();m.gain.value=SND.vol;const cp=c.createDynamicsCompressor();cp.threshold.value=-15;cp.knee.value=12;cp.ratio.value=5;cp.attack.value=.004;cp.release.value=.2;m.connect(cp);cp.connect(c.destination);
     const dk=SND.dk=c.createGain();dk.connect(m);const bus=SND.bus=c.createGain();bus.gain.value=0;const sc=SND.sc=c.createGain();bus.connect(sc);sc.connect(dk);SND.clips=[];SND.n=SND.n||sndNoise(c);
     const loop=(k,type,f,q,x)=>{const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=c.createGain();g.gain.value=0;b.connect(g);const p=sndPanner(x||0);g.connect(p);p.connect(bus);const o=SND[k]={b,g,p,s:null};sndSource(k);return o;};
-    loop('low','lowpass',260,.3);loop('wind','bandpass',900,.45);loop('edge','lowpass',6000,.3);loop('scr','lowpass',5000,.3);loop('crowd','lowpass',1500,.3);loop('bells','lowpass',4000,.3);sndScene(SND.on3d);sndLoad();}catch(e){SND.c=null;}}
+    loop('low','lowpass',260,.3);loop('wind','bandpass',900,.45);loop('edge','lowpass',6000,.3);loop('scr','lowpass',5000,.3);loop('crowd','lowpass',1500,.3);sndScene(SND.on3d);sndLoad();}catch(e){SND.c=null;}}
 // Rauschen für den Wind: wenig Höhen, in Stereo, ohne hörbare Wiederholung
 function sndNoise(c){const sr=c.sampleRate,T=5,n=sr*T|0,f=sr*.5|0,B=c.createBuffer(2,n,sr);for(let ch=0;ch<2;ch++){const x=new Float32Array(n+f),d=B.getChannelData(ch);let a=0,b=0,e=0;for(let i=0;i<n+f;i++){const w=Math.random()*2-1;a=.99765*a+w*.099046;b=.963*b+w*.2965164;e=.57*e+w*1.0526913;x[i]=(a+b+e+w*.1848)*.17;}for(let i=0;i<n;i++)d[i]=i<f?x[i]*Math.sqrt(i/f)+x[n+i]*Math.sqrt(1-i/f):x[i];}return B;}
 function sndPanner(x){const c=SND.c;if(!c.createStereoPanner)return c.createGain();const p=c.createStereoPanner();p.pan.value=x;return p;}
@@ -48,18 +48,19 @@ function sndRun(v,edge,skid,air,crowd){const c=SND.c;if(!c||!SND.on)return;const
 // Dauergeräusche laufen über einen eigenen Regler: nur im Rennen, in der Wiederholung und bei der Siegerehrung offen
 function sndScene(on){SND.on3d=on;const c=SND.c;if(!c||!SND.bus)return;const t=c.currentTime,g=SND.bus.gain;g.cancelScheduledValues(t);g.setTargetAtTime(on?1:0,t,on?.08:.05);if(!on){for(const k of SLOOP){const x=SND[k].g.gain;x.cancelScheduledValues(t);x.setTargetAtTime(0,t,.05);}for(const e of SND.clips)if(e.sc){e.a.gain.cancelScheduledValues(t);e.a.gain.setTargetAtTime(0,t,.08);try{e.s.stop(t+.6);}catch(z){}}}}
 function sndQuiet(){if(SND.c)for(const k of ['low','wind','edge','scr'])SND[k].g.gain.setTargetAtTime(0,SND.c.currentTime,.12);}
-// Publikum: weit weg dumpf und leise, nah hell und laut; Glocken mischen sich dazu. x = Seite der Fangruppe
-function sndCrowd(x){const c=SND.c;if(!c||!SND.on)return;const t=c.currentTime,s=(p,y)=>p.setTargetAtTime(y,t,.18);x=clamp(x,0,1.1);s(SND.crowd.g.gain,Math.pow(x,1.35)*1.9);s(SND.crowd.b.frequency,650+Math.pow(x,1.4)*8500);s(SND.bells.g.gain,Math.pow(x,1.5)*1.05);s(SND.bells.b.frequency,1500+x*7000);}
-function sndSide(x){if(SND.c)for(const k of ['crowd','bells'])if(SND[k].p.pan)SND[k].p.pan.setTargetAtTime(x,SND.c.currentTime,.3);}
+// Publikum: weit weg dumpf und leise, nah hell und laut. x = Seite der Fangruppe
+function sndCrowd(x){const c=SND.c;if(!c||!SND.on)return;const t=c.currentTime,s=(p,y)=>p.setTargetAtTime(y,t,.18);x=clamp(x,0,1.1);s(SND.crowd.g.gain,Math.pow(x,1.35)*1.9);s(SND.crowd.b.frequency,650+Math.pow(x,1.4)*8500);}
+function sndSide(x){if(SND.c)if(SND.crowd.p.pan)SND.crowd.p.pan.setTargetAtTime(x,SND.c.currentTime,.3);}
 function tone(f,d,g,type,at){const c=SND.c;if(!c||!SND.on)return;const o=c.createOscillator(),a=c.createGain(),t=c.currentTime+(at||0);o.type=type||'sine';o.frequency.value=f;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.006);a.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(a);a.connect(SND.m);o.start(t);o.stop(t+d+.02);}
 function burst(f,q,d,g){const c=SND.c;if(!c||!SND.on)return;const s=c.createBufferSource(),b=c.createBiquadFilter(),a=c.createGain(),t=c.currentTime;s.buffer=SND.n;b.type='bandpass';b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b);b.connect(a);a.connect(SND.m);s.start(t,Math.random());s.stop(t+d);}
 var sfx={push:q=>{if(!shot('push',.45+q*.55,.94+Math.random()*.14))burst(520,.8,.2,.25+q*.5);},beep:hi=>tone(hi?1320:880,hi?.5:.16,.22,'triangle'),
   pole:x=>{if(shot('pole',1.15+Math.random()*.25,.92+Math.random()*.2,x))dip(.42,.07);else{burst(1900,2.5,.09,.9);tone(210,.09,.25,'triangle');}},
   land:x=>{if(shot('land',Math.min(1.4,.45+x*.1),1.08-Math.min(.25,x*.025)))dip(.55,.1);else burst(140,1,.22,Math.min(1.1,.3+x*.08));},
   perf:()=>{tone(880,.12,.09);tone(1320,.16,.08,'sine',.05);},split:good=>{tone(good?1046:523,.14,.14);tone(good?1568:392,.22,.13,'sine',.1);},miss:()=>tone(170,.4,.18,'sawtooth'),click:()=>tone(620,.05,.05,'triangle'),
-  bell:x=>clip('bells',2.6,.55,.15,1.2,x),horn:()=>{tone(233,.7,.09,'sawtooth');tone(311,.7,.07,'sawtooth');tone(466,.6,.03,'sawtooth');},
+  // Kuhglocken nur ab und zu: höchstens alle 40 Sekunden, kurz und leise
+  bell:x=>{const n=performance.now();if(SND.bt&&n-SND.bt<40000)return;SND.bt=n;clip('bells',1.9,.4,.15,1,x);},horn:()=>{tone(233,.7,.09,'sawtooth');tone(311,.7,.07,'sawtooth');tone(466,.6,.03,'sawtooth');},
   crash:()=>{if(!shot('crash',1.15,.96+Math.random()*.08)){burst(300,.6,.8,1.1);burst(1200,.7,.5,.5);}},
-  cheer:()=>{clip('crowd',5,1.15,.35,2.4);clip('appl',5.6,.85,.7,2.4);clip('bells',4.6,.7,.2,2);}};
+  cheer:()=>{clip('crowd',5,1.15,.35,2.4);clip('appl',5.6,.85,.7,2.4);sfx.bell();}};
 var VO={v:null,last:0};
 function pickVoice(){try{const L=speechSynthesis.getVoices().filter(v=>v.lang.slice(0,2).toLowerCase()===LG);VO.v=L.find(v=>/markus|yannick|daniel|stefan|conrad|killian|male|viktor/i.test(v.name)&&!/female/i.test(v.name))||L[0]||null;}catch(e){}}
 function say(t,force){if(!SND.voice||!SND.on||!window.speechSynthesis)return;try{if(!VO.v)pickVoice();if(!VO.v)return;const n=performance.now();if(speechSynthesis.speaking){if(!force)return;speechSynthesis.cancel();}const u=new SpeechSynthesisUtterance(t);u.voice=VO.v;u.lang=LANGS[LG][1];u.rate=1.14;u.pitch=.92;u.volume=.95;speechSynthesis.speak(u);VO.last=n;}catch(e){}}
