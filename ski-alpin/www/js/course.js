@@ -6,6 +6,8 @@ var DP={
  GS:{L:1220,hw:17,gap:[24,28],amp:[3.7,4.6],w:7,mar:1.2,mb:.5,ap:1.2,cMax:.098,eT:.36,loss:.0037,kU:.0032,kT:.0023,grip:23.5,Tp:.75,reb:.3,vs:19,lead:.045,err:.006,errA:1.7,split:3},
  SG:{L:0,hw:17,gap:[46,60],amp:[5.8,8],w:9,mar:1.4,mb:.8,ap:2.5,cMax:.046,eT:.62,loss:.0037,kU:.0031,kT:.002,grip:21.5,Tp:1.1,reb:.35,vs:26,lead:.12,err:.0085,errA:2.6,split:4},
  DH:{L:0,hw:17.5,gap:[100,140],amp:[4,7.5],w:12,mar:1.7,mb:1,ap:4,cMax:.022,eT:.8,loss:.0034,kU:.003,kT:.00178,grip:18.5,Tp:1.6,reb:.35,vs:31,lead:.15,err:.012,errA:3.2,split:5}};
+// Abstand Innenstange–Außenstange in m (im Slalom nur am ersten und letzten Tor gesteckt). Zeichnung und Regel nutzen denselben Wert
+var C_OUT={SL:5,GS:6.5,SG:8.5,DH:11};
 var COURSE_CACHE=new Map(),TRACKS={},GRADS={};
 // Einheitliche Streckendefinition in Metern: Originaldaten aus tracks.js, sonst aus den Kurzangaben des Ortes abgeleitet
 function trackDef(vid,disc){const sp=disc==='SG'||disc==='DH',k=vid+(sp?'s':disc);if(TRACKS[k])return TRACKS[k];const v=VENUES[vid];let D;
@@ -83,7 +85,7 @@ function makeCourse(vid,disc,sex,seed,run){
   const lu=new Float32Array(N),l1=new Float32Array(N),lc=new Float32Array(N);
   for(let i=0;i<=L+60;i++){lu[i+PRE]=sm.u[i];l1[i+PRE]=sm.u1[i];lc[i+PRE]=sm.u2[i]/Math.pow(1+sm.u1[i]*sm.u1[i],1.5)+kap[i+PRE];}
   // Drehstange: fester Abstand innen neben der Linie (P.mar = Mitte zwischen den Ski bis zur Stange). Der Scheitel liegt P.ap Meter vor dem Tor
-  for(const g of gates){const i=at(g.s),c=lc[i]-kap[i];if(!g.t)g.t=0;if(g.t){g.p=lu[i];g.u=g.p+g.t*P.mar;}g.w=P.w;}
+  for(const g of gates){const i=at(g.s),c=lc[i]-kap[i];if(!g.t)g.t=0;if(g.t){g.p=lu[i];g.u=g.p+g.t*P.mar;}g.w=P.w;if(g.t)g.w=C_OUT[disc]&&(disc!=='SL'||g===gates[0]||g===gates[gates.length-1])?C_OUT[disc]:99;}
   const M=P.split,splits=[];for(let i=1;i<=M;i++)splits.push(Math.round(L*(i/(M+1)+(i===1?.0:0))));
   C={key,vid,disc,sex,seed,run:run||1,v,P,L,PRE,N,kap,sin,h,dh,dd,px,pz,th,cs,hw,gates,jumps,lu,l1,lc,splits,
     sec:(D.sec||[]).map(([p,n])=>({s:Math.max(0,p-from),n})).filter((x,i,a)=>!(x.s===0&&a[i+1]&&a[i+1].s===0)),rocks:(sp&&D.rocks||[]).map(q=>q-from).filter(s=>s>40),
@@ -94,4 +96,4 @@ function secName(C,s){let n='';for(const x of C.sec)if(s>=x.s)n=x.n;return n;}
 // Weltposition zu (s,u)
 function coursePos(C,s,u,o){const q=clamp(s+C.PRE,0,C.N-1.01),i=q|0,f=q-i,j=i+1;o=o||{};const t=lerp(C.th[i],C.th[j],f);
   o.x=lerp(C.px[i],C.px[j],f)+Math.cos(t)*u;o.z=lerp(C.pz[i],C.pz[j],f)+Math.sin(t)*u;o.y=lerp(C.h[i],C.h[j],f)+lerp(C.cs[i],C.cs[j],f)*u;o.th=t;o.dh=lerp(C.dh[i],C.dh[j],f);o.cs=C.cs[i];return o;}
-if(typeof module!=='undefined')Object.assign(globalThis,{DP,trackDef,makeCourse,secName,coursePos,COURSE_CACHE});
+if(typeof module!=='undefined')Object.assign(globalThis,{DP,C_OUT,trackDef,makeCourse,secName,coursePos,COURSE_CACHE});

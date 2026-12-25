@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.3.1
+- Ski Alpin: Schon ein Fuß auf der falschen Seite einer Stange zählt als Torfehler, innen wie außen. Die Grenze liegt genau an der sichtbaren Stange
+- Ski Alpin: Die Meldung „Torfehler“ erscheint klein und nur noch knapp eine Sekunde, vorher blieb sie stehen
+
 ## 2.3.0
 - Skisprung: Neues Spiel-Logo „Flutlicht“ (Springer über dem beleuchteten Stadion, goldener Schriftzug) – auf dem Ladebild, im Hauptmenü, als Symbol auf dem Startbildschirm und auf der Spielseite
 - Skisprung: Eigene Symbol-Fassung für Handys mit runden Symbolen, damit der Schriftzug nicht abgeschnitten wird
