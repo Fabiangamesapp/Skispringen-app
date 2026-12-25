@@ -2,7 +2,7 @@
 // ===== Streckendaten nach den Originalen (Meter ab Start) =====
 // L Länge · drop Höhenunterschied · a [m, Seehöhe] oder g [m, Gefälle %] · x örtliche Steilstücke [m, Länge, %] · b Kurven [m, Länge, Grad; + = rechts]
 // j Sprünge [m, Kantenhöhe, Name] · n Engstellen [m, Länge, halbe Breite] · c Querneigung [m, Länge, tan; − = fällt nach rechts ab] · sec Abschnitte
-// sg Länge Super-G · w Start der Damenabfahrt · bridge Bahnviadukt · huts [m, Seite] · kf Abgleich des Fahrwiderstands mit den echten Siegerzeiten · am Schwungweite · real: 1 = Eckdaten veröffentlicht, 0 = frei nachempfunden
+// t gesteckte Richtungstore der Abfahrt [m, seitlich; + = rechts], sonst steckt das Spiel selbst · br breite Stellen [m, Länge, halbe Breite] · sg Länge Super-G · w Start der Damenabfahrt · bridge Bahnviadukt · huts [m, Seite] · kf Abgleich des Fahrwiderstands mit den echten Siegerzeiten · am Schwungweite · real: 1 = Eckdaten veröffentlicht, 0 = frei nachempfunden
 var SPEED={
  kitz:{real:1,L:3312,drop:860,sg:1790,w:300,
   g:[[0,45],[60,51],[150,51],[180,80],[205,85],[245,72],[295,34],[340,28],[400,42],[480,40],[530,64],[600,72],[700,58],[760,30],[830,20],[950,14],[1080,13],[1250,11.5],[1440,13],[1560,15],[1605,34],[1750,36],[1950,30],[2060,16],[2125,9],[2165,34],[2300,28],[2390,32],[2560,28],[2640,12],[2700,7],[2732,56],[2790,66],[2860,44],[2990,42],[3030,62],[3115,60],[3180,30],[3235,16],[3312,8]],
@@ -24,11 +24,14 @@ var SPEED={
   b:[[65,80,-24],[150,80,28],[420,120,-28],[770,170,-72],[950,140,58],[1130,110,-45],[1260,110,50],[1500,160,-66],[1770,130,70],[1960,110,-28],[2640,130,45],[2810,130,-58],[2990,120,48],[3180,110,-20]],
   j:[[222,.9,'La Rocca'],[1940,.6,'Ciuk'],[2425,1.2,'San Pietro'],[3310,.55,'Zielsprung']],n:[[480,280,13]],c:[[1600,230,.17]],huts:[[330,1],[1930,-1]],
   sec:[[0,'Startschuss'],[200,'La Rocca'],[350,'Canalino Sertorelli'],[680,'Fontana Lunga'],[1070,'Pian dell’Orso'],[1400,'Carcentina'],[1900,'Ciuk'],[2390,'San Pietro'],[2580,'Sali dell’Ermellino'],[2900,'La Konta'],[3200,'Feleit']]},
- beaver:{real:1,kf:1.28,am:1.2,L:2623,drop:753,sg:1950,w:170,
-  g:[[0,24],[120,18],[300,17],[350,26],[385,58],[430,63],[560,58],[680,44],[820,30],[960,34],[1080,46],[1250,38],[1420,30],[1560,44],[1720,42],[1880,30],[2020,36],[2180,40],[2330,28],[2450,34],[2540,20],[2623,8]],
-  b:[[210,150,26],[430,100,-42],[590,130,82],[770,130,-58],[960,140,48],[1170,130,-46],[1360,140,52],[1560,130,-44],[1860,140,46],[2060,130,-40],[2230,110,22]],
-  j:[[372,.45,'The Brink'],[1065,.75,'Peregrine'],[1460,.7,'Goshawk'],[1700,1.05,'Golden Eagle'],[2150,.7,'Harrier'],[2400,1,'Red Tail']],
-  sec:[[0,'The Flyway'],[350,'The Brink'],[510,'The Talon'],[720,'Pete’s Arena'],[1040,'Peregrine'],[1400,'Russi’s Ride'],[1680,'Golden Eagle'],[2000,'The Abyss'],[2370,'Red Tail']]},
+ // Nach der offiziellen Streckenkarte (bcworldcup.com): Länge, Gefälle und Höhe je Abschnitt, Pistenverlauf, Fahrlinie (t) und Lage der sechs Sprünge
+ beaver:{real:1,kf:1.45,am:1.2,L:2623,drop:753,sg:1879,w:319,
+  g:[[0,22],[60,23],[190,15],[330,14],[460,13],[540,15],[585,34],[640,53],[690,44],[725,36],[765,50],[820,65],[880,56],[950,42],[1008,42],[1080,50],[1170,54],[1270,48],[1335,34],[1400,24],[1480,20],[1560,27],[1640,22],[1720,19],[1800,27],[1870,38],[1920,34],[1975,50],[2050,42],[2120,31],[2180,41],[2250,29],[2330,31],[2390,47],[2450,34],[2540,18],[2623,8]],
+  b:[[417,125,10],[565,170,-35],[782,280,37],[999,155,-21],[1316,340,-50],[1663,400,64],[1945,165,-17],[2099,150,16],[2319,245,-21],[2499,200,13]],
+  t:[[190,-4],[310,6],[425,-8],[525,9],[712,-14],[795,4],[890,-17],[988,16],[1212,-7],[1318,7],[1558,-9],[1738,-13],[1822,6],[2070,-16],[2272,6],[2505,-6]],
+  br:[[740,600,27],[1480,140,23],[1960,170,25]],
+  j:[[590,.45,'The Brink'],[1074,.75,'Peregrine'],[1414,.7,'Goshawk'],[1625,.6,'Screech Owl'],[1908,1.15,'Golden Eagle'],[2154,.7,'Harrier'],[2364,1.05,'Red Tail']],
+  sec:[[0,'The Flyway'],[566,'The Brink'],[716,'The Talon'],[1008,'Pete’s Arena'],[1331,'Russi’s Ride'],[1924,'The Abyss'],[2340,'Red Tail']]},
  garmisch:{real:1,kf:1.08,am:0.8,L:3330,drop:920,sg:2300,w:470,
   g:[[0,40],[160,36],[330,34],[400,60],[470,63],[580,40],[700,24],[820,30],[1000,20],[1150,30],[1320,24],[1500,26],[1650,44],[1800,40],[1900,34],[2050,28],[2200,34],[2380,24],[2560,18],[2760,14],[2900,16],[2935,80],[2985,92],[3050,78],[3120,34],[3210,24],[3270,20],[3330,8]],
   b:[[170,90,-38],[290,90,42],[640,140,-68],[900,120,40],[1040,110,-38],[1300,130,32],[1480,130,-36],[1680,140,52],[2000,130,-34],[2310,130,62],[2540,140,-40],[2750,120,20]],

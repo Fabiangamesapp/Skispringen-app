@@ -49,6 +49,7 @@ function makeCourse(vid,disc,sex,seed,run){
     for(const J of jumps){const x=s-J.s,R=16;if(x>-R&&x<=0)w+=J.H*2*(x+R)/(R*R);else if(x>0&&x<=9)w-=J.H/9*1.0;if(x>0&&x<70)w-=J.H*.035*Math.sin(x/70*Math.PI);}
     dh[i]=Math.max(-.72,-sin[i]+w);}
   for(let i=0;i<N;i++){const s=i-PRE;let w=P.hw*(1+.1*Math.sin(s/160+hashStr(vid)%7)+.07*Math.sin(s/61));for(const [m,W,b] of D.n||[]){const d=Math.abs(s+from-m-W/2)-W/2;w=lerp(Math.min(w,b),w,sstep(0,55,d));}
+    for(const [m,W,b] of D.br||[]){const d=Math.abs(s+from-m-W/2)-W/2;w=lerp(Math.max(w,b),w,sstep(0,70,d));}
     if(sp&&D.rocks)for(const q of D.rocks)w*=1-.36*Math.exp(-Math.pow((s+from-q)/42,2));
     hw[i]=w*(s>L-50?lerp(1,1.45,sstep(L-50,L+40,s)):1);
     let c=sp?.045*Math.sin(s/210+hashStr(vid+'q')%6):.03*Math.sin(s/130+hashStr(vid)%5);for(const [m,W,t] of D.c||[])c+=(t-c)*sstep(W/2+50,W/2-20,Math.abs(s+from-m));cs[i]=c*sstep(0,60,s)*sstep(L,L-120,s);}
@@ -65,6 +66,10 @@ function makeCourse(vid,disc,sex,seed,run){
   const hard=bends.filter(b=>Math.abs(b.a)>(disc==='SG'?1.05:.75)&&sp&&!jumps.some(J=>Math.abs(J.s-b.s)<b.W*.4+30));
   const free=x=>{for(const J of jumps)if(x>J.s-34&&x<J.s+62)return J;return null;};
   X.push(s*.35);Y.push(0);
+  // Abfahrt mit bekannter Fahrlinie: Tore stehen dort, wo sie auf der Karte stehen, je Rennen nur leicht verschoben
+  if(disc==='DH'&&D.t){let lx=0;const E=D.t.map(([m,p])=>({s:m-from+k.range(-5,5),p:p*k.range(.92,1.08)}));for(const J of jumps)for(const d of [-24,4,48,66])E.push({s:J.s+d,j:J,g:d!==4&&d!==48});E.sort((x,y)=>x.s-y.s);
+    for(const e of E){if(e.s<64||e.s>L-55)continue;const J=!e.j&&jumps.find(J=>e.s>J.s-46&&e.s<J.s+84);if(J)continue;if(e.s<=X[X.length-1]+6)continue;if(e.j){if(e.j!==lx){lx=e.j;e.j.uu=clamp(Y[Y.length-1]*.35,-3,3);}X.push(e.s);Y.push(e.j.uu);if(e.g)gates.push({s:e.s,p:e.j.uu,t:0,u:e.j.uu,k:'d',i:gi++});}
+      else{const lm=hw[at(e.s)]-6;X.push(e.s-P.ap);const p=clamp(e.p,-lm,lm);Y.push(p);gates.push({s:e.s,p,t:-Math.sign(p),u:0,k:'o',i:gi++});}}s=L;}
   while(s<L-(disc==='SL'?9:disc==='GS'?20:disc==='SG'?34:60)){
     const J=sp&&free(s);
     const B=!J&&hard.find(b=>s>b.s-b.W*.62&&s<b.s+b.W*.2);

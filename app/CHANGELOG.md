@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.18.0
+- Ski Alpin: Birds of Prey in Beaver Creek nach der offiziellen Streckenkarte neu gebaut – Länge und Gefälle aller sechs Abschnitte, Verlauf, Fahrlinie, alle sechs Sprünge an der richtigen Stelle (neu: Screech Owl), Starts von Super-G und Damenabfahrt
+- Ski Alpin: Dichter Wald neben den Pisten auf allen bewaldeten Strecken, in Beaver Creek nach dem Satellitenbild der Karte
+- Ski Alpin: In der Abfahrt sind alle Tore einfarbig orange
+- Ski Alpin: Zwischenzeiten über einer Minute überlappen sich nicht mehr
+- Ski Alpin: Bestzeiten in Beaver Creek (Abfahrt, Super-G) beginnen neu
+
 ## 2.17.0
 - Skisprung: Windpunkte richten sich nach dem Wind, der im Flug wirklich da war – gleich gute Sprünge liegen dadurch deutlich näher beieinander, Können zählt mehr
 - Skisprung: Sehr weite Sprünge enden nach einer sauberen Landung viel seltener mit einem zufälligen Sturz oder einer Schneeberührung
