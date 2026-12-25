@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.46.0
+- Ski Alpin: Die Ideallinie lässt sich in den Einstellungen und in der Pause auf jeder Schwierigkeitsstufe ein- und ausschalten
+- Ski Alpin: Mehr Leben an der Piste: Torrichter, Pistendienst, Fotografen, Trainer, Kameratürme, Tafeln an den Zwischenzeiten, mehr Zuschauer, geschwenkte Fahnen und Werbebanden
+- Ski Alpin: Ausgefahrene Spuren und loser Schnee an den Toren
+
 ## 2.45.0
 - Skisprung: Nachtspringen mit echter Flutlicht-Stimmung – der Hang ist hell, daneben läuft das Licht in Flecken um die Masten in die Nacht aus
 - Skisprung: Bäume und Schnee abseits der Schanze sind nachts dunkler und bläulicher, die Lichtkegel der Scheinwerfer etwas kräftiger

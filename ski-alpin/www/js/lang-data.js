@@ -411,6 +411,8 @@ Europa|Europe|Europe|Europa|Europa
 Amerika|America|Amérique|America|América
 Asien/Ozeanien|Asia/Oceania|Asie/Océanie|Asia/Oceania|Asia/Oceanía
 Schweiz|Switzerland|Suisse|Svizzera|Suiza
+Ideallinie anzeigen|Show racing line|Afficher la ligne idéale|Mostra linea ideale|Mostrar línea ideal
+Grün laufen lassen, Gelb vorsichtig, Rot enger Radius.|Green: let it run. Yellow: careful. Red: tight turn.|Vert : laisse filer. Jaune : prudence. Rouge : virage serré.|Verde: lascia correre. Giallo: attenzione. Rosso: curva stretta.|Verde: deja correr. Amarillo: cuidado. Rojo: giro cerrado.
 # Strecke und Meisterschaften
 Länge und Höhenunterschied orientieren sich an den veröffentlichten Daten des Originals.|Length and vertical drop follow the published data of the original.|Longueur et dénivelé suivent les données publiées de l’original.|Lunghezza e dislivello seguono i dati pubblicati dell’originale.|Longitud y desnivel siguen los datos publicados del original.
 Frei nachempfunden, für diese Strecke liegen keine genauen Originaldaten vor.|Freely modelled; no exact original data is available for this course.|Librement inspirée ; pas de données exactes pour cette piste.|Liberamente ispirata; mancano dati esatti per questa pista.|Recreación libre; no hay datos exactos de esta pista.
