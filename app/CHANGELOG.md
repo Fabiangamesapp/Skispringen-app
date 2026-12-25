@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.19.0
+- Ski Alpin: Kitzbühel, Wengen, Bormio, Gröden, Garmisch, Cortina und Kvitfjell nach Geodaten der echten Pisten neu gebaut – Kurvenverlauf, Gefälle und Seehöhen, Sprünge und Abschnitte an ihrer Stelle, Wald und freie Hänge nach Karte
+- Ski Alpin: Enge S-Kurve vor dem Hundschopf, neue Abschnittsnamen in Kvitfjell und Garmisch
+- Ski Alpin: Siegerzeiten in Abfahrt und Super-G näher an echten Rennen
+- Ski Alpin: Bestzeiten in Abfahrt und Super-G auf diesen Strecken beginnen neu
+- Quellen: Pistenverlauf © OpenStreetMap-Mitwirkende (ODbL), Höhen EU-DEM (Copernicus)
+
 ## 2.18.0
 - Ski Alpin: Birds of Prey in Beaver Creek nach der offiziellen Streckenkarte neu gebaut – Länge und Gefälle aller sechs Abschnitte, Verlauf, Fahrlinie, alle sechs Sprünge an der richtigen Stelle (neu: Screech Owl), Starts von Super-G und Damenabfahrt
 - Ski Alpin: Dichter Wald neben den Pisten auf allen bewaldeten Strecken, in Beaver Creek nach dem Satellitenbild der Karte
