@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.47.0
+- Ski Alpin: Neuer Ton aus echten Aufnahmen: Publikum, Applaus, Kanten auf hartem Schnee, Rutschen, Stockschübe, Landungen und Stürze
+- Ski Alpin: Torstangen sind klar zu hören, Kante und Rutschen reagieren auf Tempo, Druck und Schneeart, Fahrtwind mit Böen in Stereo
+- Ski Alpin: Kuhglocken und Publikum werden lauter und klarer, je näher die Fangruppe ist, und kommen von der richtigen Seite
+
 ## 2.46.0
 - Ski Alpin: Die Ideallinie lässt sich in den Einstellungen und in der Pause auf jeder Schwierigkeitsstufe ein- und ausschalten
 - Ski Alpin: Mehr Leben an der Piste: Torrichter, Pistendienst, Fotografen, Trainer, Kameratürme, Tafeln an den Zwischenzeiten, mehr Zuschauer, geschwenkte Fahnen und Werbebanden

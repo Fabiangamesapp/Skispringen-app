@@ -325,4 +325,4 @@ if(!sl)this.gf[i]={c,k:F[c].length};const put=(u)=>{this.at(g.s,u,q);const e={x:
   }
   GX.World=World;
 })();
-function loadWorld(C,cond,o){if(GX.world){if(GX.world.key===C.key+cond.wx+cond.snow+(o&&o.major||''))return GX.world;GX.world.dispose();}const w=new GX.World(C,cond,o);w.key=C.key+cond.wx+cond.snow+(o&&o.major||'');GX.world=w;return w;}
+function loadWorld(C,cond,o){if(typeof SND!=='undefined')SND.sn=cond.snow;if(GX.world){if(GX.world.key===C.key+cond.wx+cond.snow+(o&&o.major||''))return GX.world;GX.world.dispose();}const w=new GX.World(C,cond,o);w.key=C.key+cond.wx+cond.snow+(o&&o.major||'');GX.world=w;return w;}
