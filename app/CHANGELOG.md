@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.2.0
+- Ski Alpin: Tore stehen jetzt wie bei echten Rennen, im Slalom rund 3 m und im Riesenslalom rund 6 m seitlich versetzt; die Ideallinie führt weiter außen vorbei und beginnt früher
+- Ski Alpin: Beide Ski fahren sichtbar außen an der Stange vorbei. Im Slalom drückt der Fahrer sie mit der Außenhand weg, im Riesenslalom biegt sich das Tor samt Fahne
+- Ski Alpin: Durchfahrten auf der falschen Seite zählen nicht mehr als richtig; auf leichteren Stufen hilft das Spiel stattdessen kurz vor dem Tor auf die richtige Seite
+- Ski Alpin: Streckenrekorde und Zeitfahr-Bestzeiten beginnen neu, weil sich die Kurse geändert haben
+
 ## 2.1.2
 - Skisprung: Knopf „Alle Spiele“ und die Rückfrage beim Verlassen drehen sich im Hochformat mit dem Spiel mit und verdecken den Titel nicht mehr
 

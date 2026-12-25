@@ -1,5 +1,7 @@
 'use strict';
 // ===== Fahrphysik. Spieler und jeder KI-Fahrer laufen durch dieselbe Funktion stepRun() =====
+// Tordurchfahrt nach Regel: beide Ski außen an der Stange vorbei. FP = kleinster Abstand Fahrermitte–Stange, darunter hängt der Innenski ein. PC = ab hier kostet die Berührung Tempo
+var FP={SL:.17,GS:.2,SG:.22,DH:.22},PC={SL:.45,GS:.62,SG:.8,DH:.9};
 var HT={SL:.085,GS:.11,SG:.13,DH:.15},HR={SL:.16,GS:.24,SG:.3,DH:.36},G0=9.81,LK4=[.55,1.05,1.6,2.3],LK9=[.4,.8,1.2,1.6,2,2.5,3,3.6,4.3];
 // Leistungsprofil 0–100 je Bereich → Faktoren der Physik (88 = Weltcup-Schnitt)
 function perfFrom(a,o){o=o||{};const f=k=>(a[k]==null?a.tech:a[k])-88;const g=o.gear||{};
@@ -7,7 +9,7 @@ function perfFrom(a,o){o=o||{};const f=k=>(a[k]==null?a.tech:a[k])-88;const g=o.
     mu:Math.max(.6,1-.0042*f('glide'))*(1-(g.glide||0)*.0055),aero:Math.max(.8,1-.0013*f('glide'))*(1-(g.aero||0)*.0026),bal:Math.max(.45,1+.007*f('bal'))*(1+(g.bal||0)*.02),
     air:Math.max(.5,1+.006*f('air')),fat:clamp(1-(a.fit==null?85:a.fit)/100,0,1),boost:o.boost||0};}
 function newRun(C,perf,cond,o){o=o||{};return {C,p:perf,sn:cond.sn,wind:cond.wind||0,wear:o.wear||0,s:0,u:0,v:o.v0==null?1.1:o.v0,pu:-9,np:0,psi:0,e:0,P:0,tk:0,air:false,y:C.h[C.PRE],vy:0,at:0,bal:1,t:0,skid:0,lat:0,load:1,g:0,sp:0,
-  splits:[],vmax:0,pen:0,done:false,dnf:null,ev:null,cap:o.cap==null?1.04:o.cap,penalty:o.penalty||0,noFail:!!o.noFail,tol:(o.tol||.14)*(o.tol?{SL:1,GS:1.6,SG:2.2,DH:2.8}[C.disc]:1),kt:0,impact:0,perfect:0,turns:0,hu:(o.hu||0)*(C.speed?.5:1),airD:0,jumpS:0,maxAir:0};}
+  splits:[],vmax:0,pen:0,done:false,dnf:null,ev:null,cap:o.cap==null?1.04:o.cap,penalty:o.penalty||0,noFail:!!o.noFail,tol:.14,help:(o.tol||0)*{SL:1.5,GS:2.4,SG:3,DH:3.4}[C.disc],kt:0,impact:0,perfect:0,turns:0,hu:(o.hu||0)*(C.speed?.5:1),airD:0,jumpS:0,maxAir:0};}
 // Abstoß aus dem Starthaus: Kraft 0–1, wirkt bei wenig Tempo am stärksten; zu hastiges Nachsetzen verpufft
 var PUSH_MAX=6,PUSH_S={SL:11,GS:22,SG:42,DH:48};
 function pushOpen(R){return !R.done&&!R.air&&R.np<PUSH_MAX&&R.s<PUSH_S[R.C.disc]&&R.v<11.5&&R.t<5&&(!R.np||R.t-R.pu<1.5);}
@@ -43,6 +45,8 @@ function stepRun(R,dt,st,br,tk){
   R.v=Math.max(.6,v+acc*dt);const vv=R.v,sd=vv*cp/Math.max(.35,1-kap*R.u);
   R.psi=clamp(R.psi+vv*c*dt-kap*sd*dt,-1.35,1.35);const s0=R.s,u0=R.u;
   R.s+=sd*dt;R.u+=vv*sp*dt;R.t+=dt;if(vv>R.vmax)R.vmax=vv;
+  // Torhilfe (nur Mensch, je nach Schwierigkeit): schiebt kurz vor dem Tor sanft auf die richtige Seite, statt eine falsche Durchfahrt gelten zu lassen
+  if(R.help&&!R.air){const g=C.gates[R.g];if(g&&g.t){const tt=(g.s-R.s)/Math.max(3,sd);if(tt>0&&tt<.6){const d=g.t*(g.u-(R.u+vv*Math.sin(R.psi)*tt)),nd=FP[C.disc]+.14-d;if(nd>0&&nd<R.help)R.u-=g.t*Math.min(nd/Math.max(tt,.06),C.speed?3.4:C.disc==='GS'?2.8:2)*dt;}}}
   // senkrecht: Abheben, Flug, Landung
   {const q2=clamp(R.s+C.PRE,0,C.N-2),a=q2|0,g=q2-a,hg=C.h[a]+(C.h[a+1]-C.h[a])*g,vg=(C.dh[a]+(C.dh[a+1]-C.dh[a])*g)*sd;
     if(!R.air){const vy=dh*sd,yb=R.y+(R.vyg==null?vy:R.vyg)*dt-.5*G0*dt*dt;
@@ -53,9 +57,9 @@ function stepRun(R,dt,st,br,tk){
         else R.ev=null;}}}
   // Tore
   const g=C.gates[R.g];if(g&&R.s>=g.s){const w=(g.s-s0)/Math.max(1e-6,R.s-s0),uu=u0+(R.u-u0)*w;R.g++;R.last=g;R.gd=0;
-    if(g.t){const d=g.t*(g.u-uu);R.gd=d;const hit=C.disc==='SL'?.5:.42;
-      if(d<-R.tol||d>g.w+R.tol){R.gm=g.i;if(R.noFail){R.ev='miss';}else if(R.penalty){R.pen+=R.penalty;R.ev='miss';}else{R.dnf=d<0&&d>-.6&&!C.speed?'Einfädler':'Torfehler';R.done=true;}}
-      else if(d<hit&&!R.air){R.ev=R.ev||'pole';R.hitG=g.i;if(C.disc==='SL')R.v-=.03;else if(C.disc==='GS'){R.v-=.14;R.bal-=.03/p.bal;}else{R.v-=.45;R.bal-=.16/p.bal;}}}
+    if(g.t){const d=g.t*(g.u-uu);R.gd=d;const hit=PC[C.disc],min=FP[C.disc]-(R.help?.07:0);
+      if(d<min||d>g.w+R.tol){R.gm=g.i;if(R.noFail){R.ev='miss';}else if(R.penalty){R.pen+=R.penalty;R.ev='miss';}else{R.dnf=d<min&&d>-.45&&!C.speed?'Einfädler':'Torfehler';R.done=true;}}
+      else if(d<hit&&!R.air){R.ev=R.ev||'pole';R.hitG=g.i;if(C.disc==='SL')R.v-=.06;else if(C.disc==='GS'){R.v-=.14;R.bal-=.03/p.bal;}else{R.v-=.45;R.bal-=.16/p.bal;}}}
     else{const d=uu-g.u;R.gd=d;if(Math.abs(d)>g.w*.5+R.tol){if(R.noFail)R.ev='miss';else if(R.penalty){R.pen+=R.penalty;R.ev='miss';}else{R.dnf='Torfehler';R.done=true;}}else if(Math.abs(d)>g.w*.5-.5){R.v-=.5;R.bal-=.16;R.hitG=g.i;R.ev='pole';}}}
   if(R.sp<C.splits.length&&R.s>=C.splits[R.sp]){R.splits.push(R.t-(R.s-C.splits[R.sp])/Math.max(1,sd)+R.pen);R.sp++;R.ev='split';}
   if(!R.done){const out=Math.abs(R.u)-C.hw[i];
@@ -70,13 +74,13 @@ function newBot(C,b,seed){const r=RNG(seed),er=new Float32Array(C.gates.length+2
   return {b,er,j1:r.range(-1,1),j2:r.range(0,6),r};}
 function botInput(R,B,o){const C=R.C,P=C.P,v=R.v,b=B.b,i0=clamp(R.s+C.PRE|0,0,C.N-2),la=i=>clamp((R.s+i+C.PRE)|0,0,C.N-2);
   const g=C.gates[R.g],pg=R.g>0?C.gates[R.g-1]:null;let off=0;
-  if(g){const e=B.er[R.g];if(e){off+=e*sstep(g.s-(P.gap[0]*1.0),g.s-2,R.s);}if(R.g>0&&B.er[R.g-1])off+=B.er[R.g-1]*(1-sstep(pg.s,pg.s+P.gap[0]*.9,R.s));off-=g.t*b.margin*P.mar;}
-  off+=B.j1*b.wob*P.mar*Math.sin(R.s/(P.gap[0]*2.7)+B.j2);
+  if(g){const e=B.er[R.g];if(e){off+=e*sstep(g.s-(P.gap[0]*1.0),g.s-2,R.s);}if(R.g>0&&B.er[R.g-1])off+=B.er[R.g-1]*(1-sstep(pg.s,pg.s+P.gap[0]*.9,R.s));off-=g.t*b.margin*P.mb;}
+  off+=B.j1*b.wob*P.mb*Math.sin(R.s/(P.gap[0]*2.7)+B.j2);
   const a=la(v*P.lead*b.react),i2=la(v*.12),tu=C.lu[i2]+off,Lc=Math.max(2.6,v*.3);
   const dpsi=Math.atan(C.l1[i2])-R.psi,eu=tu-(R.u+v*Math.sin(R.psi)*.12);
   const cc=C.lc[a]+eu/(Lc*Lc)*1.15+dpsi/Lc*1.7;
   // Tempo: vor engen Stellen rechtzeitig driften
-  const Gm=P.grip*R.p.grip*R.sn.grip*b.risk;let br=0;for(const d of C.speed?LK9:LK4){const x=v*d,k=Math.abs(C.lc[la(x)]);if(k>1e-4&&v*v>Gm/k+2*(C.speed?3.1:3.6)*Math.max(0,x-v*.3)){br=1;break;}}
+  const Gm=P.grip*R.p.grip*R.sn.grip*b.risk;let br=0;const dc=(C.speed?3.1:3.6)-(C.speed?0:Math.max(0,-C.dh[i0]-.4)*10);for(const d of C.speed?LK9:LK4){const x=v*d,k=Math.abs(C.lc[la(x)]);if(k>1e-4&&v*v>Gm/k+2*dc*Math.max(0,x-v*.3)){br=1;break;}}
   if(R.air)br=0;
   const need=Math.abs(cc)*v*v;o.st=clamp(cc/P.cMax,-1,1);o.br=br&&need<Gm*.7?1:0;o.tk=!o.br&&(need<(C.speed?7.5:4)||R.air)&&v>(C.disc==='SL'?99:C.disc==='GS'?17:8)&&R.t-R.pu>.45?1:0;
   R.press=R.C.speed&&b.press>.5;return o;}
@@ -94,4 +98,4 @@ function gripSteer(R,st){return st*(R.lim||1);}
 function autoTuck(R,br){if(R.C.disc==='SL'||br||R.v<(R.C.speed?7:14)||R.t-R.pu<.5)return 0;const x=Math.abs(R.lat)+Math.abs(R.kt&&R.kk?R.kt*4:0);R.ti=x<(R.C.speed?8.5:5)?(R.ti||0)+1:0;return R.air||R.ti>12?1:0;}
 // Lenkhilfe: dosiert nur, was der Spieler selbst lenkt (a = Stärke 0–1). Ohne Eingabe lenkt niemand
 function assistSteer(st,need,a){if(!a||!st)return st;if(st*need>0){const n=Math.abs(need)*1.08,s=Math.abs(st),t=n>s?Math.min(1,n):Math.max(n,s*.62);return Math.sign(st)*lerp(s,t,a);}return st*(1-a*.35);}
-if(typeof module!=='undefined')Object.assign(globalThis,{gripSteer,pushOff,pushOpen,PUSH_MAX,assistSteer,keyEdge,autoTuck});
+if(typeof module!=='undefined')Object.assign(globalThis,{FP,PC,gripSteer,pushOff,pushOpen,PUSH_MAX,assistSteer,keyEdge,autoTuck});

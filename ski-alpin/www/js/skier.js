@@ -96,7 +96,7 @@ var SK={ready:false,parts:{},B:{}};
       const ch=this.P[SK.B.Spine2],F=v(0,0,1);[0,1].forEach(i=>{const sx=i?-1:1,S=i?'R':'L';this.setBone(S+' Clavicle',sp3,this.joint('Spine2',S+' Clavicle',t));const sh=this.joint(S+' Clavicle',S+' UpperArm',v()).clone();
         const outer=(sx>0?1:-1)*sg>0?1:0,tq=v(sx*lerp(SL?.33:.42,.075,tk),lerp(-.34+ar*.1*(outer?-1:1.6),-.235,tk),lerp(SL?.42:.3,.53,tk));
         if(s.air>.05&&tk<.5){tq.x+=sx*.2*s.air;tq.y+=.12*s.air;tq.z-=.1*s.air;}
-        if(s.hit>0&&s.hs===i){const h=Math.sin(Math.min(1,s.hit)*3.14);tq.x-=sx*.34*h;tq.z+=.14*h;tq.y+=.16*h;}
+        if(s.hit>0&&s.hs===i){const h=Math.sin(Math.min(1,s.hit)*3.14);tq.x-=sx*.58*h;tq.z+=.2*h;tq.y+=.2*h;}
         if(s.ext>.02){tq.x=lerp(tq.x,sx*.42,s.ext);tq.y=lerp(tq.y,-.42,s.ext);tq.z=lerp(tq.z,.16,s.ext);}
         if(s.pb>.02){const k=s.pb,f=s.pq||0;tq.x=lerp(tq.x,sx*.3,k);tq.y=lerp(tq.y,lerp(.02,-.46,f),k);tq.z=lerp(tq.z,lerp(.5,-.34,f),k);}
         if(q.cheer){const k=q.cheer;tq.x=lerp(tq.x,sx*(.34+Math.sin(s.ph*7+i)*.04),k);tq.y=lerp(tq.y,.56+Math.sin(s.ph*7)*.05,k);tq.z=lerp(tq.z,.1,k);}
