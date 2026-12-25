@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.21.0
+- Ski Alpin: Auch St. Moritz, Courchevel, Saalbach, Crans-Montana, Lenzerheide und Sun Valley nach Geodaten der echten Pisten neu gebaut – damit folgen 14 Abfahrten einer echten Vorlage (Val di Fassa und Narvik bei den Damen noch nicht)
+- Ski Alpin: Crans-Montana jetzt mit dem Start auf der Bella Lui (2514 m), St. Moritz mit dem Freien Fall ab 2840 m, Sun Valley mit dem Weltcupfinal-Kurs Challenger
+- Ski Alpin: Bäume stehen nur noch unterhalb der echten Baumgrenze
+- Ski Alpin: Langsame KI-Fahrer pendeln nach einem Fehler nicht mehr hin und her, weniger unnötige Ausfälle
+- Ski Alpin: Bestzeiten in Abfahrt und Super-G auf diesen sechs Strecken beginnen neu
+
 ## 2.20.0
 - Skisprung: Berge sehen natürlich aus – breite Gipfel, Grate, Fels mit Schneerinnen und Bergwald statt spitzer Nadeln, jeder Ort mit eigener Bergkette
 - Skisprung: Zuschauer auf „Niedrig“ und „Mittel“ sind auf beiden Tribünenseiten richtig beleuchtet statt fast schwarz

@@ -81,7 +81,7 @@ function botInput(R,B,o){const C=R.C,P=C.P,v=R.v,b=B.b,i0=clamp(R.s+C.PRE|0,0,C.
   const g=C.gates[R.g],pg=R.g>0?C.gates[R.g-1]:null;let off=0;
   if(g){const e=B.er[R.g];if(e){off+=e*sstep(g.s-(P.gap[0]*1.0),g.s-2,R.s);}if(R.g>0&&B.er[R.g-1])off+=B.er[R.g-1]*(1-sstep(pg.s,pg.s+P.gap[0]*.9,R.s));off-=g.t*b.margin*P.mb;}
   off+=B.j1*b.wob*P.mb*Math.sin(R.s/(P.gap[0]*2.7)+B.j2);
-  const a=la(v*P.lead*b.react),i2=la(v*.12),tu=C.lu[i2]+off,Lc=Math.max(2.6,v*.3);
+  const a=la(v*P.lead*b.react),i2=la(v*.12),tu=C.lu[i2]+off,Lc=Math.max(C.speed?7.2:2.6,v*.3);
   const dpsi=Math.atan(C.l1[i2])-R.psi,eu=tu-(R.u+v*Math.sin(R.psi)*.12);
   const cc=C.lc[a]+eu/(Lc*Lc)*1.15+dpsi/Lc*1.7;
   // Tempo: vor engen Stellen rechtzeitig driften
