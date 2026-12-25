@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.32.0
+- Ski Alpin: Alle Technik-Orte im Europacup der Herren nach Geodaten: neu Suomu, Turnau, Verbier (La Pasay in Bruson), La Molina, Baqueira-Beret und St. Anton
+- Ski Alpin: Ergebnistafel zeigt, in welchem Abschnitt du am meisten Zeit verloren hast
+- Ski Alpin: Bleibt der Ton nach einer Unterbrechung stumm, startet er bei der nächsten Berührung neu
+- Ski Alpin: Lenktasten blenden im Ziel aus und verdecken die Zwischenstände nicht mehr
+- Ski Alpin: Bestzeiten und Bahnrekorde beginnen nur auf den neuen Hängen neu
+
 ## 2.31.0
 - Skisprung: Deutsche Reste in den anderen Sprachen übersetzt (rund 80 Texte in neun Sprachen, dazu Englisch), holprig zusammengesetzte Sätze neu formuliert
 - Skisprung: Springernamen wie „Zang P.“ werden nicht mehr mit übersetzt

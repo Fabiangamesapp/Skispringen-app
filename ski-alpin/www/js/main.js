@@ -19,7 +19,7 @@ async function boot(){setLang(firstLang(),1);applyMode();new MutationObserver(ap
   $('#bPause').onclick=()=>{if(LIVE&&LIVE.pause)LIVE.pause();};$('#bCam').onclick=()=>LIVE&&LIVE.nextCam&&LIVE.nextCam();
   $('#repCam').onclick=()=>LIVE&&LIVE.nextCam();$('#repSlow').onclick=e=>{if(!(LIVE instanceof Replay))return;LIVE.rate=LIVE.rate===1?.3:1;e.target.textContent=LIVE.rate===1?'Zeitlupe':'Normal';};$('#repEnd').onclick=()=>{if(FL&&FL.wt)clearTimeout(FL.wt);repEnd();};
   $('#pause').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;if(k==='resume')LIVE.resume();else if(k==='set')pauseSet();else if(k==='back')pauseMain();else if(k==='restart'){if(FL.restart){$('#pause').hidden=true;FL.restart();}}else{$('#pause').hidden=true;const F=FL;if(F.solo){F.after();return;}LIVE.resume();const R=LIVE.R;R.done=true;R.dnf='Aufgegeben';LIVE.end();}};
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(LIVE&&LIVE.pause)LIVE.pause();if(SND.c)SND.c.suspend();sndSession(false);sayStop();}else sndResume();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(LIVE&&LIVE.pause)LIVE.pause();if(SND.c)SND.c.suspend();SND.ck=null;SND.wk=0;sndSession(false);sayStop();}else sndResume();});
   UI.stack=[];draw('home');await startMenu();loadP(1,'Fertig');loadOff();requestAnimationFrame(loop);cloudInit();}
 // App-Hülle: Zurück-Taste (true = im Spiel erledigt) und Gerätetemperatur (0 normal … 3 heiß)
 window.onAppBack=()=>{if($('.modal [data-n]')){back();return true;}

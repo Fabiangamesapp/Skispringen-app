@@ -13,7 +13,12 @@ function sndSession(on){try{if(navigator.audioSession){navigator.audioSession.ty
     if(SND.el){if(on){const p=SND.el.play();if(p)p.catch(()=>{});}else SND.el.pause();}}catch(e){}}
 function sndResume(){if(!SND.on||document.hidden)return;sndSession(true);const c=SND.c;if(c&&c.state!=='running'&&c.state!=='closed'){const p=c.resume();if(p)p.catch(()=>{});}}
 // Nach Anruf, Sprachansage oder App-Wechsel hält iOS den Ton an: bei der nächsten Berührung wieder starten
-for(const n of ['touchend','pointerup','keydown'])addEventListener(n,()=>{if(SND.c&&SND.c.state!=='running')sndResume();},{passive:true,capture:true});
+for(const n of ['touchend','pointerup','keydown'])addEventListener(n,sndCheck,{passive:true,capture:true});
+// Manchmal bleibt die Tonausgabe danach tot, obwohl sie „läuft“: Die Audio-Uhr steht oder das Aufwecken greift nicht. Dann bei der nächsten Berührung neu aufbauen
+function sndCheck(){const c=SND.c;if(!c||!SND.on||document.hidden)return;const n=performance.now(),k=SND.ck;
+  if(c.state!=='running'){if(SND.wk&&n-SND.wk>900)return sndNew();if(!SND.wk)SND.wk=n;sndResume();SND.ck=null;return;}
+  SND.wk=0;if(k&&k.c===c&&n-k.n>700){if(c.currentTime-k.t<.05)return sndNew();SND.ck=null;}if(!SND.ck)SND.ck={c,n,t:c.currentTime};}
+function sndNew(){const c=SND.c;SND.c=null;SND.ck=null;SND.wk=0;try{const p=c.close();if(p)p.catch(()=>{});}catch(e){}sndInit();sndResume();}
 function sndSet(on){SND.on=on;if(!on)sndSession(false);if(!on&&SND.c){SND.m.gain.value=0;}else if(on){sndInit();if(SND.m)SND.m.gain.value=SND.vol;sndResume();}}
 function sndRun(v,edge,skid,air,crowd){const c=SND.c;if(!c||!SND.on)return;const t=c.currentTime,s=(p,x)=>p.setTargetAtTime(x,t,.05);s(SND.wind.g.gain,Math.min(.5,v*v*.00042));s(SND.wind.b.frequency,260+v*24);s(SND.edge.g.gain,air?0:Math.min(.16,edge*.0075+v*.0006));s(SND.edge.b.frequency,2200+edge*60);s(SND.scr.g.gain,air?0:Math.min(.42,skid*.5));s(SND.crowd.g.gain,crowd*.22);}
 // Dauergeräusche (Fahrtwind, Kante, Rutschen, Publikum) laufen über einen eigenen Regler: nur im Rennen, in der Wiederholung und bei der Siegerehrung offen
