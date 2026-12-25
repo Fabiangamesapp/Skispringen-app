@@ -11,6 +11,11 @@ Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` er
 - Skisprung: Knopf „Alle Spiele“ im Hauptmenü; die Zurück-Taste fragt nach, bevor das Spiel verlassen wird
 - Website: neue Startseite von FabianGames mit beiden Spielen, eigene Seite je Spiel; die bisherigen Adressen gelten weiter
 
+## 1.173.0
+- Kameraschnitt auf die Leader-Box (Einzel, ab Grafik „Hoch“): echtes 3D-Modell mit Gesicht, Helm und Anzug statt der einfachen Figur
+- Jubel mit geballten Fäusten; wer verdrängt wird, stützt die Hände auf die Knie oder fasst sich an den Helm
+- Leistung: Der Springer hinter der Kamera wird im Schnitt nicht mehr gezeichnet – der Schnitt braucht dadurch weniger als vorher
+
 ## 1.172.0
 - Kommentator nennt bei knapp verpasster Führung (unter 3 Punkten) den Rückstand – live, beim eigenen Sprung und im Team; bei Punktgleichheit sagt er „Gleichauf“
 - Fehler behoben: Punktabstände im Kommentar wurden auf halbe Punkte gerundet, jetzt stimmen sie auf den Zehntelpunkt

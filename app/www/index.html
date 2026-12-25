@@ -6669,7 +6669,7 @@ function glFrame(dt){
   gl.enable(gl.BLEND);gl.depthMask(false);glDraw(G3.nets,{alpha:1});if(G3.glass)glDraw(G3.glass,{alpha:1});gl.depthMask(true);gl.disable(gl.BLEND);
   if(J){const lk=athleteLook(J.a);gl.uniform3fv(L.uSA,lk.A);gl.uniform3fv(L.uSB,lk.B);gl.uniform3fv(L.uSC,lk.C);gl.uniform1f(L.uStyle,SUIT_IDX[lk.style]||0);{const vv=J.phase==='flight'&&J.st?Math.hypot(J.st.vx,J.st.vy):J.phase==='inrun'?J.v:(J.v||0);gl.uniform1f(L.uFlutter,0*vv);} /* kein Stoff-Flattern mehr: wirkte auf dem Handy wie ein Zittern des Springers */
     if(!G3.dp||G3.dp.fid!==G3.fid)dynPrep(GQ,n);
-    const C=G3.dc,dx=G3.dp.dx,dy=G3.dp.dy;
+    const C=G3.dc,dx=G3.dp.dx,dy=G3.dp.dy,weg=!!ldSchnitt()&&(J.px-G3.cam[0])*G3.camF[0]+(J.py+0.8-G3.cam[1])*G3.camF[1]+((J.pz||0)-G3.cam[2])*G3.camF[2]<-1; /* 1.173: im Schnitt auf die Leader-Box steht der Springer hinter der Kamera – Modell und Schatten sparen */
     // Schatten (Stencil verhindert doppeltes Abdunkeln)
     const yaw=(J.turn||0)*1.05*(J.turnDir||1);gl.uniform4f(L.uYaw,J.px,J.py,J.pz||0,yaw); /* Drehpunkt = Springer (auch bei seitlicher Drift) */
     // Schatten: multiplikativ (Schnee im Schatten wird bläulich vom Himmelslicht), Stärke und Weichheit je nach Wetter,
@@ -6678,14 +6678,14 @@ function glFrame(dt){
       const str=(n?0.55:dk?0.85:0.78)*(1-ov*0.8)*(WV.mist?0.6:1);
       gl.enable(gl.BLEND);gl.blendFunc(gl.DST_COLOR,gl.ZERO);gl.depthMask(false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-2);
       const bl=buildBlob();if(bl.i.length){G3.bl=glUpload(bl,true,G3.bl);glDraw(G3.bl,{alpha:(0.22+0.3*ov+(GQ.shadow?0:0.15))*bl.fade});}
-      if(G3.sh&&str>0.02&&!window.BMNOSH){gl.enable(gl.STENCIL_TEST);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);
+      if(G3.sh&&str>0.02&&!window.BMNOSH&&!weg){gl.enable(gl.STENCIL_TEST);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);
         const r=n?0.05:0.012+0.13*ov,np=GQ.q>=2?(r>0.04?(GQ.q>=3?10:6):3):1,jit=Array.from({length:np},(_,p)=>{const rr=np>1?Math.sqrt((p+0.5)/np):0,an=p*2.39996;return [rr*Math.cos(an),rr*Math.sin(an)];}),a1=1-Math.pow(1-str*(G3.shF==null?1:G3.shF),1/np);let ref=0;
         for(const [mesh,kk] of [[G3.sh,G3.shK||0],[G3.sh2,G3.shK2||0]]){if(!mesh)continue;
           for(let p=0;p<np;p++){ref++;const jx=jit[p][0]*r,jz=jit[p][1]*r;gl.stencilFunc(gl.GREATER,ref,0xff);gl.uniform3f(L.uOff,dx+jx,(dx+jx)*kk,jz);
             glDraw(mesh,{alpha:mesh===G3.sh2?a1*0.75:a1});}}
         gl.disable(gl.STENCIL_TEST);}
       gl.disable(gl.POLYGON_OFFSET_FILL);gl.depthMask(true);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.BLEND);gl.uniform3f(L.uOff,0,0,0);}
-    glUse(true);gl.uniform3f(L.uOff,dx,dy,0);glDraw(G3.dyn);gl.uniform3f(L.uOff,0,0,0);gl.uniform4f(L.uYaw,0,0,0,0);glUse(false);
+    if(!weg)glUse(true);gl.uniform3f(L.uOff,dx,dy,0);if(!weg)glDraw(G3.dyn);gl.uniform3f(L.uOff,0,0,0);gl.uniform4f(L.uYaw,0,0,0,0);glUse(false);
     ldDraw();
     const g=buildGate();if(g.i.length){G3.gb=glUpload(g,true,G3.gb);glDraw(G3.gb);}
     gl.enable(gl.BLEND);gl.depthMask(false);
@@ -6859,12 +6859,12 @@ function ldWer(){const C=COMP;if(!C||!J||J.training||C.training)return [];const 
   if(C.team){const T=(C.active||[]).map(t=>[t,t.total-(J.liveTeam&&J.liveTeam.t===t&&J.aiScore?J.aiScore.total||0:0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0];if(!T)return [];
     const t=T[0],nr=C.teams.indexOf(t)+1;G3.ldT=t;G3.ldV=T[1];return t.m.filter((a,k)=>t.j[k].some(j=>!j.dns)&&a.name!==me&&!(typeof hurt==='function'&&hurt(a.name))).slice(0,GP().q<1?2:4).map(a=>({name:a.name,nat:a.nat||t.nat,bib:nr}));}
   if(!C.res||!C.stage)return [];const L=rankingFor(C.stage).find(x=>!x.dsq&&x.a&&x.a.name!==me);G3.ldV=L?stageVal(L):null;return L?[{name:L.a.name,nat:L.a.nat,bib:C.res[L.a.name]&&C.res[L.a.name].bib,gelb:C.yellow===L.a.name,gruen:C.green===L.a.name}]:[];}
-function ldBau(L,Q){const M=new MB(),N=new MB(),TL=[],n=L.length;L.forEach((w,i)=>{const lk=athleteLook({name:w.name,nat:w.nat}),h=hashStr(w.name)>>>0,x=Q.x+(n===1?0.15:(i-(n-1)/2)*0.82),z=Q.zf+0.8,da=(c,k)=>c.map(v=>v*k);
+function ldBau(L,Q){const M=new MB(),N=new MB(),U=new MB(),TL=[],n=L.length;L.forEach((w,i)=>{const lk=athleteLook({name:w.name,nat:w.nat}),h=hashStr(w.name)>>>0,x=Q.x+(n===1?0.15:(i-(n-1)/2)*0.82),z=Q.zf+0.8,da=(c,k)=>c.map(v=>v*k);
     figur(M,{x,y:Q.g,z,ang:-Math.PI/2,jk:lk.A,acc:lk.B,pants:lum3(lk.A)>0.8?da(lk.A,0.9):lk.A,sk:lk.skin&&da(lk.skin,0.84),hat:lk.helmBase,hat2:lk.helmAcc,kopf:'muetze',fem:!!lk.fem,glas:false,hgt:1.77*(lk.hgt||1),q:GP().q,dim:0.92,
       pose:'steh',yaw:0,jubel:1,takt:LDT,teile:TL,R:rng(h),lb:{col:w.gelb?[0.95,0.8,0.1]:w.gruen?[0.08,0.6,0.27]:null,uv:ATL.bibs[w.bib]||null,netz:N}});
-    /* weicher Standschatten auf dem Boden */{M.mat=15;const y=Q.g+0.006,c1=HILL.night?[0.16,0.17,0.2]:[0.2,0.22,0.26],c0=c1.map(v=>v*0.5),m=M.v([x,y,z+0.03],[0,1,0],c0,null,0),s0=M.nv;for(let k=0;k<=12;k++){const a=k/12*Math.PI*2;M.v([x+Math.cos(a)*0.34,y-0.002,z+0.03+Math.sin(a)*0.26],[0,1,0],c1,null,0);}for(let k=0;k<12;k++)M.ip(m,s0+k+1,s0+k);M.mat=0;}
-    if(i<2){const sk=lk.ski||[[0.9,0.9,0.92],[0.1,0.1,0.12]];M.mat=0;for(const k of [0,1]){const sx=Q.x+(i?1:-1)*(1.51+k*0.125),m=t=>[sx,Q.g+2.32*t,Q.zb-0.62+0.44*t];M.seg(m(0),m(0.36),0.1,0.022,sk[0]);M.seg(m(0.36),m(0.62),0.1,0.022,sk[1]);M.seg(m(0.62),m(1),0.1,0.022,sk[0]);}}});
-  const K=new MB();for(const k of ['p','n','c','t','s'])K[k]=M[k];const R0=[];let a=0;for(const [u,v] of TL){for(let q=a;q<u;q++)R0.push(M.i[q]);for(let q=u;q<v;q++)K.i.push(M.i[q]);a=v;}for(let q=a;q<M.i.length;q++)R0.push(M.i[q]);M.i=R0;return [M,K,N];}
+    /* weicher Standschatten auf dem Boden */{U.mat=15;const y=Q.g+0.006,c1=HILL.night?[0.16,0.17,0.2]:[0.2,0.22,0.26],c0=c1.map(v=>v*0.5),m=U.v([x,y,z+0.03],[0,1,0],c0,null,0),s0=U.nv;for(let k=0;k<=12;k++){const a=k/12*Math.PI*2;U.v([x+Math.cos(a)*0.34,y-0.002,z+0.03+Math.sin(a)*0.26],[0,1,0],c1,null,0);}for(let k=0;k<12;k++)U.ip(m,s0+k+1,s0+k);U.mat=0;}
+    if(i<2){const sk=lk.ski||[[0.9,0.9,0.92],[0.1,0.1,0.12]];U.mat=0;for(const k of [0,1]){const sx=Q.x+(i?1:-1)*(1.51+k*0.125),m=t=>[sx,Q.g+2.32*t,Q.zb-0.62+0.44*t];U.seg(m(0),m(0.36),0.1,0.022,sk[0]);U.seg(m(0.36),m(0.62),0.1,0.022,sk[1]);U.seg(m(0.62),m(1),0.1,0.022,sk[0]);}}});
+  const K=new MB();for(const k of ['p','n','c','t','s'])K[k]=M[k];const R0=[];let a=0;for(const [u,v] of TL){for(let q=a;q<u;q++)R0.push(M.i[q]);for(let q=u;q<v;q++)K.i.push(M.i[q]);a=v;}for(let q=a;q<M.i.length;q++)R0.push(M.i[q]);M.i=R0;return [M,K,N,U];}
 const LDT=0.37,LDP=0.02+LDT*0.94; /* gemeinsamer Takt, damit die Nummern genau mitgehen */
 // 1.171: Führung um weniger als 3 Punkte verpasst (oder punktgleich): Rückstand in Punkten, sonst null
 const LDK=3;
@@ -6880,13 +6880,28 @@ const LDS=[2.7,4.6];
 function ldSchnitt(){if(!J||J.phase!=='landed'||(G3.ldA!==-1&&G3.ldA!==3)||G3.ldJ!==J||!G3.ldM||!G3.ldP||!J.finCam||J.doneCalled||J.t<LDS[0]||J.t>=(J.live?9:LDS[1])||window.CAMDBG||(typeof RP!=='undefined'&&RP)||(typeof CER!=='undefined'&&CER))return null;
   const Q=G3.ldP,z=Q.zf-3.7,n=(G3.ldL||[]).length;if(Math.abs(J.px-Q.x)<3&&(J.pz||0)>z-0.8)return null; /* Springer stünde vor der Kamera */
   const u=sstep(0,1,(J.t-LDS[0])/(LDS[1]-LDS[0])*0.9+0.1),m=(a,b)=>a+(b-a)*u,w=n>2?0.12:n>1?0.05:0;
-  return [[Q.x-m(1.5,0.8),Q.g+1.45,z],[Q.x+(n>1?0:0.1),Q.g+m(1.78,1.18),Q.zf+0.8],m(0.78,0.47)+w];}
+  return [[Q.x-m(1.5,0.8),Q.g+1.45,z],[Q.x+(n>1?0:0.1),Q.g+m(1.78,GP().q>=2&&n===1?1.24:1.18),Q.zf+0.8],m(0.78,GP().q>=2&&n===1?0.42:0.47)+w];}
+// 1.173: Im Kameraschnitt steht im Einzel ab Grafik „Hoch“ das echte 3D-Modell in der Box. Im Hintergrund bleibt die einfache Figur – dort sieht man keinen Unterschied.
+// Texturen: liegt der Springer vom Live-Sprung noch im Zwischenspeicher, wird genau das benutzt, sonst Aufkleber in halber Auflösung; vorbereitet wird bei Rot am Start.
+function ldEntry(w,A,jb,tr,Q){const a={name:w.name,nat:w.nat},l0=athleteLook(a),look=w.gelb?Object.assign({},l0,{bib:[1,0.85,0.1]}):w.gruen?Object.assign({},l0,{bib:[0.08,0.62,0.28]}):l0,x=Q.x+0.15,z=Q.zf+0.8,hub=Math.max(0,0.127*(look.hgt||1)-0.103),t=J.t||0;
+  const j=cerJoints(a,x,Q.g+hub,'stand','cheer',jb,null),q=t*1.1,z1=Math.sin(q*0.83)*0.011,z2=Math.sin(q*0.83-0.5)*0.017,b=Math.sin(q*1.7)*0.0035;j.gr=[0,0];
+  j.pc=add3(j.pc,[0,0,z1]);j.hp=j.hp.map(v=>add3(v,[0,0,z1]));for(const n of ['sc','hd'])j[n]=add3(j[n],[b,b,z2]);for(const n of ['sh','el','ha'])j[n]=j[n].map(v=>add3(v,[b,b,z2])); /* ruhiges Atmen */
+  if(jb>0.01){const kb=0.03*jb*Math.pow(0.5-0.5*Math.cos(t*7.4),1.4);for(const n of ['pc','sc','hd'])j[n]=add3(j[n],[0,-kb,0]);for(const n of ['hp','sh'])j[n]=j[n].map(v=>add3(v,[0,-kb,0]));j.kn=j.kn.map(v=>add3(v,[kb*1.1,-kb*0.5,0]));
+    for(const i of [0,1]){const g=Math.pow(0.5-0.5*Math.cos(t*7.4-i*0.5),1.4)*jb,sd=i?-1:1;j.ha[i]=add3(j.ha[i],[0.1*g,-0.17*g-kb,-sd*0.05*g]);j.el[i]=add3(j.el[i],[0.03*g,-0.13*g-kb,sd*0.03*g]);}j.gr=[0.9*jb,0.9*jb];} /* Fäuste pumpen wie bei der Siegerehrung */
+  if(tr>0){const G=gefuehl(j,'sad',Math.max(0,t-LDS[0]-0.2),1,hashStr(w.name)>>>0);j.gr=G.gr;j.sh=[0,1].map(i=>add3(j.sc,[0,0,(i?-1:1)*0.19]));j.spine=v3norm(v3sub(j.sc,j.pc));j.front=[j.spine[1],-j.spine[0],0];j.hf=v3norm(rot2(j.spine,-j.tilt));j.hu=v3norm(rot2(j.hf,Math.PI/2));} /* Enttäuschung wie im Auslauf: Hände auf die Knie oder an den Helm */
+  j.bibN=w.bib;const sA=G3.skiAnch;G3.skiAnch=null;let e;try{e=a3Entry(j,look,false);}finally{G3.skiAnch=sA;}e.gup=1;e.smile=tr>0?-0.6:0.5+0.5*jb;e.mouth=0.35*jb;a3RootMul(e,[1,0,0,0,1,0,0,0,1],[0,0,z]);
+  if(G3.ldDQ)e.decQ=G3.ldDQ;return e;}
+function ldEchtOk(){return GP().q>=2&&G3.ldL&&G3.ldL.length===1&&!(COMP&&COMP.team)&&typeof a3Use==='function'&&a3Use();}
+function ldWarm(Q){G3.ldW=J;try{const C=a3Ctx(G3.gl);if(!C)return;const w=G3.ldL[0],lk=athleteLook({name:w.name,nat:w.nat}),R=C.cache.get(JSON.stringify([lk.name,lk.nat,a3FaceOf(lk),lk.A,lk.B]));G3.ldDQ=R&&R.dt?+R.dk.split('|')[5]||2:1;a3Ath(C,ldEntry(w,0,0,0,Q));G3.gl.useProgram(G3.curA?G3.progA:G3.prog);}catch(e){console.error('leader3d',e);G3.ldX=true;}}
 function ldDraw(){const Q=G3.ldP;if(!Q||!HILL||(typeof CER!=='undefined'&&CER))return;const gl=G3.gl,L=G3.locK;
   if(G3.ldJ!==J||G3.ldQ!==Q){G3.ldJ=J;G3.ldQ=Q;G3.ldA=null;let W=[];try{if(Math.abs(HILL.xAt(Math.min(HILL.S[HILL.N]-5,HILL.HS+125))-Q.xe)<0.5)W=ldWer();}catch(e){W=[];}G3.ldL=W;const key=Q.x+'|'+GP().q+'|'+JSON.stringify(W);
     if(G3.ldK!==key||(G3.ldM&&G3.ldM[0].gl!==gl)){G3.ldK=key;if(G3.ldM&&G3.ldM[0].gl===gl)G3.ldM.forEach(glFree);G3.ldM=null;if(W.length)try{G3.ldM=ldBau(W,Q).map(m=>glUpload(m));}catch(e){console.error('leader',e);}}}
   if(J.phase==='landed'&&G3.ldA==null&&J.t>1.4&&J.score)G3.ldA=ldArt();
+  if(G3.ldW!==J&&!G3.ldX&&ldEchtOk()&&(J.phase!=='ready'||J.fly==null&&J.lightT>0.25))ldWarm(Q);
   const m=G3.ldM;if(!m)return;const c=G3.cam,v=[Q.x-c[0],Q.g+1-c[1],(Q.zf+Q.zb)/2-c[2]],d=Math.hypot(...v);if(d>110||(d>4&&v3dot(v,G3.camF)<d*0.35))return; /* zu weit weg oder hinter der Kamera */
   const A=J.phase==='landed'?G3.ldA||0:0,jb=ldKraft(A,J.t),tr=A<0?sstep(LDS[0]+0.25,LDS[0]+1.15,J.t):0,T=G3.t;
+  glDraw(m[3]);
+  if(!G3.ldX&&G3.ldW===J&&ldEchtOk()&&ldSchnitt()){try{gl.uniform4f(L.uYaw,Q.x+0.15,Q.g,Q.zf+0.8,Math.PI/2);a3Draw(ldEntry(G3.ldL[0],A,jb,tr,Q));gl.uniform4f(L.uYaw,0,0,0,0);return;}catch(e){console.error('leader3d',e);G3.ldX=true;gl.useProgram(G3.prog);gl.uniform4f(L.uYaw,0,0,0,0);}}
   if(L.uJub)gl.uniform2f(L.uJub,1,jb);glDraw(m[0]);
   /* Kopf: folgt dem Springer; ist die Führung weg, sinkt er nach vorn (eigene Matrix, kein neues Netz) */
   if(tr>0){const a=-0.62*tr,co=Math.cos(a),si=Math.sin(a),y0=Q.g+1.5,z0=Q.zf+0.83;gl.uniformMatrix4fv(L.uVP,false,m4mul(G3.VP,[1,0,0,0,0,co,si,0,0,-si,co,0,0,y0-(co*y0-si*z0),z0-(si*y0+co*z0),1]));if(L.uJp)gl.uniform4f(L.uJp,G3.wkX||0,G3.wkF||0,J.pz||0,(G3.wkB||0)*(1-tr));}
