@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.50.0
+- Ski Alpin: Torrichter, Pistendienst und Fotografen stehen jetzt hinter dem Netz, die Piste ist während des Laufs frei
+
 ## 2.49.0
 - Ski Alpin: Kuhglocken läuten viel seltener, kürzer und leiser
 

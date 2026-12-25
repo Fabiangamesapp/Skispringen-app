@@ -271,8 +271,8 @@ if(!sl)this.gf[i]={c,k:F[c].length};const put=(u)=>{this.at(g.s,u,q);const e={x:
       // Blick zur Piste: Figur schaut nach +z, quer zum Hang bei Rand u>0 nach links
       const rein=u=>(u>0?-1:1)*1.35+Math.PI+e.range(-.35,.35),tr=[[],[],[]];(this.coach||[]).forEach(([s,u],j)=>{if(lo&&j%2)return;const g=lo?1:e.int(1,3);for(let i=0;i<g;i++)tr[j%3].push([s+i*.8,u+Math.sign(u)*e()*.5,rein(u),e.range(.95,1.06)]);});tr.forEach((L,i)=>put('tr'+i,L));
       const ri=[],pd=[],pf=[],G=C.gates.filter(g=>g.s>25&&g.s<C.L-25),jn=s=>C.jumps.some(j=>s>j.s-20&&s<j.s+70),ev=sl?5:sp?2:3;
-      // Nah genug, um sie im Vorbeifahren zu sehen, aber weit genug neben der Linie: Wer dort hinkommt, hat das Tor schon verpasst
-      const dm=sl?5:sp?6:7,nah=(g,sd,d,ds)=>{const s=g.s+(ds||0),a=clamp(C.PRE+Math.round(s),0,C.N-1);let u=sp?(sd>0?Math.max(C.cr[a]+d*.5,g.u+4):Math.min(C.cl[a]-d*.5,g.u-4)):g.u+sd*d;for(let k=-12;k<=12;k+=3){const l=C.lu[clamp(a+k,0,C.N-1)];if(sd>0)u=Math.max(u,l+dm);else u=Math.min(u,l-dm);}for(const n of G)if(Math.abs(n.s-s)<10){const w=sp?n.w+3:sl?1.5:4;if(sd>0)u=Math.max(u,n.u+w);else u=Math.min(u,n.u-w);}return sd*Math.min(Math.abs(u),C.hw[a]+(sp?3:2.2));};
+      // Alle stehen hinter dem Netz, die Piste bleibt während des Laufs frei
+      const nah=(g,sd,d,ds)=>sd*(C.hw[clamp(C.PRE+Math.round(g.s+(ds||0)),0,C.N-1)]+off+1+Math.max(0,d-D0)*.9),D0=sl?7:9.5;
       G.forEach((g,i)=>{const aus=g.t?Math.sign(g.u)||1:i%2?1:-1,D=sl?7:9.5;if(i%ev===1){const u=nah(g,aus,D,1.5);ri.push([g.s+1.5,u,rein(aus)]);}if(i%(ev*2)===(sp?0:3)&&!jn(g.s))for(let k=0,n=e()<.4?2:1;k<n;k++)pd.push([g.s+4+k*2.2+e(),nah(g,-aus,D+k*.9,5),rein(-aus)]);if(i%(ev*3)===ev+1)for(let k=0,n=e.int(2,4);k<n;k++)pf.push([g.s+7+k*.95,nah(g,aus,D+1.2,8),(aus>0?-1:1)*.75+Math.PI,e.range(.97,1.04)]);});
       if(lo){ri.length=Math.min(ri.length,8);pd.length=Math.min(pd.length,5);pf.length=Math.min(pf.length,5);}put('ri',ri);put('pd',pd);put('pf',pf);this.naheL=[...ri,...pd,...pf];
       // Kameratürme hinter dem Netz: Gerüst, Plattform, Kameramann
