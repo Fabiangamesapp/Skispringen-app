@@ -13,7 +13,7 @@ function fmtT(t){if(t==null||!isFinite(t))return '–';const c=Math.round(t*100)
   return (m?m+':'+String(s).padStart(2,'0'):s)+'.'+String(h).padStart(2,'0');}
 function fmtG(d){return (d<0?'−':'+')+(Math.round(Math.abs(d)*100)/100).toFixed(2);}
 var r2=t=>Math.round(t*100)/100;
-var fmtN=n=>Math.round(n).toLocaleString('de-DE');
+var fmtN=n=>Math.round(n).toLocaleString(typeof LG==='undefined'?'de-DE':LANGS[LG][1]);
 var fmtM=n=>fmtN(n)+' CHF';
 // Wertrauschen für Gelände
 function noise2(seed){const h=(x,y)=>{let q=Math.imul(x*374761393+y*668265263+seed*69069|0,1274126177);q^=q>>>13;q=Math.imul(q,1103515245);return((q^q>>>16)>>>0)/4294967296;};

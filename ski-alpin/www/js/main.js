@@ -9,7 +9,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-LASTT)/1000
   if(GX.world&&GX.scene)GX.r.render(GX.scene,GX.cam);gfxAdapt(dt);}
 function autoQual(){try{const c=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl'),e=c&&c.getExtension('WEBGL_debug_renderer_info'),n=e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):'',mem=navigator.deviceMemory||6,cores=navigator.hardwareConcurrency||4,mob=/iPhone|iPad|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
     if(/SwiftShader|llvmpipe|Mali-(4|T|G3|G5[0-2])|Adreno.*[345]\d\d|PowerVR/i.test(n)||mem<=3)return 'niedrig';if(mob)return /Apple|Adreno.*7[3-9]\d|Adreno.*8\d\d|Mali-G(71[05]|72\d|9)/i.test(n)&&cores>=6?'hoch':'mittel';return /NVIDIA|Radeon|Apple|Arc/i.test(n)?'hoch':'mittel';}catch(e){return 'mittel';}}
-async function boot(){applyMode();new MutationObserver(applyMode).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyMode);}catch(e){}
+async function boot(){setLang(firstLang(),1);applyMode();new MutationObserver(applyMode).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyMode);}catch(e){}
   loadP(.1,'Spielstand wird geladen');loadAll();if(DBX.quick)Object.assign(QK,DBX.quick);SND.on=!!CFG.snd;SND.voice=!!CFG.voice;
   try{await Promise.race([Promise.all([document.fonts.load('800 40px "Barlow Condensed"'),document.fonts.load('600 16px Barlow')]),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
   loadP(.3,'Grafik wird vorbereitet');await frame2();
@@ -18,11 +18,16 @@ async function boot(){applyMode();new MutationObserver(applyMode).observe(docume
   addEventListener('resize',gfxSize);addEventListener('orientationchange',()=>setTimeout(gfxSize,250));bindInput();loadP(.55,'Berge werden aufgebaut');await frame2();
   $('#bPause').onclick=()=>{if(LIVE&&LIVE.pause)LIVE.pause();};$('#bCam').onclick=()=>LIVE&&LIVE.nextCam&&LIVE.nextCam();
   $('#repCam').onclick=()=>LIVE&&LIVE.nextCam();$('#repSlow').onclick=e=>{if(!(LIVE instanceof Replay))return;LIVE.rate=LIVE.rate===1?.3:1;e.target.textContent=LIVE.rate===1?'Zeitlupe':'Normal';};$('#repEnd').onclick=()=>{if(FL&&FL.wt)clearTimeout(FL.wt);repEnd();};
-  $('#pause').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;if(k==='resume')LIVE.resume();else if(k==='restart'){if(FL.restart){$('#pause').hidden=true;FL.restart();}}else{$('#pause').hidden=true;const F=FL;if(F.solo){F.after();return;}LIVE.paused=false;const R=LIVE.R;R.done=true;R.dnf='Aufgegeben';LIVE.end();}};
+  $('#pause').onclick=async e=>{const b=e.target.closest('[data-p]');if(!b)return;const k=b.dataset.p;if(k==='resume')LIVE.resume();else if(k==='set')pauseSet();else if(k==='back')pauseMain();else if(k==='restart'){if(FL.restart){$('#pause').hidden=true;FL.restart();}}else{$('#pause').hidden=true;const F=FL;if(F.solo){F.after();return;}LIVE.paused=false;const R=LIVE.R;R.done=true;R.dnf='Aufgegeben';LIVE.end();}};
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(LIVE&&LIVE.pause)LIVE.pause();if(SND.c)SND.c.suspend();sayStop();}else sndResume();});
   UI.stack=[];draw('home');await startMenu();loadP(1,'Fertig');loadOff();requestAnimationFrame(loop);cloudInit();}
 // App-Hülle: Zurück-Taste (true = im Spiel erledigt) und Gerätetemperatur (0 normal … 3 heiß)
-window.onAppBack=()=>{if(LIVE){if(LIVE instanceof LiveRun&&LIVE.st!=='glide'&&LIVE.st!=='crash'&&!LIVE.paused){LIVE.pause();return true;}return false;}if(['home','race','x'].includes(UI.cur))return false;back();return true;};
+window.onAppBack=()=>{if($('.modal [data-n]')){back();return true;}
+  if(LIVE instanceof LiveRun){if(!$('#pSet').hidden&&!$('#pause').hidden)pauseMain();else if(LIVE.paused)LIVE.resume();else LIVE.pause();return true;}
+  if(LIVE instanceof Replay){$('#repEnd').click();return true;}if(LIVE&&LIVE.isCer){ACT.cerEnd();return true;}if(UI.cur==='home')return false;
+  if(UI.cur==='race'&&!(FL&&FL.brief)){const b=$('#app [data-a=anB]')||$('#app [data-a=soE]')||$('#app [data-a=scE]')||$('#app [data-a=sumOk]')||$('#app [data-a=fbNext]')||$('#app [data-a=bdNext]');if(b)b.click();return true;}back();return true;};
+// Zurück-Geste im Browser: Vorratseinträge im Verlauf, damit sie im Spiel eine Ebene zurückführt statt die Seite zu verlassen
+(()=>{if(window.Capacitor)return;const N=4;let at=0;document.addEventListener('click',()=>{try{while(at<N)history.pushState({fg:++at},'');}catch(e){at=N;}});addEventListener('popstate',e=>{at=e.state&&e.state.fg||0;if(LIVE||UI.cur!=='home'||$('.modal')){window.onAppBack();if(!at)try{history.pushState({fg:at=1},'');}catch(x){}}else try{history.go(-at-1);}catch(x){}});})();
 window.setThermal=l=>{GX.cap=l>=3?.6:l>=2?.8:1;if(GX.ok&&GX.rs>GX.cap){GX.rs=GX.cap;gfxSize();}};
 new MutationObserver(()=>{const p=$('#pause [data-p=restart]');if(p)p.hidden=!(FL&&FL.restart);}).observe($('#pause'),{attributes:true});
 boot();

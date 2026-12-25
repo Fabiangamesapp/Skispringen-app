@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.10.0
+- Ski Alpin: Neues Hauptmenü – Karriere oben, darunter Schnelles Rennen, Weltcup, Meisterschaften und Fahrschule, unten Athleten, Ranglisten, Statistik, Shop und Einstellungen
+- Ski Alpin: „Zurück“ geht immer genau eine Ebene hoch; nach einem Rennen landet man wieder dort, wo man es gestartet hat. Gilt auch für die Zurück-Taste und die Zurück-Geste im Browser
+- Ski Alpin: Einstellungen (Steuerung, Bild und Ton, Sprache) jetzt auch im Pausemenü
+- Ski Alpin: Fünf Sprachen – Deutsch, Englisch, Französisch, Italienisch, Spanisch; beim ersten Start passend zur Sprache des Handys
+- Ski Alpin: Persönliche Bestzeiten werden in der Statistik wieder angezeigt
+
 ## 2.9.0
 - Skisprung: Hilfe, Regeln, Grafikstufen und weitere lange Texte in allen neun neuen Sprachen (Norwegisch, Schwedisch, Finnisch, Polnisch, Slowenisch, Tschechisch, Italienisch, Französisch, Japanisch). Nur Lizenzhinweise und der Kommentator bleiben dort Englisch.
 - Skisprung: Hilfe nennt bei nicht deutscher Sprache die passenden englischen Stimmen; japanische Sätze enden mit dem richtigen Satzzeichen.

@@ -27,6 +27,14 @@ const BRUECKE = {
   ja: ['ゲーム一覧', 'ゲーム一覧に戻りますか？', '進行中のジャンプは中断されます。', 'プレイを続ける', 'ゲーム一覧へ'],
 };
 
+// dieselben Texte für Ski Alpin (Lauf statt Sprung)
+const BRUECKE_SKI = {
+  en: ['All games', 'Back to all games?', 'A run in progress will be cancelled.', 'Keep playing', 'To all games'],
+  fr: ['Tous les jeux', 'Retour à tous les jeux ?', 'Une manche en cours sera interrompue.', 'Continuer à jouer', 'Vers tous les jeux'],
+  it: ['Tutti i giochi', 'Tornare a tutti i giochi?', 'Una manche in corso verrà interrotta.', 'Continua a giocare', 'A tutti i giochi'],
+  es: ['Todos los juegos', '¿Volver a todos los juegos?', 'La manga en curso se cancelará.', 'Seguir jugando', 'A todos los juegos'],
+};
+
 function skisprung(dst, home) {
   cpSync(R('app', 'www'), dst, { recursive: true });
   const f = join(dst, 'index.html');
@@ -43,7 +51,7 @@ function skisprung(dst, home) {
 
 function skiAlpin(dst, home, web) {
   cpSync(R('ski-alpin', 'www'), dst, { recursive: true });
-  const code = bridge({ home, menu: '.home', run: 'Lauf', free: 1, css: '#fgHome{right:calc(14px + env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px))}@media(min-width:760px) and (min-height:480px){#fgHome{top:auto;bottom:24px;right:36px}}@media(max-height:479px){#fgHome{right:auto;top:auto;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px))}}' });
+  const code = bridge({ home, menu: '.home', run: 'Lauf', free: 1, t: BRUECKE_SKI, css: '#fgHome{right:calc(14px + env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px))}@media(min-width:760px) and (min-height:480px){#fgHome{top:auto;bottom:24px;right:36px}}@media(max-height:479px){#fgHome{right:auto;top:auto;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px))}}' });
   const id = `${v.name}-${sha256(buildHash(dst) + code + readFileSync(R('ski-alpin', 'sw.js'), 'utf8')).slice(0, 10)}`;
   const f = join(dst, 'index.html');
   let h = readFileSync(f, 'utf8').replace('<link rel="stylesheet" href="css/fonts.css">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="stylesheet" href="css/fonts.css">');

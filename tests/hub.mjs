@@ -77,6 +77,11 @@ try {
     await p.evaluate(() => { LIVE.st = 'run'; LIVE.R.done = true; LIVE.R.dnf = 'Torfehler'; LIVE.end(); for (let i = 0; i < 120; i++) LIVE.frame(1 / 30); });
     await p.click('[data-a=bdNext]'); await p.click('[data-a=bdSim2]');
     ok(await p.waitForSelector('[data-a=fbNext]', { timeout: 60000 }).then(() => true, () => false), '2. Durchgang wird nach einem Ausfall simuliert');
+    // Zurück: Rennvorbereitung → Seite, von der gestartet wurde; Einstellungen in der Pause; Sprachen
+    { const c = await p.evaluate(async () => { const o = {}, w = async f => { const t = performance.now(); while (!f() && performance.now() - t < 60000) await new Promise(r => setTimeout(r, 80)); }, X = s => document.querySelector(s);
+        setLive(null); FL = null; home(); go('quick'); quickGo(); await w(() => X('[data-a=brGo]')); __back(); o.vorb = UI.cur; QK.m = 'train'; quickGo(); await w(() => X('[data-a=brGo]') || LIVE && LIVE.R); if (X('[data-a=brGo]')) ACT.brGo(); await w(() => LIVE && LIVE.R);
+        __back(); X('[data-p=set]').click(); o.set = !X('#pSet').hidden && X('#pMain').hidden; o.t = []; for (const l of ['en', 'fr', 'it', 'es', 'de']) { setLang(l); o.t.push(X('[data-p=resume]').textContent); } o.lang = document.documentElement.lang; __back(); o.pause = X('#pSet').hidden && LIVE.paused; X('[data-p=quit]').click(); await new Promise(r => setTimeout(r, 300)); o.ende = UI.cur; __back(); o.start = UI.cur; return o; });
+      ok(c.vorb === 'quick' && c.ende === 'quick' && c.start === 'home', 'Zurück führt eine Ebene hoch, nicht zum Startbildschirm', JSON.stringify(c)); ok(c.set && c.pause, 'Einstellungen im Pausemenü', JSON.stringify(c)); ok(c.t.join() === 'Resume,Reprendre,Riprendi,Seguir,Weiterfahren' && c.lang === 'de', 'fünf Sprachen umschaltbar', JSON.stringify(c)); }
     ok(err.length === 0, 'keine Skriptfehler', err.join(' | ')); await b.close();
   }
   A.s.close();

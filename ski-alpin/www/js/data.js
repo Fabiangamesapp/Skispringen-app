@@ -12,7 +12,7 @@ var SEX={M:'Herren',W:'Damen'};
 var NAT=Object.assign({},SHARED.nations,{
   BRA:['🇧🇷','Brasilien','#ffdf00','#009739'],GBR:['🇬🇧','Großbritannien','#fff','#012169'],CRO:['🇭🇷','Kroatien','#fff','#c8102e'],BEL:['🇧🇪','Belgien','#ffd90c','#111'],
   NZL:['🇳🇿','Neuseeland','#fff','#00247d'],ALB:['🇦🇱','Albanien','#111','#e41e20'],AND:['🇦🇩','Andorra','#fedd00','#10069f'],ESP:['🇪🇸','Spanien','#f1bf00','#aa151b']});
-var natName=n=>(NAT[n]||['',n])[1];
+var natName=n=>{const x=NAT[n]||['',n];if(typeof LG==='undefined'||LG==='de')return x[1];const k=LG+n;if(natName[k])return natName[k];try{const c=[...x[0]].map(q=>String.fromCharCode(q.codePointAt(0)-0x1f1e6+65)).join('');return natName[k]=new Intl.DisplayNames([LANGS[LG][1]],{type:'region'}).of(c);}catch(e){return x[1];}};
 var CONT={USA:'AM',CAN:'AM',BRA:'AM',JPN:'AS',KAZ:'AS',CHN:'AS',NZL:'AS'};
 var contOf=n=>CONT[n]||'EU', CONT_N={EU:'Europa',AM:'Amerika',AS:'Asien/Ozeanien'};
 // Flaggen als SVG (Emoji-Flaggen fehlen unter Windows)

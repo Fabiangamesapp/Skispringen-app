@@ -1,0 +1,1045 @@
+'use strict';
+// Übersetzungen: Deutsch | Englisch | Französisch | Italienisch | Spanisch. {} = Platzhalter, in den Übersetzungen {1} {2} …
+langData(`# Navigation und Menüs
+Karriere fortsetzen|Continue career|Continuer la carrière|Continua carriera|Continuar carrera
+Karriere starten|Start career|Commencer une carrière|Inizia carriera|Empezar carrera
+Karriere ansehen|View career|Voir la carrière|Vedi carriera|Ver carrera
+Vom Nachwuchs bis zum Olympiasieg|From juniors to Olympic gold|Des juniors à l’or olympique|Dai giovani all’oro olimpico|De juvenil al oro olímpico
+nächstes Rennen|next race|prochaine course|prossima gara|próxima carrera
+Schnelles Rennen|Quick race|Course rapide|Gara veloce|Carrera rápida
+Strecke wählen, losfahren|Pick a course and go|Choisis une piste et pars|Scegli la pista e vai|Elige pista y sal
+Weltcup|World Cup|Coupe du monde|Coppa del Mondo|Copa del Mundo
+Eine ganze Saison fahren|Race a whole season|Une saison complète|Una stagione intera|Una temporada entera
+Deine Saison läuft|Your season is on|Ta saison est en cours|Stagione in corso|Temporada en curso
+Meisterschaften|Championships|Championnats|Campionati|Campeonatos
+WM und Olympia|Worlds and Olympics|Mondiaux et JO|Mondiali e Olimpiadi|Mundiales y Juegos
+Fahrschule|Ski school|École de ski|Scuola di sci|Escuela de esquí
+Lenken lernen|Learn to steer|Apprends à tourner|Impara a sterzare|Aprende a girar
+{} von 15 Sternen|{1} of 15 stars|{1} étoiles sur 15|{1} stelle su 15|{1} de 15 estrellas
+Athleten|Athletes|Athlètes|Atleti|Atletas
+Ranglisten|Rankings|Classements|Classifiche|Clasificación
+Statistik|Stats|Stats|Statistiche|Estadísticas
+Statistiken|Statistics|Statistiques|Statistiche|Estadísticas
+Shop|Shop|Boutique|Negozio|Tienda
+Einstellungen|Settings|Réglages|Impostazioni|Ajustes
+Karriere|Career|Carrière|Carriera|Carrera
+Strecke|Course|Piste|Pista|Pista
+Start|Start|Départ|Partenza|Salida
+Ziel|Finish|Arrivée|Arrivo|Meta
+Athlet|Athlete|Athlète|Atleta|Atleta
+Athlet wählen|Choose athlete|Choisir l’athlète|Scegli atleta|Elegir atleta
+Athleten wählen|Choose athlete|Choisir l’athlète|Scegli atleta|Elegir atleta
+Athlet für die Saison|Athlete for the season|Athlète pour la saison|Atleta per la stagione|Atleta para la temporada
+Zurück|Back|Retour|Indietro|Atrás
+Weiter|Continue|Continuer|Avanti|Continuar
+Fertig|Done|Terminé|Fatto|Listo
+Beginnen|Start|Commencer|Inizia|Empezar
+Speichern|Save|Enregistrer|Salva|Guardar
+Schließen|Close|Fermer|Chiudi|Cerrar
+Löschen|Delete|Supprimer|Elimina|Eliminar
+Abbrechen|Cancel|Annuler|Annulla|Cancelar
+Übernehmen|Apply|Appliquer|Applica|Aplicar
+Pause|Pause|Pause|Pausa|Pausa
+Weiterfahren|Resume|Reprendre|Riprendi|Seguir
+Neu starten|Restart|Recommencer|Ricomincia|Reiniciar
+Rennen beenden|Quit race|Quitter la course|Abbandona gara|Salir de la carrera
+Kamera|Camera|Caméra|Camera|Cámara
+Kamera wechseln|Switch camera|Changer de caméra|Cambia camera|Cambiar cámara
+Verfolger|Chase|Poursuite|Inseguimento|Seguimiento
+Weit|Wide|Large|Ampia|Amplia
+Helm|Helmet|Casque|Casco|Casco
+Zeitlupe|Slow motion|Ralenti|Rallenti|Cámara lenta
+Normal|Normal|Normal|Normale|Normal
+Bremse|Brake|Freiner|Freno|Freno
+Hocke|Tuck|Schuss|Uovo|Schuss
+Lade …|Loading …|Chargement …|Caricamento …|Cargando …
+# Einstellungen
+Steuerung|Controls|Commandes|Comandi|Controles
+Bild und Ton|Video and sound|Image et son|Video e audio|Imagen y sonido
+Sprache|Language|Langue|Lingua|Idioma
+Spielstand|Save data|Sauvegarde|Salvataggio|Partida
+Info|About|Infos|Info|Info
+Lenken auf dem Handy|Steering on the phone|Direction sur mobile|Sterzo sul telefono|Dirección en el móvil
+Daumen links/rechts|Thumbs left/right|Pouces gauche/droite|Pollici sx/dx|Pulgares izq./der.
+Schieben|Drag|Glisser|Trascina|Deslizar
+Finger zur Seite schieben lenkt, je weiter, desto enger.|Slide your finger sideways to steer; further means tighter.|Glisse le doigt sur le côté pour tourner : plus loin, plus serré.|Scorri il dito di lato per curvare: più lontano, più stretto.|Desliza el dedo hacia un lado para girar: más lejos, más cerrado.
+Links oder rechts drücken lenkt, weiter außen stärker.|Press left or right to steer, harder towards the edge.|Appuie à gauche ou à droite pour tourner, plus fort vers le bord.|Premi a sinistra o a destra per curvare, più forte verso il bordo.|Pulsa izquierda o derecha para girar, más fuerte hacia el borde.
+Pfeil links/rechts lenkt.|Left/right arrow steers.|Les flèches gauche/droite dirigent.|Freccia sinistra/destra per curvare.|Flecha izquierda/derecha para girar.
+Beide Seiten gleichzeitig drücken bremst.|Press both sides at once to brake.|Appuie des deux côtés à la fois pour freiner.|Premi entrambi i lati insieme per frenare.|Pulsa ambos lados a la vez para frenar.
+Automatische Hocke|Automatic tuck|Position de recherche auto|Uovo automatico|Schuss automático
+Aus: Eine Taste „Hocke“ erscheint zum Halten.|Off: a “Tuck” button appears for you to hold.|Non : un bouton « Schuss » à maintenir apparaît.|No: appare un tasto “Uovo” da tenere premuto.|No: aparece un botón «Schuss» para mantener pulsado.
+Ideallinie anzeigen|Show racing line|Afficher la ligne idéale|Mostra linea ideale|Mostrar línea ideal
+Grün laufen lassen, Gelb vorsichtig, Rot enger Radius.|Green: let it run. Yellow: careful. Red: tight turn.|Vert : laisse filer. Jaune : prudence. Rouge : virage serré.|Verde: lascia correre. Giallo: attenzione. Rosso: curva stretta.|Verde: deja correr. Amarillo: cuidado. Rojo: giro cerrado.
+Vibration|Vibration|Vibration|Vibrazione|Vibración
+Schwierigkeit der Karriere|Career difficulty|Difficulté de la carrière|Difficoltà della carriera|Dificultad de la carrera
+Am Start mehrmals nach unten ziehen.|At the start, swipe down several times.|Au départ, glisse plusieurs fois vers le bas.|Alla partenza scorri più volte verso il basso.|En la salida, desliza varias veces hacia abajo.
+Vor einem Sprung nach unten wischen drückt den Satz flach.|Swipe down before a jump to keep it low.|Glisse vers le bas avant un saut pour l’écraser.|Scorri verso il basso prima di un salto per tenerlo basso.|Desliza hacia abajo antes de un salto para que sea bajo.
+Tastatur: Pfeile oder WASD, am Start Pfeil nach unten, Leertaste drückt Sprünge, Esc ist Pause.|Keyboard: arrows or WASD, down arrow at the start, space presses jumps, Esc pauses.|Clavier : flèches ou WASD, flèche bas au départ, espace pour écraser les sauts, Échap pour la pause.|Tastiera: frecce o WASD, freccia giù alla partenza, spazio per schiacciare i salti, Esc per la pausa.|Teclado: flechas o WASD, flecha abajo en la salida, espacio para bajar los saltos, Esc para pausar.
+An|On|Oui|Sì|Sí
+Aus|Off|Non|No|No
+Ton|Sound|Son|Audio|Sonido
+Kommentator|Commentator|Commentateur|Telecronista|Comentarista
+Nutzt die Sprachausgabe deines Geräts.|Uses your device’s speech output.|Utilise la synthèse vocale de ton appareil.|Usa la sintesi vocale del dispositivo.|Usa la voz de tu dispositivo.
+Die Texte erscheinen immer.|The text always appears.|Les textes s’affichent toujours.|I testi appaiono sempre.|Los textos aparecen siempre.
+Grafik|Graphics|Graphismes|Grafica|Gráficos
+Niedrig|Low|Bas|Bassa|Baja
+Mittel|Medium|Moyen|Media|Media
+Hoch|High|Élevé|Alta|Alta
+Die neue Grafikstufe gilt, sobald du das Rennen verlässt.|The new graphics level applies once you leave the race.|Le nouveau niveau s’applique dès que tu quittes la course.|Il nuovo livello vale appena lasci la gara.|El nuevo nivel se aplica al salir de la carrera.
+Die Auflösung passt sich zusätzlich automatisch an die Bildrate an.|The resolution also adapts to the frame rate automatically.|La résolution s’adapte aussi automatiquement à la fluidité.|La risoluzione si adatta anche automaticamente alla fluidità.|La resolución también se adapta automáticamente a la fluidez.
+Darstellung der Menüs|Menu appearance|Apparence des menus|Aspetto dei menu|Aspecto de los menús
+Automatisch|Automatic|Auto|Automatico|Automático
+Hell|Light|Clair|Chiaro|Claro
+Dunkel|Dark|Sombre|Scuro|Oscuro
+Als Text sichern, um ihn auf ein anderes Gerät zu übertragen.|Save it as text to move it to another device.|Sauvegarde-la en texte pour la transférer sur un autre appareil.|Salvalo come testo per trasferirlo su un altro dispositivo.|Guárdala como texto para pasarla a otro dispositivo.
+Auf diesem Gerät gespeichert|Saved on this device|Enregistré sur cet appareil|Salvato su questo dispositivo|Guardada en este dispositivo
+Im Claude-Konto gesichert|Backed up in your Claude account|Sauvegardé dans ton compte Claude|Salvato nel tuo account Claude|Guardada en tu cuenta de Claude
+Konto-Speicher nicht erreichbar, auf dem Gerät gespeichert|Account storage unavailable, saved on the device|Compte inaccessible, enregistré sur l’appareil|Account non raggiungibile, salvato sul dispositivo|Cuenta no disponible, guardada en el dispositivo
+Spielstand zu groß für das Konto, auf dem Gerät gespeichert|Save too large for the account, saved on the device|Sauvegarde trop grande pour le compte, enregistrée sur l’appareil|Salvataggio troppo grande per l’account, salvato sul dispositivo|Partida demasiado grande para la cuenta, guardada en el dispositivo
+Spielstand kopieren|Copy save|Copier la sauvegarde|Copia salvataggio|Copiar partida
+Spielstand einfügen|Paste save|Coller la sauvegarde|Incolla salvataggio|Pegar partida
+Karriere löschen|Delete career|Supprimer la carrière|Elimina carriera|Eliminar carrera
+Karriere löschen?|Delete career?|Supprimer la carrière ?|Eliminare la carriera?|¿Eliminar la carrera?
+Der Spielstand wird endgültig entfernt.|The save will be removed for good.|La sauvegarde sera définitivement effacée.|Il salvataggio sarà eliminato per sempre.|La partida se borrará definitivamente.
+Spielstand kopiert|Save copied|Sauvegarde copiée|Salvataggio copiato|Partida copiada
+Füge ihn auf dem anderen Gerät wieder ein.|Paste it on the other device.|Colle-la sur l’autre appareil.|Incollalo sull’altro dispositivo.|Pégala en el otro dispositivo.
+Text markieren und kopieren:|Select and copy the text:|Sélectionne et copie le texte :|Seleziona e copia il testo:|Selecciona y copia el texto:
+Spielstand übernommen|Save loaded|Sauvegarde chargée|Salvataggio caricato|Partida cargada
+Das hat nicht geklappt|That didn’t work|Ça n’a pas marché|Non ha funzionato|No ha funcionado
+Kein gültiger Spielstand|Not a valid save|Sauvegarde non valide|Salvataggio non valido|Partida no válida
+Spielstand beschädigt|Save is damaged|Sauvegarde endommagée|Salvataggio danneggiato|Partida dañada
+Speicher voll oder gesperrt|Storage full or blocked|Stockage plein ou bloqué|Memoria piena o bloccata|Almacenamiento lleno o bloqueado
+Dein Fortschritt bleibt nur bis zum Schließen erhalten.|Your progress is kept only until you close the game.|Ta progression n’est conservée que jusqu’à la fermeture.|I progressi restano solo fino alla chiusura.|Tu progreso solo se conserva hasta que cierres.
+Sichere ihn in den Einstellungen als Text.|Save it as text in the settings.|Sauvegarde-la en texte dans les réglages.|Salvali come testo nelle impostazioni.|Guárdalo como texto en los ajustes.
+FabianGames Ski Alpin World Cup, Version {}.|FabianGames Ski Alpin World Cup, version {1}.|FabianGames Ski Alpin World Cup, version {1}.|FabianGames Ski Alpin World Cup, versione {1}.|FabianGames Ski Alpin World Cup, versión {1}.
+Streckenlängen, Höhenunterschiede und Schlüsselstellen orientieren sich an veröffentlichten Daten der Originale, Kurvenradien und Kurssetzung sind nachempfunden.|Course lengths, vertical drops and key sections follow published data of the originals; turn radii and course setting are approximated.|Longueurs, dénivelés et passages clés suivent les données publiées des originaux ; rayons et tracés sont approchés.|Lunghezze, dislivelli e passaggi chiave seguono i dati pubblicati degli originali; raggi e tracciati sono approssimati.|Longitudes, desniveles y puntos clave siguen los datos publicados de los originales; radios y trazados son aproximados.
+Alle Athletennamen, Sponsoren und Marken sind erfunden oder verfremdet, Ergebnisse stammen aus der Simulation.|All athlete names, sponsors and brands are invented or altered; results come from the simulation.|Tous les noms d’athlètes, sponsors et marques sont inventés ou modifiés ; les résultats viennent de la simulation.|Tutti i nomi di atleti, sponsor e marchi sono inventati o modificati; i risultati vengono dalla simulazione.|Todos los nombres de atletas, patrocinadores y marcas son inventados o modificados; los resultados salen de la simulación.
+Kein offizielles Produkt der FIS oder des IOC.|Not an official product of the FIS or the IOC.|Produit non officiel de la FIS ou du CIO.|Prodotto non ufficiale della FIS o del CIO.|Producto no oficial de la FIS ni del COI.
+# Grundbegriffe
+Slalom|Slalom|Slalom|Slalom|Eslalon
+Riesenslalom|Giant slalom|Slalom géant|Slalom gigante|Eslalon gigante
+Riesensl.|Giant|Géant|Gigante|Gigante
+Super-G|Super-G|Super-G|Super-G|Supergigante
+Abfahrt|Downhill|Descente|Discesa|Descenso
+Herren|Men|Hommes|Uomini|Hombres
+Damen|Women|Femmes|Donne|Mujeres
+{} Herren|{1} men|{1} hommes|{1} uomini|{1} masculino
+{} Damen|{1} women|{1} femmes|{1} donne|{1} femenino
+Fahrer|Racer|Skieur|Atleta|Corredor
+Fahrerin|Racer|Skieuse|Atleta|Corredora
+Gesamt|Overall|Général|Generale|General
+Alle|All|Toutes|Tutte|Todas
+Gold|Gold|Or|Oro|Oro
+Silber|Silver|Argent|Argento|Plata
+Bronze|Bronze|Bronze|Bronzo|Bronce
+Leicht|Easy|Facile|Facile|Fácil
+Schwer|Hard|Difficile|Difficile|Difícil
+Simulation|Simulation|Simulation|Simulazione|Simulación
+Du lenkst, das Spiel hilft beim Dosieren.|You steer, the game helps with the dose.|Tu diriges, le jeu t’aide à doser.|Tu sterzi, il gioco ti aiuta a dosare.|Tú giras, el juego te ayuda a dosificar.
+Pfeile zeigen die Richtung, jeder Torfehler kostet 2 s, auch wenn nur ein Fuß falsch vorbeifährt|Arrows show the way; every missed gate costs 2 s, even if only one foot passes wrong|Des flèches montrent la direction ; chaque porte manquée coûte 2 s, même pour un seul pied|Le frecce indicano la direzione; ogni porta saltata costa 2 s, anche con un solo piede|Las flechas marcan la dirección; cada puerta fallada cuesta 2 s, aunque sea con un solo pie
+Etwas Hilfe beim Dosieren, Torfehler bedeutet Ausscheiden|Some help with the dose, a missed gate means you are out|Un peu d’aide, une porte manquée élimine|Un po’ di aiuto, porta saltata significa eliminazione|Algo de ayuda, fallar una puerta es eliminación
+Kaum Hilfe, Überdruck lässt den Ski ausbrechen|Hardly any help, too much pressure makes the ski break away|Presque pas d’aide, trop de pression fait décrocher le ski|Quasi nessun aiuto, troppa pressione fa scappare lo sci|Casi sin ayuda, demasiada presión hace derrapar el esquí
+Dieselbe Physik wie die KI, nichts wird für dich dosiert.|Same physics as the AI, nothing is dosed for you.|Même physique que l’IA, rien n’est dosé pour toi.|Stessa fisica dell’IA, niente viene dosato per te.|La misma física que la IA, nada se dosifica por ti.
+Nur ganz knapp am Tor hilft das Spiel minimal|Only right at the gate does the game help a tiny bit|Le jeu n’aide un tout petit peu qu’au ras de la porte|Solo proprio alla porta il gioco aiuta un minimo|Solo justo en la puerta el juego ayuda un poquito
+Sonne|Sun|Soleil|Sole|Sol
+Bewölkt|Cloudy|Nuageux|Nuvoloso|Nublado
+Schneefall|Snowfall|Neige|Nevicata|Nevada
+Nebel|Fog|Brouillard|Nebbia|Niebla
+Eisig|Icy|Glacée|Ghiacciata|Helada
+Kompakt|Compact|Compacte|Compatta|Compacta
+Griffig|Grippy|Accrocheuse|Con presa|Con agarre
+Weich|Soft|Molle|Morbida|Blanda
+Neuschnee|Fresh snow|Neige fraîche|Neve fresca|Nieve nueva
+Hart und schnell, Kante ist alles|Hard and fast, the edge is everything|Dure et rapide, tout est dans les carres|Dura e veloce, conta solo la lamina|Dura y rápida, el canto lo es todo
+Ideale Rennpiste|Ideal race course|Piste de course idéale|Pista da gara ideale|Pista de carreras ideal
+Viel Halt, etwas langsamer|Lots of grip, a bit slower|Beaucoup d’accroche, un peu plus lente|Molta presa, un po’ più lenta|Mucho agarre, algo más lenta
+Sulzig, tiefe Spuren|Slushy, deep ruts|Soupe, traces profondes|Papposa, solchi profondi|Primavera, huellas profundas
+Stumpf, wenig Halt|Slow, little grip|Lente, peu d’accroche|Lenta, poca presa|Lenta, poco agarre
+Schnee|Snow|Neige|Neve|Nieve
+Wetter|Weather|Météo|Meteo|Tiempo
+Bedingungen|Conditions|Conditions|Condizioni|Condiciones
+Schwierigkeit|Difficulty|Difficulté|Difficoltà|Dificultad
+Bedingungen und Schwierigkeit|Conditions and difficulty|Conditions et difficulté|Condizioni e difficoltà|Condiciones y dificultad
+Ort|Venue|Lieu|Località|Lugar
+Disziplin|Discipline|Discipline|Disciplina|Disciplina
+Feld|Field|Catégorie|Categoria|Categoría
+Stärke {} in {}|Strength {1} in {2}|Niveau {1} en {2}|Forza {1} in {2}|Nivel {1} en {2}
+Stärke|Strength|Niveau|Forza|Nivel
+Rang {}|Rank {1}|{1}e place|{1}° posto|Puesto {1}
+Platz {}|Place {1}|{1}e place|{1}° posto|Puesto {1}
+Platz|Place|Place|Posto|Puesto
+Punkte|Points|Points|Punti|Puntos
+Meter Länge|m length|m de long|m di lunghezza|m de longitud
+Höhenmeter|m drop|m de dénivelé|m di dislivello|m de desnivel
+steilste Stelle|steepest part|pente maximale|pendenza max|pendiente máx.
+Tore|Gates|Portes|Porte|Puertas
+Startnummer|Bib|Dossard|Pettorale|Dorsal
+Name|Name|Nom|Nome|Nombre
+Nation|Nation|Nation|Nazione|Nación
+Geschlecht|Gender|Sexe|Sesso|Sexo
+Alter|Age|Âge|Età|Edad
+{} Jahre|{1} years|{1} ans|{1} anni|{1} años
+Saison {}|Season {1}|Saison {1}|Stagione {1}|Temporada {1}
+Saison|Season|Saison|Stagione|Temporada
+Siege|Wins|Victoires|Vittorie|Victorias
+Podest|Podium|Podium|Podio|Podio
+Podestplätze|Podiums|Podiums|Podi|Podios
+Top 10|Top 10|Top 10|Top 10|Top 10
+Weltcuppunkte|World Cup points|Points Coupe du monde|Punti di Coppa|Puntos de Copa
+Weltcupsiege|World Cup wins|Victoires Coupe du monde|Vittorie in Coppa|Victorias en Copa
+Weltcupstarts|World Cup starts|Départs Coupe du monde|Gare di Coppa|Salidas en Copa
+Gesamtweltcup|Overall World Cup|Général de la Coupe|Coppa generale|General de la Copa
+Gesamtweltcups|Overall titles|Gros globes|Coppe generali|Globos grandes
+kleine Kugeln|small globes|petits globes|coppette|globos pequeños
+große Kugeln|big globes|gros globes|coppe grandi|globos grandes
+Kugeln|Globes|Globes|Coppe|Globos
+Olympiagold|Olympic gold|Or olympique|Ori olimpici|Oro olímpico
+WM-Gold|Worlds gold|Or mondial|Ori mondiali|Oro mundial
+Nationencup|Nations Cup|Coupe des nations|Coppa Nazioni|Copa de Naciones
+Kalender|Calendar|Calendrier|Calendario|Calendario
+Rückstand|Gap|Écart|Distacco|Diferencia
+# Schnelles Rennen
+Einzelrennen|Single race|Course|Gara|Carrera
+Zeitfahren|Time trial|Chrono|Cronometro|Contrarreloj
+Training|Training|Entraînement|Allenamento|Entreno
+Zuschauen|Watch|Regarder|Guarda|Ver
+Komplettes Starterfeld, Ergebnis zählt nicht für die Karriere.|Full field, the result does not count for your career.|Tous les partants, le résultat ne compte pas pour la carrière.|Tutti i partenti, il risultato non conta per la carriera.|Todos los participantes, el resultado no cuenta para tu carrera.
+Allein gegen die Uhr und deinen eigenen Geist.|Alone against the clock and your own ghost.|Seul contre le chrono et ton propre fantôme.|Da solo contro il tempo e il tuo fantasma.|Solo contra el reloj y tu propio fantasma.
+Ohne Bestzeit fährt der Geist die Goldzeit.|Without a best time, the ghost skis the gold time.|Sans record, le fantôme skie le temps en or.|Senza record, il fantasma scia il tempo da oro.|Sin mejor marca, el fantasma baja el tiempo de oro.
+Gold, Silber und Bronze als Zielzeiten.|Gold, silver and bronze as target times.|Or, argent et bronze comme temps à battre.|Oro, argento e bronzo come tempi da battere.|Oro, plata y bronce como tiempos objetivo.
+Ohne Ausscheiden, mit Ideallinie.|No disqualification, with racing line.|Sans élimination, avec la ligne idéale.|Senza eliminazione, con linea ideale.|Sin eliminación, con línea ideal.
+Zum Kennenlernen der Strecken.|To get to know the courses.|Pour découvrir les pistes.|Per conoscere le piste.|Para conocer las pistas.
+Die Favoriten in der TV-Perspektive, jeder Lauf ist echt gefahren.|The favourites as on TV, every run is really skied.|Les favoris comme à la télé, chaque manche est vraiment skiée.|I favoriti come in TV, ogni manche è davvero sciata.|Los favoritos como en la tele, cada manga se esquía de verdad.
+Rennen starten|Start race|Lancer la course|Avvia gara|Empezar carrera
+Zeitfahren starten|Start time trial|Lancer le chrono|Avvia cronometro|Empezar contrarreloj
+Training starten|Start training|Lancer l’entraînement|Avvia allenamento|Empezar entreno
+Übertragung starten|Start broadcast|Lancer la retransmission|Avvia diretta|Empezar retransmisión
+Zielzeiten|Target times|Temps à battre|Tempi da battere|Tiempos objetivo
+Deine Bestzeit|Your best time|Ton meilleur temps|Il tuo miglior tempo|Tu mejor tiempo
+Übertragung|Broadcast|Retransmission|Diretta|Retransmisión
+# Karriere
+Übersicht|Overview|Aperçu|Panoramica|Resumen
+Team|Team|Équipe|Squadra|Equipo
+Medien|Media|Médias|Media|Medios
+Nachwuchs|Juniors|Juniors|Giovani|Juvenil
+Nachwuchswettbewerbe|Junior races|Courses juniors|Gare giovanili|Carreras juveniles
+FIS-Rennen|FIS races|Courses FIS|Gare FIS|Carreras FIS
+Europacup|Europa Cup|Coupe d’Europe|Coppa Europa|Copa de Europa
+Weltcup-Qualifikation|World Cup qualifier|Qualification Coupe du monde|Qualificazione Coppa del Mondo|Clasificación Copa del Mundo
+Level|Level|Niveau|Livello|Nivel
+Level {}|Level {1}|Niveau {1}|Livello {1}|Nivel {1}
+Verletzt: {}|Injured: {1}|Blessure : {1}|Infortunio: {1}|Lesión: {1}
+Noch etwa {} Wochen Pause.|About {1} more weeks off.|Encore environ {1} semaines d’arrêt.|Ancora circa {1} settimane di stop.|Unas {1} semanas más de baja.
+Eine Woche pausieren|Rest for a week|Une semaine de repos|Riposa una settimana|Descansar una semana
+{}. Noch {} Aktion bis dahin|{1}. {2} action left until then|{1}. Encore {2} action d’ici là|{1}. Ancora {2} azione fino ad allora|{1}. Queda {2} acción hasta entonces
+{}. Noch {} Aktionen bis dahin|{1}. {2} actions left until then|{1}. Encore {2} actions d’ici là|{1}. Ancora {2} azioni fino ad allora|{1}. Quedan {2} acciones hasta entonces
+Zum Rennen|To the race|Vers la course|Alla gara|A la carrera
+Saison beendet|Season over|Saison terminée|Stagione finita|Temporada terminada
+Alle Rennen sind gefahren.|All races are done.|Toutes les courses sont terminées.|Tutte le gare sono concluse.|Todas las carreras han terminado.
+Zum Saisonabschluss|To the season review|Bilan de la saison|Al bilancio di stagione|Al balance de temporada
+Sponsorenangebote|Sponsor offers|Offres de sponsors|Offerte sponsor|Ofertas de patrocinio
+{} je Rennen|{1} per race|{1} par course|{1} a gara|{1} por carrera
+{} je Rennen, {} je Sieg|{1} per race, {2} per win|{1} par course, {2} par victoire|{1} a gara, {2} a vittoria|{1} por carrera, {2} por victoria
+{} je Rennen, {} je Sieg, {} bei {} Podestplätzen|{1} per race, {2} per win, {3} for {4} podiums|{1} par course, {2} par victoire, {3} pour {4} podiums|{1} a gara, {2} a vittoria, {3} per {4} podi|{1} por carrera, {2} por victoria, {3} por {4} podios
+{} je Rennen, {} je Sieg, Bonus bei {} Podestplätzen ({})|{1} per race, {2} per win, bonus for {3} podiums ({4})|{1} par course, {2} par victoire, bonus pour {3} podiums ({4})|{1} a gara, {2} a vittoria, bonus per {3} podi ({4})|{1} por carrera, {2} por victoria, bonus por {3} podios ({4})
+Fester Betrag je Rennen|Fixed amount per race|Montant fixe par course|Importo fisso a gara|Cantidad fija por carrera
+Hohe Siegprämie|High win bonus|Grosse prime de victoire|Alto premio vittoria|Prima alta por victoria
+Zusatzprämie für Podestplätze|Extra bonus for podiums|Prime en plus pour les podiums|Bonus extra per i podi|Prima extra por podios
+Saisonziele|Season goals|Objectifs de la saison|Obiettivi stagionali|Objetivos de temporada
+{} Prämie|{1} bonus|{1} de prime|{1} di premio|{1} de prima
+Erreicht|Achieved|Atteint|Raggiunto|Logrado
+Verfehlt|Missed|Manqué|Mancato|Fallado
+offen|open|en cours|aperto|pendiente
+{} Podestplätze ({})|{1} podiums ({2})|{1} podiums ({2})|{1} podi ({2})|{1} podios ({2})
+Ein Sieg ({})|One win ({1})|Une victoire ({1})|Una vittoria ({1})|Una victoria ({1})
+{} Siege ({})|{1} wins ({2})|{1} victoires ({2})|{1} vittorie ({2})|{1} victorias ({2})
+{} Weltcuppunkte sammeln|Collect {1} World Cup points|Marquer {1} points de Coupe du monde|Raccogli {1} punti di Coppa|Suma {1} puntos de Copa
+{}-mal in die Top 10 fahren|Finish in the top 10 {1} times|Finir {1} fois dans le top 10|Arriva {1} volte nei primi 10|Acaba {1} veces entre los 10 primeros
+{} Rennen ins Ziel bringen|Finish {1} races|Terminer {1} courses|Porta a termine {1} gare|Termina {1} carreras
+Eine Medaille beim Großereignis|A medal at the major event|Une médaille au grand événement|Una medaglia al grande evento|Una medalla en el gran evento
+Gesamtweltcup: Top {}|Overall World Cup: top {1}|Général de la Coupe : top {1}|Coppa generale: top {1}|General de la Copa: top {1}
+Eine kleine Kristallkugel gewinnen|Win a small crystal globe|Gagner un petit globe de cristal|Vinci una coppetta di cristallo|Gana un globo de cristal pequeño
+Rivalen|Rivals|Rivaux|Rivali|Rivales
+Direkte Duelle, du zuerst|Head to head, you first|Duels directs, toi d’abord|Scontri diretti, prima tu|Duelos directos, tú primero
+Noch keine Rivalen.|No rivals yet.|Pas encore de rivaux.|Ancora nessun rivale.|Aún no hay rivales.
+Verfassung|Condition|État|Condizione|Estado
+Frische|Freshness|Fraîcheur|Freschezza|Frescura
+Form|Form|Forme|Forma|Forma
+Motivation|Motivation|Motivation|Motivazione|Motivación
+sehr gut|very good|très bien|ottima|muy bien
+gut|good|bien|buona|bien
+mittel|fair|moyen|media|regular
+schwach|poor|faible|scarsa|floja
+Schlagzeilen|Headlines|À la une|Titoli|Titulares
+Schlagzeile|Headline|À la une|Titolo|Titular
+Noch keine Meldungen.|No news yet.|Pas encore de nouvelles.|Ancora nessuna notizia.|Aún no hay noticias.
+nicht im 2. Lauf|not in 2nd run|hors 2e manche|non in 2ª manche|fuera de 2.ª manga
+gefahren|done|courue|disputata|disputada
+ausgelassen|skipped|sautée|saltata|omitida
+nicht qualifiziert|not qualified|non qualifié|non qualificato|no clasificado
+Sieg: {}|Winner: {1}|Victoire : {1}|Vittoria: {1}|Victoria: {1}
+Weltcupfinale|World Cup Finals|Finales de la Coupe du monde|Finali di Coppa del Mondo|Finales de la Copa del Mundo
+Finale|Finals|Finales|Finali|Finales
+{} Aktion bis zum nächsten Rennen|{1} action until the next race|{1} action avant la prochaine course|{1} azione fino alla prossima gara|{1} acción hasta la próxima carrera
+{} Aktionen bis zum nächsten Rennen|{1} actions until the next race|{1} actions avant la prochaine course|{1} azioni fino alla prossima gara|{1} acciones hasta la próxima carrera
+Jede Einheit kostet eine Aktion und macht müde.|Each session costs one action and makes you tired.|Chaque séance coûte une action et fatigue.|Ogni seduta costa un’azione e stanca.|Cada sesión cuesta una acción y cansa.
+Nächstes Rennen: {} am {}.|Next race: {1} on {2}.|Prochaine course : {1} le {2}.|Prossima gara: {1} il {2}.|Próxima carrera: {1} el {2}.
+Erholen|Recover|Récupérer|Recupera|Recuperar
+Frische +26, Motivation +4|Freshness +26, motivation +4|Fraîcheur +26, motivation +4|Freschezza +26, motivazione +4|Frescura +26, motivación +4
+Medientermin|Media event|Rendez-vous média|Impegno media|Cita con la prensa
+Honorar und Motivation|Fee and motivation|Cachet et motivation|Compenso e motivazione|Honorarios y motivación
+Honorar {}|Fee {1}|Cachet {1}|Compenso {1}|Honorarios {1}
+Honorar: {}.|Fee: {1}.|Cachet : {1}.|Compenso: {1}.|Honorarios: {1}.
+Fähigkeiten|Skills|Aptitudes|Abilità|Habilidades
+Disziplinen|Disciplines|Disciplines|Discipline|Disciplinas
+Gesamtstärke {}|Overall strength {1}|Niveau global {1}|Forza totale {1}|Nivel global {1}
+{} pro Einheit|{1} per session|{1} par séance|{1} a seduta|{1} por sesión
+Trainingslager|Training camps|Stages|Ritiri|Concentraciones
+{} Aktionen|{1} actions|{1} actions|{1} azioni|{1} acciones
+Technik|Technique|Technique|Tecnica|Técnica
+Kanteneinsatz|Edging|Prise de carres|Uso lamine|Canteo
+Gleiten|Gliding|Glisse|Scorrevolezza|Deslizamiento
+Sprung|Jumping|Saut|Salto|Salto
+Stabilität|Stability|Stabilité|Stabilità|Estabilidad
+Kondition|Fitness|Condition|Resistenza|Resistencia
+Kurvenqualität und Halt|Turn quality and grip|Qualité des virages et accroche|Qualità di curva e presa|Calidad de giro y agarre
+Tempo beim Umkanten|Speed of edge change|Vitesse de changement de carres|Velocità del cambio lamina|Rapidez al cambiar de canto
+Weniger Reibung und Luftwiderstand|Less friction and drag|Moins de frottement et de traînée|Meno attrito e resistenza|Menos fricción y resistencia
+Saubere Flüge und Landungen|Clean flights and landings|Vols et réceptions propres|Voli e atterraggi puliti|Vuelos y recepciones limpios
+Verzeiht Fehler, weniger Stürze|Forgives mistakes, fewer crashes|Pardonne les erreurs, moins de chutes|Perdona errori, meno cadute|Perdona errores, menos caídas
+Mehr Kraft im letzten Drittel|More power in the final third|Plus de force au dernier tiers|Più forza nell’ultimo terzo|Más fuerza en el último tercio
+Gletscherwoche Sölden|Glacier week Sölden|Semaine glacier Sölden|Settimana ghiacciaio Sölden|Semana glaciar Sölden
+Speedcamp Chile|Speed camp Chile|Stage vitesse Chili|Ritiro velocità Cile|Velocidad en Chile
+Slalomcamp Neuseeland|Slalom camp New Zealand|Stage slalom Nouvelle-Zélande|Ritiro slalom Nuova Zelanda|Eslalon en Nueva Zelanda
+Athletikblock Olympiazentrum|Fitness block Olympic centre|Bloc physique centre olympique|Blocco atletico centro olimpico|Bloque físico centro olímpico
+Dein Charakter|Your character|Ton personnage|Il tuo personaggio|Tu personaje
+Name, Farben und Aussehen ändern|Change name, colours and look|Changer nom, couleurs et apparence|Cambia nome, colori e aspetto|Cambia nombre, colores y aspecto
+Trainer|Coach|Entraîneur|Allenatore|Entrenador
+Heimtrainer Rupert Stadl|Home coach Rupert Stadl|Entraîneur local Rupert Stadl|Allenatore di casa Rupert Stadl|Entrenador local Rupert Stadl
+Kennt dich seit der Skischule|Has known you since ski school|Te connaît depuis l’école de ski|Ti conosce dalla scuola di sci|Te conoce desde la escuela de esquí
+Technik und Kante|Technique and edge|Technique et carres|Tecnica e lamina|Técnica y canto
+Gleiten und Sprünge für Speedfahrer|Gliding and jumps for speed racers|Glisse et sauts pour la vitesse|Scorrevolezza e salti per la velocità|Deslizamiento y saltos para velocidad
+Athletik, weniger Ermüdung und Verletzungen|Fitness, less fatigue and fewer injuries|Physique, moins de fatigue et de blessures|Atletica, meno fatica e infortuni|Físico, menos fatiga y lesiones
+Früherer Gesamtweltcupsieger, stark in allem|Former overall winner, strong at everything|Ancien vainqueur du général, fort partout|Ex vincitore della generale, forte in tutto|Exganador de la general, fuerte en todo
+Trainingsertrag +{} %|Training gain +{1}%|Gain d’entraînement +{1} %|Resa allenamento +{1} %|Rendimiento +{1} %
+{} pro Saison|{1} per season|{1} par saison|{1} a stagione|{1} por temporada
+kostenlos|free|gratuit|gratis|gratis
+ab Level {}|from level {1}|dès le niveau {1}|dal livello {1}|desde nivel {1}
+aktiv|active|actif|attivo|activo
+Ausrüstervertrag|Equipment contract|Contrat équipementier|Contratto fornitore|Contrato de material
+Gilt für eine Saison.|Valid for one season.|Valable une saison.|Vale una stagione.|Válido una temporada.
+Fixum und Material unterscheiden sich.|Pay and equipment differ.|Le fixe et le matériel diffèrent.|Fisso e materiale cambiano.|El fijo y el material varían.
+ab FIS-Rennen|from FIS races|dès les courses FIS|dalle gare FIS|desde carreras FIS
+nächste Saison|next season|saison prochaine|prossima stagione|próxima temporada
+Leihmaterial vom Verband|Loan skis from the federation|Matériel prêté par la fédération|Materiale in prestito dalla federazione|Material prestado por la federación
+Schnelle Beläge für Speedfahrer|Fast bases for speed racers|Semelles rapides pour la vitesse|Solette veloci per la velocità|Suelas rápidas para velocidad
+Lebendiger Kantenwechsel|Lively edge change|Changement de carres vif|Cambio lamina vivace|Cambio de canto ágil
+Ruhiger Ski mit viel Griff|Calm ski with lots of grip|Ski stable, très accrocheur|Sci stabile con molta presa|Esquí estable con mucho agarre
+Hohes Fixum, solides Material|High pay, solid equipment|Gros fixe, matériel correct|Fisso alto, materiale solido|Fijo alto, material sólido
+Kopfsponsor|Helmet sponsor|Sponsor de casque|Sponsor sul casco|Patrocinador del casco
+Kein Vertrag.|No contract.|Pas de contrat.|Nessun contratto.|Sin contrato.
+Angebote findest du in der Übersicht.|You’ll find offers in the overview.|Les offres sont dans l’aperçu.|Le offerte sono nella panoramica.|Las ofertas están en el resumen.
+Karriereende|End of career|Fin de carrière|Fine carriera|Fin de carrera
+Du kannst jederzeit zurücktreten.|You can retire at any time.|Tu peux te retirer à tout moment.|Puoi ritirarti quando vuoi.|Puedes retirarte cuando quieras.
+Deine Erfolge kommen in die Ruhmeshalle.|Your achievements go to the hall of fame.|Tes succès entrent au panthéon.|I tuoi successi entrano nella hall of fame.|Tus logros van al salón de la fama.
+Karriere beenden|End career|Mettre fin à la carrière|Termina carriera|Terminar carrera
+Erfolg: {}|Achievement: {1}|Succès : {1}|Successo: {1}|Logro: {1}
+Dabei verletzt: Muskelzerrung|Injured: muscle strain|Blessure : élongation|Infortunio: stiramento|Lesión: distensión muscular
+Gerade nicht möglich|Not possible right now|Impossible pour l’instant|Ora non è possibile|Ahora no es posible
+Trainingslager beendet|Training camp finished|Stage terminé|Ritiro concluso|Concentración terminada
+Kosten: {} pro Saison, sofort und danach jährlich.|Cost: {1} per season, now and then every year.|Coût : {1} par saison, maintenant puis chaque année.|Costo: {1} a stagione, subito e poi ogni anno.|Coste: {1} por temporada, ahora y luego cada año.
+Verpflichten|Sign|Engager|Ingaggia|Contratar
+Vertrag mit {}|Contract with {1}|Contrat avec {1}|Contratto con {1}|Contrato con {1}
+Der Vertrag gilt bis zum Saisonende.|The contract runs until the end of the season.|Le contrat court jusqu’à la fin de la saison.|Il contratto vale fino a fine stagione.|El contrato dura hasta el final de la temporada.
+Unterschreiben|Sign|Signer|Firma|Firmar
+Karriere wirklich beenden?|Really end your career?|Vraiment mettre fin à la carrière ?|Terminare davvero la carriera?|¿Terminar de verdad la carrera?
+Danach kannst du mit diesem Athleten keine Rennen mehr fahren.|You won’t be able to race with this athlete any more.|Tu ne pourras plus courir avec cet athlète.|Non potrai più gareggiare con questo atleta.|Ya no podrás competir con este atleta.
+Zurücktreten|Retire|Se retirer|Ritirati|Retirarse
+Karriereverlauf|Career record|Parcours|Percorso|Trayectoria
+Zur Ruhmeshalle|To the hall of fame|Vers le panthéon|Alla hall of fame|Al salón de la fama
+Neue Karriere|New career|Nouvelle carrière|Nuova carriera|Nueva carrera
+Klasse|Class|Classe|Classe|Clase
+Starts|Starts|Départs|Gare|Salidas
+Noch keine abgeschlossene Saison.|No completed season yet.|Pas encore de saison terminée.|Ancora nessuna stagione conclusa.|Aún no hay temporada completa.
+Sommertraining|Summer training|Entraînement d’été|Allenamento estivo|Entreno de verano
+Noch {} Einheiten vor der Saison {}|{1} sessions left before season {2}|Encore {1} séances avant la saison {2}|Ancora {1} sedute prima della stagione {2}|Quedan {1} sesiones antes de la temporada {2}
+Verteile die Einheiten auf Fähigkeiten und Disziplinen.|Spread the sessions over skills and disciplines.|Répartis les séances entre aptitudes et disciplines.|Distribuisci le sedute tra abilità e discipline.|Reparte las sesiones entre habilidades y disciplinas.
+Restliche Rennen werden gefahren|Running the remaining races|Les dernières courses se déroulent|Si disputano le gare restanti|Se disputan las carreras restantes
+Gesamtweltcupsieg!|Overall World Cup title!|Gros globe de cristal !|Coppa del Mondo generale!|¡General de la Copa del Mundo!
+Kleine Kristallkugel!|Small crystal globe!|Petit globe de cristal !|Coppetta di cristallo!|¡Globo de cristal pequeño!
+Gesamtweltcup: Rang {}|Overall World Cup: rank {1}|Général de la Coupe : {1}e|Coppa generale: {1}°|General de la Copa: puesto {1}
+Saison abgeschlossen|Season completed|Saison terminée|Stagione conclusa|Temporada completada
+{} Weltcuppunkte|{1} World Cup points|{1} points Coupe du monde|{1} punti di Coppa|{1} puntos de Copa
+Disziplinenwertung: {}|Discipline titles: {1}|Classement par discipline : {1}|Coppa di specialità: {1}|Copa de disciplina: {1}
+Rücktritte|Retirements|Retraites|Ritiri|Retiradas
+{} Weltcupsiege|{1} World Cup wins|{1} victoires Coupe du monde|{1} vittorie in Coppa|{1} victorias en Copa
+Mit {} Jahren kannst du auch über ein Karriereende nachdenken (Reiter „Team“).|At {1} you might also think about retiring (“Team” tab).|À {1} ans, tu peux aussi songer à la retraite (onglet « Équipe »).|A {1} anni puoi anche pensare al ritiro (scheda “Squadra”).|Con {1} años también puedes pensar en retirarte (pestaña «Equipo»).
+Ins Sommertraining|To summer training|Vers l’entraînement d’été|All’allenamento estivo|Al entreno de verano
+Nächste Saison|Next season|Saison suivante|Prossima stagione|Próxima temporada
+# Weltcup
+Komplette Saison fahren|Race a full season|Courir une saison complète|Corri una stagione completa|Corre una temporada completa
+Übernimm einen Athleten und fahre alle Rennen des Weltcups 2026/27, von Sölden bis zum Finale in Sun Valley.|Take over an athlete and race the whole 2026/27 World Cup, from Sölden to the finals in Sun Valley.|Prends un athlète et cours toute la Coupe du monde 2026/27, de Sölden aux finales de Sun Valley.|Prendi un atleta e corri tutta la Coppa del Mondo 2026/27, da Sölden alle finali di Sun Valley.|Toma un atleta y corre toda la Copa del Mundo 2026/27, de Sölden a las finales de Sun Valley.
+Die Konkurrenz sammelt in jedem Rennen selbst Punkte.|Your rivals score points in every race too.|La concurrence marque aussi des points à chaque course.|Anche gli avversari fanno punti in ogni gara.|Los rivales también puntúan en cada carrera.
+Weltcupkalender|World Cup calendar|Calendrier de la Coupe du monde|Calendario di Coppa|Calendario de la Copa
+Wertungen|Standings|Classements|Classifiche|Clasificaciones
+Großereignis|Major event|Grand événement|Grande evento|Gran evento
+Saison abbrechen|Abandon season|Abandonner la saison|Abbandona stagione|Abandonar temporada
+Saison abbrechen?|Abandon season?|Abandonner la saison ?|Abbandonare la stagione?|¿Abandonar la temporada?
+Der Spielstand dieser Saison wird gelöscht.|This season’s save will be deleted.|La sauvegarde de cette saison sera effacée.|Il salvataggio di questa stagione sarà eliminato.|Se borrará la partida de esta temporada.
+In dieser Saison wurde noch kein Rennen gewertet.|No race has been scored this season yet.|Aucune course comptée cette saison.|In questa stagione nessuna gara è ancora valida.|Aún no hay carreras puntuadas esta temporada.
+Noch keine Nationencuppunkte.|No Nations Cup points yet.|Pas encore de points.|Ancora nessun punto.|Aún no hay puntos.
+Medaillenspiegel|Medal table|Tableau des médailles|Medagliere|Medallero
+Noch keine Medaillen vergeben.|No medals awarded yet.|Aucune médaille attribuée.|Ancora nessuna medaglia assegnata.|Aún no se han repartido medallas.
+Medaillen|Medals|Médailles|Medaglie|Medallas
+Februar {}|February {1}|février {1}|febbraio {1}|febrero de {1}
+Technik in {}|tech events in {1}|technique à {1}|tecnica a {1}|técnica en {1}
+Speed in {}|speed events in {1}|vitesse à {1}|velocità a {1}|velocidad en {1}
+Französische Alpen|French Alps|Alpes françaises|Alpi francesi|Alpes franceses
+Olympische Winterspiele {}|Winter Olympics {1}|Jeux olympiques d’hiver {1}|Olimpiadi invernali {1}|Juegos Olímpicos de Invierno {1}
+Ski-Weltmeisterschaften {}|Ski World Championships {1}|Championnats du monde de ski {1}|Mondiali di sci {1}|Mundial de esquí {1}
+Kontinentalmeisterschaften {}|Continental Championships {1}|Championnats continentaux {1}|Campionati continentali {1}|Campeonatos continentales {1}
+Olympische Winterspiele|Winter Olympics|Jeux olympiques d’hiver|Olimpiadi invernali|Juegos Olímpicos de Invierno
+Ski-Weltmeisterschaften|Ski World Championships|Championnats du monde de ski|Mondiali di sci|Mundial de esquí
+Kontinentalmeisterschaften|Continental Championships|Championnats continentaux|Campionati continentali|Campeonatos continentales
+Eigene Meisterschaft|Custom championship|Championnat perso|Campionato personalizzato|Campeonato propio
+Olympia {}|Olympics {1}|JO {1}|Olimpiadi {1}|Juegos {1}
+WM {}|Worlds {1}|Mondiaux {1}|Mondiali {1}|Mundial {1}
+KM {}|Continentals {1}|Continentaux {1}|Continentali {1}|Continental {1}
+Olympia|Olympics|JO|Olimpiadi|Juegos
+Ski-WM|Worlds|Mondiaux|Mondiali|Mundial
+Kontinental-M.|Continentals|Continentaux|Continentali|Continental
+Europa|Europe|Europe|Europa|Europa
+Amerika|America|Amérique|America|América
+Asien/Ozeanien|Asia/Oceania|Asie/Océanie|Asia/Oceania|Asia/Oceanía
+Schweiz|Switzerland|Suisse|Svizzera|Suiza
+# Strecke und Meisterschaften
+Länge und Höhenunterschied orientieren sich an den veröffentlichten Daten des Originals.|Length and vertical drop follow the published data of the original.|Longueur et dénivelé suivent les données publiées de l’original.|Lunghezza e dislivello seguono i dati pubblicati dell’originale.|Longitud y desnivel siguen los datos publicados del original.
+Frei nachempfunden, für diese Strecke liegen keine genauen Originaldaten vor.|Freely modelled; no exact original data is available for this course.|Librement inspirée ; pas de données exactes pour cette piste.|Liberamente ispirata; mancano dati esatti per questa pista.|Recreación libre; no hay datos exactos de esta pista.
+Kurven und Sprünge folgen der Reihenfolge der Schlüsselstellen, ihre Radien sind geschätzt.|Turns and jumps follow the order of the key sections; their radii are estimated.|Virages et sauts suivent l’ordre des passages clés ; leurs rayons sont estimés.|Curve e salti seguono l’ordine dei passaggi chiave; i raggi sono stimati.|Curvas y saltos siguen el orden de los puntos clave; sus radios son estimados.
+Sprünge:|Jumps:|Sauts :|Salti:|Saltos:
+Streckenrekord Herren:|Course record men:|Record de la piste hommes :|Record pista uomini:|Récord masculino:
+Streckenrekord Damen:|Course record women:|Record de la piste femmes :|Record pista donne:|Récord femenino:
+noch keiner|none yet|aucun|nessuno|ninguno aún
+Hier trainieren|Train here|S’entraîner ici|Allenati qui|Entrenar aquí
+Rennen fahren|Race|Prendre le départ|Corri la gara|Correr
+Drei bis acht Rennen nach Wahl, Punkte wie im Weltcup|Three to eight races of your choice, World Cup points|Trois à huit courses au choix, points comme en Coupe|Da tre a otto gare a scelta, punti come in Coppa|De tres a ocho carreras a elegir, puntos como en la Copa
+Nur Athleten deines Kontinents|Only athletes from your continent|Seulement les athlètes de ton continent|Solo atleti del tuo continente|Solo atletas de tu continente
+2030: Technik in Val d’Isère, Speed in Courchevel|2030: tech in Val d’Isère, speed in Courchevel|2030 : technique à Val d’Isère, vitesse à Courchevel|2030: tecnica a Val d’Isère, velocità a Courchevel|2030: técnica en Val d’Isère, velocidad en Courchevel
+2027 in {}|2027 in {1}|2027 à {1}|2027 a {1}|2027 en {1}
+Rennen|Races|Courses|Gare|Carreras
+Rennen hinzufügen|Add race|Ajouter une course|Aggiungi gara|Añadir carrera
+Letztes entfernen|Remove last|Retirer la dernière|Togli l’ultima|Quitar la última
+Programm|Programme|Programme|Programma|Programa
+{}. Rennen von {}|Race {1} of {2}|Course {1} sur {2}|Gara {1} di {2}|Carrera {1} de {2}
+Abgeschlossen|Completed|Terminé|Concluso|Terminado
+Gesamtwertung|Overall standings|Classement général|Classifica generale|Clasificación general
+Noch kein Rennen gefahren.|No race yet.|Aucune course pour l’instant.|Ancora nessuna gara.|Aún no hay carreras.
+Ergebnisse|Results|Résultats|Risultati|Resultados
+Noch keine Entscheidungen.|No decisions yet.|Aucun titre attribué.|Ancora nessun titolo assegnato.|Aún no hay resultados.
+Meisterschaft abbrechen|Abandon championship|Abandonner le championnat|Abbandona campionato|Abandonar campeonato
+Meisterschaft abbrechen?|Abandon championship?|Abandonner le championnat ?|Abbandonare il campionato?|¿Abandonar el campeonato?
+Neue Meisterschaft|New championship|Nouveau championnat|Nuovo campionato|Nuevo campeonato
+Die bisherigen Ergebnisse gehen verloren.|The results so far will be lost.|Les résultats seront perdus.|I risultati andranno persi.|Se perderán los resultados.
+Abbrechen und löschen|Abandon and delete|Abandonner et supprimer|Abbandona ed elimina|Abandonar y eliminar
+Der gewählte Athlet ist nicht mehr aktiv|The chosen athlete is no longer active|L’athlète choisi n’est plus actif|L’atleta scelto non è più attivo|El atleta elegido ya no está en activo
+# Athleten, Ranglisten, Statistik
+stärkste Disziplin {}|best discipline {1}|meilleure discipline {1}|miglior disciplina {1}|mejor disciplina {1}
+aus dem Skisprungspiel|from the ski jumping game|du jeu de saut à ski|dal gioco di salto|del juego de saltos
+eigener Athlet|custom athlete|athlète perso|atleta personale|atleta propio
+deine Karriere|your career|ta carrière|la tua carriera|tu carrera
+Mehr anzeigen|Show more|Afficher plus|Mostra altri|Mostrar más
+Name oder Nation suchen|Search name or nation|Chercher un nom ou une nation|Cerca nome o nazione|Buscar nombre o nación
+Eigenen Athleten erstellen|Create your own athlete|Créer ton athlète|Crea il tuo atleta|Crear tu atleta
+Eigener Athlet|Custom athlete|Athlète perso|Atleta personale|Atleta propio
+Eigene Athleten kannst du in schnellen Rennen, Meisterschaften und in der Saison fahren.|You can race custom athletes in quick races, championships and seasons.|Tes athlètes peuvent courir en course rapide, en championnat et en saison.|Puoi usare i tuoi atleti in gare veloci, campionati e stagioni.|Puedes usar tus atletas en carreras rápidas, campeonatos y temporadas.
+Bitte einen Namen eingeben|Please enter a name|Saisis un nom|Inserisci un nome|Escribe un nombre
+Athlet gespeichert|Athlete saved|Athlète enregistré|Atleta salvato|Atleta guardado
+Athlet löschen|Delete athlete|Supprimer l’athlète|Elimina atleta|Eliminar atleta
+Athlet löschen?|Delete athlete?|Supprimer l’athlète ?|Eliminare l’atleta?|¿Eliminar el atleta?
+Das lässt sich nicht rückgängig machen.|This cannot be undone.|C’est irréversible.|Non si può annullare.|No se puede deshacer.
+Dieser Athlet ist nicht mehr aktiv.|This athlete is no longer active.|Cet athlète n’est plus actif.|Questo atleta non è più attivo.|Este atleta ya no está en activo.
+verletzt ({} Wochen)|injured ({1} weeks)|blessure ({1} semaines)|infortunio ({1} settimane)|lesión ({1} semanas)
+Wechsler aus dem Skisprungspiel (Sprungniveau {})|Came over from the ski jumping game (jumping level {1})|Vient du jeu de saut à ski (niveau de saut {1})|Arriva dal gioco di salto (livello salto {1})|Viene del juego de saltos (nivel de salto {1})
+Profil|Profile|Profil|Profilo|Perfil
+Konstanz|Consistency|Régularité|Costanza|Regularidad
+Risiko|Risk|Risque|Rischio|Riesgo
+Selbstvertrauen|Confidence|Confiance|Fiducia|Confianza
+Titel|Titles|Titres|Titoli|Títulos
+Olympia G/S/B|Olympics G/S/B|JO O/A/B|Olimpiadi O/A/B|Juegos O/P/B
+WM G/S/B|Worlds G/S/B|Mondiaux O/A/B|Mondiali O/A/B|Mundial O/P/B
+Erfolge vor 2026/27 stammen aus der simulierten Vorgeschichte der Spielwelt.|Successes before 2026/27 come from the game world’s simulated history.|Les succès avant 2026/27 viennent de l’histoire simulée du jeu.|I successi prima del 2026/27 vengono dalla storia simulata del gioco.|Los éxitos anteriores a 2026/27 vienen de la historia simulada del juego.
+Saison wird vorbereitet|Preparing the season|Préparation de la saison|Preparazione della stagione|Preparando la temporada
+Streckenrekorde entstehen mit dem ersten gefahrenen Weltcuprennen.|Course records appear with the first World Cup race.|Les records apparaissent dès la première course de Coupe du monde.|I record nascono con la prima gara di Coppa.|Los récords aparecen con la primera carrera de la Copa.
+Weltcup {}|World Cup {1}|Coupe du monde {1}|Coppa del Mondo {1}|Copa del Mundo {1}
+Ewige Siegerliste|All-time winners|Vainqueurs historiques|Vincitori di sempre|Ganadores históricos
+Streckenrekorde|Course records|Records de piste|Record pista|Récords de pista
+Hier stehen Siege, Podestplätze und Medaillen deiner Karriere.|Wins, podiums and medals of your career are shown here.|Ici s’affichent victoires, podiums et médailles de ta carrière.|Qui trovi vittorie, podi e medaglie della tua carriera.|Aquí verás victorias, podios y medallas de tu carrera.
+bestes Ergebnis|best result|meilleur résultat|miglior risultato|mejor resultado
+Weltmeisterschaft|World Championships|Championnats du monde|Mondiali|Mundial
+Kontinentalmeisterschaft|Continental Championships|Championnats continentaux|Campionati continentali|Campeonato continental
+Persönliche Bestzeiten im Zeitfahren|Personal bests in time trial|Records personnels au chrono|Record personali a cronometro|Mejores marcas en contrarreloj
+Noch keine Zeiten.|No times yet.|Pas encore de temps.|Ancora nessun tempo.|Aún no hay tiempos.
+Meine Karriere|My career|Ma carrière|La mia carriera|Mi carrera
+Erfolge|Achievements|Succès|Successi|Logros
+Saisonarchiv|Season archive|Archives|Archivio stagioni|Archivo
+Ruhmeshalle|Hall of fame|Panthéon|Hall of fame|Salón de la fama
+Die Saisons bis 2025/26 sind die simulierte Vorgeschichte dieser Spielwelt, keine echten Ergebnisse.|Seasons up to 2025/26 are this world’s simulated history, not real results.|Les saisons jusqu’à 2025/26 sont une histoire simulée, pas de vrais résultats.|Le stagioni fino al 2025/26 sono storia simulata, non risultati reali.|Las temporadas hasta 2025/26 son historia simulada, no resultados reales.
+{}, Gold:|{1}, gold:|{1}, or :|{1}, oro:|{1}, oro:
+Aufgenommen wird, wer im Weltcup dauerhaft Großes geleistet hat.|For those who achieved lasting greatness in the World Cup.|Pour ceux qui ont marqué durablement la Coupe du monde.|Per chi ha lasciato il segno in Coppa del Mondo.|Para quienes dejaron huella en la Copa del Mundo.
+Unsterbliche Legende|Immortal legend|Légende immortelle|Leggenda immortale|Leyenda inmortal
+Legende des Skisports|Legend of skiing|Légende du ski|Leggenda dello sci|Leyenda del esquí
+Weltklasse|World class|Classe mondiale|Classe mondiale|Clase mundial
+Weltcup-Größe|World Cup star|Star de la Coupe du monde|Stella di Coppa|Estrella de la Copa
+Weltcupfahrer|World Cup racer|Coureur de Coupe du monde|Atleta di Coppa|Corredor de la Copa
+Rennläufer|Ski racer|Skieur de compétition|Sciatore|Esquiador
+Erster Sieg|First win|Première victoire|Prima vittoria|Primera victoria
+Gewinne ein Rennen in der Karriere|Win a race in your career|Gagne une course en carrière|Vinci una gara in carriera|Gana una carrera en tu trayectoria
+FIS-Fahrer|FIS racer|Coureur FIS|Atleta FIS|Corredor FIS
+Steige zu den FIS-Rennen auf|Move up to FIS races|Monte en courses FIS|Sali alle gare FIS|Asciende a las carreras FIS
+Steige in den Europacup auf|Move up to the Europa Cup|Monte en Coupe d’Europe|Sali in Coppa Europa|Asciende a la Copa de Europa
+Im Weltcup|In the World Cup|En Coupe du monde|In Coppa del Mondo|En la Copa del Mundo
+Erreiche den Weltcup|Reach the World Cup|Atteins la Coupe du monde|Raggiungi la Coppa del Mondo|Llega a la Copa del Mundo
+Punkteränge|In the points|Dans les points|A punti|En los puntos
+Fahre im Weltcup unter die Top 30|Finish in the World Cup top 30|Entre dans le top 30 en Coupe du monde|Arriva tra i primi 30 in Coppa|Acaba entre los 30 primeros en la Copa
+Weltcup-Podest|World Cup podium|Podium en Coupe du monde|Podio in Coppa|Podio en la Copa
+Stehe im Weltcup auf dem Podest|Stand on a World Cup podium|Monte sur un podium de Coupe du monde|Sali su un podio di Coppa|Sube a un podio de la Copa
+Weltcupsieger|World Cup winner|Vainqueur en Coupe du monde|Vincitore in Coppa|Ganador en la Copa
+Gewinne ein Weltcuprennen (schaltet den Goldhelm frei)|Win a World Cup race (unlocks the gold helmet)|Gagne une course de Coupe du monde (débloque le casque en or)|Vinci una gara di Coppa (sblocca il casco d’oro)|Gana una carrera de la Copa (desbloquea el casco de oro)
+Streif-Sieger|Streif winner|Vainqueur de la Streif|Vincitore della Streif|Ganador de la Streif
+Gewinne die Abfahrt in Kitzbühel|Win the downhill in Kitzbühel|Gagne la descente de Kitzbühel|Vinci la discesa di Kitzbühel|Gana el descenso de Kitzbühel
+Lauberhorn-Sieger|Lauberhorn winner|Vainqueur du Lauberhorn|Vincitore del Lauberhorn|Ganador del Lauberhorn
+Gewinne die Abfahrt in Wengen|Win the downhill in Wengen|Gagne la descente de Wengen|Vinci la discesa di Wengen|Gana el descenso de Wengen
+Allrounder|All-rounder|Polyvalent|Polivalente|Polivalente
+Weltcup-Podest in allen vier Disziplinen|World Cup podium in all four disciplines|Podium dans les quatre disciplines|Podio in tutte e quattro le discipline|Podio en las cuatro disciplinas
+Kleine Kugel|Small globe|Petit globe|Coppetta|Globo pequeño
+Gewinne eine Disziplinenwertung|Win a discipline title|Gagne un classement par discipline|Vinci una coppa di specialità|Gana una copa de disciplina
+Große Kristallkugel|Big crystal globe|Gros globe de cristal|Coppa di cristallo|Gran globo de cristal
+Gewinne den Gesamtweltcup|Win the overall World Cup|Gagne le général de la Coupe du monde|Vinci la Coppa generale|Gana la general de la Copa
+Weltmeister|World champion|Champion du monde|Campione del mondo|Campeón del mundo
+Gold bei einer WM|Gold at the Worlds|L’or aux Mondiaux|Oro ai Mondiali|Oro en un Mundial
+Olympiasieger|Olympic champion|Champion olympique|Campione olimpico|Campeón olímpico
+Gold bei Olympischen Winterspielen|Gold at the Winter Olympics|L’or aux Jeux olympiques d’hiver|Oro alle Olimpiadi invernali|Oro en los Juegos de Invierno
+Streckenrekord|Course record|Record de la piste|Record pista|Récord de pista
+Stelle einen Streckenrekord auf|Set a course record|Établis un record de piste|Stabilisci un record pista|Logra un récord de pista
+Zehn Siege|Ten wins|Dix victoires|Dieci vittorie|Diez victorias
+Zehn Weltcupsiege|Ten World Cup wins|Dix victoires en Coupe du monde|Dieci vittorie in Coppa|Diez victorias en la Copa
+Erreiche in einem Rennen 140 km/h|Reach 140 km/h in a race|Atteins 140 km/h en course|Raggiungi 140 km/h in gara|Alcanza 140 km/h en una carrera
+Rhythmusgefühl|Sense of rhythm|Sens du rythme|Senso del ritmo|Sentido del ritmo
+20 perfekte Entlastungen in einem Lauf|20 perfect releases in one run|20 allégements parfaits en une manche|20 alleggerimenti perfetti in una manche|20 descargas perfectas en una manga
+# Shop
+Im Shop gibst du das Preisgeld deiner Karriere aus.|In the shop you spend your career prize money.|Dans la boutique, tu dépenses les gains de ta carrière.|Nel negozio spendi i premi della tua carriera.|En la tienda gastas los premios de tu carrera.
+Starte zuerst eine Karriere, dann kannst du Material kaufen.|Start a career first, then you can buy equipment.|Commence d’abord une carrière pour acheter du matériel.|Inizia prima una carriera per comprare materiale.|Empieza primero una carrera para comprar material.
+Bezahlt wird nur mit Preisgeld aus der Karriere.|You pay only with career prize money.|On paie uniquement avec les gains de la carrière.|Si paga solo con i premi della carriera.|Solo se paga con premios de la carrera.
+Gekaufte Ski kommen automatisch in der passenden Disziplin zum Einsatz.|Bought skis are used automatically in the right discipline.|Les skis achetés servent automatiquement dans la bonne discipline.|Gli sci comprati si usano in automatico nella disciplina giusta.|Los esquís comprados se usan solos en la disciplina adecuada.
+Im Skisack|In your ski bag|Dans la housse|Nella sacca|En la funda
+Angelegt|Equipped|Équipé|In uso|Equipado
+Anlegen|Equip|Équiper|Indossa|Equipar
+Belohnung: {}|Reward: {1}|Récompense : {1}|Premio: {1}|Recompensa: {1}
+Gekauft: {}|Bought: {1}|Acheté : {1}|Comprato: {1}|Comprado: {1}
+Grundausstattung|Basic equipment|Équipement de base|Dotazione base|Equipo básico
+Kantengriff {}|Edge grip {1}|Accroche {1}|Presa lamina {1}|Agarre {1}
+Gleiten {}|Gliding {1}|Glisse {1}|Scorrevolezza {1}|Deslizamiento {1}
+Kantenwechsel {}|Edge change {1}|Changement de carres {1}|Cambio lamina {1}|Cambio de canto {1}
+Aerodynamik {}|Aerodynamics {1}|Aérodynamisme {1}|Aerodinamica {1}|Aerodinámica {1}
+Balance {}|Balance {1}|Équilibre {1}|Equilibrio {1}|Equilibrio {1}
+Sicht: Sonne {}, Flachlicht {}, Nacht {}|Vision: sun {1}, flat light {2}, night {3}|Vision : soleil {1}, jour blanc {2}, nuit {3}|Visione: sole {1}, luce piatta {2}, notte {3}|Visión: sol {1}, luz plana {2}, noche {3}
+Ski|Skis|Skis|Sci|Esquís
+Skistöcke|Poles|Bâtons|Bastoni|Bastones
+Helme|Helmets|Casques|Caschi|Cascos
+Skibrillen|Goggles|Masques|Maschere|Gafas
+Rennanzüge|Race suits|Combinaisons|Tute|Trajes
+Handschuhe|Gloves|Gants|Guanti|Guantes
+Schuhe|Boots|Chaussures|Scarponi|Botas
+Solider Einstieg für alle Disziplinen|Solid start for all disciplines|Bon début pour toutes les disciplines|Buon inizio per tutte le discipline|Buen comienzo para todas las disciplinas
+Kurzer Radius: starker Kantenwechsel im Slalom|Short radius: strong edge change in slalom|Rayon court : vif en slalom|Raggio corto: rapido in slalom|Radio corto: ágil en eslalon
+Ruhig und griffig im Riesenslalom|Calm and grippy in giant slalom|Stable et accrocheur en géant|Stabile e con presa in gigante|Estable y con agarre en gigante
+Gleitet stark in Super-G und Abfahrt|Glides well in super-G and downhill|Très bonne glisse en super-G et descente|Scorre bene in super-G e discesa|Desliza muy bien en supergigante y descenso
+Aggressiv getunt, verlangt Balance|Aggressively tuned, demands balance|Réglage agressif, exige de l’équilibre|Preparazione aggressiva, chiede equilibrio|Puesta a punto agresiva, exige equilibrio
+Voller Zug aus der Kurve|Full pull out of the turn|Pleine relance en sortie de virage|Piena spinta in uscita di curva|Máximo empuje al salir de la curva
+Schnellster Belag im Paket|The fastest base of all|La semelle la plus rapide|La soletta più veloce|La suela más rápida
+Spitzkehre SL Werksski|Spitzkehre SL works ski|Spitzkehre SL ski d’usine|Spitzkehre SL sci ufficiale|Spitzkehre SL esquí de fábrica
+Schwung GS Werksski|Schwung GS works ski|Schwung GS ski d’usine|Schwung GS sci ufficiale|Schwung GS esquí de fábrica
+Falke Speed Werksski|Falke Speed works ski|Falke Speed ski d’usine|Falke Speed sci ufficiale|Falke Speed esquí de fábrica
+Alu-Stock|Aluminium pole|Bâton alu|Bastone in alluminio|Bastón de aluminio
+Stabil und einfach|Sturdy and simple|Solide et simple|Robusto e semplice|Robusto y sencillo
+Carbon SL mit Handschutz|Carbon SL with hand guard|Carbone SL avec protège-main|Carbonio SL con paramano|Carbono SL con protector
+Schnellerer Rhythmus im Slalom|Faster rhythm in slalom|Rythme plus rapide en slalom|Ritmo più veloce in slalom|Ritmo más rápido en eslalon
+Speed-Stock, gebogen|Speed pole, curved|Bâton de vitesse courbé|Bastone velocità curvo|Bastón de velocidad curvo
+Liegt in der Hocke am Körper an|Hugs the body in the tuck|Épouse le corps en recherche de vitesse|Aderisce al corpo a uovo|Se ciñe al cuerpo en schuss
+Leicht und windschlüpfig|Light and slippery|Léger et aérodynamique|Leggero e aerodinamico|Ligero y aerodinámico
+Schützt zuverlässig|Protects reliably|Protège bien|Protegge bene|Protege bien
+Glattere Schale|Smoother shell|Coque plus lisse|Calotta più liscia|Carcasa más lisa
+Im Windkanal entwickelt|Developed in the wind tunnel|Conçu en soufflerie|Sviluppato in galleria del vento|Desarrollado en túnel de viento
+Belohnung für den ersten Weltcupsieg|Reward for your first World Cup win|Récompense de ta première victoire en Coupe|Premio per la prima vittoria in Coppa|Recompensa por tu primera victoria en la Copa
+Für jedes Licht brauchbar|Usable in any light|Utilisable par toute lumière|Va bene con ogni luce|Útil con cualquier luz
+Sonne Spiegelblau|Sun mirror blue|Soleil bleu miroir|Sole blu specchio|Sol azul espejo
+Klar bei Sonne, dunkel bei Flachlicht|Clear in sun, dark in flat light|Clair au soleil, sombre par jour blanc|Chiara col sole, scura con luce piatta|Clara con sol, oscura con luz plana
+Flachlicht Rosé|Flat light rosé|Jour blanc rosé|Luce piatta rosé|Luz plana rosé
+Zeigt Wellen bei Nebel und Schneefall|Shows bumps in fog and snowfall|Révèle les bosses par brouillard et neige|Mostra i dossi con nebbia e neve|Muestra ondulaciones con niebla y nieve
+Nachtlinse klar|Night lens clear|Écran nuit clair|Lente notte chiara|Lente noche clara
+Für Flutlichtrennen|For floodlit races|Pour les courses nocturnes|Per gare notturne|Para carreras nocturnas
+Passt sich jedem Licht an|Adapts to any light|S’adapte à toute lumière|Si adatta a ogni luce|Se adapta a cualquier luz
+Verbandsanzug|Federation suit|Combinaison de la fédé|Tuta federale|Traje de la federación
+Standard der Mannschaft|Team standard|Standard de l’équipe|Standard della squadra|Estándar del equipo
+Straffer Stoff, weniger Flattern|Tight fabric, less flutter|Tissu tendu, moins de flottement|Tessuto teso, meno sventolio|Tejido tenso, menos aleteo
+Strukturierte Oberfläche|Textured surface|Surface texturée|Superficie strutturata|Superficie texturizada
+Maßanzug aus dem Windkanal|Tailored in the wind tunnel|Sur mesure en soufflerie|Su misura dalla galleria del vento|A medida del túnel de viento
+Teamhandschuh|Team glove|Gant d’équipe|Guanto di squadra|Guante de equipo
+Warm|Warm|Chaud|Calda|Cálida
+Räumt Stangen sauber ab|Clears poles cleanly|Écarte bien les piquets|Sposta bene i pali|Aparta bien los palos
+Race Leder|Race leather|Cuir Race|Pelle Race|Cuero Race
+Guter Griff am Stock|Good hold on the pole|Bonne prise du bâton|Buona presa sul bastone|Buen agarre del bastón
+Verzeihend|Forgiving|Tolérante|Tollerante|Permisiva
+Direkter auf der Kante|More direct on the edge|Plus directe sur la carre|Più diretto sulla lamina|Más directa en el canto
+Kompromisslos direkt|Uncompromisingly direct|Directe sans compromis|Diretto senza compromessi|Directa sin concesiones
+Flex 160 Maßschuh|Flex 160 custom fit|Flex 160 sur mesure|Flex 160 su misura|Flex 160 a medida
+Vom Orthopädietechniker angepasst|Fitted by an orthopaedic technician|Ajustée par un orthopédiste|Adattato da un tecnico ortopedico|Ajustada por un ortopedista
+# Charakter
+Person|Person|Personne|Persona|Persona
+Aussehen|Look|Apparence|Aspetto|Aspecto
+Talent|Talent|Talent|Talento|Talento
+Stand|Standing|Debout|In piedi|De pie
+Schwung|Turn|Virage|Curva|Giro
+Jüngere haben mehr Saisons vor sich, Ältere starten etwas stärker.|Younger athletes have more seasons ahead, older ones start a bit stronger.|Les plus jeunes ont plus de saisons devant eux, les plus âgés débutent un peu plus forts.|I più giovani hanno più stagioni davanti, i più grandi partono un po’ più forti.|Los jóvenes tienen más temporadas por delante, los mayores empiezan algo más fuertes.
+Hautton|Skin tone|Teint|Carnagione|Tono de piel
+Haarfarbe|Hair colour|Couleur des cheveux|Colore capelli|Color de pelo
+Größe:|Height:|Taille :|Altezza:|Altura:
+Anzug|Suit|Combinaison|Tuta|Traje
+Zweitfarbe|Second colour|Couleur secondaire|Secondo colore|Color secundario
+Streifen|Stripes|Bandes|Strisce|Franjas
+Muster|Pattern|Motif|Motivo|Diseño
+Ausrüstung|Equipment|Équipement|Attrezzatura|Equipo
+Klassik|Classic|Classique|Classico|Clásico
+Blitz|Lightning|Éclair|Lampo|Rayo
+Welle|Wave|Vague|Onda|Ola
+Zacken|Zigzag|Zigzag|Zigzag|Zigzag
+Brillenglas|Lens|Écran|Lente|Lente
+Stöcke|Poles|Bâtons|Bastoni|Bastones
+Farbe der Ausrüstung|Equipment colour|Couleur de l’équipement|Colore dell’attrezzatura|Color del equipo
+Der geteilte Kreis übernimmt die Farbe deiner Ausrüstung aus dem Shop.|The split circle uses the colour of your shop equipment.|Le cercle divisé reprend la couleur de ton équipement.|Il cerchio diviso usa il colore della tua attrezzatura.|El círculo dividido usa el color de tu equipo.
+Fahrertyp|Racer type|Type de skieur|Tipo di atleta|Tipo de corredor
+In allen vier Disziplinen brauchbar|Useful in all four disciplines|À l’aise dans les quatre disciplines|Valido in tutte e quattro le discipline|Válido en las cuatro disciplinas
+Techniker|Technician|Technicien|Tecnico|Técnico
+Slalom und Riesenslalom liegen dir, Abfahrt musst du lernen|Slalom and giant slalom suit you, downhill you must learn|Slalom et géant te vont, la descente est à apprendre|Slalom e gigante ti si addicono, la discesa va imparata|Eslalon y gigante se te dan bien, el descenso hay que aprenderlo
+Speedfahrer|Speed racer|Descendeur|Velocista|Velocista
+Super-G und Abfahrt liegen dir, Slalom musst du lernen|Super-G and downhill suit you, slalom you must learn|Super-G et descente te vont, le slalom est à apprendre|Super-G e discesa ti si addicono, lo slalom va imparato|Supergigante y descenso se te dan bien, el eslalon hay que aprenderlo
+Statur|Build|Gabarit|Corporatura|Complexión
+Athletisch|Athletic|Athlétique|Atletica|Atlética
+Kräftig|Strong|Costaud|Robusta|Fuerte
+Schneller beim Umkanten, gleitet schlechter|Quicker edge change, glides worse|Change de carres plus vite, glisse moins bien|Cambia lamina più in fretta, scorre meno|Cambia de canto más rápido, desliza peor
+Ausgeglichen|Balanced|Équilibré|Equilibrata|Equilibrada
+Gleitet besser, langsamer beim Umkanten|Glides better, slower edge change|Glisse mieux, change de carres moins vite|Scorre meglio, cambia lamina più piano|Desliza mejor, cambia de canto más lento
+Fähigkeiten, noch {} Punkt frei|Skills, {1} point left|Aptitudes, encore {1} point|Abilità, ancora {1} punto|Habilidades, queda {1} punto
+Fähigkeiten, noch {} Punkte frei|Skills, {1} points left|Aptitudes, encore {1} points|Abilità, ancora {1} punti|Habilidades, quedan {1} puntos
+{} weniger|{1} less|moins de {1}|meno {1}|menos {1}
+{} mehr|{1} more|plus de {1}|più {1}|más {1}
+Lässt sich in den Einstellungen jederzeit ändern.|You can change this in the settings at any time.|Modifiable à tout moment dans les réglages.|Si può cambiare sempre nelle impostazioni.|Se puede cambiar cuando quieras en los ajustes.
+Karriere beginnen|Start career|Commencer la carrière|Inizia la carriera|Empezar la carrera
+Startnummer im Nachwuchs|Junior bib number|Dossard chez les juniors|Pettorale nei giovani|Dorsal en juveniles
+Noch {} Punkt zu verteilen|{1} point left to assign|Encore {1} point à répartir|Ancora {1} punto da distribuire|Queda {1} punto por repartir
+Noch {} Punkte zu verteilen|{1} points left to assign|Encore {1} points à répartir|Ancora {1} punti da distribuire|Quedan {1} puntos por repartir
+Karriere ersetzen?|Replace career?|Remplacer la carrière ?|Sostituire la carriera?|¿Reemplazar la carrera?
+Die laufende Karriere von {} wird gelöscht.|{1}’s current career will be deleted.|La carrière en cours de {1} sera effacée.|La carriera in corso di {1} sarà eliminata.|Se borrará la carrera actual de {1}.
+Neue Karriere beginnen|Start new career|Commencer une nouvelle carrière|Inizia nuova carriera|Empezar nueva carrera
+# Rennvorbereitung
+Flutlicht|floodlights|nocturne|luci artificiali|luz artificial
+{} °C, Gegenwind {} m/s|{1} °C, headwind {2} m/s|{1} °C, vent de face {2} m/s|{1} °C, vento contrario {2} m/s|{1} °C, viento en contra {2} m/s
+{} °C, Rückenwind {} m/s|{1} °C, tailwind {2} m/s|{1} °C, vent arrière {2} m/s|{1} °C, vento a favore {2} m/s|{1} °C, viento a favor {2} m/s
+Schnee: {}|Snow: {1}|Neige : {1}|Neve: {1}|Nieve: {1}
+Schnee: {}, {} °C.|Snow: {1}, {2} °C.|Neige : {1}, {2} °C.|Neve: {1}, {2} °C.|Nieve: {1}, {2} °C.
+Brille: {}|Goggles: {1}|Masque : {1}|Maschera: {1}|Gafas: {1}
+Ski: {}|Skis: {1}|Skis : {1}|Sci: {1}|Esquís: {1}
+Perfekt für dieses Licht|Perfect for this light|Parfait pour cette lumière|Perfetta per questa luce|Perfectas para esta luz
+Passt|Fine|Convient|Va bene|Sirven
+Ungünstig bei diesem Licht|Poor in this light|Peu adapté à cette lumière|Poco adatta a questa luce|Poco aptas para esta luz
+Wechseln|Switch|Changer|Cambia|Cambiar
+Startliste|Start list|Liste de départ|Lista di partenza|Lista de salida
+1. Durchgang fahren|Ski 1st run|1re manche|Corri la 1ª manche|Correr 1.ª manga
+2. Durchgang fahren|Ski 2nd run|2e manche|Corri la 2ª manche|Correr 2.ª manga
+2. Durchgang simulieren|Simulate 2nd run|Simuler la 2e manche|Simula la 2ª manche|Simular 2.ª manga
+2. Durchgang|2nd run|2e manche|2ª manche|2.ª manga
+2. Durchgang: Kurs wird neu gesteckt|2nd run: the course is being reset|2e manche : le tracé est refait|2ª manche: nuova tracciatura|2.ª manga: nuevo trazado
+Nicht im 2. Durchgang|Not in the 2nd run|Pas en 2e manche|Fuori dalla 2ª manche|Fuera de la 2.ª manga
+Nur die besten {} starten noch einmal.|Only the best {1} start again.|Seuls les {1} meilleurs repartent.|Ripartono solo i migliori {1}.|Solo los {1} mejores vuelven a salir.
+Simulieren|Simulate|Simuler|Simula|Simular
+Auslassen|Skip|Passer|Salta|Omitir
+Rennen auslassen?|Skip this race?|Passer cette course ?|Saltare questa gara?|¿Omitir esta carrera?
+Du erholst dich, bekommst aber keine Punkte.|You recover but get no points.|Tu récupères, mais sans points.|Recuperi, ma niente punti.|Te recuperas, pero sin puntos.
+Rennen läuft ohne dich|The race runs without you|La course a lieu sans toi|La gara si corre senza di te|La carrera sigue sin ti
+Rennen läuft|Race in progress|Course en cours|Gara in corso|Carrera en curso
+Anreise nach {}|Travelling to {1}|En route pour {1}|In viaggio per {1}|Viaje a {1}
+Konkurrenz ist auf der Strecke|Your rivals are on the course|La concurrence est en piste|Gli avversari sono in pista|Los rivales están en pista
+Strecke wird präpariert|Preparing the course|Préparation de la piste|Preparazione della pista|Preparando la pista
+Startnummern werden verteilt|Handing out the bibs|Distribution des dossards|Consegna dei pettorali|Repartiendo dorsales
+Übung wird aufgebaut|Setting up the exercise|Mise en place de l’exercice|Preparazione dell’esercizio|Preparando el ejercicio
+Übertragung beginnt|The broadcast begins|La retransmission commence|Inizia la diretta|Empieza la retransmisión
+Kameras werden aufgebaut|Setting up the cameras|Installation des caméras|Montaggio delle telecamere|Montando las cámaras
+Spielstand wird geladen|Loading save|Chargement de la sauvegarde|Caricamento salvataggio|Cargando partida
+Grafik wird vorbereitet|Preparing graphics|Préparation des graphismes|Preparazione grafica|Preparando gráficos
+Berge werden aufgebaut|Building the mountains|Les montagnes se dressent|Le montagne prendono forma|Levantando montañas
+3D-Grafik nicht verfügbar|3D graphics not available|Graphismes 3D indisponibles|Grafica 3D non disponibile|Gráficos 3D no disponibles
+Dieses Gerät oder dieser Browser unterstützt kein WebGL.|This device or browser does not support WebGL.|Cet appareil ou navigateur ne prend pas en charge WebGL.|Questo dispositivo o browser non supporta WebGL.|Este dispositivo o navegador no admite WebGL.
+Bitte einen aktuellen Browser verwenden.|Please use an up-to-date browser.|Utilise un navigateur récent.|Usa un browser aggiornato.|Usa un navegador actualizado.
+Grafik wiederhergestellt|Graphics restored|Graphismes rétablis|Grafica ripristinata|Gráficos restaurados
+Kurz drücken = sanfter Schwung, halten = enger.|Short press = gentle turn, hold = tighter.|Appui bref = virage doux, long = plus serré.|Tocco breve = curva dolce, lungo = più stretta.|Toque breve = giro suave, mantener = más cerrado.
+Beide Ski müssen außen an der Stange vorbei, der Körper darf sie wegdrücken.|Both skis must pass outside the pole; your body may push it away.|Les deux skis passent à l’extérieur du piquet, le corps peut le pousser.|Entrambi gli sci passano fuori dal palo, il corpo può spostarlo.|Ambos esquís pasan por fuera del palo; el cuerpo puede apartarlo.
+Lässt du los, wenn der Ring grün ist, gibt der Ski Tempo zurück.|Release when the ring is green and the ski gives speed back.|Relâche quand l’anneau est vert : le ski te rend de la vitesse.|Rilascia quando l’anello è verde: lo sci restituisce velocità.|Suelta cuando el anillo esté verde: el esquí devuelve velocidad.
+Beginne den Schwung deutlich vor dem Tor, am Tor zeigen die Ski schon zum nächsten.|Start the turn well before the gate; at the gate your skis already point to the next one.|Commence le virage bien avant la porte ; à la porte, les skis visent déjà la suivante.|Inizia la curva ben prima della porta; alla porta gli sci puntano già alla prossima.|Empieza el giro bastante antes de la puerta; en ella los esquís ya apuntan a la siguiente.
+Loslassen im grünen Bereich beschleunigt.|Releasing in the green zone speeds you up.|Relâcher dans le vert accélère.|Rilasciare nel verde accelera.|Soltar en la zona verde acelera.
+Beide Seiten zusammen bremsen.|Both sides together brake.|Les deux côtés ensemble freinent.|I due lati insieme frenano.|Ambos lados juntos frenan.
+Lange Schwünge früh ansetzen.|Start long turns early.|Engage tôt les longs virages.|Imposta presto le curve lunghe.|Empieza pronto los giros largos.
+In die Hocke geht der Athlet von selbst, sobald du nicht lenkst.|The athlete tucks automatically when you are not steering.|L’athlète se met en schuss dès que tu ne tournes pas.|L’atleta va a uovo da solo quando non sterzi.|El atleta se pone en schuss solo cuando no giras.
+In die Hocke geht der Athlet von selbst.|The athlete tucks automatically.|L’athlète se met en schuss tout seul.|L’atleta va a uovo da solo.|El atleta se pone en schuss solo.
+Leertaste vor der Kante drückt den Sprung flach.|Space before the lip keeps the jump low.|Espace avant la bosse écrase le saut.|Spazio prima del dosso tiene basso il salto.|Espacio antes del borde baja el salto.
+Nach unten wischen vor der Kante drückt den Sprung flach.|Swiping down before the lip keeps the jump low.|Glisser vers le bas avant la bosse écrase le saut.|Scorrere giù prima del dosso tiene basso il salto.|Deslizar abajo antes del borde baja el salto.
+Vor engen Kurven bremsen: beide Seiten drücken.|Brake before tight turns: press both sides.|Freine avant les virages serrés : appuie des deux côtés.|Frena prima delle curve strette: premi entrambi i lati.|Frena antes de curvas cerradas: pulsa ambos lados.
+# Im Rennen
+LOS|GO|GO|VIA|YA
+Nach unten ziehen|Swipe down|Glisse vers le bas|Scorri in basso|Desliza abajo
+Jeder Zug ist ein Stockschub|Each swipe is a pole push|Chaque geste est une poussée|Ogni gesto è una spinta|Cada gesto es un impulso
+Startfenster: noch {} s|Start window: {1} s left|Départ : encore {1} s|Partenza: ancora {1} s|Salida: quedan {1} s
+Zu hastig: ausgleiten lassen|Too hasty: let it glide|Trop pressé : laisse glisser|Troppa fretta: lascia scorrere|Muy rápido: deja deslizar
+Starker Schub|Strong push|Forte poussée|Spinta forte|Impulso fuerte
+Guter Schub|Good push|Bonne poussée|Buona spinta|Buen impulso
+Länger und schneller ziehen|Swipe longer and faster|Geste plus long et plus vif|Gesto più lungo e veloce|Desliza más largo y rápido
+Sprung gedrückt|Jump pressed|Saut écrasé|Salto schiacciato|Salto bajado
+{} m Sprung|{1} m jump|saut de {1} m|salto di {1} m|salto de {1} m
+Torfehler|Missed gate|Porte manquée|Porta saltata|Puerta fallada
+Torfehler +{} s|Missed gate +{1} s|Porte manquée +{1} s|Porta saltata +{1} s|Puerta fallada +{1} s
+Ski bricht aus|Ski breaks away|Le ski décroche|Lo sci scappa|El esquí derrapa
+Sprung: {}|Jump: {1}|Saut : {1}|Salto: {1}|Salto: {1}
+Leertaste = Sprung drücken|Space = press the jump|Espace = écraser le saut|Spazio = schiaccia il salto|Espacio = bajar el salto
+Nach unten wischen = Sprung drücken|Swipe down = press the jump|Glisser en bas = écraser le saut|Scorri giù = schiaccia il salto|Desliza abajo = bajar el salto
+Perfekt|Perfect|Parfait|Perfetto|Perfecto
+Gut|Good|Bien|Bene|Bien
+Früh|Early|Tôt|Presto|Pronto
+Spät|Late|Tard|Tardi|Tarde
+Zu früh|Too early|Trop tôt|Troppo presto|Muy pronto
+Zu spät|Too late|Trop tard|Troppo tardi|Muy tarde
+Bestzeit!|Fastest time!|Meilleur temps !|Miglior tempo!|¡Mejor tiempo!
+Neue Bestzeit|New best time|Nouveau record|Nuovo record|Nueva mejor marca
+Neuer Streckenrekord!|New course record!|Nouveau record de la piste !|Nuovo record della pista!|¡Nuevo récord de pista!
+Einfädler|Straddle|Enfourchage|Inforcata|Horquilla
+Sturz|Crash|Chute|Caduta|Caída
+Sturz ins Netz|Crash into the net|Chute dans le filet|Caduta nella rete|Caída a la red
+Zeitlimit|Time limit|Temps limite|Tempo limite|Tiempo límite
+Aufgegeben|Retired|Abandon|Ritiro|Abandono
+Ausgeschieden|Did not finish|Éliminé|Eliminato|Eliminado
+Nicht am Start|Did not start|Non partant|Non partito|No sale
+Wiederholung|Replay|Ralenti|Replay|Repetición
+Analyse|Analysis|Analyse|Analisi|Análisis
+Siegerlauf|Winning run|Manche gagnante|Manche vincente|Manga ganadora
+Siegerehrung|Prize-giving|Podium|Premiazione|Entrega de premios
+Endstand {}|Final result {1}|Classement final {1}|Classifica finale {1}|Resultado final {1}
+{} von {} im Ziel|{1} of {2} finished|{1} sur {2} arrivés|{1} di {2} al traguardo|{1} de {2} en meta
+Lauf beendet|Run finished|Manche terminée|Manche conclusa|Manga terminada
+Zwischenstand|Interim result|Classement provisoire|Classifica provvisoria|Clasificación provisional
+{}. Lauf|run {1}|manche {1}|manche {1}|manga {1}
+Starter {}|starter {1}|partant {1}|partente {1}|salida {1}
+Zum 2. Lauf|To 2nd run|Vers la 2e manche|Alla 2ª manche|A la 2.ª manga
+Überspringen|Skip|Passer|Salta|Omitir
+Beenden|Quit|Quitter|Esci|Salir
+Nochmal|Again|Encore|Ancora|Otra vez
+km/h Spitze|km/h top speed|km/h de pointe|km/h di punta|km/h de punta
+perfekte Schwünge|perfect turns|virages parfaits|curve perfette|giros perfectos
+weitester Sprung|longest jump|plus long saut|salto più lungo|salto más largo
+Gold {}, Silber {}, Bronze {}|Gold {1}, silver {2}, bronze {3}|Or {1}, argent {2}, bronze {3}|Oro {1}, argento {2}, bronzo {3}|Oro {1}, plata {2}, bronce {3}
+Die Siegerehrung in {}. Es gewinnt {}, {}.|Prize-giving in {1}. The winner is {2}, {3}.|La remise des prix à {1}. Victoire de {2}, {3}.|La premiazione a {1}. Vince {2}, {3}.|Entrega de premios en {1}. Gana {2}, {3}.
+Aufstieg: {}|Promotion: {1}|Promotion : {1}|Promozione: {1}|Ascenso: {1}
+Eine Qualifikation entscheidet über den Weltcup-Startplatz.|A qualifier decides on the World Cup spot.|Une qualification décide de la place en Coupe du monde.|Una qualificazione decide il posto in Coppa.|Una clasificación decide la plaza en la Copa.
+Neue Gegner, höhere Preisgelder.|New rivals, higher prize money.|Nouveaux rivaux, plus gros gains.|Nuovi avversari, premi più alti.|Nuevos rivales, premios más altos.
+Erfahrung|Experience|Expérience|Esperienza|Experiencia
+Level {} erreicht: Neue Ausrüstung im Shop prüfen.|Level {1} reached: check the shop for new equipment.|Niveau {1} atteint : va voir le nouvel équipement en boutique.|Livello {1} raggiunto: guarda la nuova attrezzatura nel negozio.|Nivel {1} alcanzado: mira el nuevo equipo en la tienda.
+Verletzt: {}, etwa {} Wochen Pause.|Injured: {1}, about {2} weeks off.|Blessure : {1}, environ {2} semaines d’arrêt.|Infortunio: {1}, circa {2} settimane di stop.|Lesión: {1}, unas {2} semanas de baja.
+Einnahmen|Income|Revenus|Entrate|Ingresos
+Preisgeld|Prize money|Prix|Premi|Premios
+Ausrüster|Equipment supplier|Équipementier|Fornitore|Marca de material
+Mit „Weiter“ geht es zurück zum Menü|“Continue” takes you back to the menu|« Continuer » ramène au menu|“Avanti” riporta al menu|«Continuar» vuelve al menú
+# Ski einstellen
+Ski einstellen|Ski setup|Réglage des skis|Preparazione sci|Puesta a punto
+Die Einstellung gilt, wenn du selbst fährst.|The setup applies when you ski yourself.|Le réglage vaut quand tu skies toi-même.|La preparazione vale quando scii tu.|El ajuste vale cuando esquías tú.
+Kante|Edge|Carre|Lamina|Canto
+Wachs|Wax|Fart|Sciolina|Cera
+Abstimmung|Tuning|Comportement|Assetto|Configuración
+Scharf|Sharp|Vive|Affilata|Afilado
+Kalt|Cold|Froid|Fredda|Fría
+Universal|Universal|Universel|Universale|Universal
+Tempo|Speed|Vitesse|Velocità|Velocidad
+Wendig|Agile|Maniable|Agile|Ágil
+Verzeiht viel und hakt nicht in weichem Schnee, wenig Halt auf Eis|Forgiving, does not catch in soft snow, little grip on ice|Tolérant, n’accroche pas en neige molle, peu de tenue sur glace|Tollerante, non aggancia in neve morbida, poca presa sul ghiaccio|Permisivo, no se clava en nieve blanda, poco agarre en hielo
+Für kompakte Rennpisten|For compact race courses|Pour les pistes de course compactes|Per piste da gara compatte|Para pistas de carreras compactas
+Beißt auf Eis und im Slalom, verschneidet in weichem Schnee|Bites on ice and in slalom, catches in soft snow|Mord sur la glace et en slalom, accroche en neige molle|Morde sul ghiaccio e in slalom, aggancia in neve morbida|Muerde en hielo y eslalon, se clava en nieve blanda
+Für Schnee unter −7 °C|For snow below −7 °C|Pour neige sous −7 °C|Per neve sotto −7 °C|Para nieve por debajo de −7 °C
+Von −7 bis −2 °C richtig, sonst nur ein Kompromiss|Right from −7 to −2 °C, otherwise a compromise|Idéal de −7 à −2 °C, sinon un compromis|Giusta da −7 a −2 °C, altrimenti un compromesso|Correcta de −7 a −2 °C, si no, un compromiso
+Für Schnee ab −1 °C|For snow from −1 °C|Pour neige dès −1 °C|Per neve da −1 °C|Para nieve desde −1 °C
+Gleitet schneller, zieht größere Radien.|Glides faster, draws bigger radii.|Glisse plus vite, virages plus larges.|Scorre di più, curve più ampie.|Desliza más, giros más amplios.
+Für lange Geraden|For long straights|Pour les longues lignes droites|Per lunghi rettilinei|Para rectas largas
+Ohne Stärken und Schwächen|No strengths or weaknesses|Ni points forts ni points faibles|Senza punti forti né deboli|Sin puntos fuertes ni débiles
+Schneller auf der Kante, gleitet schlechter.|Quicker on edge, glides worse.|Plus vif sur la carre, glisse moins bien.|Più rapido in lamina, scorre meno.|Más rápido al canto, desliza peor.
+Für enge Kurse|For tight courses|Pour les tracés serrés|Per tracciati stretti|Para trazados cerrados
+Servicemann fragen|Ask the ski tech|Demander au skiman|Chiedi allo skiman|Preguntar al técnico
+Eingestellt wie vom Servicemann empfohlen.|Set as the ski tech recommends.|Réglé selon le skiman.|Impostato come consiglia lo skiman.|Ajustado según el técnico.
+Bei der Abstimmung lohnt sich ein eigener Versuch.|Try your own tuning too.|Essaie aussi ton propre comportement.|Prova anche un tuo assetto.|Prueba también tu propia configuración.
+# Laufanalyse
+Laufanalyse|Run analysis|Analyse de la manche|Analisi della manche|Análisis de la manga
+gegen {}|vs {1}|contre {1}|contro {1}|contra {1}
+Ideallauf|Ideal run|manche idéale|manche ideale|manga ideal
+Kein Vergleich möglich|No comparison possible|Comparaison impossible|Confronto impossibile|Sin comparación posible
+Es ist noch niemand ins Ziel gekommen.|Nobody has finished yet.|Personne n’est encore arrivé.|Nessuno è ancora arrivato.|Nadie ha llegado aún.
+Fahr die Strecke noch einmal.|Ski the course once more.|Refais la piste.|Scia di nuovo la pista.|Baja la pista otra vez.
+Start bis Z1|Start to Z1|Départ à Z1|Partenza–Z1|Salida a Z1
+{} bis Ziel|{1} to finish|{1} à l’arrivée|{1}–arrivo|{1} a meta
+{} bis {}|{1} to {2}|{1} à {2}|{1}–{2}|{1} a {2}
+langsamer|slower|plus lent|più lento|más lento
+schneller|faster|plus rapide|più veloce|más rápido
+km/h {}|km/h {1}|km/h {1}|km/h {1}|km/h {1}
+gesamt|total|total|totale|total
+gesamt, ohne Strafen|total, without penalties|total, sans pénalités|totale, senza penalità|total, sin penalizaciones
+Die Fahrt war zu kurz für einen Vergleich.|The run was too short to compare.|La manche était trop courte pour comparer.|La manche era troppo corta per un confronto.|La bajada fue muy corta para comparar.
+Du bist in jedem Abschnitt mindestens so schnell wie {}. Stark gefahren.|You match or beat {1} in every section. Great skiing.|Tu es au moins aussi rapide que {1} partout. Bien skié.|Sei veloce almeno quanto {1} in ogni settore. Ottima sciata.|Eres al menos tan rápido como {1} en cada tramo. Gran bajada.
+Am meisten verlierst du von {}: {} s. {}|You lose most from {1}: {2} s. {3}|Tu perds le plus de {1} : {2} s. {3}|Perdi di più da {1}: {2} s. {3}|Donde más pierdes es de {1}: {2} s. {3}
+Nach {} m fehlen dir schon {} km/h.|After {1} m you are already {2} km/h down.|Après {1} m, il te manque déjà {2} km/h.|Dopo {1} m ti mancano già {2} km/h.|A los {1} m ya te faltan {2} km/h.
+Zieh am Start länger und lass dir zwischen den Zügen etwas Zeit.|Swipe longer at the start and leave a little time between pushes.|Au départ, fais des gestes plus longs et laisse un peu de temps entre eux.|Alla partenza fai gesti più lunghi e lascia un po’ di tempo tra l’uno e l’altro.|En la salida, haz gestos más largos y deja algo de tiempo entre ellos.
+Der Ski rutscht hier zu viel.|The ski skids too much here.|Le ski dérape trop ici.|Qui lo sci sbanda troppo.|Aquí el esquí derrapa demasiado.
+Setz den Schwung früher an und halte die Taste dafür weniger lang.|Start the turn earlier and hold the button for less time.|Engage le virage plus tôt et appuie moins longtemps.|Imposta la curva prima e premi meno a lungo.|Empieza el giro antes y mantén pulsado menos tiempo.
+Du warst nur {} der Strecke in der Hocke, {} {}.|You were tucked for only {1} of the section, {2} for {3}.|Tu n’étais en schuss que sur {1} du secteur, {2} sur {3}.|Eri a uovo solo per il {1} del tratto, {2} per il {3}.|Solo ibas en schuss el {1} del tramo, {2} el {3}.
+Lass auf den Geraden die Lenkung los.|Let go of the steering on the straights.|Lâche la direction dans les lignes droites.|Lascia lo sterzo nei rettilinei.|Suelta la dirección en las rectas.
+Du fährst im Schnitt {} m neben der Ideallinie.|On average you are {1} m off the racing line.|Tu es en moyenne à {1} m de la ligne idéale.|In media sei a {1} m dalla linea ideale.|De media vas a {1} m de la línea ideal.
+Beginne die Schwünge früher, dann passt der Weg zum nächsten Tor.|Start your turns earlier, then the way to the next gate fits.|Commence tes virages plus tôt pour bien viser la porte suivante.|Inizia prima le curve, così arrivi bene alla porta dopo.|Empieza antes los giros y llegarás bien a la siguiente puerta.
+Du kommst schon mit {} km/h weniger an.|You already arrive {1} km/h slower.|Tu arrives déjà avec {1} km/h de moins.|Arrivi già con {1} km/h in meno.|Ya llegas con {1} km/h menos.
+Das Tempo fehlt also aus dem Stück davor.|So the speed was lost in the section before.|La vitesse manque donc depuis le secteur d’avant.|La velocità manca quindi dal tratto prima.|La velocidad se perdió en el tramo anterior.
+Kein grober Fehler, es fehlen Kleinigkeiten: sauber entlasten, wenn der Ring grün ist, und die Linie eng halten.|No big mistake, just details: release cleanly when the ring is green and keep the line tight.|Pas de grosse faute, juste des détails : relâche proprement quand l’anneau est vert et garde une ligne serrée.|Nessun errore grave, solo dettagli: rilascia bene quando l’anello è verde e tieni stretta la linea.|Sin fallos graves, solo detalles: suelta bien con el anillo verde y mantén la línea cerrada.
+Zeitabstand über die Strecke|Time gap along the course|Écart de temps sur la piste|Distacco lungo la pista|Diferencia de tiempo en la pista
+# Fahrschule
+Fünf kurze Übungen ohne Ausscheiden.|Five short exercises without disqualification.|Cinq exercices courts sans élimination.|Cinque brevi esercizi senza eliminazione.|Cinco ejercicios cortos sin eliminación.
+Du kannst jede beliebig oft wiederholen.|You can repeat each as often as you like.|Tu peux répéter chacun autant que tu veux.|Puoi ripetere ognuno quanto vuoi.|Puedes repetir cada uno cuanto quieras.
+{}. Der Start|{1}. The start|{1}. Le départ|{1}. La partenza|{1}. La salida
+{}. Durch die Tore|{1}. Through the gates|{1}. Entre les portes|{1}. Tra le porte|{1}. Entre las puertas
+{}. Der Rhythmus|{1}. The rhythm|{1}. Le rythme|{1}. Il ritmo|{1}. El ritmo
+{}. Slalomstangen|{1}. Slalom poles|{1}. Piquets de slalom|{1}. Pali da slalom|{1}. Palos de eslalon
+{}. Hocke und Sprung|{1}. Tuck and jump|{1}. Schuss et saut|{1}. Uovo e salto|{1}. Schuss y salto
+Der Start|The start|Le départ|La partenza|La salida
+Durch die Tore|Through the gates|Entre les portes|Tra le porte|Entre las puertas
+Der Rhythmus|The rhythm|Le rythme|Il ritmo|El ritmo
+Slalomstangen|Slalom poles|Piquets de slalom|Pali da slalom|Palos de eslalon
+Hocke und Sprung|Tuck and jump|Schuss et saut|Uovo e salto|Schuss y salto
+{}. Drei Sterne: {}|{1}. Three stars: {2}|{1}. Trois étoiles : {2}|{1}. Tre stelle: {2}|{1}. Tres estrellas: {2}
+ab {}|from {1}|dès {1}|da {1}|desde {1}
+bis {}|up to {1}|jusqu’à {1}|fino a {1}|hasta {1}
+{} s für 25 m|{1} s for 25 m|{1} s pour 25 m|{1} s per 25 m|{1} s para 25 m
+{} Torfehler|{1} missed gates|{1} portes manquées|{1} porte saltate|{1} puertas falladas
+{} perfekte Schwünge|{1} perfect turns|{1} virages parfaits|{1} curve perfette|{1} giros perfectos
+{} (mit 2 s je Torfehler)|{1} (incl. 2 s per missed gate)|{1} (dont 2 s par porte manquée)|{1} (con 2 s per porta saltata)|{1} (con 2 s por puerta fallada)
+nicht im Ziel|not finished|pas à l’arrivée|non al traguardo|sin llegar a meta
+{} von 3 Sternen|{1} of 3 stars|{1} étoiles sur 3|{1} stelle su 3|{1} de 3 estrellas
+Zieh den Finger mehrmals lang und schnell nach unten.|Swipe down long and fast several times.|Glisse plusieurs fois le doigt vers le bas, long et vite.|Scorri più volte il dito in basso, lungo e veloce.|Desliza el dedo abajo varias veces, largo y rápido.
+Lass zwischen den Zügen kurz Zeit, dann schiebt jeder Zug voll an.|Leave a short pause between swipes so each one pushes fully.|Laisse une courte pause entre les gestes pour une poussée complète.|Lascia una breve pausa tra i gesti, così ognuno spinge al massimo.|Deja una breve pausa entre gestos para que cada uno impulse al máximo.
+Drück links oder rechts, um zu lenken.|Press left or right to steer.|Appuie à gauche ou à droite pour tourner.|Premi a sinistra o a destra per curvare.|Pulsa izquierda o derecha para girar.
+Beginne den Schwung deutlich vor dem Tor.|Start the turn well before the gate.|Commence le virage bien avant la porte.|Inizia la curva ben prima della porta.|Empieza el giro bastante antes de la puerta.
+Beide Ski müssen zwischen den Fahnen durch.|Both skis must pass between the flags.|Les deux skis doivent passer entre les fanions.|Entrambi gli sci devono passare tra le bandiere.|Ambos esquís deben pasar entre las banderas.
+Halte den Schwung, bis der Ring am Tacho grün ist, und lass dann los.|Hold the turn until the ring on the speedometer is green, then release.|Tiens le virage jusqu’à ce que l’anneau du compteur soit vert, puis relâche.|Tieni la curva finché l’anello del tachimetro è verde, poi rilascia.|Mantén el giro hasta que el anillo del velocímetro esté verde y suelta.
+Der Ski gibt dir Tempo zurück und oben erscheint „Perfekt“.|The ski gives you speed back and “Perfect” appears.|Le ski te rend de la vitesse et « Parfait » s’affiche.|Lo sci ti restituisce velocità e appare “Perfetto”.|El esquí te devuelve velocidad y aparece «Perfecto».
+Kurz drücken, sofort wechseln.|Press briefly, switch at once.|Appuie brièvement, change aussitôt.|Premi breve, cambia subito.|Pulsa breve, cambia al instante.
+Die Beine fahren außen um die Stange, der Körper darf sie wegdrücken.|Legs go around the pole, your body may push it away.|Les jambes contournent le piquet, le corps peut le pousser.|Le gambe girano attorno al palo, il corpo può spostarlo.|Las piernas rodean el palo, el cuerpo puede apartarlo.
+Lenk nur, wenn es nötig ist, dann geht der Fahrer von selbst in die Hocke.|Steer only when needed; the racer then tucks automatically.|Ne tourne que si nécessaire : le skieur se met alors en schuss.|Sterza solo se serve: l’atleta va a uovo da solo.|Gira solo si hace falta: el corredor se pone en schuss solo.
+Vor einem Sprung nach unten wischen, dann fliegst du kürzer.|Swipe down before a jump to fly shorter.|Glisse vers le bas avant un saut pour voler moins loin.|Scorri giù prima di un salto per volare meno.|Desliza abajo antes de un salto para volar menos.
+Geschafft!|Done!|Réussi !|Fatto!|¡Conseguido!
+Neue Bestleistung|New personal best|Nouveau record perso|Nuovo record personale|Nueva mejor marca
+Volle Punktzahl.|Full marks.|Score parfait.|Punteggio pieno.|Puntuación máxima.
+Weiter so.|Keep it up.|Continue comme ça.|Continua così.|Sigue así.
+Für {} Stern: {}. {}|For {1} star: {2}. {3}|Pour {1} étoile : {2}. {3}|Per {1} stella: {2}. {3}|Para {1} estrella: {2}. {3}
+Für {} Sterne: {}. {}|For {1} stars: {2}. {3}|Pour {1} étoiles : {2}. {3}|Per {1} stelle: {2}. {3}|Para {1} estrellas: {2}. {3}
+mindestens {}|at least {1}|au moins {1}|almeno {1}|al menos {1}
+höchstens {}|at most {1}|au plus {1}|al massimo {1}|como máximo {1}
+Nächste Übung|Next exercise|Exercice suivant|Prossimo esercizio|Siguiente ejercicio
+Erstes Rennen|First race|Première course|Prima gara|Primera carrera
+Los gehts|Let’s go|C’est parti|Si parte|Vamos
+# Nachrichten
+Willkommen im Kader|Welcome to the squad|Bienvenue dans le groupe|Benvenuto in squadra|Bienvenido al equipo
+{} startet in die Saison {}|{1} starts the {2} season|{1} entame la saison {2}|{1} inizia la stagione {2}|{1} empieza la temporada {2}
+Erstes Ziel: zwei Podestplätze bei den Nachwuchswettbewerben.|First goal: two podiums in the junior races.|Premier objectif : deux podiums chez les juniors.|Primo obiettivo: due podi nelle gare giovanili.|Primer objetivo: dos podios en carreras juveniles.
+Wieder fit|Fit again|De nouveau en forme|Di nuovo in forma|De nuevo en forma
+Die Ärzte geben grünes Licht nach {}.|The doctors give the go-ahead after {1}.|Les médecins donnent leur feu vert après {1}.|I medici danno il via libera dopo {1}.|Los médicos dan luz verde tras {1}.
+einer Muskelzerrung|a muscle strain|une élongation|uno stiramento|una distensión muscular
+einer Prellung|a bruise|une contusion|una contusione|una contusión
+einer Handfraktur|a hand fracture|une fracture de la main|una frattura alla mano|una fractura de mano
+einer Knieverstauchung|a knee sprain|une entorse du genou|una distorsione al ginocchio|un esguince de rodilla
+einer Schulterverletzung|a shoulder injury|une blessure à l’épaule|un infortunio alla spalla|una lesión de hombro
+einem Kreuzbandriss|a torn cruciate ligament|une rupture des ligaments croisés|una rottura del crociato|una rotura de ligamento cruzado
+Muskelzerrung|muscle strain|élongation|stiramento|distensión muscular
+Prellung|bruise|contusion|contusione|contusión
+Handfraktur|hand fracture|fracture de la main|frattura alla mano|fractura de mano
+Knieverstauchung|knee sprain|entorse du genou|distorsione al ginocchio|esguince de rodilla
+Schulterverletzung|shoulder injury|blessure à l’épaule|infortunio alla spalla|lesión de hombro
+Kreuzbandriss|torn cruciate ligament|rupture des ligaments croisés|rottura del crociato|rotura de ligamento cruzado
+{} holt Gold|{1} wins gold|{1} décroche l’or|{1} vince l’oro|{1} gana el oro
+Abfahrt bei {}: {} ({}) gewinnt in {}.|Downhill at the {1}: {2} ({3}) wins in {4}.|Descente, {1} : {2} ({3}) gagne en {4}.|Discesa, {1}: {2} ({3}) vince in {4}.|Descenso, {1}: {2} ({3}) gana en {4}.
+Verletzung im Training|Injury in training|Blessure à l’entraînement|Infortunio in allenamento|Lesión en el entreno
+Zu viel Belastung: Muskelzerrung, etwa zwei Wochen Pause.|Too much load: muscle strain, about two weeks off.|Trop de charge : élongation, environ deux semaines d’arrêt.|Troppo carico: stiramento, circa due settimane di stop.|Demasiada carga: distensión muscular, unas dos semanas de baja.
+Homestory über den Weg vom Übungshang nach oben.|Feature on the way up from the nursery slope.|Reportage sur l’ascension depuis la piste école.|Servizio sulla scalata dal campo scuola.|Reportaje sobre el camino desde la pista de debutantes.
+Interview im Wintersport-Podcast: „Ich fahre immer auf Sieg.“|Interview on a winter sports podcast: “I always race to win.”|Interview dans un podcast : « Je skie toujours pour gagner. »|Intervista in un podcast: “Scio sempre per vincere.”|Entrevista en un pódcast: «Siempre esquío para ganar».
+Interview im Wintersport-Podcast: „Ich fahre immer auf Sieg.“ Honorar: {}.|Interview on a winter sports podcast: “I always race to win.” Fee: {1}.|Interview dans un podcast : « Je skie toujours pour gagner. » Cachet : {1}.|Intervista in un podcast: “Scio sempre per vincere.” Compenso: {1}.|Entrevista en un pódcast: «Siempre esquío para ganar». Honorarios: {1}.
+Fototermin mit jungen Fans des Heimatvereins.|Photo session with young fans of the home club.|Séance photo avec de jeunes fans du club local.|Foto con i giovani tifosi del club di casa.|Sesión de fotos con jóvenes fans del club local.
+Saisonziel erreicht|Season goal reached|Objectif atteint|Obiettivo raggiunto|Objetivo logrado
+Prämie: {}.|Bonus: {1}.|Prime : {1}.|Premio: {1}.|Prima: {1}.
+Neuer Kopfsponsor|New helmet sponsor|Nouveau sponsor de casque|Nuovo sponsor sul casco|Nuevo patrocinador del casco
+{} wirbt ab sofort auf deinem Helm.|{1} now advertises on your helmet.|{1} s’affiche désormais sur ton casque.|{1} è ora sul tuo casco.|{1} ya luce en tu casco.
+Neuer Ausrüster|New equipment supplier|Nouvel équipementier|Nuovo fornitore|Nueva marca de material
+{} fährt ab sofort {}.|{1} now skis on {2}.|{1} skie désormais sur {2}.|{1} ora scia con {2}.|{1} esquía ahora con {2}.
+Sponsorenziel erfüllt|Sponsor goal met|Objectif sponsor atteint|Obiettivo sponsor raggiunto|Objetivo del patrocinador cumplido
+{} zahlt den Bonus von {}.|{1} pays the bonus of {2}.|{1} verse le bonus de {2}.|{1} paga il bonus di {2}.|{1} paga el bonus de {2}.
+Verletzt nach Sturz|Injured after a crash|Blessure après une chute|Infortunio dopo una caduta|Lesión tras una caída
+{} fällt mit {} etwa {} Wochen aus.|{1} is out for about {3} weeks with {2}.|{1} est à l’arrêt environ {3} semaines avec {2}.|{1} è fuori circa {3} settimane con {2}.|{1} estará de baja unas {3} semanas por {2}.
+Sieg in {}!|Victory in {1}!|Victoire à {1} !|Vittoria a {1}!|¡Victoria en {1}!
+Podest in {}|Podium in {1}|Podium à {1}|Podio a {1}|Podio en {1}
+Ausfall in {}|Out in {1}|Abandon à {1}|Fuori a {1}|Fuera en {1}
+{}: Rang {}|{1}: rank {2}|{1} : {2}e place|{1}: {2}° posto|{1}: puesto {2}
+{} gewinnt den Slalom ({}).|{1} wins the slalom ({2}).|{1} gagne le slalom ({2}).|{1} vince lo slalom ({2}).|{1} gana el eslalon ({2}).
+{} gewinnt den Riesenslalom ({}).|{1} wins the giant slalom ({2}).|{1} gagne le géant ({2}).|{1} vince il gigante ({2}).|{1} gana el gigante ({2}).
+{} gewinnt den Super-G ({}).|{1} wins the super-G ({2}).|{1} gagne le super-G ({2}).|{1} vince il super-G ({2}).|{1} gana el supergigante ({2}).
+{} gewinnt die Abfahrt ({}).|{1} wins the downhill ({2}).|{1} gagne la descente ({2}).|{1} vince la discesa ({2}).|{1} gana el descenso ({2}).
+{} gewinnt den Slalom ({}) mit {} s Vorsprung auf {}.|{1} wins the slalom ({2}) by {3} s from {4}.|{1} gagne le slalom ({2}) avec {3} s d’avance sur {4}.|{1} vince lo slalom ({2}) con {3} s su {4}.|{1} gana el eslalon ({2}) con {3} s sobre {4}.
+{} gewinnt den Riesenslalom ({}) mit {} s Vorsprung auf {}.|{1} wins the giant slalom ({2}) by {3} s from {4}.|{1} gagne le géant ({2}) avec {3} s d’avance sur {4}.|{1} vince il gigante ({2}) con {3} s su {4}.|{1} gana el gigante ({2}) con {3} s sobre {4}.
+{} gewinnt den Super-G ({}) mit {} s Vorsprung auf {}.|{1} wins the super-G ({2}) by {3} s from {4}.|{1} gagne le super-G ({2}) avec {3} s d’avance sur {4}.|{1} vince il super-G ({2}) con {3} s su {4}.|{1} gana el supergigante ({2}) con {3} s sobre {4}.
+{} gewinnt die Abfahrt ({}) mit {} s Vorsprung auf {}.|{1} wins the downhill ({2}) by {3} s from {4}.|{1} gagne la descente ({2}) avec {3} s d’avance sur {4}.|{1} vince la discesa ({2}) con {3} s su {4}.|{1} gana el descenso ({2}) con {3} s sobre {4}.
+Platz {} für {}, nur {} s hinter {}.|Place {1} for {2}, only {3} s behind {4}.|{1}e place pour {2}, à seulement {3} s de {4}.|{1}° posto per {2}, a soli {3} s da {4}.|Puesto {1} para {2}, a solo {3} s de {4}.
+{} belegt im Slalom Platz {}. Sieger: {}.|{1} finishes {2} in the slalom. Winner: {3}.|{1} termine {2}e du slalom. Vainqueur : {3}.|{1} chiude {2}° in slalom. Vincitore: {3}.|{1} acaba {2}.º en el eslalon. Ganador: {3}.
+{} belegt im Riesenslalom Platz {}. Sieger: {}.|{1} finishes {2} in the giant slalom. Winner: {3}.|{1} termine {2}e du géant. Vainqueur : {3}.|{1} chiude {2}° in gigante. Vincitore: {3}.|{1} acaba {2}.º en el gigante. Ganador: {3}.
+{} belegt im Super-G Platz {}. Sieger: {}.|{1} finishes {2} in the super-G. Winner: {3}.|{1} termine {2}e du super-G. Vainqueur : {3}.|{1} chiude {2}° in super-G. Vincitore: {3}.|{1} acaba {2}.º en el supergigante. Ganador: {3}.
+{} belegt in der Abfahrt Platz {}. Sieger: {}.|{1} finishes {2} in the downhill. Winner: {3}.|{1} termine {2}e de la descente. Vainqueur : {3}.|{1} chiude {2}° in discesa. Vincitore: {3}.|{1} acaba {2}.º en el descenso. Ganador: {3}.
+{}: {} sieht das Ziel nicht. Es gewinnt {}.|{1}: {2} does not finish. {3} wins.|{1} : {2} ne voit pas l’arrivée. Victoire de {3}.|{1}: {2} non arriva al traguardo. Vince {3}.|{1}: {2} no llega a meta. Gana {3}.
+{}: {} sieht das Ziel nicht.|{1}: {2} does not finish.|{1} : {2} ne voit pas l’arrivée.|{1}: {2} non arriva al traguardo.|{1}: {2} no llega a meta.
+Qualifikation verpasst|Qualifier missed|Qualification manquée|Qualificazione mancata|Clasificación fallida
+Für den Weltcup-Startplatz braucht es einen Rang unter den ersten fünf.|A World Cup spot needs a top five finish.|Il faut finir dans les cinq premiers pour une place en Coupe du monde.|Per il posto in Coppa serve un piazzamento tra i primi cinque.|Para la plaza en la Copa hay que quedar entre los cinco primeros.
+In rund drei Wochen gibt es die nächste Chance.|The next chance comes in about three weeks.|Prochaine chance dans environ trois semaines.|Prossima occasione tra circa tre settimane.|La próxima oportunidad llega en unas tres semanas.
+Eine starke Saison im Europacup: Jetzt geht es um einen festen Weltcup-Startplatz.|A strong Europa Cup season: now a permanent World Cup spot is at stake.|Belle saison en Coupe d’Europe : une place fixe en Coupe du monde est en jeu.|Ottima stagione in Coppa Europa: ora in palio c’è un posto fisso in Coppa.|Gran temporada en la Copa de Europa: ahora está en juego una plaza fija en la Copa.
+Rang fünf oder besser genügt.|Fifth or better is enough.|Une cinquième place ou mieux suffit.|Basta il quinto posto o meglio.|Basta con ser quinto o mejor.
+{} ist im Weltcup angekommen.|{1} has arrived in the World Cup.|{1} arrive en Coupe du monde.|{1} è arrivato in Coppa del Mondo.|{1} ha llegado a la Copa del Mundo.
+Ab sofort startest du bei: {}.|From now on you race in: {1}.|Désormais, tu cours en : {1}.|Da ora gareggi in: {1}.|Desde ahora compites en: {1}.
+Gesamtweltcup gewonnen!|Overall World Cup won!|Général de la Coupe du monde gagné !|Coppa del Mondo generale vinta!|¡General de la Copa ganada!
+Die große Kristallkugel gehört dir.|The big crystal globe is yours.|Le gros globe de cristal est à toi.|La grande coppa di cristallo è tua.|El gran globo de cristal es tuyo.
+Zurück in den Europacup|Back to the Europa Cup|Retour en Coupe d’Europe|Ritorno in Coppa Europa|De vuelta a la Copa de Europa
+Zu wenige Weltcuppunkte: Der Verband setzt dich vorerst im Europacup ein.|Too few World Cup points: the federation enters you in the Europa Cup for now.|Trop peu de points : la fédération t’aligne pour l’instant en Coupe d’Europe.|Troppo pochi punti: per ora la federazione ti schiera in Coppa Europa.|Muy pocos puntos: la federación te inscribe por ahora en la Copa de Europa.
+Trainerwechsel|Change of coach|Changement d’entraîneur|Cambio di allenatore|Cambio de entrenador
+{} ist nicht mehr bezahlbar.|{1} is no longer affordable.|{1} est devenu trop cher.|{1} non è più sostenibile.|{1} ya no es asequible.
+{} beendet die Karriere. Status: {}.|{1} ends the career. Status: {2}.|{1} met fin à sa carrière. Statut : {2}.|{1} chiude la carriera. Status: {2}.|{1} termina su carrera. Estatus: {2}.
+# Kommentator
+{n} schiebt sich aus dem Starthaus!|{n} pushes out of the start gate!|{n} s’élance du portillon !|{n} si lancia dal cancelletto!|¡{n} sale de la caseta!
+Und los geht es für {n}!|And off goes {n}!|Et c’est parti pour {n} !|E si parte con {n}!|¡Y allá va {n}!
+{n} ist unterwegs.|{n} is on the way.|{n} est en piste.|{n} è in pista.|{n} ya está en pista.
+Das Startsignal für {n}.|The start signal for {n}.|Le signal de départ pour {n}.|Il via per {n}.|La señal de salida para {n}.
+{n} stößt sich kräftig ab.|{n} pushes off hard.|{n} pousse fort.|{n} spinge forte.|{n} impulsa con fuerza.
+Jetzt gilt es für {n}.|Now it counts for {n}.|C’est maintenant pour {n}.|Ora tocca a {n}.|Ahora le toca a {n}.
+Die Uhr läuft für {n}.|The clock is running for {n}.|Le chrono tourne pour {n}.|Il cronometro corre per {n}.|El reloj corre para {n}.
+{n} startet auf blankem Eis, da zählt jede Kante.|{n} starts on sheer ice, every edge counts.|{n} part sur la glace vive, chaque carre compte.|{n} parte sul ghiaccio vivo, conta ogni lamina.|{n} sale sobre hielo puro, cada canto cuenta.
+Bretthart heute. {n} ist unterwegs.|Rock hard today. {n} is on the way.|Dur comme du béton aujourd’hui. {n} est en piste.|Durissima oggi. {n} è in pista.|Durísima hoy. {n} ya está en pista.
+Eisige Piste, volles Risiko für {n}.|Icy course, full risk for {n}.|Piste glacée, tous les risques pour {n}.|Pista ghiacciata, rischio totale per {n}.|Pista helada, riesgo total para {n}.
+Beste Bedingungen für {n}.|Perfect conditions for {n}.|Conditions idéales pour {n}.|Condizioni ideali per {n}.|Condiciones ideales para {n}.
+Eine perfekte Rennpiste wartet auf {n}.|A perfect race course awaits {n}.|Une piste parfaite attend {n}.|Una pista perfetta attende {n}.|Una pista perfecta espera a {n}.
+Griffiger Schnee, da kann {n} attackieren.|Grippy snow, {n} can attack.|Neige accrocheuse, {n} peut attaquer.|Neve con presa, {n} può attaccare.|Nieve con agarre, {n} puede atacar.
+Der Ski greift gut heute. Los geht es für {n}.|The ski grips well today. Off goes {n}.|Le ski accroche bien aujourd’hui. C’est parti pour {n}.|Oggi lo sci tiene bene. Si parte con {n}.|Hoy el esquí agarra bien. Allá va {n}.
+Weicher Schnee, das kostet Kraft. {n} ist auf der Strecke.|Soft snow, that costs strength. {n} is on the course.|Neige molle, ça coûte des forces. {n} est en piste.|Neve morbida, costa fatica. {n} è in pista.|Nieve blanda, eso desgasta. {n} está en pista.
+Die Piste bricht auf, keine leichte Aufgabe für {n}.|The course is breaking up, no easy task for {n}.|La piste se dégrade, pas simple pour {n}.|La pista si rovina, non facile per {n}.|La pista se rompe, nada fácil para {n}.
+Neuschnee auf der Strecke, stumpf und tückisch für {n}.|Fresh snow on the course, slow and tricky for {n}.|Neige fraîche, lente et piégeuse pour {n}.|Neve fresca in pista, lenta e insidiosa per {n}.|Nieve nueva en pista, lenta y traicionera para {n}.
+Bei diesem Schnee entscheidet das Wachs. {n} ist unterwegs.|In this snow, wax decides. {n} is on the way.|Avec cette neige, le fart décide. {n} est en piste.|Con questa neve decide la sciolina. {n} è in pista.|Con esta nieve decide la cera. {n} ya está en pista.
+Zwischenbestzeit! {d} Sekunden voraus!|Fastest split! {d} seconds ahead!|Meilleur temps intermédiaire ! {d} seconde d’avance !|Miglior intermedio! {d} secondi avanti!|¡Mejor parcial! ¡{d} segundos por delante!
+Grün leuchtet es auf: {d} Vorsprung!|Green light: {d} ahead!|C’est vert : {d} d’avance !|Luce verde: {d} di vantaggio!|¡Luz verde: {d} de ventaja!
+Das ist schnell, {d} vor der Bestzeit!|That’s quick, {d} up on the best time!|C’est rapide, {d} devant le meilleur temps !|È veloce, {d} meglio del miglior tempo!|¡Qué rápido, {d} mejor que el líder!
+{d} Sekunden Vorsprung, was für eine Fahrt!|{d} seconds ahead, what a run!|{d} seconde d’avance, quelle manche !|{d} secondi di vantaggio, che discesa!|¡{d} segundos de ventaja, qué bajada!
+Führung an der Zwischenzeit, {d} vorne!|Leading at the split, {d} up!|En tête à l’intermédiaire, {d} devant !|In testa all’intermedio, {d} avanti!|¡Al frente en el parcial, {d} por delante!
+Das sieht nach Bestzeit aus: {d} voraus!|This looks like the lead: {d} ahead!|Ça sent le meilleur temps : {d} d’avance !|Sa di miglior tempo: {d} avanti!|¡Huele a mejor tiempo: {d} por delante!
+{d} zurück, das wäre im Moment Rang {r}.|{d} down, that would be rank {r} right now.|{d} de retard, ce serait la place {r} pour l’instant.|{d} di ritardo, ora sarebbe il posto {r}.|A {d}, ahora sería el puesto {r}.
+Rang {r} an dieser Zwischenzeit, nur {d} fehlen.|Rank {r} at this split, only {d} off.|Place {r} à cet intermédiaire, à seulement {d}.|Posto {r} a questo intermedio, a soli {d}.|Puesto {r} en este parcial, a solo {d}.
+Ganz knapp dran: {d} Rückstand, Rang {r}.|So close: {d} behind, rank {r}.|Tout près : {d} de retard, place {r}.|Vicinissimo: {d} di ritardo, posto {r}.|Muy cerca: a {d}, puesto {r}.
+Das Podest ist drin, {d} hinter der Spitze.|The podium is possible, {d} behind the lead.|Le podium est jouable, à {d} de la tête.|Il podio è possibile, a {d} dalla testa.|El podio es posible, a {d} de la cabeza.
+{d} Sekunden Rückstand, da ist noch etwas drin.|{d} seconds behind, still something in it.|{d} seconde de retard, tout reste possible.|{d} secondi di ritardo, si può ancora fare.|A {d} segundos, todavía es posible.
+Der Rückstand: {d}.|The gap: {d}.|L’écart : {d}.|Il distacco: {d}.|La diferencia: {d}.
+{d} hinter der Bestzeit. Jetzt muss Tempo her.|{d} off the best time. Now speed is needed.|À {d} du meilleur temps. Il faut de la vitesse.|A {d} dal miglior tempo. Ora serve velocità.|A {d} del mejor tiempo. Ahora hace falta velocidad.
+{d} zurück. Unten kann man noch viel gutmachen.|{d} down. There’s a lot to gain further down.|{d} de retard. On peut encore reprendre du temps en bas.|{d} di ritardo. Sotto si può recuperare molto.|A {d}. Abajo aún se puede recuperar mucho.
+Rot an der Zwischenzeit, {d} fehlen.|Red at the split, {d} off.|C’est rouge à l’intermédiaire, à {d}.|Rosso all’intermedio, a {d}.|Rojo en el parcial, a {d}.
+Das wird schwer, schon {d} zurück.|This will be hard, already {d} behind.|Ça va être dur, déjà {d} de retard.|Sarà dura, già {d} di ritardo.|Será difícil, ya está a {d}.
+{d} Rückstand, die Spitze ist weit weg.|{d} behind, the lead is far away.|{d} de retard, la tête est loin.|{d} di ritardo, la testa è lontana.|A {d}, la cabeza queda lejos.
+{d} Sekunden, das ist heute nicht mehr aufzuholen.|{d} seconds, that can’t be made up today.|{d} secondes, impossible à rattraper aujourd’hui.|{d} secondi, oggi non si recuperano più.|{d} segundos, hoy ya no se recuperan.
+Da ist oben viel liegen geblieben: {d}.|A lot was lost at the top: {d}.|Beaucoup de temps perdu en haut : {d}.|Molto tempo perso in alto: {d}.|Mucho tiempo perdido arriba: {d}.
+Herrlicher Rhythmus!|Wonderful rhythm!|Superbe rythme !|Ritmo splendido!|¡Qué ritmo!
+Perfekt entlastet, das bringt Tempo!|Perfect release, that brings speed!|Allégement parfait, ça donne de la vitesse !|Alleggerimento perfetto, porta velocità!|¡Descarga perfecta, eso da velocidad!
+So fährt man Ski!|That’s how to ski!|Voilà comment on skie !|Così si scia!|¡Así se esquía!
+Der Ski läuft wie auf Schienen!|The ski runs as if on rails!|Le ski file comme sur des rails !|Lo sci va come sui binari!|¡El esquí va como sobre raíles!
+Sauber auf der Kante!|Clean on the edge!|Propre sur la carre !|Pulito in lamina!|¡Limpio en el canto!
+Schwung an Schwung, wunderbar!|Turn after turn, wonderful!|Virage après virage, magnifique !|Curva dopo curva, meraviglioso!|¡Giro tras giro, maravilloso!
+Diese Schwünge sind ein Genuss.|These turns are a joy.|Ces virages sont un régal.|Queste curve sono un piacere.|Estos giros son un placer.
+Früh auf dem neuen Außenski, stark!|Early on the new outside ski, great!|Tôt sur le nouveau ski extérieur, très fort !|Presto sul nuovo sci esterno, forte!|¡Pronto sobre el nuevo esquí exterior, genial!
+Oh, da rutscht der Ski weg!|Oh, the ski slips away!|Oh, le ski dérape !|Oh, lo sci scivola via!|¡Uy, se va el esquí!
+Das kostet Zeit!|That costs time!|Ça coûte du temps !|Questo costa tempo!|¡Eso cuesta tiempo!
+Zu direkt, da muss gedriftet werden!|Too direct, now a skid is needed!|Trop direct, il faut déraper !|Troppo diretto, tocca sbandare!|¡Demasiado directo, hay que derrapar!
+Da staubt es, der Ski stellt sich quer!|Snow flies, the ski turns sideways!|La neige vole, le ski se met en travers !|Vola la neve, lo sci si mette di traverso!|¡Vuela la nieve, el esquí se cruza!
+Das war zu spät angesetzt!|That was started too late!|Engagé trop tard !|Impostata troppo tardi!|¡Empezado demasiado tarde!
+Kurzer Rutscher, das Tempo ist weg.|A short skid, the speed is gone.|Petit dérapage, la vitesse est perdue.|Breve sbandata, velocità persa.|Un pequeño derrape, adiós velocidad.
+Weiter Satz!|Long jump!|Grand saut !|Gran salto!|¡Gran salto!
+Und Luft unter dem Ski!|And air under the skis!|Et de l’air sous les skis !|E aria sotto gli sci!|¡Y aire bajo los esquís!
+Da geht es weit hinunter!|That goes a long way down!|Ça descend loin !|Si vola lontano!|¡Eso llega muy abajo!
+Was für ein Flug!|What a flight!|Quel vol !|Che volo!|¡Qué vuelo!
+Sauber gelandet.|Clean landing.|Belle réception.|Atterraggio pulito.|Recepción limpia.
+Tiefe Landung, aber gehalten!|Deep landing, but held!|Réception basse, mais ça tient !|Atterraggio basso, ma tiene!|¡Recepción baja, pero aguanta!
+Das drückt gewaltig in die Knie!|That’s brutal on the knees!|Ça tape dans les genoux !|Che botta alle ginocchia!|¡Qué golpe a las rodillas!
+Weich abgefangen, weiter geht es.|Softly absorbed, on it goes.|Bien amorti, on continue.|Ben assorbito, si continua.|Bien amortiguado, sigue.
+Bestzeit! {n} übernimmt die Führung!|Fastest time! {n} takes the lead!|Meilleur temps ! {n} prend la tête !|Miglior tempo! {n} va in testa!|¡Mejor tiempo! ¡{n} toma la cabeza!
+Grün im Ziel! {n} ist ganz vorne!|Green at the finish! {n} is in front!|Vert à l’arrivée ! {n} est en tête !|Verde al traguardo! {n} è davanti a tutti!|¡Verde en meta! ¡{n} está en cabeza!
+Neue Bestzeit für {n}! Der Zielraum tobt!|New best time for {n}! The crowd goes wild!|Nouveau meilleur temps pour {n} ! Le public exulte !|Nuovo miglior tempo per {n}! Il pubblico esplode!|¡Nuevo mejor tiempo de {n}! ¡El público enloquece!
+Das ist die Führung! Was für ein Lauf von {n}!|That’s the lead! What a run by {n}!|C’est la tête ! Quelle manche de {n} !|È in testa! Che manche di {n}!|¡Es el liderato! ¡Qué manga de {n}!
+{n} schwingt ab, und die Anzeige leuchtet grün!|{n} pulls up and the board lights up green!|{n} s’arrête et l’écran passe au vert !|{n} si ferma e il tabellone è verde!|¡{n} frena y el marcador se pone verde!
+{n} ist im Ziel, Rang {r} derzeit.|{n} finishes, rank {r} for now.|{n} est à l’arrivée, place {r} pour l’instant.|{n} è al traguardo, posto {r} per ora.|{n} llega a meta, puesto {r} por ahora.
+Rang {r} für {n}.|Rank {r} for {n}.|Place {r} pour {n}.|Posto {r} per {n}.|Puesto {r} para {n}.
+Ziel erreicht, im Moment Platz {r}.|Finished, place {r} for now.|Arrivée franchie, place {r} pour l’instant.|Traguardo raggiunto, posto {r} per ora.|En meta, puesto {r} por ahora.
+{n} reiht sich auf Rang {r} ein.|{n} slots in at rank {r}.|{n} se classe à la place {r}.|{n} si inserisce al posto {r}.|{n} se coloca en el puesto {r}.
+Das reicht für Platz {r}.|That’s good for place {r}.|Ça suffit pour la place {r}.|Basta per il posto {r}.|Da para el puesto {r}.
+Sturz! Hoffentlich ist nichts passiert.|Crash! Hopefully no harm done.|Chute ! Espérons que tout va bien.|Caduta! Speriamo niente di grave.|¡Caída! Ojalá no sea nada.
+Oh nein, da ist es passiert!|Oh no, it has happened!|Oh non, c’est arrivé !|Oh no, è successo!|¡Oh, no, ha pasado!
+Ausgehoben! Das Rennen ist vorbei.|Thrown out! The race is over.|Éjecté ! La course est finie.|Sbalzato! La gara è finita.|¡Fuera! La carrera ha terminado.
+Verkantet und gestürzt, bitter!|Caught an edge and down, bitter!|Faute de carre et chute, dur !|Lamina e caduta, che peccato!|¡Canto clavado y al suelo, qué pena!
+Vorbei! Das Tor ist verpasst.|Over! The gate is missed.|C’est fini ! La porte est manquée.|Finita! Porta mancata.|¡Se acabó! Puerta fallada.
+Torfehler, das Rennen ist vorbei.|Missed gate, the race is over.|Porte manquée, la course est finie.|Porta saltata, gara finita.|Puerta fallada, se acabó la carrera.
+Da passt die Linie nicht mehr, ausgeschieden.|The line no longer works, out.|La ligne ne passe plus, éliminé.|La linea non va più, eliminato.|La línea ya no sirve, eliminado.
+Eingefädelt oder vorbei, auf jeden Fall draußen.|Straddled or missed, out either way.|Enfourché ou manqué, c’est dehors.|Inforcata o saltata, comunque fuori.|Horquilla o fallo, fuera igualmente.
+Jetzt kommt der Abschnitt {x}.|Here comes {x}.|Voici le secteur {x}.|Ecco il tratto {x}.|Llega el tramo {x}.
+{x}: Hier trennt sich die Spreu vom Weizen.|{x}: this separates the best from the rest.|{x} : ici, on voit les meilleurs.|{x}: qui si vedono i migliori.|{x}: aquí se ven los mejores.
+Es geht in den Abschnitt {x}.|Into {x}.|On entre dans {x}.|Si entra in {x}.|Entramos en {x}.
+{x}, eine Schlüsselstelle.|{x}, a key section.|{x}, un passage clé.|{x}, un passaggio chiave.|{x}, un punto clave.
+Jetzt {x}, da muss die Linie sitzen.|Now {x}, the line must be right.|Maintenant {x}, la ligne doit être juste.|Ora {x}, serve la linea giusta.|Ahora {x}, la línea debe ser perfecta.
+Konzentration für {x}.|Focus for {x}.|Concentration pour {x}.|Concentrazione per {x}.|Concentración para {x}.
+{x}, hier wurden schon Rennen entschieden.|{x}, races have been decided here.|{x}, des courses se sont jouées ici.|{x}, qui si sono decise gare.|{x}, aquí se han decidido carreras.
+# Allgemeine Streckenteile
+Zielhang|Final slope|Mur d’arrivée|Muro finale|Muro final
+Steilhang|Steep slope|Mur|Muro|Muro
+Flacher Start|Flat start|Départ plat|Partenza piatta|Salida llana
+Mittelteil|Middle section|Partie centrale|Parte centrale|Tramo central
+Zielsprung|Finish jump|Saut d’arrivée|Salto finale|Salto final
+Zielschuss|Final schuss|Schuss final|Schuss finale|Schuss final
+Startschuss|Start schuss|Schuss de départ|Schuss di partenza|Schuss de salida
+Flachstück|Flat section|Plat|Piano|Llano
+Startflachstück|Flat start section|Plat de départ|Piano di partenza|Llano de salida
+Starthang|Start slope|Pente de départ|Pendio di partenza|Pendiente de salida
+Steilwand|Steep wall|Mur raide|Muro ripido|Muro empinado
+Eishang|Ice slope|Mur de glace|Muro di ghiaccio|Muro de hielo
+Übergang|Transition|Transition|Raccordo|Transición
+S-Kurve|S-bend|Virage en S|Curva a S|Curva en S
+Panoramakurve|Panorama turn|Virage panorama|Curva panorama|Curva panorama
+Panoramasprung|Panorama jump|Saut panorama|Salto panorama|Salto panorama
+Waldsprung|Forest jump|Saut de la forêt|Salto del bosco|Salto del bosque
+Tunnelsprung|Tunnel jump|Saut du tunnel|Salto del tunnel|Salto del túnel
+Gleitstück|Gliding section|Secteur de glisse|Tratto di scorrimento|Tramo de deslizamiento
+Mauer|Wall|Mur|Muro|Muro
+Startgelände|Start area|Zone de départ|Zona di partenza|Zona de salida
+Ziel Levi|Levi finish|Arrivée Levi|Arrivo Levi|Meta Levi
+Ausgewogen|Balanced|Équilibré|Equilibrato|Equilibrado
+Endstand|Final result|Classement final|Classifica finale|Resultado final
+weniger|less|moins|meno|menos
+mehr|more|plus|più|más
+Protektor SL|SL protector|Protection SL|Protettore SL|Protector SL
+{} #{}|{1} #{2}|{1} #{2}|{1} #{2}|{1} #{2}
+{} H {}|{1} M {2}|{1} H {2}|{1} U {2}|{1} H {2}
+{} D {}|{1} W {2}|{1} F {2}|{1} D {2}|{1} M {2}
+3D-Athlet: Microsoft Rocketbox (MIT), Skibrille RomanSol (CC BY-SA 4.0, angepasst), Schneestruktur ambientCG (CC0), Schrift Barlow (OFL), three.js (MIT).|3D athlete: Microsoft Rocketbox (MIT), goggles RomanSol (CC BY-SA 4.0, modified), snow texture ambientCG (CC0), font Barlow (OFL), three.js (MIT).|Athlète 3D : Microsoft Rocketbox (MIT), masque RomanSol (CC BY-SA 4.0, modifié), texture de neige ambientCG (CC0), police Barlow (OFL), three.js (MIT).|Atleta 3D: Microsoft Rocketbox (MIT), maschera RomanSol (CC BY-SA 4.0, modificata), texture neve ambientCG (CC0), font Barlow (OFL), three.js (MIT).|Atleta 3D: Microsoft Rocketbox (MIT), gafas RomanSol (CC BY-SA 4.0, modificadas), textura de nieve ambientCG (CC0), fuente Barlow (OFL), three.js (MIT).
+Lauf|Run|Manche|Manche|Manga
+Startseite|Home|Accueil|Home|Inicio
+`);
