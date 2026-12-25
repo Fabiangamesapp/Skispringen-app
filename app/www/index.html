@@ -3955,7 +3955,7 @@ precision highp float;
 precision mediump float;
 #endif
 varying vec3 vN;varying vec4 vC;varying vec2 vT;varying vec3 vW;varying vec4 vS;
-uniform vec3 uSun,uSunC,uSky,uGnd,uFog,uCam,uSkyTop,uSkyHor,uSA,uSB,uSC;uniform float uPxA,uMist,uFogD,uNoFog,uAlpha,uSkyMode,uCloud,uNight,uTimeF,uStyle,uCheerF,uLampI,uWet;uniform sampler2D uTex,uTex2,uTex3,uSkyT,uGndT,uMT0,uMT1,uMT2,uFir,uImp;uniform vec4 uSkyPh,uSum;uniform vec3 uLP[NL];uniform float uTSnow;
+uniform vec3 uSun,uSunC,uSky,uGnd,uFog,uCam,uSkyTop,uSkyHor,uSA,uSB,uSC;uniform float uPxA,uMist,uFogD,uNoFog,uAlpha,uSkyMode,uCloud,uNight,uTimeF,uStyle,uCheerF,uLampI,uWet;uniform vec4 uFl;uniform sampler2D uTex,uTex2,uTex3,uSkyT,uGndT,uMT0,uMT1,uMT2,uFir,uImp;uniform vec4 uSkyPh,uSum;uniform vec3 uLP[NL];uniform float uTSnow;
 vec3 skyPh(vec3 d,float b){float az=atan(d.z,d.x)*0.159155;float el=asin(clamp(d.y,-0.1,1.0))*57.29578;vec3 p=texture2D(uSkyT,vec2(fract(az+uSkyPh.z),clamp((90.0-el)/96.0,0.002,0.998)),b).rgb;
  float l=dot(p,vec3(0.299,0.587,0.114));float gr=clamp((uCloud-0.5)*3.0,0.0,1.0)*(1.0-uNight);return mix(vec3(l),p,1.22-0.9*gr)*mix(vec3(1.0),vec3(0.95,1.0,1.06),gr)*mix(vec3(1.0),vec3(0.5,0.82,1.55),uNight)*uSkyPh.y;} /* nachts: tiefes Nachtblau statt braungrauer Wolken */
 vec3 envC(vec3 R){
@@ -4184,7 +4184,12 @@ void main(){
  float sh=vS.x;if(ath)sh*=mix(0.55,1.0,ao);float dif=max(dot(N,uSun),0.0)*sh;vec3 amb=mix(ath?uGnd*1.7:uGnd,uSky,N.y*0.5+0.5)*mix(0.5,1.0,ao);
 
  bool fan=m>31.5&&m<32.5;if(fan||(m>12.5&&m<13.5))amb*=1.4; /* Ränge: viel Streulicht vom Schnee des Auslaufs davor */
- vec3 lamp=vec3(0.0);if(uLampI>0.0){for(int i=0;i<NL;i++){vec3 dl=uLP[i]-vW;float r2=dot(dl,dl);lamp+=vec3(max(dot(N,dl*inversesqrt(r2)),0.0)/(1.0+r2*0.0022));}lamp*=uLampI*vec3(1.0,0.96,0.9);if(m>0.5&&m<1.5)lamp=max(lamp,uLampI*vec3(0.72,0.7,0.67));if(m>31.5&&m<32.5||m>12.5&&m<13.5)lamp=max(lamp,uLampI*vec3(0.5,0.48,0.44));} /* Aufsprunghang, Auslauf und Ränge sind immer ausgeleuchtet, auch fern der nächsten Masten */
+  float fk=1.0;vec3 lamp=vec3(0.0);if(uLampI>0.0){
+  /* 2.45: Scheinwerfer zielen auf den Hang: daneben nur Streulicht in Flecken, dann Nacht (uFl = Hangrand, Mastteilung, Reichweite, Versatz). Weit draußen und bei Bäumen genügt ein Mittelwert statt aller Lampen, das spart Rechenzeit */
+  float fz=abs(vW.z)-uFl.x,q=0.0;if(uFl.x>0.0&&fz>-1.0){float fe=clamp((fz+1.0)*0.15,0.0,1.0),pl=0.5+0.5*cos((vW.x-uFl.w)*uFl.y);q=m>37.5?1.0:clamp(fz/uFl.z-0.5,0.0,1.0);fz=max(fz,0.0)/(uFl.z*(m>37.5?2.6:1.0));fk=mix(1.0,0.1+(0.3+0.6*pl)/(1.0+fz*(1.0+fz*(0.5+fz*0.3))),fe*fe*(3.0-2.0*fe));}
+  if(q<1.0){for(int i=0;i<NL;i++){vec3 dl=uLP[i]-vW;float r2=dot(dl,dl);lamp+=vec3(max(dot(N,dl*inversesqrt(r2)),0.0)/(1.0+r2*0.0022));}}
+  lamp=mix(lamp,vec3(0.3+0.25*N.y),q)*uLampI*fk*vec3(1.0,0.96,0.9);
+  if(m>0.5&&m<1.5)lamp=max(lamp,uLampI*fk*vec3(0.72,0.7,0.67));if(m>31.5&&m<32.5||m>12.5&&m<13.5)lamp=max(lamp,uLampI*vec3(0.5,0.48,0.44));} /* Aufsprunghang, Auslauf und Ränge sind immer ausgeleuchtet, auch fern der nächsten Masten */
  vec3 Hh=normalize(uSun+V);float nh=max(dot(N,Hh),0.0);
  float sp=pow(nh,48.0)*(0.35*snow+(ath?0.03:0.12)*(1.0-snow))*sh+uWet*pow(nh,20.0)*(ath?0.12:0.3)*max(sh,0.35);if(fan)sp*=0.06; /* Stoff statt Lack */
 #if Q>1 && ATH==0
@@ -4273,7 +4278,7 @@ function glProgram(vs,fs){const gl=G3.gl,v=glShader(gl.VERTEX_SHADER,vs),f=glSha
   const p=gl.createProgram();gl.attachShader(p,v);gl.attachShader(p,f);['aP','aN','aC','aT','aS'].forEach((k,i)=>gl.bindAttribLocation(p,i,k+'0'));['aQ0','aQ1','aQ2'].forEach((k,i)=>gl.bindAttribLocation(p,5+i,k));gl.linkProgram(p);gl.deleteShader(v);gl.deleteShader(f); /* Shader hängen am Programm, werden mit ihm frei */if(!gl.getProgramParameter(p,gl.LINK_STATUS)){console.log(gl.getProgramInfoLog(p));gl.deleteProgram(p);return null;}return p;}
 // Zwei Shader-Varianten: Szene (ohne Athleten-Materialien) und Athlet (ohne Szenen-Materialien).
 // Kürzere Shader laufen auf Handy-GPUs deutlich schneller. Uniforms werden per Name an das aktive Programm weitergereicht.
-const UNI=['uJp','uJub','uImp','uFir','uNz','uInst','uTSnow','uPxA','uMT0','uMT1','uMT2','uSkyT','uSkyPh','uGndT','uSum','uMist','uTex3','uTime','uCheer','uVP','uSun','uSunC','uSky','uGnd','uFog','uCam','uFogD','uNoFog','uAlpha','uTex','uSkyTop','uSkyHor','uSkyMode','uCloud','uNight','uTimeF','uSA','uSB','uSC','uStyle','uFlutter','uOff','uYaw','uWind','uGust','uCamV','uTex2','uCheerF','uLampI','uLP','uWet'];
+const UNI=['uJp','uJub','uImp','uFir','uNz','uInst','uTSnow','uPxA','uMT0','uMT1','uMT2','uSkyT','uSkyPh','uGndT','uSum','uMist','uTex3','uTime','uCheer','uVP','uSun','uSunC','uSky','uGnd','uFog','uCam','uFogD','uNoFog','uAlpha','uTex','uSkyTop','uSkyHor','uSkyMode','uCloud','uNight','uTimeF','uSA','uSB','uSC','uStyle','uFlutter','uOff','uYaw','uWind','uGust','uCamV','uTex2','uCheerF','uLampI','uLP','uWet','uFl'];
 // Rausch-Textur für die Oberflächen-Details (Schnee, Piste, Beton, Fels, Wolken): 1024², 4 Werte je Rasterzelle, kachelt nach 256 Zellen.
 // Berechnet einmal beim Start (~30 ms); braucht eine 9. Textureinheit (fast alle Handys haben 16) – sonst bleibt das Rauschen gerechnet wie bisher.
 function nzMake(gl){try{if((gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)||0)<9)return null;const N=1024,C=256,H=new Float32Array(C*C);
@@ -5228,7 +5233,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   G3.lamps=[];G3.lampsBuilt=false;
   // Anordnung je Ort (geschätzt nach dem typischen Bild der Schanzen): masts = viele Masten beidseitig, tall = wenige hohe Masten mit großen Scheinwerferfeldern, one = nur auf einer Seite
   {const ML=venueOf(hill).lights||'masts',lit=(n||DUSK()),lc=lit?[1,0.97,0.85]:[0.4,0.42,0.46],mc=[0.3,0.32,0.36];
-   const step=ML==='tall'?52:ML==='one'?26:32,hgt=ML==='tall'?40:ML==='one'?30:28,sides=ML==='one'?[-1]:[1,-1],off=ML==='tall'?20:14;
+   const step=ML==='tall'?52:ML==='one'?26:32,hgt=ML==='tall'?40:ML==='one'?30:28,sides=ML==='one'?[-1]:[1,-1],off=ML==='tall'?20:14;G3.flA=[HW+1.5,Math.PI*2/step,ML==='tall'?20:15,-11]; /* Hangrand, Teilung, Reichweite des Streulichts, Mitte des ersten Lichtflecks (Kegel zielen 9 m talwärts) */
    for(let x=-20;x<sx1;x+=step)for(const sgn of sides){const z=sgn*(HW+off),g=side(x,z);mb.mat=15;
      if(ML==='tall'){mb.box(x-0.45,g,z-0.45,x+0.45,g+hgt,z+0.45,mc);for(let k=0;k<hgt-3;k+=3)mb.seg([x-0.45,g+k,z],[x+0.45,g+k+3,z],0.08,0.08,mc);
        mb.box(x-2.6,g+hgt-3.2,z-0.3,x+2.6,g+hgt-2.9,z+0.3,mc);mb.mat=0;for(const dy of [0,1.4])for(let q=-2;q<=2;q++)mb.box(x+q*1.05-0.45,g+hgt-2.8+dy,z-sgn*0.2-0.4,x+q*1.05+0.45,g+hgt-1.8+dy,z-sgn*0.2+0.1,lc,lit?1:0);}
@@ -6523,7 +6528,7 @@ function drawLightFx(WV,n){const F=G3.fxP;if(!F||(!G3.beamB&&!G3.ptsB))return;co
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);
   for(let k=0;k<8;k++)gl.disableVertexAttribArray(k);
   if(G3.beamB){const L=F.Lb,B=G3.beamB;gl.useProgram(F.b);gl.uniformMatrix4fv(L.uVP,false,G3.VP);gl.uniform3fv(L.uCam,G3.cam);
-    gl.uniform1f(L.uI,(dk?0.02:0.065)*(1+WV.snow*4+(WV.mist?5:0)+G3.ov*0.8));gl.uniform3f(L.uCol,1.0,0.94,0.82);
+    gl.uniform1f(L.uI,(dk?0.02:0.085)*(1+WV.snow*4+(WV.mist?5:0)+G3.ov*0.8));gl.uniform3f(L.uCol,1.0,0.94,0.82);
     gl.bindBuffer(gl.ARRAY_BUFFER,B.v);gl.enableVertexAttribArray(L.aB);gl.vertexAttribPointer(L.aB,4,gl.FLOAT,false,28,0);gl.enableVertexAttribArray(L.aBN);gl.vertexAttribPointer(L.aBN,3,gl.FLOAT,false,28,16);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,B.i);gl.drawElements(gl.TRIANGLES,B.n,gl.UNSIGNED_SHORT,0);gl.disableVertexAttribArray(L.aB);gl.disableVertexAttribArray(L.aBN);}
   if(G3.ptsB&&!WV.mist){const L=F.Lp,B=G3.ptsB;gl.useProgram(F.p);gl.uniformMatrix4fv(L.uVP,false,G3.VP);gl.uniform1f(L.uT,G3.t%600);
@@ -6760,7 +6765,7 @@ function glFrame(dt){
   // Flutlicht: die nächstgelegenen Masten als Punktlichter
   {const NLc=G3.NL||4,arr=new Float32Array(NLc*3);if((n||dk)&&G3.lamps&&G3.lamps.length){const c0=G3.cam,ls=G3.lamps.slice().sort((a,b)=>((a[0]-c0[0])**2+(a[2]-c0[2])**2)-((b[0]-c0[0])**2+(b[2]-c0[2])**2));
      for(let i=0;i<NLc;i++){const p=ls[i%ls.length];arr[i*3]=p[0];arr[i*3+1]=p[1];arr[i*3+2]=p[2];}gl.uniform1f(L.uLampI,(dk?0.45:0.98)*(ls.length>=NLc?1:ls.length/NLc));}else gl.uniform1f(L.uLampI,0);
-   gl.uniform3fv(L.uLP,arr);}
+   gl.uniform3fv(L.uLP,arr);if(L.uFl){const q=G3.flA;if(q&&(n||dk))gl.uniform4f(L.uFl,q[0],q[1],q[2],q[3]);else gl.uniform4f(L.uFl,0,0,1,0);}}
   gl.uniform1f(L.uWet,WV.wet||0);gl.uniform3fv(L.uFog,fog);gl.uniform1f(L.uFogD,n?0.0016*Math.min(WV.fogM,9):(dk?0.0008:0.00052-(SY+SS)*0.0002)*WV.fogM);gl.uniform1f(L.uMist,n?0.25:(HILL&&HILL.wx==='nebel'?0.9:HILL&&HILL.wx==='schnee'?0.5:0.55-SY*0.27-SS*0.33));
   const cheer=typeof CER!=='undefined'&&CER?CER.cheer||0.3:J&&(J.phase==='landed')?Math.min(1,Math.max(0,J.t-0.6))*(J.celeb==='cheer'?1:J.celeb==='ok'?0.5:J.celeb==='sad'?0.04:0.15):0.12;
   if(L.uJub){const T=G3.trn,q=J&&J.a&&J.phase==='landed'&&J.celeb==='cheer'&&!(typeof CER!=='undefined'&&CER)&&T&&T.hill===HILL&&T.p[J.a.nat];G3.jb0=[q?q.i:-1,q?sstep(0.9,1.35,J.t):0];gl.uniform2f(L.uJub,G3.jb0[0],G3.jb0[1]);}

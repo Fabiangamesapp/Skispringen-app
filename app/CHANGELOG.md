@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.45.0
+- Skisprung: Nachtspringen mit echter Flutlicht-Stimmung – der Hang ist hell, daneben läuft das Licht in Flecken um die Masten in die Nacht aus
+- Skisprung: Bäume und Schnee abseits der Schanze sind nachts dunkler und bläulicher, die Lichtkegel der Scheinwerfer etwas kräftiger
+- Skisprung: Gleiche Rechenzeit wie vorher, weil weit entfernte Flächen nicht mehr jede Lampe einzeln berechnen
+
 ## 2.44.0
 - Ski Alpin: Der Europacup steht jetzt in den Wertungen, für Herren und Damen, gesamt und je Disziplin, in der Karriere, in der Saison und in den Ranglisten
 - Ski Alpin: Ideallinie entfernt
