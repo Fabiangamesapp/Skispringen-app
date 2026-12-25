@@ -5,8 +5,16 @@ function sndInit(){if(SND.c||!SND.on)return;try{const c=SND.c=new (window.AudioC
     const n=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.n=n;
     const loop=(type,f,q)=>{const s=c.createBufferSource();s.buffer=n;s.loop=true;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(b);b.connect(g);g.connect(m);s.start(0,Math.random()*2);return {b,g};};
     SND.wind=loop('bandpass',500,.5);SND.edge=loop('highpass',2600,.4);SND.scr=loop('bandpass',1500,.9);SND.crowd=loop('bandpass',780,.6);}catch(e){SND.c=null;}}
-function sndResume(){if(SND.c&&SND.c.state==='suspended')SND.c.resume();}
-function sndSet(on){SND.on=on;if(!on&&SND.c){SND.m.gain.value=0;}else if(on){sndInit();if(SND.m)SND.m.gain.value=SND.vol;}}
+// iPhone: Ohne Angabe schaltet der Stummschalter alle Spielgeräusche ab (nur die Sprachausgabe bliebe hörbar).
+// „playback“ stellt das Spiel mit Videos gleich; ältere Geräte brauchen dafür ein stilles, laufendes Audioelement.
+function sndSession(on){try{if(navigator.audioSession){navigator.audioSession.type=on?'playback':'auto';return;}if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return;
+    if(!SND.el&&on){const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i);};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+      SND.el=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));SND.el.loop=true;SND.el.setAttribute('playsinline','');}
+    if(SND.el){if(on){const p=SND.el.play();if(p)p.catch(()=>{});}else SND.el.pause();}}catch(e){}}
+function sndResume(){if(!SND.on||document.hidden)return;sndSession(true);const c=SND.c;if(c&&c.state!=='running'&&c.state!=='closed'){const p=c.resume();if(p)p.catch(()=>{});}}
+// Nach Anruf, Sprachansage oder App-Wechsel hält iOS den Ton an: bei der nächsten Berührung wieder starten
+for(const n of ['touchend','pointerup','keydown'])addEventListener(n,()=>{if(SND.c&&SND.c.state!=='running')sndResume();},{passive:true,capture:true});
+function sndSet(on){SND.on=on;if(!on)sndSession(false);if(!on&&SND.c){SND.m.gain.value=0;}else if(on){sndInit();if(SND.m)SND.m.gain.value=SND.vol;sndResume();}}
 function sndRun(v,edge,skid,air,crowd){const c=SND.c;if(!c||!SND.on)return;const t=c.currentTime,s=(p,x)=>p.setTargetAtTime(x,t,.05);s(SND.wind.g.gain,Math.min(.5,v*v*.00042));s(SND.wind.b.frequency,260+v*24);s(SND.edge.g.gain,air?0:Math.min(.16,edge*.0075+v*.0006));s(SND.edge.b.frequency,2200+edge*60);s(SND.scr.g.gain,air?0:Math.min(.42,skid*.5));s(SND.crowd.g.gain,crowd*.22);}
 function sndQuiet(){if(SND.c)for(const k of ['wind','edge','scr'])SND[k].g.gain.setTargetAtTime(0,SND.c.currentTime,.12);}
 function sndCrowd(x){if(SND.c&&SND.on)SND.crowd.g.gain.setTargetAtTime(x*.3,SND.c.currentTime,.3);}

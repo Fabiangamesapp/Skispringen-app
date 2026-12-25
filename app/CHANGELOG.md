@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.11.0
+- Ski Alpin: Spielgeräusche sind auf dem iPhone auch bei eingeschaltetem Stummschalter zu hören; nach Anruf oder App-Wechsel läuft der Ton wieder an
+- Ski Alpin: Beim Lenken öffnet sich auf dem iPhone keine Textlupe mehr
+- Ski Alpin: Querformat aufgeräumt – Podest frei sichtbar, „Bremse“ neben dem Pfeil, Starthinweis ohne Überlappung, Ergebnislisten mit neun statt vier Plätzen
+- Ski Alpin: Super-G und Abfahrt mit mehr Tempogefühl – Waldrand am Netz, Tannenreisig an den Farblinien, zweite Netze in Kurven, Felsen, verwehter Schnee
+- Ski Alpin: Bessere Sicht bei Wolken und Schneefall, Wellen und Spuren im Schnee sind erkennbar
+
 ## 2.10.1
 - Skisprung: Ansicht „Von hinten“ – Weite und Landenote stehen jetzt rechts neben dem Springer statt über seinem Kopf; im Flug verdeckt die Fluganzeige die Ski nicht mehr
 - Skisprung: Sprachliste zeigt jede Sprache immer mit ihrem eigenen Namen (auf Englisch stand „German“ statt „Deutsch“)
