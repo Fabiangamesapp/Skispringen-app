@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.28.0
+- Ski Alpin: Neun weitere Orte nach Geodaten der echten Pisten: Beaver Creek, Copper Mountain, Killington, Sun Valley, Courchevel, Chamonix, Gosau, Jasná und Soldeu. Damit sind alle Slalom- und Riesenslalomhänge im Weltcup-Kalender nachgebaut
+- Ski Alpin: Start- und Zielhöhen nach offiziellen Angaben, Laufzeiten mit echten Siegerzeiten abgeglichen
+- Ski Alpin: Bestzeiten und Bahnrekorde beginnen nur auf diesen Hängen neu
+
 ## 2.27.0
 - Ski Alpin: Fünf weitere Technikhänge nach Geodaten der echten Pisten: Kitzbühel (Ganslern), Flachau (Nachtriesenslalom und Nachtslalom), Gurgl (Kirchenkar), Garmisch (Gudiberg) und Åre (Störtloppsbacken)
 - Ski Alpin: Start- und Zielhöhen nach offiziellen Angaben, Laufzeiten mit echten Siegerzeiten abgeglichen
