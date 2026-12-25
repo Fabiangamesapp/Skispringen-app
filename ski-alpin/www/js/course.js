@@ -12,10 +12,13 @@ var DCH={SL:[.312,9.5,.93,1.04],GS:[.119,25.5,.92,1.05]},KM={SL:1/4.7,GS:1/14.5,
 var C_OUT={SL:5,GS:6.5,SG:8.5,DH:11};
 var COURSE_CACHE=new Map(),TRACKS={},GRADS={};
 // Einheitliche Streckendefinition in Metern: Originaldaten aus tracks.js, sonst aus den Kurzangaben des Ortes abgeleitet
-function trackDef(vid,disc){const sp=disc==='SG'||disc==='DH',k=vid+(sp?'s':disc);if(TRACKS[k])return TRACKS[k];if(!sp&&TECHG[k])return TRACKS[k]=TECHG[k];const v=VENUES[vid];let D;
+function trackDef(vid,disc,sex){const sp=disc==='SG'||disc==='DH';if(sp&&sex==='W'&&SPEED[vid+'W'])return SPEED[vid+'W']; // eigene Damenstrecke
+  const k=vid+(sp?'s':disc);if(TRACKS[k])return TRACKS[k];if(!sp&&TECHG[k])return TRACKS[k]=TECHG[k];const v=VENUES[vid];let D;
   if(sp){if(SPEED[vid])D=SPEED[vid];else{const o=v.s;if(!o)return null;const L=o.len,m=x=>Math.round(x*L);D={L,kf:o.kf||1,drop:o.drop||0,sg:o.sg||Math.round(L*.72),w:o.w||Math.round(L*.07),g:o.prof.map((p,i)=>[m(i/(o.prof.length-1)),p]),b:o.bends.map(([p,d])=>[m(p),130,d*1.25]),j:o.jumps.map(([p,H,n])=>[m(p),H,n]),sec:o.sec.map(([p,n])=>[m(p),n]),rocks:(o.rocks||[]).map(m)};}}
   else{const o=v.t;if(!o)return null;const T=TECH[vid]||{},z=T[disc]||[DP[disc].L*o.len,0],L=Math.round(z[0]),m=x=>Math.round(x*L),pr=T.prof||o.prof;let mx=Math.max(...pr),sc=T.mx?T.mx/mx:1;D={real:T.real&&T[disc],am:disc==='GS'?T.am:0,L,drop:z[1],g:pr.map((p,i)=>[m(i/(pr.length-1)),p*(p>mx*.8?sc:1)]),b:(T.bends||o.bends).map(([p,d])=>[m(p),Math.min(110,L*.16),d]),j:[],sec:(T.sec||o.sec).map(([p,n])=>[m(p),n]),c:T.c&&disc==='GS'?[[L*.45,L*.22,T.c]]:null};}
   return TRACKS[k]=D;}
+// Name der Piste, wenn eine Disziplin oder die Damen woanders fahren als auf der Hauptpiste des Ortes
+function pisteName(vid,disc,sex){const D=trackDef(vid,disc,sex);return D&&D.pn||VENUES[vid].piste;}
 // Gefälle je Meter (Sinus des Hangwinkels), auf den echten Höhenunterschied abgeglichen, Steilstücke bleiben erhalten
 function gradOf(D,k){if(GRADS[k])return GRADS[k];const n=D.L+1;let g=new Float32Array(n);const si=p=>p/100/Math.sqrt(1+p*p/1e4);
   if(D.a){for(let q=0;q<D.a.length-1;q++){const [m0,h0]=D.a[q],[m1,h1]=D.a[q+1];for(let s=m0;s<=m1&&s<n;s++)g[s]=(h0-h1)/(m1-m0);}for(let ps=0;ps<2;ps++){const b=new Float32Array(n),w=22;for(let s=0;s<n;s++){let t=0,c=0;for(let q=-w;q<=w;q+=2){const x=s+q;if(x>=0&&x<n){t+=g[x];c++;}}b[s]=t/c;}g=b;}}
@@ -36,7 +39,7 @@ function natSpline(X,Y,n){ // natürlicher kubischer Spline durch die Tor-Durchf
   return {u,u1,u2};}
 function makeCourse(vid,disc,sex,seed,run){
   const key=[vid,disc,sex,seed,run||1].join('|');let C=COURSE_CACHE.get(key);if(C){return C;}
-  const v=VENUES[vid],P=DP[disc],sp=disc==='SG'||disc==='DH',D=trackDef(vid,disc);if(!D)throw Error('Keine Strecke '+vid+' '+disc);
+  const v=VENUES[vid],P=DP[disc],sp=disc==='SG'||disc==='DH',D=trackDef(vid,disc,sex);if(!D)throw Error('Keine Strecke '+vid+' '+disc);
   const r=RNG('gelände|'+vid+(sp?'s':disc)),k=RNG('kurs|'+key),FL0=D.L;
   // Super-G startet weiter unten auf der Abfahrtsstrecke, Damenabfahrt je nach Ort ebenfalls
   const from=disc==='SG'?FL0-D.sg:disc==='DH'&&sex==='W'?(D.w||0):!sp&&sex==='W'&&!D.dam?Math.round(FL0*.07):0,L=Math.round(FL0-from);
@@ -48,7 +51,7 @@ function makeCourse(vid,disc,sex,seed,run){
   for(const [m,W0,d0] of D.b){const big=sp&&Math.abs(d0)>40,W=W0*(D.r?1:big?1.4:sp?1.15:1),deg=d0*(D.r?1:big?.84:1),c=m-from,a=deg*Math.PI/180;if(c<W*.5+15)continue;bends.push({s:c,W,a});if(!D.r)for(let s=Math.max(0,c-W/2)|0;s<c+W/2&&s<L-20;s++)kap[at(s)]+=a/W*(1-Math.cos((s-c+W/2)/W*6.28318));}
   const jumps=[];for(const [m,H,n] of D.j||[]){const s=m-from;if(s>90&&s<L-70)jumps.push({s:Math.round(s),H:H*(disc==='SG'?.95:1)*(sex==='W'?.88:1),n});}
   const waves=[0,1,2,3].map(()=>[r.range(38,86),r.range(0,6.28),sp?r.range(.08,.2):r.range(.03,.09)]);
-  const dh=new Float32Array(N),G=gradOf(D,vid+(sp?'s':disc));
+  const dh=new Float32Array(N),G=gradOf(D,vid+(sp?SPEED[vid+'W']&&sex==='W'?'W':'s':disc));
   for(let i=0;i<N;i++){const s=i-PRE;let g=G[clamp(Math.round(s+from),0,G.length-1)];if(s<0)g=s<-14?.02:lerp(.05,g,.6);if(s>L-12)g=lerp(g,-.02,sstep(L-12,L+62,s));if(s>L+62)g=lerp(-.02,-.13,sstep(L+62,L+RUN,s));
     sin[i]=g;
     let w=0;const en=sstep(10,60,s)*sstep(L+5,L-40,s);for(const [l,ph,A] of waves)w+=A*en*6.28318/l*Math.cos(s/l*6.28318+ph);
@@ -128,4 +131,4 @@ function secName(C,s){let n='';for(const x of C.sec)if(s>=x.s)n=x.n;return n;}
 // Weltposition zu (s,u)
 function coursePos(C,s,u,o){const q=clamp(s+C.PRE,0,C.N-1.01),i=q|0,f=q-i,j=i+1;o=o||{};const t=lerp(C.th[i],C.th[j],f);
   o.x=lerp(C.px[i],C.px[j],f)+Math.cos(t)*u;o.z=lerp(C.pz[i],C.pz[j],f)+Math.sin(t)*u;o.y=lerp(C.h[i],C.h[j],f)+lerp(C.cs[i],C.cs[j],f)*u;o.th=t;o.dh=lerp(C.dh[i],C.dh[j],f);o.cs=C.cs[i];return o;}
-if(typeof module!=='undefined')Object.assign(globalThis,{DP,C_OUT,trackDef,makeCourse,secName,coursePos,COURSE_CACHE});
+if(typeof module!=='undefined')Object.assign(globalThis,{DP,C_OUT,trackDef,pisteName,makeCourse,secName,coursePos,COURSE_CACHE});

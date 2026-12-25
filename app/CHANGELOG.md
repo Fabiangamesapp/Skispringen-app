@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.36.0
+- Ski Alpin: WM 2027 in Crans-Montana wie in echt: Riesenslalom auf der Nationale, Slalom auf dem Zielhang der Mont Lachaux, Abfahrt und Super-G der Damen auf der Mont Lachaux
+- Ski Alpin: Neu nach Geodaten: Narvik und Snowbasin (alle Disziplinen), Gröden Ciampinoi 3, die Technikhänge in Saalbach und Cortina, die Riesenslaloms in Garmisch und Courchevel
+- Ski Alpin: WM 2031 in Gröden, Damen-Weltcup im März in Narvik statt Kvitfjell
+- Ski Alpin: Bestzeiten und Bahnrekorde beginnen nur auf diesen Strecken neu
+
 ## 2.35.0
 - Skisprung: Neue TV-Kamera für Anlauf und Absprung. Sie schaut schräg von vorn, beim Absprung sind Schanzentisch, Turm und Wald zu sehen, danach schwenkt sie weich ins Flugbild. Gilt auch für die TV-Regie
 - Skisprung: Die Tempoanzeige hängt an einem Ausleger auf der Gegenseite, kein Pfosten verdeckt mehr den Springer kurz vor der Kante
