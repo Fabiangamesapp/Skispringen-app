@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.35.0
+- Skisprung: Neue TV-Kamera für Anlauf und Absprung. Sie schaut schräg von vorn, beim Absprung sind Schanzentisch, Turm und Wald zu sehen, danach schwenkt sie weich ins Flugbild. Gilt auch für die TV-Regie
+- Skisprung: Die Tempoanzeige hängt an einem Ausleger auf der Gegenseite, kein Pfosten verdeckt mehr den Springer kurz vor der Kante
+- Skisprung und Ski Alpin: Namenspaket. In den Einstellungen lässt sich ein Paket-Code einfügen, der Namen, Werte und Bezeichnungen austauscht. Einmal eingeben gilt für beide Spiele, jederzeit abschaltbar, Spielstände werden in beide Richtungen umgestellt
+
 ## 2.34.0
 - Ski Alpin: Der ganze Europacup folgt jetzt echten Pisten. Neu nach Geodaten: Mayrhofen, Hippach, Val-Cenis, Oberjoch, Hasliberg, Shahdag sowie die Speedstrecken Zauchensee (Kälberloch), Châtel und Sarntal
 - Ski Alpin: Zwischenzeiten über einer Minute kleben in der Zeittafel nicht mehr aneinander

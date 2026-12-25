@@ -11,7 +11,7 @@ export const { chromium } = (() => { try { return req('playwright-core'); } catc
 export const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync);
 export const DET = readFileSync(join(HERE, 'det.js'), 'utf8'), AUTO = readFileSync(join(HERE, 'autoplay.js'), 'utf8');
 export const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--enable-precise-memory-info', ...(process.env.CHROME_ARGS ? process.env.CHROME_ARGS.split(' ') : [])];
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.json': 'application/json', '.css': 'text/css', '.woff2': 'font/woff2' };
 
 export function serve(dir) {
   const WWW = resolve(dir);

@@ -51,11 +51,15 @@ function skisprung(dst, home) {
 
 function skiAlpin(dst, home, web) {
   cpSync(R('ski-alpin', 'www'), dst, { recursive: true });
+  copyFileSync(R('ski-alpin', 'namenspaket.js'), join(dst, 'js', 'namenspaket.js'));
   const code = bridge({ home, menu: '.home', run: 'Lauf', free: 1, t: BRUECKE_SKI, css: '#fgHome{right:calc(14px + env(safe-area-inset-right,0px));top:calc(14px + env(safe-area-inset-top,0px))}@media(min-width:760px) and (min-height:480px){#fgHome{top:auto;bottom:24px;right:36px}}@media(max-height:479px){#fgHome{right:auto;top:auto;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px))}}' });
   const id = `${v.name}-${sha256(buildHash(dst) + code + readFileSync(R('ski-alpin', 'sw.js'), 'utf8')).slice(0, 10)}`;
   const f = join(dst, 'index.html');
   let h = readFileSync(f, 'utf8').replace('<link rel="stylesheet" href="css/fonts.css">', '<link rel="manifest" href="manifest.webmanifest">\n<link rel="stylesheet" href="css/fonts.css">');
   if (!h.includes('manifest.webmanifest')) throw new Error('ski-alpin/index.html: Platz für das Manifest nicht gefunden');
+  const haupt = '<script src="js/main.js"></script>'; // Namenspaket (ski-alpin/namenspaket.js) läuft direkt vor dem Spielstart
+  if (h.split(haupt).length !== 2) throw new Error('ski-alpin/index.html: js/main.js nicht gefunden');
+  h = h.replace(haupt, '<script src="js/namenspaket.js"></script>\n' + haupt);
   h = h.replace(/(src|href)="((?:js|css)\/[^"?]+)"/g, (_, a, u) => `${a}="${u}?v=${id}"`);
   const sw = "<script>if('serviceWorker' in navigator&&!window.Capacitor&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){});</script>";
   writeFileSync(f, inBody(h, code + (web ? sw : '')));

@@ -66,6 +66,8 @@ jobs:
           node scripts/build.mjs app
           node scripts/build.mjs site _site
           CHROME=$(command -v google-chrome) node tests/hub.mjs app/dist _site
+          CHROME=$(command -v google-chrome) node tests/paket.mjs app/dist
+          CHROME=$(command -v google-chrome) node tests/paket.mjs _site
 
       - name: Android-Projekt aus dem Spiel erzeugen (Capacitor)
         working-directory: app
