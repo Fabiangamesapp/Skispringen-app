@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.1.0
+- Skisprung: Leader-Box mit Sponsorenwand – dunkle Rückwand mit den Logos aus dem Spiel, wie bei der Siegerehrung
+- Skisprung: Die Ski in der Leader-Box haben jetzt die echte Form mit Bindung und Markenaufschrift
+
 ## 2.0.0
 - Die App heißt jetzt FabianGames und enthält zwei Spiele: Skisprung Weltcup und neu Ski Alpin World Cup. Beim Start wählst du dein Spiel
 - Neu: Ski Alpin World Cup mit Slalom, Riesenslalom, Super-G und Abfahrt, Karriere mit eigenem Charakter, Weltcup, Meisterschaften und Strecken nach echtem Vorbild
