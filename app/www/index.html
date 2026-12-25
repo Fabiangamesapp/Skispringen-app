@@ -3658,7 +3658,7 @@ function firInit(){const gl=G3.gl;if(G3.firT&&G3.firT.__gl===gl)return;G3.firT=n
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([120,90,160,255]));gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.activeTexture(gl.TEXTURE0);G3.firT=t;}
 function firPaint(){const S=512,W=1024,H=512,R=rng(90417),cv2=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};
   // kleiner Zweig mit Nadeln als Stempel in drei Helligkeiten
-  const SP=[0.62,0.8,1].map(b=>{const c=cv2(160,48),x=c.getContext('2d');x.lineCap='round';for(let k=2;k<152;k+=1.9)for(const sd of [-1,1]){const a=(0.62+R()*0.5)*sd,l=(19-9*k/152)*(0.75+R()*0.45),g=Math.round(b*(105+R()*150));x.strokeStyle=`rgb(${g},${g},${g})`;x.lineWidth=1.5+R()*0.7;x.beginPath();x.moveTo(k,24);x.lineTo(k+Math.cos(a)*l,24+Math.sin(a)*l);x.stroke();}
+  const SP=[0.5,0.74,1].map(b=>{const c=cv2(160,48),x=c.getContext('2d');x.lineCap='round';for(let k=2;k<152;k+=1.9)for(const sd of [-1,1]){const a=(0.62+R()*0.5)*sd,l=(19-9*k/152)*(0.75+R()*0.45),g=Math.round(b*(92+R()*120)*(0.62+0.5*k/152));x.strokeStyle=`rgb(${g},${g},${g})`;x.lineWidth=1.5+R()*0.7;x.beginPath();x.moveTo(k,24);x.lineTo(k+Math.cos(a)*l,24+Math.sin(a)*l);x.stroke();}
     const g=Math.round(b*92);x.strokeStyle=`rgb(${g},${g},${g})`;x.lineWidth=2.6;x.beginPath();x.moveTo(0,24);x.lineTo(150,24);x.stroke();return c;});
   const A=cv2(W,H),a=A.getContext('2d'),B=cv2(W,H),b=B.getContext('2d');b.fillStyle='#000';b.fillRect(0,0,W,H);
   const st=(x,y,an,l,h,k)=>{const f=l/152,c=Math.cos(an),q=Math.sin(an);a.setTransform(c*f,q*f,-q*h,c*h,x,y);a.drawImage(SP[k],0,-24);};
@@ -3671,17 +3671,18 @@ function firPaint(){const S=512,W=1024,H=512,R=rng(90417),cv2=(w,h)=>{const c=do
       for(let d=l*0.1+6;d<l-6;d+=12+R()*5)for(const s2 of [-1,1]){const l2=Math.min(33,(l-d)*0.28+11)*(0.6+R()*0.7);st(ox+x+c*d,256+q*d,an+s2*(0.62+R()*0.25),l2,0.44+l2*0.004,R()<0.7?0:1);
         if(R()<0.75){const m=l2*(0.25+R()*0.4),aa=an+s2*0.7;blob(ox+x+c*d+Math.cos(aa)*m,256+q*d+Math.sin(aa)*m,4+R()*5,Math.round(80+R()*70));}}
       st(ox+x,256,an,l,0.78,R()<0.25?1:2);
-      for(let d=6;d<l*0.93;d+=5+R()*7){const w=1-d/l;if(R()<0.86)blob(ox+x+c*d,256+q*d,(4+6*w)*(0.6+R()*0.8),Math.round(85+45*w+R()*45));}}
+      for(let d=6;d<l*0.93;d+=5+R()*7){const w=1-d/l;if(R()<0.9)blob(ox+x+c*d,256+q*d,(3.5+5*w)*(0.6+R()*0.8),Math.round(88+42*w+R()*58));}}
     for(let x=0;x<430;x+=24)st(ox+x,256,(R()-0.5)*0.16,92,0.95,2);
     /* Schneekissen: unregelmäßige Haufen über mehrere Zweige, zur Astmitte hin dichter – kein Abdruck des Astgerippes */
-    const K=[];for(let k=0;k<128;k++){const u=R()*0.95,e=(R()+R()-1)*0.8;K.push([u,e,(9+R()*R()*30)*(1-0.45*Math.abs(e))*(1-0.35*u),(160+85*R())*(1-0.3*Math.abs(e))]);}K.sort((p,q)=>p[3]-q[3]);
+    const K=[];for(let k=0;k<175;k++){const u=R()*0.95,e=(R()+R()-1)*0.9;K.push([u,e,(6+R()*R()*21)*(1-0.4*Math.abs(e))*(1-0.3*u),(150+95*R())*(1-0.3*Math.abs(e))]);}K.sort((p,q)=>p[3]-q[3]);
     for(const [u,e,r,v] of K){const y=256+e*env(u)*235;for(let q=0;q<4;q++)blob(ox+u*S+(R()-0.5)*r*1.3,y+(R()-0.5)*r*0.9,r*(0.45+R()*0.4),Math.round(v));}
     for(const q of [a,b])q.restore();}
   const da=a.getImageData(0,0,W,H).data,db=b.getImageData(0,0,W,H).data,N=W*H,box=(src,r)=>{const t=new Float32Array(N),o=new Float32Array(N),k=1/(2*r+1);
     for(let y=0;y<H;y++){let m=0;for(let i=-r;i<=r;i++)m+=src[y*W+Math.max(0,i)];for(let x=0;x<W;x++){t[y*W+x]=m*k;m+=src[y*W+Math.min(W-1,x+r+1)]-src[y*W+Math.max(0,x-r)];}}
     for(let x=0;x<W;x++){let m=0;for(let i=-r;i<=r;i++)m+=t[Math.max(0,i)*W+x];for(let y=0;y<H;y++){o[y*W+x]=m*k;m+=t[Math.min(H-1,y+r+1)*W+x]-t[Math.max(0,y-r)*W+x];}}return o;};
   const raw=new Float32Array(N);for(let i=0;i<N;i++)raw[i]=db[i*4];for(let i=0;i<N;i++)if(da[i*4+3]<90)raw[i]*=raw[i]>205?0.8:0.35; /* in den Lücken zwischen den Zweigen liegt nur, wo der Schnee dick ist und trägt */const sn=box(box(raw,2),2),big=box(sn,9);
-  let L={w:W,h:H,d:new Uint8Array(N*4)};for(let i=0;i<N;i++){const al=da[i*4+3],y=(i/W)|0,x=i%W,up=y>3?sn[i-3*W]:sn[i],lf=x%S>3?sn[i-3]:sn[i];L.d[i*4]=al>12?da[i*4]:118;L.d[i*4+1]=Math.min(255,sn[i]);L.d[i*4+2]=Math.max(0,Math.min(255,150+(sn[i]-big[i])*0.9+(sn[i]-up)*1.5+(sn[i]-lf)*0.8));L.d[i*4+3]=Math.max(al,Math.max(0,Math.min(255,(sn[i]-168)*6)));}
+  const nr=new Float32Array(N);for(let i=0;i<N;i++)nr[i]=da[i*4+3]>12?da[i*4]:70;const n2=box(nr,11);
+  let L={w:W,h:H,d:new Uint8Array(N*4)};for(let i=0;i<N;i++){const al=da[i*4+3],y=(i/W)|0,x=i%W,up=y>3?sn[i-3*W]:sn[i],lf=x%S>3?sn[i-3]:sn[i];L.d[i*4]=al>12?Math.max(8,Math.min(255,da[i*4]+6+(nr[i]-n2[i])*0.8)):60;L.d[i*4+1]=Math.min(255,sn[i]);L.d[i*4+2]=Math.max(0,Math.min(255,123+(sn[i]-big[i])*1.35+(sn[i]-up)*2.2+(sn[i]-lf)*1.2));L.d[i*4+3]=Math.max(al,Math.max(0,Math.min(255,(sn[i]-168)*6)));}
   let cov=0;for(let i=0;i<N;i++)if(L.d[i*4+3]>107)cov++;cov/=N;const M=[L];
   while(L.w>1||L.h>1){const w=Math.max(1,L.w>>1),h=Math.max(1,L.h>>1),d=new Uint8Array(w*h*4),hs=new Uint32Array(256),al=new Uint8Array(w*h),dx=L.w>1?1:0,dy=L.h>1?1:0,F=L.d;
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){let r=0,g=0,bb=0,aa=0,ws=0;for(let q=0;q<4;q++){const i=((y*(dy?2:1)+(q>>1)*dy)*L.w+x*(dx?2:1)+(q&1)*dx)*4,k=F[i+3]+4;r+=F[i]*k;g+=F[i+1]*k;bb+=F[i+2]*k;aa+=F[i+3];ws+=k;}const o=(y*w+x)*4;d[o]=r/ws;d[o+1]=g/ws;d[o+2]=bb/ws;al[y*w+x]=aa/4;hs[al[y*w+x]]++;}
@@ -3697,8 +3698,8 @@ function impShot(snow,summer){const gl=G3.gl;if(!G3.firT)return false;const key=
   const P1=mk('attribute vec3 aP,aN;attribute vec4 aC;attribute vec2 aT;uniform vec4 uA,uB;varying vec3 vN,vC,vP;varying vec2 vT;varying float vA;void main(){vec3 q=vec3(aP.x*uB.x-aP.z*uB.y,aP.y,aP.x*uB.y+aP.z*uB.x),n=vec3(aN.x*uB.x-aN.z*uB.y,aN.y,aN.x*uB.y+aN.z*uB.x);vN=n;vC=aC.rgb;vP=aP;vT=aT;float a=floor(aC.a*0.5);vA=a>0.5?a/20.0:1.0;float y=q.y*uB.z-q.z*uB.w,z=q.z*uB.z+q.y*uB.w;gl_Position=vec4(q.x*uA.x,(y-uA.z)*uA.y-1.0,-z*uA.w,1.0);}',
     pf+'varying vec3 vN,vC,vP;varying vec2 vT;varying float vA;uniform vec4 uB,uS;uniform sampler2D uF;float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}'
       +'void main(){vec3 N=normalize(vN),V=vec3(0.0,uB.w,uB.z),c;if(uS.z<0.5||vT.x<-0.5){c=vC;if(uS.z<0.5){if(dot(N,V)<0.0)N=-N;c*=0.5;if(uS.y<0.5)c=mix(c,vec3(0.85,0.88,0.93),smoothstep(0.45,0.9,N.y)*0.4);}else c*=0.8;}else{float va=step(1.5,vT.x),u=vT.x-2.0*va;vec4 t=texture2D(uF,vec2((clamp(u,0.008,0.992)+va)*0.5,clamp(vT.y*0.5+0.5,0.008,0.992)));if(t.a<0.42)discard;'
-      +'if(N.y<0.0)N=-N;bool top=dot(N,V)>0.0;float cl=vn(vec2(u*5.0,vT.y*2.0)+vP.xz*2.1+vP.y*1.3),sl=uS.x,t0=0.86-0.95*sl;vec3 g=vC*0.7*(0.04+1.6*t.r)*(0.26+0.95*u);if(uS.y>0.5)g*=vec3(1.02,1.22,0.95);else if(top)g=mix(g,vec3(0.5,0.55,0.58),smoothstep(0.3,0.75,t.g*0.6+t.r*0.55)*(0.02+0.3*cl)*min(1.0,0.4+sl)*smoothstep(0.1,0.6,N.y));'
-      +'float sn=sl<=0.0?0.0:smoothstep(t0-0.13,t0+0.09,t.g*(0.55+0.85*cl))*(top?smoothstep(0.0,0.3,N.y):0.35);c=mix(g,vec3(0.93,0.95,0.99)*(0.64+0.44*t.b)*(0.78+0.26*u),sn);if(!top)N=-N;}'
+      +'if(N.y<0.0)N=-N;bool top=dot(N,V)>0.0;float cl=vn(vec2(u*5.0,vT.y*2.0)+vP.xz*2.1+vP.y*1.3),sl=uS.x,t0=0.86-0.95*sl;vec3 g=vC*0.7*(0.1+1.5*t.r)*(0.3+0.91*u);if(uS.y>0.5)g*=vec3(1.02,1.22,0.95);else if(top)g=mix(g,vec3(0.5,0.56,0.6),smoothstep(0.3,0.8,t.g*0.6+t.r*0.55)*(0.02+0.17*cl)*min(1.0,0.4+sl)*smoothstep(0.1,0.6,N.y));'
+      +'float sn=sl<=0.0?0.0:0.95*smoothstep(t0-0.2,t0+0.2,t.g*(0.62+0.76*cl)+(t.r-0.4)*0.22)*(top?smoothstep(0.0,0.3,N.y):0.35);c=mix(g,mix(vec3(0.62,0.7,0.84),vec3(0.95,0.965,0.99),t.b)*(0.8+0.22*u),sn);if(!top)N=-N;}'
       +'if(uS.y>0.5)c*=1.7;gl_FragColor=vec4(c*mix(0.42,1.0,vA)*(0.7+0.3*N.y),1.0);}'),
     P2=mk('attribute vec3 aP;varying vec2 v;void main(){v=aP.xy*0.5+0.5;gl_Position=vec4(aP.xy,0.0,1.0);}','precision mediump float;varying vec2 v;uniform sampler2D uT;void main(){gl_FragColor=texture2D(uT,v);}');if(!P1||!P2)return false;
   const tx=(w,h)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return t;};
@@ -3729,7 +3730,7 @@ function cardProto(k){const C=G3.tproto||(G3.tproto={}),kk=k+'|'+TREE_SMOOTH;if(
   const bark=[0.26,0.19,0.14],tr=RM*0.024;for(let i=0;i<6;i++){const a0=i/6*6.283,a1=(i+1)/6*6.283,b=v.length/12;
     for(const [a,y,r] of [[a0,0,tr],[a1,0,tr],[a1,H*0.9,tr*0.25],[a0,H*0.9,tr*0.25]])put([Math.cos(a)*r,y,Math.sin(a)*r],[Math.cos(a),0,Math.sin(a)],bark,-1,0,0.6);I.push(b,b+1,b+2,b,b+2,b+3);}
   const NW=near?18:fern?9:12,NC=near?8:fern?5:6,MW=near?1:fern?1.4:1.14, /* cdf (1.123): sparsame Zweigstufe für den Wald abseits des Hangs, solange die Kamera nah dran ist */ /* 1.111: 12×6 statt 16×7 Äste (−35 % Dreiecke, war auf dem iPhone der größte Kostenpunkt), Äste dafür breiter – der Baum wirkt gleich voll */G=[0.19,0.224,0.176].map(x=>x*(0.92+R0()*0.16)),ga=2.39996;let az=R0()*6.283;
-  for(let wI=0;wI<NW;wI++){const t=wI/(NW-1),y=H*(0.1+0.86*t)+(R0()-0.5)*H*0.012,rr=RM*Math.pow(1-t*0.97,0.92)*(0.9+R0()*0.2)*(1-0.12*Math.sin(t*7+R0()));
+  for(let wI=0;wI<NW;wI++){const t=wI/(NW-1),y=H*(0.1+0.86*t)+(R0()-0.5)*H*0.012,rr=RM*(Math.pow(1-t*0.97,0.92)+0.05*Math.exp(-Math.pow((t-0.86)/0.09,2)))*(0.9+R0()*0.2)*(1-0.12*Math.sin(t*7+R0()));
     for(let cI=0;cI<NC;cI++){const a=az+cI/NC*6.283+(R0()-0.5)*0.5,len=rr*(0.85+R0()*0.3),dx=Math.cos(a),dz=Math.sin(a),px=-dz,pz=dx,wd=len*(0.44+0.14*(1-t))*MW*(G3.firT?0.84:1),dr=len*(0.32+0.12*R0()),vr2=RV()<0.5&&G3.firT?2:0,mir=RV()<0.5?-1:1,ro=G3.firT?(RV()-0.5)*(near?0.8:0.62):0; /* Hängen unter der Schneelast; zwei Astbilder, gespiegelt, seitlich leicht gekippt (sonst sieht man von der Seite nur Kanten) */
       const P=u=>{const L=len*u,dy=-dr*u*u;return [dx*L,y+dy+u*len*0.04,dz*L];},b=v.length/12;
       for(let q=0;q<=2;q++){const u=q/2,c=P(u),dd=q<2?(()=>{const a2=P(u+0.5),r=[a2[0]-c[0],a2[1]-c[1],a2[2]-c[2]];return r;})():(()=>{const a2=P(0.5),r=[c[0]-a2[0],c[1]-a2[1],c[2]-a2[2]];return r;})();
@@ -3738,8 +3739,8 @@ function cardProto(k){const C=G3.tproto||(G3.tproto={}),kk=k+'|'+TREE_SMOOTH;if(
       I.push(b,b+1,b+3,b,b+3,b+2,b+2,b+3,b+5,b+2,b+5,b+4);}
     az+=ga;}
   // Spitze: zwei gekreuzte, aufrechte Karten
-  for(const a of [0,1.571]){const b=v.length/12,dx=Math.cos(a)*RM*0.09,dz=Math.sin(a)*RM*0.09,n=[-Math.sin(a),0.3,Math.cos(a)];
-    put([-dx,H*0.86,-dz],n,G,0,-1,0.8);put([dx,H*0.86,dz],n,G,0,1,0.8);put([-dx*0.1,H*1.0,-dz*0.1],n,G,1,-1,1);put([dx*0.1,H*1.0,dz*0.1],n,G,1,1,1);I.push(b,b+1,b+3,b,b+3,b+2);}
+  for(const a of [0,1.571]){const b=v.length/12,dx=Math.cos(a)*RM*0.1,dz=Math.sin(a)*RM*0.1,n=[-Math.sin(a),0.3,Math.cos(a)];
+    put([-dx,H*0.83,-dz],n,G,0,-1,0.8);put([dx,H*0.83,dz],n,G,0,1,0.8);put([-dx*0.22,H*0.995,-dz*0.22],n,G,0.93,-0.7,1);put([dx*0.22,H*0.995,dz*0.22],n,G,0.93,0.7,1);I.push(b,b+1,b+3,b,b+3,b+2);}
   const F=new Float32Array(v);let R=0,y0=1e9,y1=-1e9;for(let i=0;i<F.length;i+=12){const r=Math.hypot(F[i],F[i+2]);if(r>R)R=r;if(F[i+1]<y0)y0=F[i+1];if(F[i+1]>y1)y1=F[i+1];}
   const gl=G3.gl,VX=glVaoExt();if(VX)VX.bindVertexArrayOES(null);const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,F,gl.STATIC_DRAW);
   const Ix=degFree(F,12,I),ibo=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ibo);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(Ix),gl.STATIC_DRAW);
@@ -3869,7 +3870,7 @@ varying vec3 vN;varying vec4 vC;varying vec2 vT;varying vec3 vW;varying vec4 vS;
 void main(){vec3 aP=aP0,aN=aN0;vec4 aC=aC0,aS=aS0;vec2 aT=aT0;
  if(uInst>0.5){vec3 q=aP0;aP=vec3(aQ0.x+(q.x*aQ1.x-q.z*aQ1.y)*aQ0.w,aQ0.y+q.y*aQ1.z,aQ0.z+(q.x*aQ1.y+q.z*aQ1.x)*aQ0.w); /* Baum-Instanz: gleiche Rechnung wie treeMesh() */
   vec3 m=vec3(aN0.x/aQ0.w,aN0.y/aQ1.z,aN0.z/aQ0.w);float nl=length(m);if(nl<=0.0)nl=1.0;aN=vec3((m.x*aQ1.x-m.z*aQ1.y)/nl,m.y/nl,(m.x*aQ1.y+m.z*aQ1.x)/nl);
-  vec3 c=aC0.rgb*aQ2.rgb;if(aQ1.w>35.5&&aQ1.w<36.5){float ag=floor(aC0.a*0.5),ao=ag>0.5?ag/20.0:1.0;aC=vec4(c,0.0);aT=aT0;aS=vec4(mix(0.45,1.0,ao),ao,36.0,uTSnow);} /* Zweig-Karte: Texturkoordinaten bleiben, Schneemenge geht an den Fragment-Shader */
+  vec3 c=aC0.rgb*aQ2.rgb;if(aQ1.w>35.5&&aQ1.w<36.5){float ag=floor(aC0.a*0.5),ao=ag>0.5?ag/20.0:1.0;aC=vec4(c,0.0);aT=aT0;aS=vec4(mix(0.45,1.0,ao),ao,36.0,max(uTSnow,0.29)+0.09*aQ1.x);} /* Zweig-Karte: Texturkoordinaten bleiben, Schneemenge geht an den Fragment-Shader */
   else if(aQ1.w>36.5&&aQ1.w<37.5){vec3 dv=uCamV-vec3(aQ0.x,aQ0.y+4.0,aQ0.z);float ln=max(length(dv.xz),0.01);vec2 D=dv.xz/ln;float e=clamp(atan(dv.y,ln)-0.12,-0.2,0.8)*0.72,ce=cos(e),se=sin(e); /* Baumbild: zur Kamera gedreht, bei Blick von oben leicht nach hinten geneigt */
    vec2 Rr=vec2(D.y,-D.x);float w=q.x*aQ0.w,h=q.y*aQ1.z;aP=vec3(aQ0.x+Rr.x*w-D.x*se*h,aQ0.y+ce*h,aQ0.z+Rr.y*w-D.y*se*h);aN=normalize(vec3(D.x*0.5+Rr.x*sign(q.x)*0.75,0.55,D.y*0.5+Rr.y*sign(q.x)*0.75));
    float k=floor(aQ2.w+0.5);aC=vec4(aQ2.rgb,0.0);aT=(vec2(mod(k,8.0),floor(k/8.0))+aT0)*vec2(0.125,0.5);aS=vec4(1.0,1.0,37.0,aT0.y);}
@@ -3978,9 +3979,9 @@ void main(){
    if(t.a<0.42)discard;
 #endif
    vec3 nu=normalize(vN);if(nu.y<0.0)nu=-nu;bool top=dot(uCam-vW,nu)>0.0;N=top?nu:-nu; /* Oberseite = die nach oben zeigende Seite, egal wie das Dreieck gedreht ist */
-   float cl=vn(vec2(u*5.0,vT.y*2.0)+vW.xz*0.7+vW.y*0.4),sl=uSum.x>0.5?0.0:max(vS.w,0.29),t0=0.86-0.95*sl;vec3 g=vC.rgb*(0.04+1.6*t.r)*(0.26+0.95*u)*(top?1.0:1.05);if(uSum.x>0.5)g*=vec3(1.02,1.22,0.95);else if(top)g=mix(g,vec3(0.5,0.55,0.58),smoothstep(0.3,0.75,t.g*0.6+t.r*0.55)*(0.02+0.3*cl)*min(1.0,0.4+sl)*smoothstep(0.1,0.6,nu.y)); /* Sommer: frischeres Grün · Winter: Raureif auf den Nadeln */
-   float sn=sl<=0.0?0.0:smoothstep(t0-0.13,t0+0.09,t.g*(0.55+0.85*cl))*(top?smoothstep(0.0,0.3,nu.y):0.35); /* Schnee liegt dort, wo das Zweigbild Auflage hat */
-   base=mix(g,vec3(0.93,0.95,0.99)*(0.64+0.44*t.b)*(0.78+0.26*u),sn);}}
+   float cl=vn(vec2(u*5.0,vT.y*2.0)+vW.xz*0.7+vW.y*0.4),sl=uSum.x>0.5?0.0:vS.w,t0=0.86-0.95*sl;vec3 g=vC.rgb*(0.1+1.5*t.r)*(0.3+0.91*u)*(top?1.0:1.05);if(uSum.x>0.5)g*=vec3(1.02,1.22,0.95);else if(top)g=mix(g,vec3(0.5,0.56,0.6),smoothstep(0.3,0.8,t.g*0.6+t.r*0.55)*(0.02+0.17*cl)*min(1.0,0.4+sl)*smoothstep(0.1,0.6,nu.y)); /* Sommer: frischeres Grün · Winter: Raureif auf den Nadeln */
+   float sn=sl<=0.0?0.0:0.95*smoothstep(t0-0.2,t0+0.2,t.g*(0.62+0.76*cl)+(t.r-0.4)*0.22)*(top?smoothstep(0.0,0.3,nu.y):0.35); /* Schnee liegt dort, wo das Zweigbild Auflage hat */
+   base=mix(g,mix(vec3(0.62,0.7,0.84),vec3(0.95,0.965,0.99),t.b)*(0.8+0.22*u),sn);}}
 #else
   else{float u=vT.x,w=abs(vT.y),sd=vT.y>0.0?0.5:0.0,sh0=(1.0-pow(u,1.7))*0.92+0.08; /* 1.123: Ast mit Seitenzweigen und Lücken wie bei einer echten Fichte (vorher volle Fläche mit gleichmäßigem Streifenmuster) */
    float q=(u-w*0.62)*13.0+sd,id=floor(q),f=abs(q-id-0.5),r1=h21(vec2(id,3.0+sd*8.0)),fz=clamp(px*13.0-0.25,0.0,1.0),fn=1.0-clamp(px*42.0-0.25,0.0,1.0); /* fz: in der Ferne schließen sich die Lücken – sonst flimmern sie */
@@ -5198,7 +5199,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   const tree=(x,y,z,h,far,deco)=>{const bir=FOR.birch>0&&R()<FOR.birch;if(bir){h*=0.9;(G3.bir||(G3.bir=[])).push([x,y,z,h]);}const g=R(),c=n?[0.03,0.07,0.055]:[0.025+g*0.025,0.085+g*0.045,0.055+g*0.025],tip=n?[0.3,0.34,0.42]:[0.55,0.62,0.6],w=(0.26+R()*0.06)*TWF;
     TR.push([x,y,z,h,h*w]);
     // Verschneiter Tannenbaum (3D-Modell, je nach Grafikstufe und Entfernung unterschiedlich fein)
-    if(typeof TREE3D!=='undefined'){const rot=R()*6.283,tn=n?[0.56,0.6,0.7]:(g<0.33?[0.67,0.69,0.7]:g<0.66?[0.75,0.77,0.77]:[0.69,0.73,0.78]),v=0.8+R()*0.3,tint=[tn[0]*v,tn[1]*v,tn[2]*v],sy=h/TREE3D.h,sx=h*w/TREE3D.r,yb=y-h*0.03;
+    if(typeof TREE3D!=='undefined'){const rot=R()*6.283,tn=n?[0.56,0.6,0.7]:(g<0.33?[0.73,0.745,0.665]:g<0.66?[0.73,0.79,0.73]:[0.64,0.72,0.8]),v=0.76+R()*0.38,tint=[tn[0]*v,tn[1]*v,tn[2]*v],sy=h/TREE3D.h,sx=h*w/TREE3D.r,yb=y-h*0.03;
       const V=TREE3D.variants?['','b','c'][Math.floor(R()*3)]:''; // eigene Baum-Varianten gegen den „kopierten“ Wald
       if(bir){const bt=[v*1.0,v*0.99,v*0.97],bsx=h*0.3/TREE3D.r;if(far||!PQ.spikes){if(TI){if(IMP)imI(ITF,x,yb,z,sy,bsx*1.25,bt,1);else ti(ITF,'bif'+V,x,yb,z,sy,bsx,rot,bt);return;}mb.mat=2;treeMesh(mb,'bif'+V,x,yb,z,sy,bsx,rot,bt);mb.mat=0;return;}
         if(TI){if(IMP)imI(ITL,x,yb,z,sy,bsx*1.25,bt,1);else ti(ITL,'bif'+V,x,yb,z,sy,bsx,rot,bt);ti(IT,(PQ.q>=2||deco?'bi':'bif')+V,x,yb,z,sy,bsx,rot,bt);ti(ITM,(PQ.q>=2||deco?'bi':'bif')+V,x,yb,z,sy,bsx,rot,bt);return;}

@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.14.0
+- Skisprung: Fichten aus der Nähe natürlicher – Schnee liegt auf den Zweigen statt in großen Flecken, die Zweige sind klarer zu erkennen, die Spitzen laufen schlank zu
+- Skisprung: Mehr Abwechslung im Wald – Farbton und Schneemenge unterscheiden sich von Baum zu Baum; Anzahl, Größe und Dreiecke bleiben gleich
+
 ## 2.13.0
 - Ski Alpin: Fahrphysik nach Messungen aus echten Weltcuprennen überarbeitet – Druck fällt beim Kantenwechsel und baut sich im Schwung auf, Bremskraft kommt stärker vom Schnee als von der Luft
 - Ski Alpin: Super-G und Abfahrt mit weiter versetzten Toren und deutlich mehr Schwüngen, weniger Geradeausfahrt in der Hocke
