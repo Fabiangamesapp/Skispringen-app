@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.43.0
+- Ski Alpin: Slalom und Riesenslalom auf Mittel und Schwer neu abgestimmt, der Ski zieht den Schwung ohne Fahrhilfe besser durch
+
 ## 2.42.0
 - Ski Alpin: Fahrhilfen (Pfeile, Ideallinie, Hilfe beim Lenken, beim Bremsen und am Tor) gibt es nur noch auf Leicht. Mittel, Schwer und Simulation unterscheiden sich allein durch das Verhalten des Skis
 - Ski Alpin: Auf Mittel und Schwer reagiert der Ski schneller, damit die Tore auch ohne Hilfe gut zu treffen sind
