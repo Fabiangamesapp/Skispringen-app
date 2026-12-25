@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.31.0
+- Skisprung: Deutsche Reste in den anderen Sprachen übersetzt (rund 80 Texte in neun Sprachen, dazu Englisch), holprig zusammengesetzte Sätze neu formuliert
+- Skisprung: Springernamen wie „Zang P.“ werden nicht mehr mit übersetzt
+- Neuer Test: Wörterbücher vollständig, Namen unverändert
+
 ## 2.30.0
 - Ski Alpin: Flutlicht für die Slaloms in Courchevel, Alta Badia und Garmisch wie in echt
 - Ski Alpin: Sechs Europacup-Orte nach Geodaten der echten Pisten: Val di Fassa (Alòch), Obereggen (Maierl), Zinal (Corne de Sorebois), Sestriere (Giovanni A. Agnelli), Valloire und Berchtesgaden (Krautkaser)
