@@ -4785,9 +4785,9 @@ function* kulisseBuildGen(mb,hill,K,n,ctx){const {cx0,cy0,xEnd,gx0,gx1,gz,side,c
     for(const p of PK){const dx=x-p.x,dz=z-p.z,dr=dx*p.ca+dz*p.sa,dt=-dx*p.sa+dz*p.ca,d=Math.sqrt(dr*dr+dt*dt*(p.w/p.l)*(p.w/p.l));if(p.form&&Math.abs(dt)<p.l&&Math.abs(dr)<p.w){const f=pkForm(p,dt/p.l,Math.abs(dr)/p.w);if(f>0){const rg2=fbm2(19,x*0.007,z*0.007);hgt=Math.max(hgt,p.h*f*(0.93+0.14*rg2));}continue;}if(d<p.w){const k0=d/p.w,cw=d>1?1/d:0;
       // Grate laufen vom Gipfel strahlenförmig nach unten, dazwischen Kare – vorher war jeder Gipfel ein glatter Kegel
       const ax=dr*cw*1.7+p.h*0.01,az=dt*cw*1.7+p.w*0.01,ra=1-Math.abs(2*fbm2(23,ax,az)-1),k1=Math.min(1,k0*(1+0.55*Math.min(1,k0*5)*(1-ra*ra)));
-      const hp=p.h*Math.pow(1-k1,p.sh)*(0.86+0.14*g2+0.1*(g3-0.5)*Math.min(1,k0*5))*Math.min(1,Math.max(0,(r-880)/420)),mx=Math.max(hgt,hp),dh=Math.max(0,1-Math.abs(hgt-hp)/160);hgt=mx+dh*dh*40;}}
+      const hp=p.h*Math.pow(1-k1,p.sh)*(0.86+0.14*g2+0.1*(g3-0.5)*Math.min(1,k0*5))*Math.min(1,Math.max(0,(r-880)/420)),mx=Math.max(hgt,hp),dh=Math.max(0,1-Math.abs(hgt-hp)/160);hgt=mx+dh*dh*40*Math.min(1,hp/220);}}
     let y=cy0-K.drop*v*(1-wr(r))+hgt;
-    const lk=lakeK(x,z);if(lk<1.25){const t=sm(Math.min(1,Math.max(0,(1.25-lk)/0.3)));y=y*(1-t)+(floorY(th)-14)*t;}
+    const lk=lakeK(x,z);if(lk<1.6){const t=sm(Math.min(1,Math.max(0,(1.6-lk)/0.6)));y=y*(1-t)+(floorY(th)-14)*t;}
     return y;};
   // Innenkante: wo das Gelände der Schanze aufhört (Rechteck), dort setzt der Fächer an
   const HQ=!window.NOHQMT,MF=window.MTF||(HQ&&!window.MTOLD?(GP().real?0.5:[1.3,1.1,1,0.67][GP().q]):1),NA=HQ?Math.round(300/MF):Math.round(150+GP().q*20), /* Ultra/Ultra Realistic: feineres Berggitter (Grate und Kämme schärfer); Ecken werden geteilt, daher kaum mehr Speicher */rB=th=>{const c=Math.cos(th),s=Math.sin(th);let t=1e9;if(c>1e-4)t=Math.min(t,(gx1-4-cx0)/c);if(c<-1e-4)t=Math.min(t,(gx0+4-cx0)/c);if(Math.abs(s)>1e-4)t=Math.min(t,(gz-4)/Math.abs(s));return t;};
@@ -4803,7 +4803,7 @@ function* kulisseBuildGen(mb,hill,K,n,ctx){const {cx0,cy0,xEnd,gx0,gx1,gz,side,c
     const wald=(1-ss(tL2-110,tL2+20,h+(vn2(35,P[0]*0.02,P[2]*0.02)-0.5)*90))*(1-ss(0.42,0.56,sl))*Math.max(ss(0.03,0.09,sl),ss(20,60,h));
     return mx(SF,mx(FO,FS,ss(0.5,0.72,f)),wald);} // Bergwald bis zur Waldgrenze, weich auslaufend
 
-  const T=K.town,TWN=T&&T.n?(()=>{const ta=(T.a||0)*D2R,tx=cx0+Math.cos(ta)*T.d,tz=Math.sin(ta)*T.d,L=(T.l||800)/2*0.8,Wd=(T.w||1200)/2*0.8,ca=Math.cos(ta),sa=Math.sin(ta);return (x,z)=>{const dx=x-tx,dz=z-tz,u=(dx*ca+dz*sa)/L,v=(-dx*sa+dz*ca)/Wd;return Math.sqrt(u*u+v*v)+(fbm2(51,x*0.01,z*0.01)-0.5)*0.5;};})():null;
+  const T=K.town,TSC=T&&T.n?Math.min(1,Math.sqrt(T.n*(T.col==='city'?1900:1150)/(Math.PI*(T.l||800)*(T.w||1200)/4))):1,TWN=T&&T.n?(()=>{const ta=(T.a||0)*D2R,tx=cx0+Math.cos(ta)*T.d,tz=Math.sin(ta)*T.d,L=(T.l||800)/2*0.95*TSC,Wd=(T.w||1200)/2*0.95*TSC,ca=Math.cos(ta),sa=Math.sin(ta);return (x,z)=>{const dx=x-tx,dz=z-tz,u=(dx*ca+dz*sa)/L,v=(-dx*sa+dz*ca)/Wd;return Math.sqrt(u*u+v*v)+(fbm2(51,x*0.01,z*0.01)-0.5)*0.5;};})():null;
   // ab „hoch“: weiche Normalen aus dem Geländeverlauf (statt kantiger Facetten) und Luftperspektive – ferne Berge werden heller und bläulicher
   const nrm=P=>{const e=10,r=Math.hypot(P[0]-cx0,P[2]);if(r<905)return null;const h=(x,z)=>Hf(Math.atan2(z,x-cx0),Math.hypot(x-cx0,z));return v3norm([h(P[0]-e,P[2])-h(P[0]+e,P[2]),2*e,h(P[0],P[2]-e)-h(P[0],P[2]+e)]);};
   const aer=(c,P)=>{if(n)return c;const r=Math.hypot(P[0]-cx0,P[2]),k=Math.min(0.16,Math.max(0,(r-1600)/9000));return [c[0]+(0.74-c[0])*k,c[1]+(0.81-c[1])*k,c[2]+(0.93-c[2])*k];};
@@ -4824,23 +4824,29 @@ function* kulisseBuildGen(mb,hill,K,n,ctx){const {cx0,cy0,xEnd,gx0,gx1,gz,side,c
     mb.v([LK.x,ly,LK.z],[0,1,0],lc,null);for(let k=0;k<=NS;k++){const t=k/NS*Math.PI*2,u=Math.cos(t)*LK.l*1.02,v=Math.sin(t)*LK.w*1.02;mb.v([LK.x+u*c-v*s,ly,LK.z+u*s+v*c],[0,1,0],lc,null);}
     for(let k=0;k<NS;k++)mb.ip(c0,c0+2+k,c0+1+k);mb.mat=0;}
   // Ort / Stadt: Häuser mit verschneiten Dächern, nachts erleuchtete Fenster
-  if(T&&T.n){const R=rng(hashStr(hill.city+'|town')),q=GP().q,nH=Math.round(T.n*[0.75,0.9,1,1][q]),ta=(T.a||0)*D2R,tx=cx0+Math.cos(ta)*T.d,tz=Math.sin(ta)*T.d,L=(T.l||800)/2,Wd=(T.w||1200)/2,ca=Math.cos(ta),sa=Math.sin(ta);
+  if(T&&T.n){const R=rng(hashStr(hill.city+'|town')),q=GP().q,nH=Math.round(T.n*[0.75,0.9,1,1][q]),ta=(T.a||0)*D2R,tx=cx0+Math.cos(ta)*T.d,tz=Math.sin(ta)*T.d,L=(T.l||800)/2*TSC,Wd=(T.w||1200)/2*TSC,ca=Math.cos(ta),sa=Math.sin(ta);
     const PAL={alp:[[0.95,0.93,0.88],[0.9,0.86,0.78],[0.55,0.38,0.24],[0.96,0.95,0.92],[0.85,0.8,0.7]],nord:[[0.62,0.14,0.12],[0.92,0.9,0.86],[0.86,0.7,0.36],[0.55,0.18,0.14],[0.78,0.8,0.82]],
       mix:[[0.93,0.91,0.86],[0.85,0.78,0.66],[0.72,0.7,0.68],[0.6,0.44,0.3],[0.9,0.88,0.8]],city:[[0.5,0.52,0.56],[0.42,0.44,0.48],[0.62,0.6,0.56],[0.34,0.37,0.42],[0.7,0.68,0.62]]}[T.col||'mix'];
     // 1.132: Häuser stehen an leicht gebogenen Straßen (Reihen alle 46 m), mit Fenstern (Material 38), Dachüberstand und ortsüblichen Höhen – vorher zufällig gedrehte, fensterlose Kästen
-    const sm0=!!hill.summer,stl=T.col||'mix',RW=46,bend=(a,r)=>Math.sin(a*0.0062+r*0.55)*13+Math.sin(a*0.0021+1.3)*34,occ=new Set();
-    let placed=0;for(let k=0;k<nH*7&&placed<nH;k++){const u=(R()+R()+R()-1.5)/1.5*0.86,v=(R()+R()+R()-1.5)/1.5*0.86;if(u*u+v*v>1)continue;
+    const sm0=!!hill.summer,stl=T.col||'mix',QS=114,W0s=hashStr(hill.city)%7,wS=stl==='city'?0.25:1,wp=(a,v)=>[a+wS*(30*(Math.sin(v*0.0125+W0s)-Math.sin(W0s))+11*Math.sin(v*0.041+a*0.012)),v+wS*(34*(Math.sin(a*0.0105+W0s*2)-Math.sin(W0s*2))+12*Math.sin(a*0.037+v*0.015))],inO=(u,v,f)=>{const ph=Math.atan2(v,u),l=(0.86+0.15*Math.sin(3*ph+W0s)+0.09*Math.sin(5*ph+2*W0s))*(f||1);return u*u+v*v<l*l;},flach=(x,z,d,h)=>Math.abs(gY(x+d,z)-gY(x-d,z))<h&&Math.abs(gY(x,z+d)-gY(x,z-d))<h,RW=stl==='city'?52:38,bend=(a,r)=>Math.sin(a*0.0062+r*0.35)*9+Math.sin(a*0.0021+1.3)*30,occ=new Set();
+    let placed=0;for(let k=0;k<nH*14&&placed<nH;k++){const weit=R()<0.07?1.9:1,u=(R()+R()-1)*0.98*weit,v=(R()+R()-1)*0.98*weit;if(!inO(u,v,weit))continue; /* 2.22: dichter Kern, einzelne Höfe außerhalb */
       const core2=u*u+v*v<0.2,tall=R()<(T.tall||0)*(core2?1.6:0.5),chal=stl==='alp'&&R()<0.55;
       const fl=tall?(stl==='city'?5+Math.floor(R()*R()*15):stl==='alp'?4+Math.floor(R()*2+(T.tall||0)*7*R()):4+Math.floor(R()*4)):2+(R()<(stl==='alp'?0.45:0.2)?1:0),hw=tall?9+R()*8:5+R()*3.2,hd=tall?6+R()*2.5:4.2+R()*1.8,hh=fl*2.9+0.4;
-      const sg=R()<0.5?-1:1,row=Math.round(v*Wd/RW),slot=tall?44:23,iu=Math.round(u*L/slot),pa=iu*slot+(R()-0.5)*5;
+      const sg=R()<0.5?-1:1,row=Math.round(v*Wd/RW),slot=tall?38:19,iu=Math.round(u*L/slot),pa=iu*slot+(R()-0.5)*3;if(Math.abs(pa-Math.round(pa/QS)*QS)<hw+5)continue;
       let bad=false;const o0=Math.floor((pa-hw-2)/10),o1=Math.floor((pa+hw+2)/10);for(let o=o0;o<=o1;o++)if(occ.has(row+'|'+sg+'|'+o))bad=true;if(bad)continue;
-      const pv=row*RW+bend(pa,row)+sg*(8+hd+R()*2.5),x=tx+pa*ca-pv*sa,z=tz+pa*sa+pv*ca,r=Math.hypot(x-cx0,z),th=Math.atan2(z,x-cx0);if(r<rTf(th)+40||vm(th)<0.75||lakeK(x,z)<1.12)continue;
+      const pv=row*RW+bend(pa,row)+sg*(8+hd+R()*2.5),wq=wp(pa,pv),x=tx+wq[0]*ca-wq[1]*sa,z=tz+wq[0]*sa+wq[1]*ca,r=Math.hypot(x-cx0,z),th=Math.atan2(z,x-cx0);if(r<rTf(th)+40||vm(th)<0.75||lakeK(x,z)<1.12||!flach(x,z,10,5))continue;
       if(stl!=='city'&&Math.abs(pa)<26&&Math.abs(pv)<20)continue; /* Platz für die Kirche */
       for(let o=o0;o<=o1;o++)occ.add(row+'|'+sg+'|'+o);
-      const g=gY(x,z),rot=ta+Math.atan2(bend(pa+6,row)-bend(pa-6,row),12)+(R()-0.5)*0.12+(!tall&&R()<0.4?Math.PI/2:0),cr=Math.cos(rot),sr=Math.sin(rot),P=(a,b,y)=>[x+a*cr-b*sr,y,z+a*sr+b*cr];
-      hausBau(mb,{x,z,g,rot,stl,tall,chal,fl,hw,hd,hh,w0:PAL[Math.floor(R()*PAL.length)],R,n,sm:sm0,zu:[sg*sa,-sg*ca]});
+      const g=gY(x,z),rot=ta+((p,q)=>Math.atan2(q[1]-p[1],q[0]-p[0]))(wp(pa-6,pv+bend(pa-6,row)-bend(pa,row)),wp(pa+6,pv+bend(pa+6,row)-bend(pa,row)))+(R()-0.5)*0.12+(!tall&&R()<0.4?Math.PI/2:0),cr=Math.cos(rot),sr=Math.sin(rot),P=(a,b,y)=>[x+a*cr-b*sr,y,z+a*sr+b*cr];
+      hausBau(mb,{x,z,g,rot,stl,tall,chal,fl,hw,hd,hh,w0:PAL[Math.floor(R()*PAL.length)],R,n,sm:sm0,zu:[sg*sa,-sg*ca],vo:(l=>[(cx0-x)/l,-z/l])(Math.hypot(cx0-x,z)||1)});
       placed++;}
     mb.mat=0;mb.matW=0;
+    {const rc=n?[0.15,0.15,0.18]:sm0?[0.36,0.36,0.37]:[0.5,0.51,0.54],W2=(a0,v0)=>{const [a,v]=wp(a0,v0);return [tx+a*ca-v*sa,tz+a*sa+v*ca];},okS=(x,z)=>{const r=Math.hypot(x-cx0,z),th=Math.atan2(z,x-cx0);return r>rTf(th)+45&&vm(th)>0.75&&lakeK(x,z)>1.12;},
+       band=(p,q,w)=>{const dx=q[0]-p[0],dz=q[1]-p[1],l=Math.hypot(dx,dz)||1,ex=-dz/l*w,ez=dx/l*w;if(!okS(p[0],p[1])||!okS(q[0],q[1])||Math.abs(gY(p[0],p[1])-gY(q[0],q[1]))>5)return;const e=(x,z)=>[x,gY(x,z)+0.45,z];mb.q(e(p[0]-ex,p[1]-ez),e(p[0]+ex,p[1]+ez),e(q[0]+ex,q[1]+ez),e(q[0]-ex,q[1]-ez),rc);};
+     mb.mat=31;const NR=Math.floor(Wd*1.05/RW),st=42;for(let j=-NR;j<=NR;j++){for(let a=-Math.floor(L*1.1/st)*st;a<L*1.1;a+=st)if(inO(a/L,j*RW/Wd)&&inO((a+st)/L,j*RW/Wd))band(W2(a,j*RW+bend(a,j)),W2(a+st,j*RW+bend(a+st,j)),j===0?4.2:3);}
+     for(let i=-Math.floor(L/QS);i<=Math.floor(L/QS);i++){const a=i*QS,m=NR;for(let j=-m;j<m;j++)if((stl==='city'||(hashStr(i+'|'+(j>>2))&3)>0)&&inO(a/L,j*RW/Wd)&&inO(a/L,(j+1)*RW/Wd))band(W2(a,j*RW+bend(a,j)),W2(a,(j+1)*RW+bend(a,j+1)),3.4);}
+     mb.mat=0;const nB=Math.round(nH*[0.25,0.35,0.5,0.6][q]*(stl==='city'?0.35:1)),g1=n?[0.05,0.075,0.075]:sm0?[0.12,0.25,0.1]:[0.13,0.19,0.16],g2=n?[0.16,0.19,0.24]:sm0?[0.17,0.31,0.12]:[0.34,0.41,0.41];
+     for(let k=0,m=0;k<nB*5&&m<nB;k++){const u=(R()+R()-1)*1.25,v=(R()+R()-1)*1.25,j=Math.round(v*Wd/RW),sg=R()<0.5?-1:1,a=u*L,o=Math.floor(a/10);if(occ.has(j+'|'+sg+'|'+o)||Math.abs(a-Math.round(a/QS)*QS)<6||Math.abs(a)<30&&j===0)continue;const p=W2(a,j*RW+bend(a,j)+sg*(7+R()*(RW/2-8)));if(!okS(p[0],p[1]))continue;const h=7+R()*8,y=gY(p[0],p[1])-0.6;mb.cone(p[0],y,p[1],h*0.25,h,4,g1,R()<0.6?g2:g1);m++;}}
     G3.kulInfo={placed,nH};
     // Kirchturm in der Ortsmitte
     if(T.col!=='city'){const g=gY(tx,tz);mb.mat=0;mb.box(tx-3.4,g-2,tz-3.4,tx+3.4,g+30,tz+3.4,[0.8,0.78,0.73],n?0.12:0);{const y=g+11,w=6.5,q0=(a,b,c,d,cc)=>mb.q(a,b,c,d,cc);mb.box(tx+3,g-2,tz-w,tx+27,y,tz+w,[0.8,0.78,0.73],n?0.1:0);const rc=hill.summer?[0.36,0.2,0.15]:n?[0.6,0.64,0.74]:[0.9,0.92,0.96];q0([tx+28,y-0.5,tz-w-0.8],[tx+3,y-0.5,tz-w-0.8],[tx+3,y+8,tz],[tx+28,y+8,tz],rc);q0([tx+3,y-0.5,tz+w+0.8],[tx+28,y-0.5,tz+w+0.8],[tx+28,y+8,tz],[tx+3,y+8,tz],rc);const k=mb.nv;mb.v([tx+27,y,tz-w],[1,0,0],[0.8,0.78,0.73],null);mb.v([tx+27,y,tz+w],[1,0,0],[0.8,0.78,0.73],null);mb.v([tx+27,y+8,tz],[1,0,0],[0.8,0.78,0.73],null);mb.ip(k,k+1,k+2);}mb.cone(tx,g+30,tz,4.9,15,8,n?[0.2,0.24,0.2]:[0.2,0.36,0.26],n?[0.2,0.24,0.2]:[0.25,0.4,0.3]);}}
@@ -7145,9 +7151,9 @@ function hausBau(mb,o){const {x,z,g,rot,stl,tall,chal,fl,hw,hd,hh,w0,R,n,sm}=o,c
       const A=P(-hw,-hd,g-tf),B=P(hw,-hd,g-tf),C=P(hw,hd,g-tf),Dd=P(-hw,hd,g-tf),A2=P(-hw,-hd,g+hh),B2=P(hw,-hd,g+hh),C2=P(hw,hd,g+hh),D2=P(-hw,hd,g+hh);
       // Haustür: an der Wand zur Straße bzw. zum Zielraum, wo der Boden davor nicht höher liegt als die Schwelle
       const tw=(()=>{if(!o.zu)return -1;const N=[[sr,-cr,0,-hd],[cr,sr,hw,0],[-sr,cr,0,hd],[-cr,-sr,-hw,0]];let b=-1,bw=-9;N.forEach((q,i)=>{let w=q[0]*o.zu[0]+q[1]*o.zu[1];if(o.bod){const p=P(q[2]*1.12,q[3]*1.12,0),d=o.bod(p[0],p[2])-g;w-=Math.max(0,d-0.12)*4+Math.max(0,-d-0.5)*0.8;}if(w>bw){bw=w;b=i;}});return b;})(),
-        W5=(i,a,b,c2,d,nk)=>{const u0=i===tw?40-(nk>>1):0,nr=v3norm(v3cross(v3sub(b,a),v3sub(d,a))),k=HV(a,nr,c,u0,v0,e);HV(b,nr,c,u0+nk,v0,e);HV(c2,nr,c,u0+nk,v1,e);HV(d,nr,c,u0,v1,e);mb.ip(k,k+1,k+2,k,k+2,k+3);};
+        W5=(i,a,b,c2,d,nk)=>{if(o.vo){const q=[[sr,-cr],[cr,sr],[-sr,cr],[-cr,-sr]][i];if(q[0]*o.vo[0]+q[1]*o.vo[1]<-0.3)return;}const u0=i===tw?40-(nk>>1):0,nr=v3norm(v3cross(v3sub(b,a),v3sub(d,a))),k=HV(a,nr,c,u0,v0,e);HV(b,nr,c,u0+nk,v0,e);HV(c2,nr,c,u0+nk,v1,e);HV(d,nr,c,u0,v1,e);mb.ip(k,k+1,k+2,k,k+2,k+3);};
       W5(0,B,A,A2,B2,nu);W5(1,C,B,B2,C2,nd);W5(2,Dd,C,C2,D2,nu);W5(3,A,Dd,D2,A2,nd);
-      const rf=ROOF[Math.floor(R()*ROOF.length)],sn=sm?0:R()<0.72?0.92:0.45,roofC=rf.map((v,i)=>v*(1-sn)+(n?[0.62,0.66,0.76]:[0.9,0.92,0.96])[i]*sn);
+      const rf=ROOF[Math.floor(R()*ROOF.length)],sn=sm?0:R()<(o.fein?0.72:0.4)?0.9:0.4,roofC=rf.map((v,i)=>v*(1-sn)+(n?[0.62,0.66,0.76]:[0.9,0.92,0.96])[i]*sn);
       if(tall&&stl!=='alp'){mb.matW=2+sd;W4(A2,B2,C2,D2,roofC,1,0.5,1,0);}
       else{const rs=stl==='alp'?0.42:stl==='nord'?0.62:0.7,rh=hd*rs,ov=stl==='alp'?1.3:0.6,ye=g+hh-ov*rs,M1=P(-hw,0,g+hh+rh),M2=P(hw,0,g+hh+rh),nL=[-cr,0,-sr],nR=[cr,0,sr];
         const vr=v1+rh/2.9,k0=HV(A2,nL,c,0,v1,e);HV(M1,nL,c,nd/2,vr,e);HV(D2,nL,c,nd,v1,e);HV(B2,nR,c,0,v1,e);HV(C2,nR,c,nd,v1,e);HV(M2,nR,c,nd/2,vr,e);mb.ip(k0,k0+1,k0+2,k0+3,k0+4,k0+5);
