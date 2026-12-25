@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.41.0
+- Skisprung: Fluganzeige besser lesbar. Der Zustand (Perfekt, Stabil, zu weit vorn …) steht groß auf dunklem Grund, der Rahmen zeigt ihn zusätzlich in Farbe, ein grüner Bereich markiert die gute Haltung
+- Skisprung: Die Fluganzeige ist flacher und sitzt tiefer, die Ski bleiben beim Absprung und im Flug frei
+
 ## 2.40.0
 - Ski Alpin: Das Namenspaket erkennt auch Spielstände aus älteren Versionen und tauscht den Namen des Fahrers, mit dem du eine Saison spielst
 

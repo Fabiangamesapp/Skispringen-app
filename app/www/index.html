@@ -6612,7 +6612,7 @@ function glCamera(){
     // Start und Anlauf: Springer mittig statt am oberen Rand; im Anlauf Vorhalt gegen das Nachziehen der Kamera
     else if(J.phase==='ready'||J.phase==='inrun'){te=[J.px+6.2,J.py+3.1,7.1];tc=[J.px+0.7,J.py+0.35,0];lock=true;} /* 2.33: schräg von vorn – hinter dem Springer Bande, Anlauf und am Ende der Schanzentisch statt leerer Schnee */
     // Flug: Springer im oberen Mittelfeld (über der Fluganzeige, unter den Hinweisen); Vorhalt gleicht das Nachziehen der weichen Kamerafahrt aus – sonst klebt er am oberen Bildrand
-    else if(J.phase==='flight'){const u=sstep(0.1,1.15,J.st?J.st.t:9),L=(a,b)=>a+(b-a)*u;te=[J.px+L(5.2,-2.2),J.py+L(0.5,1.5),L(7.6,7.8)];tc=[J.px+L(0.2,2.0),J.py+L(0.95,-0.05),0];lock=true;} /* 2.33: beim Absprung sinkt die Kamera ab: Tisch, Turm und Wald hinter dem Springer; danach schwenkt die Kamera um den Springer herum ins Flugbild */
+    else if(J.phase==='flight'){const u=sstep(0.1,1.15,J.st?J.st.t:9),L=(a,b)=>a+(b-a)*u;te=[J.px+L(5.2,-2.2),J.py+L(0.5,1.5),L(7.6,7.8)];tc=[J.px+L(0.2,2.0),J.py+L(0.5,-0.05),0];lock=true;} /* 2.33: beim Absprung sinkt die Kamera ab: Tisch, Turm und Wald hinter dem Springer; danach schwenkt die Kamera um den Springer herum ins Flugbild */
     else{te=[J.px-6.5,J.py+2.8,7.6];tc=[J.px+2.5,J.py+0.6,0];} /* Landung und Telemark: näher dran (≈10 m statt ≈16 m) – der Springer füllt das Bild wie im Fernsehen, statt winzig im Hang zu stehen; Übergang vom Flugbild ohne großen Sprung */
     if(J.pz&&!(VIEW==='chase'&&!J.auto)){const ez=te[2]+J.pz,lim=11.4,cz=clamp(ez,-lim,lim),ex=Math.abs(ez-cz);te=[te[0]-ex*0.9,te[1]+ex*0.45,cz];tc=[tc[0],tc[1]-ex*0.35,tc[2]+J.pz*0.85];} /* TV-Kamera bleibt innerhalb der Netze – driftet der Springer zu ihr hin, weicht sie nach hinten/oben aus */ // Kamera folgt der Seitendrift nur teilweise – so sieht man den Springer zur Seite wandern
     {const gy=te[0]>=0?HILL.ground(te[0]):terrain(te[0]);te[1]=Math.max(te[1],gy+3.5);}
@@ -8779,33 +8779,42 @@ const TILT_K=24; // Grad Schräglage je Einheit J.rl (gleicher Wert wie im 3D-Bi
 // ===== FLUG-VIERECK unten in der Mitte =====
 // Dein Punkt zeigt die Fluglage: Mitte = perfekt, oben = zu weit vorn, unten = zu aufrecht, links/rechts = schief.
 // Er folgt dem Finger; der weiße Ring zeigt, wohin du gerade steuerst. Absprung und Landung laufen über die Leiste darunter.
+// 2.41: flacher und tiefer (Ski bleiben frei), Rahmen in der Farbe des Zustands, grüner Zielbereich, ohne Weichzeichner (spart Rechenzeit)
+const postureH=s=>Math.round(Math.round(Math.min(156*s,W*0.32))*0.58);
 function drawPosture(s,bottom){
-  const bw=Math.round(Math.min(150*s,W*0.3)),bh=Math.round(bw*0.72),bx=W/2-bw/2,by=bottom-bh;
+  const bw=Math.round(Math.min(156*s,W*0.32)),bh=postureH(s),bx=W/2-bw/2,by=bottom-bh;
   // fast durchsichtig: zarter Rahmen, in der Mitte nur ein kleiner roter Zielpunkt
-  cx.fillStyle='rgba(7,14,27,.16)';rr(bx,by,bw,bh,14*s);cx.fill();
-  cx.save();cx.shadowColor='rgba(0,0,0,.35)';cx.shadowBlur=2*s;
-  cx.strokeStyle=thA(.45);cx.lineWidth=1.2*s;rr(bx,by,bw,bh,14*s);cx.stroke();cx.restore();
-  const fx0=bx+12*s,fx1=bx+bw-12*s,fy0=by+12*s,fy1=by+bh-12*s,fcx=(fx0+fx1)/2,fcy=(fy0+fy1)/2,hx=(fx1-fx0)/2,hy=(fy1-fy0)/2,K=1.05;
+  cx.fillStyle='rgba(7,14,27,.36)';rr(bx,by,bw,bh,14*s);cx.fill();
+  const fx0=bx+13*s,fx1=bx+bw-13*s,fy0=by+10*s,fy1=by+bh-15*s,fcx=(fx0+fx1)/2,fcy=(fy0+fy1)/2,hx=(fx1-fx0)/2,hy=(fy1-fy0)/2,K=1.05;
   const at=(x,y)=>{const ax=clamp(x/K,-1,1),ay=clamp(y/K,-1,1);return [fcx+ax*hx,fcy+ay*hy,Math.max(Math.abs(x/K),Math.abs(y/K))];};
   const fa=J.landPress===null,[dx,dy,d]=at(-(J.rl||0),J.b),fw=J.fwdT>0,deg=(J.rl||0)*TILT_K;
   const col=fw||d>=0.6?CBc('#F0675E'):d>=0.24?'#D8B260':CBc('#3CCB8F');
+  cx.strokeStyle='rgba(3,8,16,.45)';cx.lineWidth=(d<0.24?3:4)*s;rr(bx,by,bw,bh,14*s);cx.stroke();
+  cx.strokeStyle=fa?col:thA(.45);cx.globalAlpha=d<0.24?0.75:1;cx.lineWidth=(d<0.24?1.4:2.4)*s;rr(bx,by,bw,bh,14*s);cx.stroke();cx.globalAlpha=1;
+  // Zielbereich: solange dein Punkt darin liegt, ist die Haltung gut
+  cx.fillStyle=CBc('#3CCB8F');cx.globalAlpha=0.2;cx.beginPath();cx.ellipse(fcx,fcy,hx*0.24+5*s,hy*0.24+5*s,0,0,7);cx.fill();cx.globalAlpha=1;
   // Sturzgefahr: oben nur ein feiner Strich, kräftig erst bei Gefahr
   cx.strokeStyle=fw?`rgba(240,103,94,${0.6+0.4*Math.abs(Math.sin(performance.now()/110))})`:'rgba(224,72,62,.35)';cx.lineWidth=(fw?2.8:1.6)*s;cx.lineCap='round';
   cx.beginPath();cx.moveTo(fcx-hx*0.45,fy0);cx.lineTo(fcx+hx*0.45,fy0);cx.stroke();
   // Ziel in der Mitte
-  cx.save();cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=2*s;cx.fillStyle='#E0483E';cx.beginPath();cx.arc(fcx,fcy,2.6*s,0,7);cx.fill();cx.restore();
+  cx.fillStyle='#E0483E';cx.beginPath();cx.arc(fcx,fcy,2.8*s,0,7);cx.fill();
   // Steuer-Ring (wohin du steuerst) und dein Punkt: weiß, mit farbigem Ring für die Güte
   if(fa&&J.target!=null){const [tx,ty]=at(-(J.rlT!=null?J.rlT:J.rl||0),J.target);cx.strokeStyle='rgba(234,241,248,.22)';cx.lineWidth=1;cx.beginPath();cx.moveTo(dx,dy);cx.lineTo(tx,ty);cx.stroke();
-    cx.strokeStyle='rgba(234,241,248,.6)';cx.lineWidth=1.2*s;cx.beginPath();cx.arc(tx,ty,4.5*s,0,7);cx.stroke();}
-  cx.save();cx.shadowColor=col;cx.shadowBlur=(d<0.24?9:5)*s;cx.strokeStyle=col;cx.lineWidth=2*s;cx.beginPath();cx.arc(dx,dy,6.5*s,0,7);cx.stroke();cx.restore();
-  cx.fillStyle='rgba(255,255,255,.95)';cx.beginPath();cx.arc(dx,dy,3.6*s,0,7);cx.fill();
+    cx.strokeStyle='rgba(234,241,248,.75)';cx.lineWidth=1.4*s;cx.beginPath();cx.arc(tx,ty,4.8*s,0,7);cx.stroke();}
+  cx.fillStyle='rgba(3,8,16,.55)';cx.beginPath();cx.arc(dx,dy,9*s,0,7);cx.fill();
+  cx.strokeStyle=col;cx.lineWidth=2.6*s;cx.beginPath();cx.arc(dx,dy,7.2*s,0,7);cx.stroke();
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(dx,dy,4*s,0,7);cx.fill();
   const parts=[];if(J.b<-0.25)parts.push('zu weit vorn');else if(J.b>0.25)parts.push('zu aufrecht');if(Math.abs(deg)>=6)parts.push(deg>0?'schief links':'schief rechts');
-  if(fa&&J.vo!=null&&!J.auto){const vw=hx*0.9,vx0=fcx-vw/2,vy0=fy1+5*s;cx.fillStyle='rgba(255,255,255,.16)';cx.fillRect(vx0,vy0,vw,2.4*s);
-    cx.fillStyle=J.vq>=0.75?CBc('#3CCB8F'):J.vo>0.8?'#EAF1F8':'#D8B260';cx.fillRect(vx0,vy0,vw*clamp(J.vo,0,1),2.4*s);
-    cx.font=`700 ${Math.round(8*s)}px ${FT}`;cx.textAlign='right';cx.fillStyle='rgba(234,241,248,.75)';cx.fillText('V',vx0-3*s,vy0+3*s);cx.textAlign='left';}
+  if(fa&&J.vo!=null&&!J.auto){const vw=hx*0.9,vx0=fcx-vw/2,vy0=fy1+6*s;cx.fillStyle='rgba(255,255,255,.24)';cx.fillRect(vx0,vy0,vw,3.4*s);
+    cx.fillStyle=J.vq>=0.75?CBc('#3CCB8F'):J.vo>0.8?'#EAF1F8':'#D8B260';cx.fillRect(vx0,vy0,vw*clamp(J.vo,0,1),3.4*s);
+    cx.font=`800 ${Math.round(10*s)}px ${FT}`;cx.textAlign='right';cx.fillStyle='#EAF1F8';cx.fillText('V',vx0-4*s,vy0+5*s);cx.textAlign='left';}
   const ok=Math.abs(J.b)<0.25&&Math.abs(J.rl||0)<0.25,txt=!fa?'Landung':fw?'⚠ Zu weit vorn!':ok?((J.auto||J.vq==null||J.vq>=0.75)?'Perfekt':'Stabil'):parts.length?parts.join(' · '):'Gut';
   return [txt,!fa?'#EAF1F8':col];
 }
+// Zustand in Worten unter dem Feld: groß, auf dunklem Grund – vor Schildern und Banden war die kleine grüne Schrift kaum zu lesen
+function drawPostureTxt(s,t,col,y){cx.font=`800 ${Math.round(16*s)}px ${FT}`;const h=28*s,w=Math.max(104*s,cx.measureText(t).width+44*s),x=W/2-w/2;
+  cx.fillStyle='rgba(7,14,27,.84)';rr(x,y-h/2,w,h,h/2);cx.fill();cx.strokeStyle=col;cx.globalAlpha=0.7;cx.lineWidth=1.2*s;cx.stroke();cx.globalAlpha=1;
+  cx.fillStyle=col;cx.beginPath();cx.arc(x+15*s,y,4*s,0,7);cx.fill();cx.fillStyle='#fff';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(t,W/2+6*s,y+0.5*s);cx.textAlign='left';cx.textBaseline='alphabetic';}
 // Team-Wettbewerb: Zwischenstand der Teams wie im TV (oben rechts über der Punkte-Grafik), inkl. des gerade gelandeten Sprungs
 function drawTVTeamBoard(s,right,top){const C=COMP;if(!C||!C.team||!J||J.training)return;
   const own=J.tm&&J.tm.team&&J.score&&!J.liveTeam?J.tm.team:null,add=own&&!J.score.dsq?J.score.total:0,tot=t=>t.total+(t===own?add:0);
@@ -8872,7 +8881,7 @@ function drawGuide(){
   const ttiL=fl?(J.landPress!==null?0:ttiNow()):0, showLB=!fl||J.landPress!==null||(ttiL<3.5&&J.st.t>0.4);
   // Im Flug: Lage-Viereck über der Leiste; ohne Landeleiste steht der Zustand als Pille darunter
   const hintL=fl&&J.landPress===null&&J.hintT&&performance.now()-J.hintT<1600;
-  if(fl){const pbh=Math.round(Math.round(Math.min(150*s,W*0.3))*0.72);gustUI(s,top-8*s-pbh-16*s);const pt=drawPosture(s,top-8*s);if(!showLB){if(hintL)pill(s,'⏳ Zu früh losgelassen – Finger wieder auflegen','#D8B260',top+boxH/2);else if(pt)pill(s,pt[0],pt[1],top+boxH/2);return;}}
+  if(fl){const pbh=postureH(s);gustUI(s,top-8*s-pbh-16*s);const pt=drawPosture(s,top-8*s);if(!showLB){if(hintL)pill(s,'⏳ Zu früh losgelassen – Finger wieder auflegen','#D8B260',top+boxH/2);else if(pt)drawPostureTxt(s,pt[0],pt[1],top+boxH/2);return;}}
   // 1.119: hochwertigere Timing-Leiste im TV-Grafik-Stil – Glas-Panel, weiche Zonen-Verläufe, Skala, Nadel mit Zonen-Schein (ohne shadowBlur, damit es auf dem Handy billig bleibt)
   {const px=bx-12*s,pw=bw+24*s;rr(px,top,pw,boxH,10*s);cx.fillStyle=thP(fl?.42:.56);cx.fill();
    const pg=cx.createLinearGradient(0,top,0,top+boxH);pg.addColorStop(0,'rgba(255,255,255,.08)');pg.addColorStop(0.45,'rgba(255,255,255,0)');cx.fillStyle=pg;cx.fill();
