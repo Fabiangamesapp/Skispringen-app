@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.12.0
+- Skisprung: Der Kommentator spricht jetzt auch Norwegisch, Schwedisch, Finnisch, Polnisch, Slowenisch, Tschechisch, Italienisch, Französisch und Japanisch – mit eigenen Sätzen je Sprache, auch bei Teamspringen und Siegerehrung
+- Skisprung: Fehlt auf dem Handy eine Stimme für die Sprache, spricht er Englisch, und die Einstellungen weisen darauf hin; die gewählte Stimme wird je Sprache gemerkt
+
 ## 2.11.0
 - Ski Alpin: Spielgeräusche sind auf dem iPhone auch bei eingeschaltetem Stummschalter zu hören; nach Anruf oder App-Wechsel läuft der Ton wieder an
 - Ski Alpin: Beim Lenken öffnet sich auf dem iPhone keine Textlupe mehr
