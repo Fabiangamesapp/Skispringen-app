@@ -153,3 +153,6 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .ana{padding:14px}.agr{width:100%;display:block;margin-bottom:8px}.agr text{fill:#c3cfe0;font:600 11px Barlow}.agr .sp{stroke:rgba(255,255,255,.22);stroke-width:1}.agr .nl{stroke:#fff;stroke-width:1;stroke-dasharray:4 3}.agr .ln{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
 .ars .ar{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.12);font-variant-numeric:tabular-nums}.ars .ar .g{flex:1;min-width:0}.ars .ar small{display:block;color:#aebbd0;font-size:14px}.ars .gd{color:#5fe39b}.ars .rd{color:#ff98a4}.ana .kv small{color:#aebbd0}.ana .tip{margin:0 0 10px;line-height:1.45}.over .acts .btn{padding-left:10px;padding-right:10px;flex:1 1 auto}
 .stars{display:inline-flex;gap:3px}.stars svg{width:22px;height:22px;fill:rgba(125,140,165,.35)}.stars svg.on{fill:#f2b705}.board .stars svg{width:30px;height:30px;fill:rgba(255,255,255,.2)}.board .stars svg.on{fill:#ffd23f}.board .ar .stars svg{width:20px;height:20px}
+
+/* Bildränder leicht abdunkeln wie bei einer Kameraoptik */
+#race::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(6,16,36,0) 58%,rgba(6,16,36,.26) 100%)}

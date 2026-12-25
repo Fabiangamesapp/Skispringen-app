@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.7.0
+- Ski Alpin: Neue Grafik. Schroffe Felsberge mit Schneerinnen, blauer Himmel mit echten Wolken, Sterne beim Nachtrennen
+- Ski Alpin: Schnee ohne Farbstich und Flimmern, mit Pistenrillen, Fahrspur und Glitzern, kräftigere Bäume und mehr Schneestaub
+- Ski Alpin: Auf einfachen Geräten (Grafik niedrig) braucht das Bild weniger Rechenzeit als vorher
+
 ## 2.6.0
 - Ski Alpin: Ski einstellen vor dem Rennen (Kante, Wachs, Abstimmung) passend zu Schnee und Temperatur, mit Empfehlung vom Servicemann
 - Ski Alpin: Laufanalyse nach jedem Lauf zeigt Meter für Meter, wo Zeit verloren geht, und gibt einen Tipp dazu
