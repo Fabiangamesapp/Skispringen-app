@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.38.0
+- Ski Alpin: Ein eingefügtes Namenspaket gilt sofort, ohne Neustart, und auch dort, wo der Browser nichts speichert
+- Ski Alpin: Mit Namenspaket fahren keine Skispringer mehr als Quereinsteiger mit, an ihrer Stelle starten Skirennläufer aus dem Paket
+
 ## 2.37.0
 - Skisprung und Ski Alpin: Beim Namenspaket genügt jetzt das Einfügen, der Code wird sofort übernommen. Ein Knopf holt den kopierten Code direkt aus der Zwischenablage
 

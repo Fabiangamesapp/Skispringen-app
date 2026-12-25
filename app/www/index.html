@@ -784,7 +784,7 @@ function pkRepl2(P){const M=new Map(P),K=[...M.keys()].sort((a,b)=>b.length-a.le
 function pkSave(t){if(!PK||!t)return t;const has=/"pkR":1\b/.test(t);if(has===PKON)return t;const own=new Set([...t.matchAll(/"(?:player|p2)":\{"name":("(?:[^"\\]|\\.)*")/g)].map(m=>{try{return JSON.parse(m[1]);}catch(e){return '';}}));
   t=pkRepl(PK.p.n.filter(([a,b])=>!own.has(a)&&!own.has(b)).map(([a,b])=>PKON?[a,b]:[b,a]))(t);return PKON?t.replace(/^\{/,'{"pkR":1,'):t.replace(/"pkR":1,?/,'');}
 // Code einlesen: FGP1.<gepackte Daten>.<Prüfsumme>. Nur Text und Zahlen, keine Zeichen für HTML
-async function pkImport(txt){const m=/FGP1\.([\w-]{40,})\.([0-9a-z]{4,8})/.exec(String(txt||'').replace(/\s+/g,''));if(!m)throw new Error('form');if(hashStr(m[1]).toString(36)!==m[2])throw new Error('summe');
+async function pkImport(txt){const m=/FGP1\.([\w+/-]{40,})\.([0-9a-z]{4,8})/.exec(String(txt||'').replace(/\s+/g,''));if(!m)throw new Error('form');if(hashStr(m[1]).toString(36)!==m[2])throw new Error('summe');
   const p=JSON.parse(await unpackSave({z:1,d:m[1].replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-m[1].length%4)%4)}));if(!p||p.v!==1||!Array.isArray(p.n))throw new Error('form');
   let n=0;const ok=v=>{if(++n>60000)return false;if(typeof v==='string')return v.length<200&&!/[<>"\\&`]/.test(v);if(typeof v==='number')return isFinite(v);if(Array.isArray(v))return v.every(ok);if(v&&typeof v==='object')return Object.entries(v).every(([a,b])=>a!=='__proto__'&&ok(a)&&ok(b));return false;};
   if(!ok(p)||!p.n.every(q=>Array.isArray(q)&&q.length===2&&q.every(x=>typeof x==='string'&&x.length>3)))throw new Error('form');localStorage.setItem('fg_paket',JSON.stringify({on:1,p}));return p;}
