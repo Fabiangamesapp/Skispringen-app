@@ -2,7 +2,7 @@
 // ===== Fahrphysik. Spieler und jeder KI-Fahrer laufen durch dieselbe Funktion stepRun() =====
 // Tordurchfahrt nach Regel: beide Füße zwischen den Stangen. FP = Platz, den der innere Fuß neben der Fahrermitte braucht, FO = der äußere (gemessen an der 3D-Figur). Ein Fuß auf der falschen Seite = Torfehler. PC = ab hier kostet die Berührung Tempo
 var FP={SL:.21,GS:.23,SG:.24,DH:.24},FO=.3,PC={SL:.45,GS:.62,SG:.8,DH:.9};
-var HT={SL:.085,GS:.112,SG:.135,DH:.16},HR={SL:.16,GS:.24,SG:.3,DH:.36},G0=9.81,LK4=[.55,1.05,1.6,2.3],LK9=[.4,.8,1.2,1.6,2,2.5,3,3.6,4.3];
+var HT={SL:.085,GS:.112,SG:.135,DH:.16},HR={SL:.16,GS:.24,SG:.3,DH:.36},G0=9.81,HB=.1,HD=.5,LK4=[.55,1.05,1.6,2.3],LK9=[.4,.8,1.2,1.6,2,2.5,3,3.6,4.3];
 // Leistungsprofil 0–100 je Bereich → Faktoren der Physik (88 = Weltcup-Schnitt)
 function perfFrom(a,o){o=o||{};const f=k=>(a[k]==null?a.tech:a[k])-88;const g=o.gear||{};
   return {grip:(1+.0017*f('tech'))*(1+(g.grip||0)*.0026),loss:Math.max(.5,1-({SL:.004,GS:.0052,SG:.0036,DH:.002}[o.disc]||.005)*f('tech')),edge:Math.max(.55,1+.006*f('edge'))*(1+(g.edge||0)*.0055),
@@ -34,7 +34,7 @@ function stepRun(R,dt,st,br,tk){
     if(lat>G){const ov=lat/G-1;c=Math.sign(cd)*G/(v*v)*(1-.16*Math.min(ov,1));sk=Math.min(1,ov*2.4);}else c=cd;
     if(br)sk=Math.max(sk,.55);R.skid+=(sk-R.skid)*Math.min(1,dt*9);
     const la=Math.min(lat,G);R.lat=la*Math.sign(cd);
-    acc=-G0*dh*cp-sn.mu*P.mf*p.mu*G0*R.load*(1+(soft?2.8:0)+R.wear*sn.rough*.35)-kd*v*v-p.loss*((P.loss*la+P.mt)*la*(1+R.skid*.6)+Math.sin(R.al)*(la+3))-R.skid*4.2-(br?Math.min(6,v*.45):0)-(soft?.02*v*v*.25:0);
+    acc=-G0*dh*cp-sn.mu*P.mf*p.mu*G0*R.load*(1+(soft?2.8:0)+R.wear*sn.rough*.35)-kd*v*v-p.loss*(R.hu&&C.disc==='SL'?.9:1)*((P.loss*la+P.mt)*la*(1+R.skid*.6)+Math.sin(R.al)*(la+3))-R.skid*4.2-(br?Math.min(6,v*.45):0)-(soft?.02*v*v*.25:0);
     // Belastung während der Kurve, Entlastung beim Kantenwechsel
     const sg=R.e>.22?1:R.e<-.22?-1:0;
     if(sg&&sg===R.sgn)R.P=Math.min(1.7,R.P+dt/P.Tp*(la/G));
@@ -42,7 +42,8 @@ function stepRun(R,dt,st,br,tk){
     R.sgn=sg;if(R.P>1.35)acc-=1.1*(R.P-1.35);
     R.bal+=dt*(.2*p.bal-R.skid*.62/p.bal-(C.speed?sn.rough*.05*(v/30):0)-(soft?.5:0)-(R.load>2.3?.25:0)-(br&&Math.abs(R.e)>.8&&v>20?.2:0));if(R.bal>1)R.bal=1;
     // Mensch: ohne Tastendruck dreht der Ski zurück in die Falllinie
-    if(R.hu)c-=R.hu*R.psi*(1-Math.min(1,Math.abs(tgt)/lim*3))/Math.max(3,v);
+    // Flacher Ski gleitet geradeaus weiter. Erst wenn länger niemand lenkt, zieht er langsam Richtung Tal
+    if(R.hu){R.fl=Math.abs(tgt)>.06?0:(R.fl||0)+dt;c-=R.hu*HB*R.psi*sstep(HD,HD+.6,R.fl)/Math.max(3,v);}
     c+=-.3*G0*(-dh)*sp/(v*v+9)-G0*C.cs[i]*.32/(v*v+30);
   }else{acc=-kd*v*v*1.05;c=0;R.e*=1-Math.min(1,dt*3);R.lat=0;R.skid*=.9;R.al*=.9;R.uw=0;R.at+=dt;R.P=0;R.sgn=0;}
   R.v=Math.max(.6,v+acc*dt);const vv=R.v,sd=vv*cp/Math.max(.35,1-kap*R.u);

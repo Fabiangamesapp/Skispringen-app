@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.14.2
+- Ski Alpin: Nach dem Loslassen der Lenkung fährt der Athlet geradeaus weiter, statt sich von selbst Richtung Tal zu drehen
+- Ski Alpin: Kein Zucken der Figur mehr beim Kantenwechsel
+
 ## 2.14.1
 - Ski Alpin: Fahrtwind, Kanten- und Publikumsgeräusche laufen nicht mehr im Menü oder in der Pause weiter; auf der Ergebnistafel klingen sie aus
 
