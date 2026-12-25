@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.3.0
+- Skisprung: Neues Spiel-Logo „Flutlicht“ (Springer über dem beleuchteten Stadion, goldener Schriftzug) – auf dem Ladebild, im Hauptmenü, als Symbol auf dem Startbildschirm und auf der Spielseite
+- Skisprung: Eigene Symbol-Fassung für Handys mit runden Symbolen, damit der Schriftzug nicht abgeschnitten wird
+
 ## 2.2.0
 - Ski Alpin: Tore stehen jetzt wie bei echten Rennen, im Slalom rund 3 m und im Riesenslalom rund 6 m seitlich versetzt; die Ideallinie führt weiter außen vorbei und beginnt früher
 - Ski Alpin: Beide Ski fahren sichtbar außen an der Stange vorbei. Im Slalom drückt der Fahrer sie mit der Außenhand weg, im Riesenslalom biegt sich das Tor samt Fahne

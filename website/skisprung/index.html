@@ -57,6 +57,7 @@ header nav a:hover{opacity:1}
 .get{padding:72px 0 56px}
 .get .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:start}
 @media (max-width:860px){.get .wrap{grid-template-columns:1fr;gap:32px}}
+.offer{display:flex;align-items:center;gap:clamp(16px,3vw,30px)}.offer img{width:clamp(112px,17vw,188px);height:auto;flex:none;border-radius:22%;box-shadow:0 14px 40px rgba(0,0,0,.45)}
 .price{font:800 clamp(64px,10vw,120px)/.85 var(--disp);color:var(--signal)}
 .price small{display:block;font:700 22px/1.2 var(--disp);color:var(--snow);letter-spacing:.02em;margin-top:10px}
 .get p.lead{max-width:56ch;margin:22px 0 28px;color:#d6e0ee}
@@ -160,7 +161,7 @@ dialog::backdrop{background:rgba(8,17,31,.72)}
   <section class="get" id="download">
     <div class="wrap">
       <div>
-        <div class="price">0,00 €<small>Komplett kostenlos – ohne Werbung, ohne In-App-Käufe</small></div>
+        <div class="offer"><img src="../img/logo-skispringen.jpg" width="480" height="480" alt="Logo: FabianGames Skispringen, Springer im Flutlicht über dem Stadion"><div class="price">0,00 €<small>Komplett kostenlos – ohne Werbung, ohne In-App-Käufe</small></div></div>
         <p class="lead">Vom Balken bis zum Telemark: Spring dich durch eine ganze Weltcup-Saison, von der kleinen Schanze bis zum Skifliegen. Das ganze Spiel gehört dir, ohne Abo und ohne versteckte Kosten.</p>
         <button class="btn dl" id="dlBtn" type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6 10 6 6 6-6"/><path d="M4 21h16"/></svg>
