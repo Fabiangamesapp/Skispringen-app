@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.48.0
+- Skisprung: Steuern im Flug lohnt sich mehr. Ab „Mittel“ verschiebt sich die Haltung langsam und sichtbar, ein still gehaltener Finger kostet deutlich mehr Weite
+- Skisprung: Weniger zufälliges Wackeln im Flug ab „Mittel“, dadurch lässt sich der Springer besser führen
+- Skisprung: Die Schwierigkeit wirkt jetzt auch im Flug. „Leicht“ und das Tutorial bleiben wie bisher
+
 ## 2.47.0
 - Ski Alpin: Neuer Ton aus echten Aufnahmen: Publikum, Applaus, Kanten auf hartem Schnee, Rutschen, Stockschübe, Landungen und Stürze
 - Ski Alpin: Torstangen sind klar zu hören, Kante und Rutschen reagieren auf Tempo, Druck und Schneeart, Fahrtwind mit Böen in Stereo
