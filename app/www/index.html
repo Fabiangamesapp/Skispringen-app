@@ -8441,7 +8441,7 @@ const MQ_ENC=new TextEncoder(),MQ_DEC=new TextDecoder();
 function mqStr(s){const b=MQ_ENC.encode(s);return [b.length>>8,b.length&255,...b];}
 function mqPkt(h,body){const L=[];let n=body.length;do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;L.push(d);}while(n>0);return new Uint8Array([h,...L,...body]);}
 function mqOpen(url,cid,onMsg){return new Promise((res,rej)=>{let ws;try{ws=new WebSocket(url,'mqtt');}catch(e){rej(e);return;}ws.binaryType='arraybuffer';let buf=new Uint8Array(0),done=false;
-  const to=setTimeout(()=>{if(!done){done=true;try{ws.close();}catch(_){}rej('timeout');}},6000);
+  const to=setTimeout(()=>{if(!done){done=true;try{ws.close();}catch(_){}rej('timeout');}},7000);
   ws.onopen=()=>{ws.send(mqPkt(0x10,[...mqStr('MQTT'),4,0x02,0,60,...mqStr(cid)]));};
   ws.onerror=()=>{if(!done){done=true;clearTimeout(to);rej('ws');}};
   ws.onclose=()=>{if(!done){done=true;clearTimeout(to);rej('closed');}if(ws.onDrop)ws.onDrop();};
@@ -8513,27 +8513,40 @@ function onlCleanAct(d){const k=d.k;if(k==='up'&&STATS.some(([x])=>x===d.s))retu
   if(k==='suit'&&['std','knapp','limit'].includes(d.s))return {k,s:d.s};if(k==='sp'&&Number.isInteger(d.i)&&d.i>=0&&d.i<3)return {k,i:d.i};return null;}
 // Mengenbegrenzung (Token-Eimer): schützt vor Nachrichtenfluten
 function onlRate(B,cap,per){const now=Date.now();if(B.t==null){B.t=now;B.k=cap;}B.k=Math.min(cap,B.k+(now-B.t)/1000*per);B.t=now;if(B.k<1)return false;B.k-=1;return true;}
+// 2.27: Jede Seite hält zu allen Vermittlern gleichzeitig Kontakt (vorher nahm jede den ersten erreichbaren – war einer nur in einem Netz gesperrt, fanden sich beide nie).
+// Bricht eine Leitung ab oder verstummt sie (WLAN → Mobilnetz, Handy gesperrt), wird sie so lange neu aufgebaut, bis sie wieder steht.
 const MQ={use(){return {join:async(name,key)=>{if(!key)throw {code:'nokey'};
-  const cid='fgski'+Math.random().toString(36).slice(2,12),base='fabiangames/skisprung/'+name+'/',me=cid,peers={},cbs=[];let ws=null,pres=null,hb=null,ping=null,closed=false,pkid=1;
-  const emit=()=>{const now=Date.now(),L=Object.entries(peers).filter(([k,v])=>k!==me&&now-v.t<20000).map(([k,v])=>({sameTab:false,presence:v.p}));cbs.forEach(c=>{try{c.cb({peers:L});}catch(e){console.error(e);}});};
-  const RL={},RLall={},onMsg=(topic,txt)=>{const id=topic.slice(base.length);if(!/^fgski[a-z0-9]{6,12}$/.test(id)||id===me)return;
+  const cid='fgski'+Math.random().toString(36).slice(2,12),base='fabiangames/skisprung/'+name+'/',me=cid,peers={},cbs=[],seen={};let pres=null,hb=null,ping=null,closed=false,tl=0,nr=0,nPeer=0;
+  const LK=MQ_URLS.map((u,i)=>({u,i,ws:null,rx:0,pr:0,w:0,to:null,busy:false,RL:{},RLall:{}}));
+  const emit=()=>{const now=Date.now(),alt=v=>now-v.t>6500?1:0; /* zuerst, wer gerade lebt, davon der zuletzt Beigetretene: nach dem Neuladen zählt sofort die neue Seite */
+    const L=Object.entries(peers).filter(([k,v])=>k!==me&&now-v.t<20000).sort((a,b)=>alt(a[1])-alt(b[1])||b[1].n-a[1].n).map(([k,v])=>({sameTab:false,presence:v.p}));cbs.forEach(c=>{try{c.cb({peers:L});}catch(e){console.error(e);}});};
+  const onMsg=(K,topic,txt)=>{K.rx=Date.now();const id=topic.slice(base.length);if(!/^fgski[a-z0-9]{6,12}$/.test(id)||id===me)return;
     if(!txt||txt.length>65536)return; /* leere Nachrichten (Abmelden) zählen nicht – sonst könnte jeder Fremde einen Spieler „abmelden“; die Gegenseite gilt nach 20 s ohne Lebenszeichen als weg */
-    if(!peers[id]&&Object.keys(peers).length>=6)return;if(!onlRate(RLall,40,20)||!onlRate(RL[id]||(RL[id]={}),10,4))return;
+    if(!peers[id]&&Object.keys(peers).length>=6){const o=Object.entries(peers).sort((a,b)=>a[1].t-b[1].t)[0];if(Date.now()-o[1].t<20000)return;delete peers[o[0]];}if(!onlRate(K.RLall,40,20)||!onlRate(K.RL[id]||(K.RL[id]={}),10,4))return;
     let w;try{w=JSON.parse(txt);}catch(_){return;}if(!w||w.v!==2||typeof w.i!=='string'||typeof w.c!=='string'||w.i.length>24)return;
     let iv,ct;try{iv=onlUnB64(w.i);ct=onlUnB64(w.c);}catch(_){return;}if(iv.length!==12)return;
     crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:MQ_ENC.encode(topic)},key,ct).then(pt=>{let o;try{o=JSON.parse(MQ_DEC.decode(pt));}catch(_){return;}
-      if(!o||!o.p||typeof o.t!=='number'||Math.abs(Date.now()-o.t)>60000)return;peers[id]={p:o.p,t:Date.now()};emit();}).catch(()=>{}); /* falscher Schlüssel oder verändert: verwerfen */};
-  const send=(retain,body)=>{if(!ws||ws.readyState!==1)return;ws.send(mqPkt(0x30|(retain?1:0),[...mqStr(base+me),...MQ_ENC.encode(body)]));};
-  const pub=(retain,txt)=>{if(!txt){send(retain,'');return;}const iv=crypto.getRandomValues(new Uint8Array(12));
-    crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:MQ_ENC.encode(base+me)},key,MQ_ENC.encode(txt)).then(ct=>send(retain,JSON.stringify({v:2,i:onlB64(iv),c:onlB64(new Uint8Array(ct))}))).catch(()=>{});};
-  const connect=async()=>{let last=null;for(const u of MQ_URLS){try{ws=await mqOpen(u,cid,onMsg);break;}catch(e){last=e;ws=null;}}if(!ws)throw {code:'offline:'+last};
-    ws.send(mqPkt(0x82,[0,(pkid++)&255,...mqStr(base+'+'),0]));ws.onDrop=()=>{if(!closed)setTimeout(()=>{if(!closed)connect().then(()=>{if(pres)pub(true,JSON.stringify({p:pres,t:Date.now()}));}).catch(()=>{cbs.forEach(c=>c.err&&c.err({code:'offline'}));});},1500);};};
-  await connect();
-  hb=setInterval(()=>{if(pres)pub(true,JSON.stringify({p:pres,t:Date.now()}));emit();},4000);
-  ping=setInterval(()=>{try{if(ws&&ws.readyState===1)ws.send(new Uint8Array([0xC0,0]));}catch(_){}},25000);
-  return {presence:async p=>{pres=p;pub(true,JSON.stringify({p,t:Date.now()}));},
+      if(!o||!o.p||typeof o.t!=='number'||!Number.isFinite(o.t))return;const z=seen[id];if(z!=null&&o.t<z)return; /* überholt oder erneut eingespielt */seen[id]=o.t;
+      if(!peers[id]&&Math.abs(Date.now()-o.t)>60000&&!(z!=null&&o.t>z))return; /* alte Restnachricht – oder die Uhr der Gegenseite geht falsch: dann zählt sie, sobald ein neueres Lebenszeichen folgt */
+      K.pr=Date.now();const q=peers[id];if(q&&z===o.t){q.t=Date.now();return;}peers[id]={p:o.p,t:Date.now(),n:q?q.n:++nPeer};emit();}).catch(()=>{}); /* falscher Schlüssel oder verändert: verwerfen */};
+  const send=(K,body)=>{if(!K.ws||K.ws.readyState!==1)return;try{K.ws.send(mqPkt(0x31,[...mqStr(base+me),...MQ_ENC.encode(body)]));}catch(_){}};
+  const pub=(ziel)=>{if(!pres)return;tl=Math.max(Date.now(),tl+1);const iv=crypto.getRandomValues(new Uint8Array(12));
+    crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:MQ_ENC.encode(base+me)},key,MQ_ENC.encode(JSON.stringify({p:pres,t:tl}))).then(ct=>{const b=JSON.stringify({v:2,i:onlB64(iv),c:onlB64(new Uint8Array(ct))});(ziel||LK).forEach(K=>send(K,b));}).catch(()=>{});};
+  const zu=K=>{const w=K.ws;K.ws=null;if(w){w.onDrop=null;try{w.close();}catch(_){}}};
+  const auf=async K=>{if(closed||K.busy||(K.ws&&K.ws.readyState===1))return;clearTimeout(K.to);K.busy=true;
+    try{const w=await mqOpen(K.u,cid,(t,x)=>onMsg(K,t,x));K.busy=false;if(closed){try{w.close();}catch(_){}return;}K.ws=w;K.rx=Date.now();K.w=0;w.onDrop=()=>{if(K.ws===w){K.ws=null;spaeter(K);}};
+      if(w.readyState!==1){w.onDrop();return;}w.send(mqPkt(0x82,[0,1,...mqStr(base+'+'),0]));pub([K]);}
+    catch(e){K.busy=false;K.err=e;spaeter(K);throw e;}};
+  const spaeter=K=>{if(closed)return;clearTimeout(K.to);K.w=Math.min(15000,K.w?K.w*1.7:1200);K.to=setTimeout(()=>auf(K).catch(()=>{}),K.w);};
+  const pruef=ms=>{for(const K of LK){if(K.ws&&Date.now()-K.rx>ms){zu(K);K.w=0;auf(K).catch(()=>{});}else if(!K.ws&&!K.busy&&ms<9000){K.w=0;auf(K).catch(()=>{});}}}; /* die eigenen Lebenszeichen kommen vom Vermittler zurück: bleibt das aus, ist die Leitung tot, auch wenn sie offen aussieht */
+  const wach=()=>{if(!document.hidden&&!closed){pruef(6000);pub();}};
+  try{await new Promise((ok,no)=>{let n=LK.length;LK.forEach(K=>auf(K).then(ok,()=>{if(!--n)no();}));});}catch(e){closed=true;LK.forEach(K=>clearTimeout(K.to));throw {code:'offline:'+(LK[0]&&LK[0].err)};}
+  hb=setInterval(()=>{pruef(13500);const now=Date.now(),gut=LK.filter(K=>K.ws&&now-K.pr<14000),haupt=gut[0];nr++;pub(haupt&&nr%3?[haupt]:null);emit();},4000); /* spart Daten: steht der Kontakt, geht nur jedes dritte Lebenszeichen über alle Wege */
+  ping=setInterval(()=>{for(const K of LK)try{if(K.ws&&K.ws.readyState===1)K.ws.send(new Uint8Array([0xC0,0]));}catch(_){}},25000);
+  document.addEventListener('visibilitychange',wach);addEventListener('online',wach);
+  return {presence:async p=>{pres=p;pub();},
     onPeers:(cb,err)=>{const o={cb,err};cbs.push(o);setTimeout(emit,0);return ()=>{const i=cbs.indexOf(o);if(i>=0)cbs.splice(i,1);};},
-    leave:async()=>{closed=true;clearInterval(hb);clearInterval(ping);try{pub(true,'');ws.send(new Uint8Array([0xE0,0]));ws.close();}catch(_){}}};}};}};
+    leave:async()=>{closed=true;clearInterval(hb);clearInterval(ping);document.removeEventListener('visibilitychange',wach);removeEventListener('online',wach);for(const K of LK){clearTimeout(K.to);send(K,'');try{K.ws.send(new Uint8Array([0xE0,0]));}catch(_){}zu(K);}}};}};}};
 async function onlRoom(){if(ONL.R)return ONL.R;try{if(window.claude&&typeof window.claude.use==='function'&&!window.MQ_FORCE)ONL.R=await window.claude.use('room');}catch(e){ONL.R=null;}if(!ONL.R&&typeof WebSocket!=='undefined')ONL.R=MQ.use();return ONL.R;}
 function onlOn(){return !!(ONL.room&&ONL.other);}
 function onlPub(){if(!ONL.room)return;const o={r:ONL.role,v:1,sid:ONL.sid,ack:ONL.lastIn,out:ONL.outQ[0]||null};
@@ -8543,12 +8556,16 @@ function onlSend(t,d){ONL.outQ.push({s:++ONL.seq,t,d});if(ONL.outQ.length===1)on
 async function onlStart(role,code){const R=await onlRoom();if(!R){ONL.err='none';return false;}
   try{if(!(window.crypto&&crypto.subtle))throw {code:'nocrypto'};const DK=await onlDerive(code);ONL.room=await R.join('ski-'+DK.room,DK.key);}catch(e){ONL.err=String(e&&e.code||e);ONL.room=null;return false;}
   ONL.role=role;ONL.code=code;ONL.other=null;ONL.outQ=[];ONL.lastIn=0;ONL.osid=null;
-  ONL.unsub.push(ONL.room.onPeers(ch=>onlPeers(ch.peers),e=>{ONL.err=e.code;onlUi();}));onlPub();return true;}
-async function onlStop(){try{for(const u of ONL.unsub)u();}catch(_){}ONL.unsub=[];if(ONL.room){try{await ONL.room.leave();}catch(_){}}Object.assign(ONL,{room:null,role:null,code:null,other:null,outQ:[],pend:null,st:null,forceLocal:false});}
+  ONL.unsub.push(ONL.room.onPeers(ch=>onlPeers(ch.peers),e=>{ONL.err=e.code;onlUi();}));onlPub();onlMerk();clearInterval(ONL.mt);ONL.mt=setInterval(onlMerk,20000);return true;}
+// Verbindung merken: Handys werfen verdeckte Seiten aus dem Speicher – danach geht es mit demselben Code weiter
+function onlMerk(){try{if(ONL.room)localStorage.setItem('skisprung_duell',JSON.stringify({r:ONL.role,c:ONL.code,s:SLOT,t:Date.now()}));}catch(_){}}
+function onlGemerkt(role,max){try{const o=JSON.parse(localStorage.getItem('skisprung_duell')||'null');return o&&o.r===role&&onlCodeOk(o.c)&&Math.abs(Date.now()-o.t)<max&&(role==='g'||o.s===SLOT)?o.c:null;}catch(_){return null;}}
+async function onlWeiter(role,max){if(ONL.room||ONL.busy)return false;const c=onlGemerkt(role,max);if(!c)return false;ONL.busy=true;try{return await onlStart(role,c);}finally{ONL.busy=false;}}
+async function onlStop(){try{localStorage.removeItem('skisprung_duell');}catch(_){}clearInterval(ONL.mt);try{for(const u of ONL.unsub)u();}catch(_){}ONL.unsub=[];if(ONL.room){try{await ONL.room.leave();}catch(_){}}Object.assign(ONL,{room:null,role:null,code:null,other:null,outQ:[],pend:null,st:null,forceLocal:false});}
 function onlPeers(peers){const want=ONL.role==='h'?'g':'h';let o=null; /* jede Präsenz wird geprüft und bereinigt; Unbekanntes wird verworfen */
   for(const p of peers){if(p.sameTab||!p.presence)continue;const v=onlValid(p.presence);if(v&&v.r===want){o={sameTab:false,presence:v};break;}}
   const was=!!ONL.other;ONL.other=o;if(!o){if(was)onlUi();return;}const P=o.presence;
-  if(P.sid!==ONL.osid){ONL.osid=P.sid;ONL.lastIn=0;} // Gegenseite neu geladen: Zählung neu beginnen
+  if(P.sid!==ONL.osid){ONL.osid=P.sid;ONL.lastIn=0;if(ONL.role==='h'&&ONL.pend&&ONL.pend.msg&&!ONL.outQ.some(m=>m.t==='jump')){ONL.outQ.push({s:++ONL.seq,t:'jump',d:ONL.pend.msg});setTimeout(onlPub,0);}} // Gegenseite neu geladen: Zählung neu beginnen, offenen Sprung noch einmal schicken
   let ch=false;while(ONL.outQ.length&&ONL.outQ[0].s<=(P.ack||0)){ONL.outQ.shift();ch=true;}
   if(P.out&&P.out.s>ONL.lastIn){ONL.lastIn=P.out.s;ch=true;try{onlHandle(P.out.t,P.out.d);}catch(e){console.error(e);}}
   if(ONL.role==='g'&&P.st&&JSON.stringify(P.st)!==JSON.stringify(ONL.st)){ONL.st=P.st;onlGuestRender();}
@@ -8572,7 +8589,7 @@ function onlPanel(me,o,localFn){const C=COMP,id=++ONL.seq*1000+Math.floor(Math.r
   const pf=withP(me.name,()=>S.pf&&S.pf.sn>0&&S.pf.s<0?{toOff:gauss()*0.06*clamp(-S.pf.s/5,0.5,1.4)*dif().pk,toK:1-0.15*clamp(-S.pf.s/5,0.5,1.4)*dif().pk}:S.pf&&S.pf.sn>0&&S.pf.s>0?{toOff:0,toK:1.1}:{toOff:0,toK:1});
   const ev=C.ev,hd={};for(const k of ['city','inrun','v','tl','ta','th','beta','ia','drag','nat','hill','K','HS','flying','night','dusk','nh'])if(ev[k]!=null)hd[k]=ev[k];
   ONL.pend={id,me:me.name};
-  onlSend('jump',{id,ev:hd,sky:HILL.sky||'klar',wx:HILL.wx||'ruhig',summer:!!HILL.summer,night:!!HILL.night,dusk:!!HILL.dusk,a:{name:me.name,nat:me.nat,stats},w:o.w,g:o.g,line:o.line,bib:o.bib||0,label:o.label||'',
+  onlSend('jump',ONL.pend.msg={id,ev:hd,sky:HILL.sky||'klar',wx:HILL.wx||'ruhig',summer:!!HILL.summer,night:!!HILL.night,dusk:!!HILL.dusk,a:{name:me.name,nat:me.nat,stats},w:o.w,g:o.g,line:o.line,bib:o.bib||0,label:o.label||'',
     gi:C.gateInfo||{round:C.gateRound||o.g,jury:C.gate||o.g},judges:C.judges||[],diff:S.diff||'mittel',mu,suitLv,toOff:pf.toOff,toK:pf.toK,cw:o.cw!=null?o.cw:null,training:!!C.training});
   const show=()=>{panel(`<h2>🌐 ${esc(o.label||'')}</h2><p class="duoTurn">${flag(me.nat)} <b>${esc(me.name)}</b> ${OL('springt jetzt auf dem anderen Handy','is jumping on the other phone now')}</p>
     <p class="sub">${OL('Luke','Gate')} ${o.g} · Wind ${sg(o.w)} m/s${o.line?` · 🟢 ${fm(o.line)} m`:''}</p><p class="sub" id="olWait">⏳ ${OL('Warte auf den Sprung …','Waiting for the jump …')}</p>
@@ -8589,7 +8606,7 @@ function onlHandle(t,d){
       if(sc&&sc.dsq&&/^Materialkontrolle/.test(sc.dsqTxt||'')&&!COMP.training)withP(me,()=>{const P=S.player;if(!(P.yc>0)){P.yc=1;P.ycAt=S.season*100+S.eventIdx;sc.card='yellow';sc.dsqTxt+=' · 🟨 Gelbe Karte';}else{P.yc=2;P.ban=2;sc.card='red';sc.dsqTxt+=' · 🟥 Rote Karte – Sperre für die nächsten zwei Springen';}});
       hidePanel();J=null;if(COMP&&COMP.onPlayerDone)COMP.onPlayerDone(sc);save();}
     else if(t==='act')onlAct(d);}
-  else if(ONL.role==='g'){if(t==='jump')onlGuestJump(d);}}
+  else if(ONL.role==='g'){if(t==='jump'&&d.id!==ONL.jid){ONL.jid=d.id;onlGuestJump(d);}}}
 // Aktionen von Spieler 2 (Werte, Wochenplan, Anzug, Sponsor) auf dem Gastgeber-Handy ausführen
 function onlAct(d){if(!isDuo()||!d)return;const n2=S.duo.names[1],EI=S.eventIdx;
   withP(n2,()=>{const P=S.player;
@@ -8604,9 +8621,9 @@ function onlHubCard(){if(!isDuo())return '';
   return `<div class="card olcard"><h3>🌐 Online · Code</h3><p><b class="olcode" style="font-size:15px;letter-spacing:1px;word-break:break-all;user-select:all">${onlFmt(ONL.code)}</b></p><div class="row"><button class="btn ghost" id="olCopy">${OL('Code kopieren','Copy code')}</button>${navigator.share?`<button class="btn ghost" id="olShare">${OL('Einladen','Invite')}</button>`:''}</div><p class="sub">${onlOn()?`✅ ${esc(S.duo.names[1])} ${OL('ist verbunden und springt auf dem eigenen Handy.','is connected and jumps on their own phone.')}`:`⏳ ${OL('Warte auf Spieler 2 – auf dem anderen Handy das Spiel öffnen, „Online beitreten“ wählen und diesen Code eingeben.','Waiting for player 2 – open the game on the other phone, choose "Join online" and enter this code.')}`}</p><button class="btn ghost" id="olStop">${OL('Trennen','Disconnect')}</button></div>`;}
 function onlInvite(){const u=location.protocol==='https:'&&!window.Capacitor?location.origin+location.pathname+'#duell='+ONL.code:'';return OL('Skisprung Weltcup – Online-Duell. Code: ','Ski Jumping World Cup – online duel. Code: ')+onlFmt(ONL.code)+(u?'\n'+u:'');}
 function onlHubBind(){if($('#olCopy'))$('#olCopy').onclick=()=>{try{navigator.clipboard.writeText(onlFmt(ONL.code)).then(()=>{$('#olCopy').textContent=OL('Kopiert ✓','Copied ✓');}).catch(()=>{});}catch(_){}};
-  if($('#olShare'))$('#olShare').onclick=()=>{navigator.share({text:onlInvite()}).catch(()=>{});};if($('#olH'))$('#olH').onclick=onlHostStart;if($('#olStop'))$('#olStop').onclick=async()=>{await onlStop();hub();};ONL.forceLocal=false;if(ONL.role==='h')onlState();}
+  if($('#olShare'))$('#olShare').onclick=()=>{navigator.share({text:onlInvite()}).catch(()=>{});};if($('#olH'))$('#olH').onclick=onlHostStart;if($('#olStop'))$('#olStop').onclick=async()=>{await onlStop();hub();};ONL.forceLocal=false;if(ONL.role==='h')onlState();else if(isDuo()&&!ONL.room&&!ONL.busy)onlWeiter('h',432e5).then(ok=>{if(ok){onlState();onlUi();}});}
 // ---------- Spieler 2 (Gast) ----------
-function onlJoinScreen(){const pre=(()=>{const m=/[#&]duell=([0-9A-Za-z-]{20,60})/.exec(location.hash||'');return m?onlNorm(m[1]):'';})();
+function onlJoinScreen(){const pre=(()=>{const m=/[#&]duell=([0-9A-Za-z-]{20,60})/.exec(location.hash||'');return m?onlNorm(m[1]):onlGemerkt('g',864e5)||'';})();
   $('#menu').innerHTML=`<h1>🌐 ${OL('Online beitreten','Join online')}</h1><p class="sub">${OL('Spieler 1 startet die 2-Spieler-Karriere und tippt im Hub auf „Online verbinden“. Gib hier seinen Code ein (oder füge ihn ein) – Groß- und Kleinschreibung und Bindestriche sind egal.','Player 1 starts the 2-player career and taps "Connect online" in the hub. Enter (or paste) the code here – case and dashes do not matter.')}</p>
   <div class="card"><label>Code<input id="olCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="48" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX-XXX" value="${esc(onlFmt(pre))}" style="font-size:16px;letter-spacing:1px;text-align:center"></label><p class="sub" id="olMsg"></p>
   <div class="row"><button class="btn ghost" id="olB">${OL('Zurück','Back')}</button><button class="btn primary" id="olGo">${OL('Beitreten','Join')}</button></div></div>`;screen('menu');
@@ -9227,7 +9244,7 @@ function backdrop(){if(typeof G3==='undefined'||!G3.ok||PSET||J||!document.query
 const FG_WORT=()=>FGW(LANG==='de');
 function bootDone(){const b=document.getElementById('boot');if(b&&!b.classList.contains('out')){b.classList.add('out');setTimeout(()=>b.remove(),700);}}
 function slotsUsed(){let c=0;for(let n=1;n<=SLOT_N;n++)if(slotInfo(n))c++;return c;}
-function menu(){if(!menu.dl&&/[#&]duell=/.test(location.hash)){menu.dl=1;setTimeout(bootDone,450);return onlJoinScreen();} /* Einladungslink: direkt zum Beitreten */
+function menu(){if(!menu.gw){menu.gw=1;if(onlGemerkt('g',6e5))onlWeiter('g',6e5).then(ok=>{if(ok){INMENU=false;onlGuestRender();}});}if(!menu.dl&&/[#&]duell=/.test(location.hash)){menu.dl=1;setTimeout(bootDone,450);return onlJoinScreen();} /* Einladungslink: direkt zum Beitreten */
   setTheme(null);if(TUT)tutEnd();setTimeout(bootDone,450);
   J=null;HILL=null;COMP=null;hidePanel();INMENU=true;
   const has=!!S;

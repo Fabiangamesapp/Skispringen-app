@@ -28,14 +28,14 @@
 <p>Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG (für den von dir gewünschten Dienst unbedingt erforderlich). Du kannst die Daten jederzeit löschen, indem du die Website-Daten im Browser entfernst oder die App deinstallierst.</p>
 
 <h2>4. Online-Duell (nur Skisprung Weltcup)</h2>
-<p>Ski Alpin World Cup hat keine Online-Funktion. Nur wenn du ein Online-Duell startest oder einem beitrittst, verbindet sich das Spiel über eine verschlüsselte WebSocket-Verbindung mit einem öffentlichen MQTT-Vermittlungsserver. Übertragen werden eine aus dem Raumcode abgeleitete Raumkennung (nicht der Code selbst), eine zufällige Sitzungskennung und – <b>Ende-zu-Ende verschlüsselt</b> (AES-GCM, Schlüssel aus dem 128-Bit-Raumcode) – der im Spiel eingegebene Spielername und die Spieldaten des Duells (z. B. Sprünge, Weiten, Punkte). Der Vermittlungsserver kann diese Inhalte nicht lesen; er sieht nur die Raumkennung, Zeitpunkt und Größe der Nachrichten sowie deine IP-Adresse.</p>
-<p>Genutzt wird der erste erreichbare dieser kostenlosen Dienste:</p>
+<p>Ski Alpin World Cup hat keine Online-Funktion. Nur wenn du ein Online-Duell startest oder einem beitrittst, verbindet sich das Spiel über eine verschlüsselte WebSocket-Verbindung mit öffentlichen MQTT-Vermittlungsservern. Übertragen werden eine aus dem Raumcode abgeleitete Raumkennung (nicht der Code selbst), eine zufällige Sitzungskennung und – <b>Ende-zu-Ende verschlüsselt</b> (AES-GCM, Schlüssel aus dem 128-Bit-Raumcode) – der im Spiel eingegebene Spielername und die Spieldaten des Duells (z. B. Sprünge, Weiten, Punkte). Die Vermittlungsserver können diese Inhalte nicht lesen; sie sehen nur die Raumkennung, Zeitpunkt und Größe der Nachrichten sowie deine IP-Adresse.</p>
+<p>Genutzt werden diese kostenlosen Dienste gleichzeitig, damit das Duell auch dann weiterläuft, wenn einer davon ausfällt oder in einem Netz gesperrt ist:</p>
 <ul>
 <li>HiveMQ Public Broker (broker.hivemq.com) – HiveMQ GmbH, Deutschland</li>
 <li>EMQX Public Broker (broker.emqx.io) – EMQ Technologies</li>
 <li>Eclipse Mosquitto Test-Server (test.mosquitto.org) – Eclipse Foundation</li>
 </ul>
-<p><b>Wichtig:</b> Es handelt sich um öffentliche Testserver ohne Vertrag mit mir. Verschlüsselte Nachrichten können dort vorübergehend gespeichert bleiben. Gib den Raumcode nur deinem Mitspieler – wer ihn kennt, kann mitlesen. Verwende im Online-Duell trotzdem keinen echten vollständigen Namen.</p>
+<p><b>Wichtig:</b> Es handelt sich um öffentliche Testserver ohne Vertrag mit mir. Verschlüsselte Nachrichten können dort vorübergehend gespeichert bleiben. Gib den Raumcode nur deinem Mitspieler – wer ihn kennt, kann mitlesen. Verwende im Online-Duell trotzdem keinen echten vollständigen Namen. Damit ein unterbrochenes Duell weitergehen kann, merkt sich das Spiel den Raumcode auf deinem Gerät, bis du die Verbindung im Spiel trennst.</p>
 <p>Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der von dir gewählten Spielfunktion). Ohne Online-Duell findet keine solche Übertragung statt.</p>
 
 <h2>5. Android-App (APK)</h2>
