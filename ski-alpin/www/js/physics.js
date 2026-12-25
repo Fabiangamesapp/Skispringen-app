@@ -9,7 +9,9 @@ function perfFrom(a,o){o=o||{};const f=k=>(a[k]==null?a.tech:a[k])-88;const g=o.
     mu:Math.max(.6,1-.0042*f('glide'))*(1-(g.glide||0)*.0055),aero:Math.max(.8,1-.0013*f('glide'))*(1-(g.aero||0)*.0026),bal:Math.max(.45,1+.007*f('bal'))*(1+(g.bal||0)*.02),
     air:Math.max(.5,1+.006*f('air')),fat:clamp(1-(a.fit==null?85:a.fit)/100,0,1),boost:o.boost||0};}
 function newRun(C,perf,cond,o){o=o||{};return {C,p:perf,sn:cond.sn,wind:cond.wind||0,wear:o.wear||0,s:0,u:0,v:o.v0==null?1.1:o.v0,pu:-9,np:0,psi:0,e:0,P:0,tk:0,air:false,y:C.h[C.PRE],vy:0,at:0,bal:1,t:0,skid:0,al:0,uw:0,lat:0,load:1,g:0,sp:0,
-  splits:[],vmax:0,pen:0,done:false,dnf:null,ev:null,cap:o.cap==null?1.04:o.cap,penalty:o.penalty||0,noFail:!!o.noFail,help:(o.tol||0)*{SL:2.1,GS:2.6,SG:3,DH:3.4}[C.disc],kt:0,impact:0,perfect:0,turns:0,hu:(o.hu||0)*(C.speed?.5:1),as:o.hu&&(C.disc==='SL'||C.disc==='GS')?(o.as>.8?.5:o.as||0)*(C.disc==='SL'?1:.4):0,airD:0,jumpS:0,maxAir:0};}
+  splits:[],vmax:0,pen:0,done:false,dnf:null,ev:null,cap:o.cap==null?1.04:o.cap,penalty:o.penalty||0,noFail:!!o.noFail,help:(o.tol||0)*{SL:2.1,GS:2.6,SG:3,DH:3.4}[C.disc],kt:0,impact:0,perfect:0,turns:0,hu:(o.hu||0)*(C.speed?.5:1),as:o.hu&&(C.disc==='SL'||C.disc==='GS')?(o.as>.8?.5:o.as||0)*(C.disc==='SL'?1:.4):0,airD:0,jumpS:0,maxAir:0,hk:o.hu?o.kx||0:0};}
+// Tempo an Schlüsselstellen: über dem Messwert echter Rennen bremst das Driften, je schneller, desto stärker
+function vcap(m,v){return v>m?Math.min(6.5,(v-m)*1.5):0;}
 // Abstoß aus dem Starthaus: Kraft 0–1, wirkt bei wenig Tempo am stärksten; zu hastiges Nachsetzen verpufft
 var PUSH_MAX=6,PUSH_S={SL:11,GS:22,SG:42,DH:48};
 function pushOpen(R){return !R.done&&!R.air&&R.np<PUSH_MAX&&R.s<PUSH_S[R.C.disc]&&R.v<11.5&&R.t<5&&(!R.np||R.t-R.pu<1.5);}
@@ -19,12 +21,12 @@ function stepRun(R,dt,st,br,tk){
   const kap=C.kap[i],dh=C.dh[i]+(C.dh[j]-C.dh[i])*f,sn=R.sn,v=R.v,cp=Math.cos(R.psi),sp=Math.sin(R.psi);
   const tired=1-p.fat*.07*sstep(.35,1,R.s/C.L);R.ev=null;
   R.tk+=clamp(+tk-R.tk,-dt*4,dt*(R.g>=C.gates.length?5.5:2.6));
-  let c=0,acc;const kd=(P.kU+(P.kT-P.kU)*R.tk)*C.kf*p.aero*(C.sex==='W'?1.13:1)*(1+(v>1?R.wind*.018:0));
+  let c=0,acc;const kd=(P.kU+(P.kT-P.kU)*R.tk)*C.kf*(C.kl?C.kl[i]:1)*p.aero*(C.sex==='W'?1.13:1)*(1+(v>1?R.wind*.018:0));
   if(!R.air){
     // Kantenwechsel: Der Körper kippt über die Ski, dabei fällt der Druck kurz unter das Körpergewicht (Weltcup-Messung: 0,8-fach) und baut sich im Schwung wieder auf
     R.uw*=Math.exp(-dt/P.Tu);const load=clamp((Math.sqrt(1-dh*dh)+v*v*C.dd[i]/G0)*(1-.3*R.uw),.12,2.7);R.load+=(load-R.load)*Math.min(1,dt*12);
     const soft=Math.abs(R.u)>C.hw[i]?1:0,wear=1-R.wear*(sn.rough*.05);
-    const G=(1+KG*R.as)*P.grip*p.grip*sn.grip*tired*wear*(.52+.48*Math.min(R.load,1.45))*(soft?.62:1);
+    const G=(1+KG*R.as)*(R.hk?1+R.hk*sstep(.72,1.02,Math.abs(C.lc[i])*v*v/P.grip):1)*P.grip*p.grip*sn.grip*tired*wear*(.52+.48*Math.min(R.load,1.45))*(soft?.62:1);
     const lim=R.lim=Math.min(1,R.cap*G/(v*v*P.cMax+.5)),tgt=br?clamp(st,-1,1):clamp(st,-lim,lim),k=((tgt*R.e<=0||Math.abs(tgt)<Math.abs(R.e))?1.75:1)*(R.hu?1.55:1);
     // Anstellwinkel: Verlangt der Fahrer abrupt mehr Kante, als der Ski schon hat, stellt er quer und bremst; allmählicher Druck schneidet sauber
     {const mi=tgt*R.e<0||Math.abs(tgt)>Math.abs(R.e)?Math.abs(tgt-R.e):0,at=P.al*clamp((mi-.3)/.8,0,1.15);R.al+=(at-R.al)*Math.min(1,dt*(at>R.al?30:P.ad));}
@@ -34,7 +36,7 @@ function stepRun(R,dt,st,br,tk){
     if(lat>G){const ov=lat/G-1;c=Math.sign(cd)*G/(v*v)*(1-.16*Math.min(ov,1));sk=Math.min(1,ov*2.4);}else c=cd;
     if(br)sk=Math.max(sk,.55);R.skid+=(sk-R.skid)*Math.min(1,dt*9);
     const la=Math.min(lat,G);R.lat=la*Math.sign(cd);
-    acc=-G0*dh*cp-sn.mu*P.mf*p.mu*G0*R.load*(1+(soft?2.8:0)+R.wear*sn.rough*.35)-kd*v*v-p.loss*(R.hu&&C.disc==='SL'?.9:1)*(1-KL*R.as)*((P.loss*la+P.mt)*la*(1+R.skid*.6)+Math.sin(R.al)*(la+3))-R.skid*4.2-(br?Math.min(6,v*.45):0)-(soft?.02*v*v*.25:0)-(R.sc||0);
+    acc=-G0*dh*cp-sn.mu*P.mf*p.mu*G0*R.load*(1+(soft?2.8:0)+R.wear*sn.rough*.35)-kd*v*v-p.loss*(R.hu&&C.disc==='SL'?R.hk?.78:.9:1)*(1-KL*R.as)*((P.loss*la+P.mt)*la*(1+R.skid*.6)+Math.sin(R.al)*(la+3))-R.skid*4.2-(br?Math.min(6,v*.45):0)-(soft?.02*v*v*.25:0)-(R.sc||0)-(C.vc?vcap(C.vc[i]*Math.pow(p.grip,1.4),v):0);
     // Belastung während der Kurve, Entlastung beim Kantenwechsel
     const sg=R.e>.22?1:R.e<-.22?-1:0;
     if(sg&&sg===R.sgn)R.P=Math.min(1.7,R.P+dt/P.Tp*(la/G));
@@ -58,7 +60,8 @@ function stepRun(R,dt,st,br,tk){
       else{R.y=hg;R.vyg=vg;}}
     else{R.vy-=G0*dt;R.y+=R.vy*dt;if(R.y<=hg){// Die Beine federn: über 6 m/s zählt nur noch knapp die Hälfte des zusätzlichen Aufpralls
         const i0=Math.max(0,vg-R.vy),im=i0<6?i0:6+(i0-6)*.42;R.air=false;R.y=hg;R.vyg=vg;R.impact=im;R.airD=R.s-R.jumpS;if(R.airD>R.maxAir)R.maxAir=R.airD;
-        if(R.at>.22){R.ev='land';R.v-=Math.min(2.2,Math.max(0,im-1.2)*.28)/p.air;R.bal-=Math.min(.8,Math.max(0,im-3.2)*.105/p.air*(1+Math.abs(R.psi)*1.2)*(R.tk>.6?1:1.15));}
+        if(R.at>.22){R.ev='land';{const sa=-dh,ste=sstep(.3,.55,sa);if(ste)R.v+=ste*.75*clamp(vv*Math.sqrt(1-sa*sa)-R.vy*sa-vv,0,6);}// im Steilhang wird Fallhöhe zu Tempo
+        R.v-=Math.min(2.2,Math.max(0,im-1.2)*.28)/p.air;R.bal-=Math.min(.8,Math.max(0,im-3.2)*.105/p.air*(1+Math.abs(R.psi)*1.2)*(R.tk>.6?1:1.15));}
         else R.ev=null;}}}
   // Tore
   const g=C.gates[R.g];if(g&&R.s>=g.s){const w=(g.s-s0)/Math.max(1e-6,R.s-s0),uu=u0+(R.u-u0)*w;R.g++;R.last=g;R.gd=0;

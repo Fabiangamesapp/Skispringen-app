@@ -16,9 +16,9 @@ var BRANDS=[
  {id:'b4',n:'Volare',d:'Hohes Fixum, solides Material',pay:1.7,win:.6,fx:{grip:.7,glide:1}}];
 var CAMPS=[{id:'k1',n:'Gletscherwoche Sölden',cost:3500,ap:2,g:['tech','edge'],v:1.7},{id:'k2',n:'Speedcamp Chile',cost:12000,ap:2,g:['glide','air','DH','SG'],v:2.1},{id:'k3',n:'Slalomcamp Neuseeland',cost:11000,ap:2,g:['edge','tech','SL','GS'],v:2.1},{id:'k4',n:'Athletikblock Olympiazentrum',cost:5000,ap:2,g:['fit','bal'],v:2.3}];
 var LVL=x=>{let l=1;while(x>=lvlXp(l+1))l++;return l;},lvlXp=l=>Math.round(90*Math.pow(l-1,1.62));
-var DIFFS={leicht:{n:'Leicht',boost:{grip:.04,mu:.86,aero:.94,loss:.86,bal:1.5},cap:1,pen:2,assist:.62,cue:1,hu:2.6,ab:1,tol:.5,d:'Du lenkst, das Spiel hilft beim Dosieren. Pfeile zeigen die Richtung, jeder Torfehler kostet 2 s, auch wenn nur ein Fuß falsch vorbeifährt'},
- mittel:{n:'Mittel',boost:{grip:.03,mu:.92,aero:.96,loss:.9,bal:1.25},cap:1.02,pen:0,assist:.36,hu:2.4,ab:1,tol:.4,d:'Etwas Hilfe beim Dosieren, Torfehler bedeutet Ausscheiden'},
- schwer:{n:'Schwer',boost:{grip:.012,mu:.97,aero:.99,loss:.95,bal:1.05},cap:1.08,pen:0,assist:.15,hu:2.1,tol:.2,d:'Kaum Hilfe, Überdruck lässt den Ski ausbrechen'},
+var DIFFS={leicht:{n:'Leicht',boost:{grip:.04,mu:.86,aero:.94,loss:.86,bal:1.5},cap:1,pen:2,assist:.62,cue:1,hu:2.6,ab:1,tol:.5,kx:.1,d:'Du lenkst, das Spiel hilft beim Dosieren. Pfeile zeigen die Richtung, jeder Torfehler kostet 2 s, auch wenn nur ein Fuß falsch vorbeifährt'},
+ mittel:{n:'Mittel',boost:{grip:.03,mu:.92,aero:.96,loss:.9,bal:1.25},cap:1.02,pen:0,assist:.36,hu:2.4,ab:1,tol:.4,kx:.08,d:'Etwas Hilfe beim Dosieren, Torfehler bedeutet Ausscheiden'},
+ schwer:{n:'Schwer',boost:{grip:.012,mu:.97,aero:.99,loss:.95,bal:1.05},cap:1.08,pen:0,assist:.15,hu:2.1,tol:.2,kx:.05,d:'Kaum Hilfe, Überdruck lässt den Ski ausbrechen'},
  extrem:{n:'Simulation',boost:{grip:0,mu:1,aero:1,loss:1,bal:1},cap:1.1,pen:0,assist:0,hu:1.8,tol:.2,d:'Dieselbe Physik wie die KI, nichts wird für dich dosiert. Nur ganz knapp am Tor hilft das Spiel minimal'}};
 function applyDiff(p,k){const b=DIFFS[k].boost;p.grip*=1+b.grip;p.mu*=b.mu;p.aero*=b.aero;p.loss*=b.loss;p.bal*=b.bal;return p;}
 function newCareer(o){const W=newWorld('w'+(o.seed||Date.now()));
@@ -38,9 +38,10 @@ function addNews(S,t,b,k){S.news.unshift({t,b,k:k||'info',d:dateStr(S.W.day,S.W.
 // ---- Terminplan ----
 function mySchedule(S){const W=S.W;if(S.mode!=='career'||S.tier===4)return W.cal[ME(S).sx].map(e=>Object.assign({tier:4},e));
   if(S.tier===3){return [{id:'q'+S.quali,day:Math.max(W.day+6,S.quali?W.day+18:0),v:'kranjska',disc:S.qd||'GS',tier:3,q:1}];}
+  if(S.tier===2)return EC[ME(S).sx].map(([d,v,disc],i)=>({id:'e'+i,day:dayOf(d),v,disc,tier:2}));
   return TIERS[S.tier].races.map(([d,v,disc],i)=>({id:'t'+S.tier+'_'+i,day:dayOf(d),v,disc,tier:S.tier}));}
 function doneEv(S,e){return e.tier===4?!!S.W.ev[e.id]:(S.tr||[]).includes(e.id);}
-function eligible(S,e){if(S.mode!=='career'||e.tier<4)return true;const a=ME(S),r=myRating(S,e.disc);if(e.major){return S.W.ath&&(a.wl[e.disc]>140||r>=76);}if(e.fin)return (S.W.pts[a.sx][e.disc][a.id]||0)>=60&&standings(S.W,a.sx,e.disc).findIndex(x=>x.a.id===a.id)<25;return r>=58;}
+function eligible(S,e){if(S.mode!=='career'||e.tier!==2&&e.tier<4)return true;const a=ME(S),r=myRating(S,e.disc);if(e.tier===2)return r>=Math.min(54,Math.max(...DIDS.map(d=>myRating(S,d)))-14);if(e.major){return S.W.ath&&(a.wl[e.disc]>140||r>=76);}if(e.fin)return (S.W.pts[a.sx][e.disc][a.id]||0)>=60&&standings(S.W,a.sx,e.disc).findIndex(x=>x.a.id===a.id)<25;return r>=58;}
 function nextEvent(S){const now=S.W.day;return mySchedule(S).filter(e=>e.day>=now&&!doneEv(S,e)&&!S.skip.includes(e.id)&&eligible(S,e))[0]||null;}
 function upcoming(S,n){const now=S.W.day;return mySchedule(S).filter(e=>e.day>=now&&!doneEv(S,e)&&!S.skip.includes(e.id)).slice(0,n);}
 function gapAp(S,e){return e?clamp(1+Math.floor((e.day-S.W.day)/7),1,3):0;}
@@ -75,7 +76,7 @@ function pickRivals(S){const W=S.W,me=ME(S),d=bestD(me),L=Object.values(W.ath).f
 function afterRace(S,R){ // R ist gewertet (commitRace). Liefert Zusammenfassung für die Oberfläche
   const W=S.W,me=ME(S),res=R.final,x=res.find(q=>q.e.id===me.id)||{rk:null,dnf:'DNS'},t=R.tier,rk=x.rk,o={rk,lines:[],up:null};
   if(S.mode!=='career')return o;
-  if(t<4)S.tr.push(R.ev.id);S.fatigue=clamp(S.fatigue+(DISC[R.disc].runs===2?11:9),0,100);S.tstat.n++;
+  if(t<4)S.tr.push(R.ev.id);S.fatigue=clamp(S.fatigue+(DISC[R.disc].runs===2?11:9)*(t===2||t===4?.5:1),0,100);S.tstat.n++;
   const pz=rk?Math.round((SHARED.prize[rk-1]||0)*2.4*TIERS[t].pay*(R.ev.major?.6:1)/10)*10:0;let sp=0;if(S.spons){sp+=S.spons.fix;if(rk===1)sp+=S.spons.win;if(S.spons.goal&&rk&&rk<=3){S.spons.c++;if(S.spons.c===S.spons.goal.n){sp+=S.spons.bonus;addNews(S,'Sponsorenziel erfüllt',`${S.spons.n} zahlt den Bonus von ${fmtM(S.spons.bonus)}.`,'goal');}}}
   const br=BRANDS.find(b=>b.id===S.brand),bp=Math.round(br.pay*[60,200,700,900,2600][t])+(rk===1?Math.round(br.win*[200,700,2500,0,14000][t]):0);
   S.money+=pz+sp+bp;o.money=[pz,sp,bp];const pts=t===4?(x.p||0):rk?(WCP[rk-1]||0):0;if(t<4&&t!==3)S.tp[t]=(S.tp[t]||0)+pts;o.pts=pts;
@@ -99,7 +100,7 @@ function raceNews(S,R,x){const V0=VENUES[R.vid].n,d=DISC[R.disc].n,w=R.final[0]&
   addNews(S,t,b,'race');}
 function checkUp(S,R,rk){const t=S.tier;if(t===3&&R.ev.q){S.quali++;S.tr.push(R.ev.id);if(rk&&rk<=5){S.tier=4;for(const d of DIDS)ME(S).wl[d]=Math.max(ME(S).wl[d]||0,Math.round(rankPts(myRating(S,d))*.8));promote(S);return 4;}addNews(S,'Qualifikation verpasst','Für den Weltcup-Startplatz braucht es einen Rang unter den ersten fünf. In rund drei Wochen gibt es die nächste Chance.','info');return null;}
   if(t<2&&rk&&rk<=3){S.up=(S.up||0)+1;}if(t===2&&rk&&rk<=5)S.up=(S.up||0)+(rk<=3?1:.5);
-  const need=[2,2,3][t],pts=[170,200,230][t];if(t<3&&((S.up||0)>=need||(S.tp[t]||0)>=pts)){S.up=0;S.tier=t+1;if(S.tier===3)S.qd=['SL','GS'].reduce((a,b)=>myRating(S,b)>myRating(S,a)?b:a);promote(S);return S.tier;}return null;}
+  const need=[2,2,4][t],pts=[170,200,400][t];if(t<3&&((S.up||0)>=need||(S.tp[t]||0)>=pts)){S.up=0;S.tier=t+1;if(S.tier===3)S.qd=['SL','GS'].reduce((a,b)=>myRating(S,b)>myRating(S,a)?b:a);promote(S);return S.tier;}return null;}
 function promote(S){const T=TIERS[S.tier];addNews(S,`Aufstieg: ${T.long}`,S.tier===3?'Eine starke Saison im Europacup: Jetzt geht es um einen festen Weltcup-Startplatz. Rang fünf oder besser genügt.':S.tier===4?`${ME(S).n} ist im Weltcup angekommen.`:`Ab sofort startest du bei: ${T.long}.`,'up');S.money+=[0,1500,5000,8000,25000][S.tier];makeOffers(S);setGoals(S);S.riv=[];pickRivals(S);}
 // ---- Saisonende ----
 function finishSeason(S){const W=S.W,me=ME(S),sx=me.sx;advanceTo(W,220);const o={y:W.year,tier:S.tier};

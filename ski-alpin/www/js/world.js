@@ -20,7 +20,7 @@ var SPECS=['tech','speed','gs','all','sl','dh'];
 function newTalent(W,sx,y,r,used,o){o=o||{};const nat=o.nat||pickNat(r),age=o.age||r.int(16,18),top=o.top||r.range(42,58),pot=o.pot||clamp(74+Math.abs(r.gauss())*10.5,68,99);
   return mkAth(o.id||'n'+(W.nid++),genName(sx,nat,r,used),nat,sx,y-1-age,discProfile(r,top,r.pick(SPECS)),{pot:Math.round(pot),sty:Math.round(r()*10)/10,con:Math.round(r.range(50,82)),src:'N'});}
 function newWorld(seed){
-  const r=RNG(seed),W={v:1,cv:5,seed,year:2027,nid:1,ath:{},rec:{},hist:[],hof:[],day:0,pts:null,ev:{},log:[]},used=new Set();
+  const r=RNG(seed),W={v:1,cv:6,seed,year:2027,nid:1,ath:{},rec:{},hist:[],hof:[],day:0,pts:null,ev:{},log:[]},used=new Set();
   const add=a=>{W.ath[a.id]=a;used.add(a.n);};
   for(const [sx,L] of [['M',ALPIN_M],['W',ALPIN_W]])L.forEach((a,i)=>{const h=RNG('a|'+a[0]),r4=a.slice(3,7),top=Math.max(...r4),age=2026-a[2];
     add(mkAth('a'+sx+i,a[0],a[1],sx,a[2],r4,{sty:a[7],con:Math.round(62+h()*28),pot:Math.round(clamp(top+(age<24?6:age<27?3:0)+h()*2,top,99)),wr:0}));});
@@ -46,16 +46,18 @@ function buildCal(W,sx){
 function eventCond(W,ev,sx){const r=RNG(W.seed+'|w|'+W.year+'|'+ev.v+'|'+ev.day),v=VENUES[ev.v];const x=r();let w=x<.52?'sonne':x<.76?'wolken':x<.92?'schnee':'nebel';if(v.night&&w==='sonne')w='wolken';
   const s=r();const late=ev.day>150;let sn=w==='schnee'?(s<.45?'neu':'griffig'):late?(s<.5?'weich':s<.75?'griffig':'kompakt'):s<.3?'eis':s<.72?'kompakt':'griffig';
   return {wx:w,snow:sn,sn:SNOW[sn],wind:Math.round(r.range(-1.8,1.8)*10)/10,temp:Math.round((late?1:-6)+r.range(-7,5))};}
+// Abgleich mit FIS-Ergebnislisten 2025 und 2026: ERR = Fehlerhäufigkeit je Durchgang (Ausfälle), WCT = wie stark der hintere Teil des Weltcupfeldes zurückfällt
+var ERR={SL:[2.2,.65],GS:[4,2.8],SG:[4,1],DH:[2,1]},WCT={SL:.6,GS:.9,SG:.2,DH:.15};
 function aiPerf(a,disc,o){const r=o.r,home=o.nat===a.nat?.5:0,day=r.gauss()*(1.9-a.con*.0115)*1.9;
-  const R=a.r[disc]+a.form*.45+(a.conf-50)*.022+home+day,h=RNG(a.id+'s'),q=()=>(h()-.5)*5;
+  let R=a.r[disc]+a.form*.45+(a.conf-50)*.022+home+day;if(o.wc&&R<86)R=86-(86-R)*WCT[disc];const em=o.run?ERR[disc][o.run-1]:1,h=RNG(a.id+'s'),q=()=>(h()-.5)*5;
   const p={tech:R+q(),edge:R+q(),glide:R+q()+(a.sty-.5)*1.5,bal:R+q()-(a.sty-.5)*8,air:R+q(),fit:80+q()*2};
-  return {perf:perfFrom(p,{disc}),bot:{err:(.55+(100-a.con)*.017+a.sty*.55+Math.max(0,82-R)*.012)*(o.big?1.08:1),errA:1,margin:.62-a.sty*.32+Math.max(0,90-R)*.009,wob:.3+Math.max(0,96-R)*.017,react:1,risk:.9+a.sty*.11,press:R>72?1:0},R};}
+  return {perf:perfFrom(p,{disc}),bot:{err:(.55+(100-a.con)*.017+a.sty*.55+Math.max(0,82-R)*.012)*(o.big?1.08:1)*em,errA:1,margin:.62-a.sty*.32+Math.max(0,90-R)*.009,wob:.3+Math.max(0,96-R)*.017,react:1,risk:.9+a.sty*.11,press:R>72?1:0},R};}
 function startList(W,ev,sx,o){o=o||{};const disc=ev.disc,all=Object.values(W.ath).filter(a=>a.sx===sx&&!a.ret&&!(a.inj>0)&&!a.me);const r=RNG(W.seed+'|sl|'+W.year+ev.id);let L,size;
   if(o.tier!=null&&o.tier<4){const T=TIERS[o.tier];size=T.field;const c=(T.lo+T.hi)/2;L=all.filter(a=>a.r[disc]>=T.lo-4&&a.r[disc]<=T.hi&&(bestR(a)<=T.hi+3)&&(!o.nat||a.nat===o.nat||o.tier!==3));
     L=L.map(a=>[a,Math.abs(a.r[disc]-c)*.05+r()*1.6-(ageOf(a,W.year)<21&&o.tier<2?.5:0)-(a.src==='C'?9:0)]).sort((x,y)=>x[1]-y[1]).slice(0,size).map(x=>x[0]).sort((x,y)=>y.r[disc]-x.r[disc]);
     const k=L.slice(0,15).map(a=>[r(),a]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);L=k.concat(L.slice(15));}
-  else{size=ev.fin?25:ev.major?44:disc==='SL'?52:disc==='GS'?50:46;const q=ev.major?4:9,cnt={};
-    L=all.filter(a=>a.r[disc]>=(ev.major?62:68)&&(ev.major!=='KM'||contOf(a.nat)===(o.cont||'EU')));L.sort((x,y)=>(y.wl[disc]+y.r[disc]*4)-(x.wl[disc]+x.r[disc]*4));
+  else{size=ev.fin?25:ev.major?56:disc==='SL'?66:disc==='GS'?66:disc==='SG'?60:55;const q=ev.major?4:9,cnt={};
+    L=all.filter(a=>a.r[disc]>=(ev.major?60:62)&&(ev.major!=='KM'||contOf(a.nat)===(o.cont||'EU')));L.sort((x,y)=>(y.wl[disc]+y.r[disc]*4)-(x.wl[disc]+x.r[disc]*4));
     if(ev.fin)L.sort((x,y)=>(W.pts[sx][disc][y.id]||0)-(W.pts[sx][disc][x.id]||0)||y.wl[disc]-x.wl[disc]);
     L=L.filter(a=>{cnt[a.nat]=(cnt[a.nat]||0)+1;return cnt[a.nat]<=(ev.fin?99:q)||(a.src==='C');}).slice(0,size);}
   if(o.me){const m=o.me;L=L.filter(a=>a.id!==m.id);if(L.length>=size)L.pop();L.push(m);if(!(o.tier<4))L.sort((x,y)=>((y.wl||{})[disc]||0)-((x.wl||{})[disc]||0));}
@@ -64,7 +66,7 @@ function startList(W,ev,sx,o){o=o||{};const disc=ev.disc,all=Object.values(W.ath
 function createRace(W,ev,sx,o){o=o||{};const cond=o.cond||eventCond(W,ev,sx),disc=ev.disc,seed=o.seed||W.year+'-'+ev.id,L=o.list||startList(W,ev,sx,o);
   return {ev,sx,disc,tier:o.tier==null?4:o.tier,cond,seed,runs:DISC[disc].runs,vid:ev.v,list:L.map((a,i)=>({id:a.id,a,bib:i+1})),me:o.me||null,r1:{},r2:{},run:1};}
 function raceCourse(R,run){return makeCourse(R.vid,R.disc,R.sx,R.seed,run||R.run);}
-function entrySim(W,R,e,run,pos,trace){const C=raceCourse(R,run),r=RNG(R.seed+'|'+e.id+'|'+run),x=aiPerf(e.a,R.disc,{r,nat:VENUES[R.vid].nat,big:!!R.ev.major});
+function entrySim(W,R,e,run,pos,trace){const C=raceCourse(R,run),r=RNG(R.seed+'|'+e.id+'|'+run),x=aiPerf(e.a,R.disc,{r,nat:VENUES[R.vid].nat,big:!!R.ev.major,run,wc:R.tier===4});
   return simRun(C,x.perf,x.bot,R.cond,R.seed+'|b|'+e.id+run,{wear:Math.min(1,pos/45),trace});}
 function order2(R){ // zweiter Durchgang: Top 30 in umgekehrter Reihenfolge
   const L=R.list.filter(e=>R.r1[e.id]&&R.r1[e.id].time!=null).sort((x,y)=>R.r1[x.id].time-R.r1[y.id].time||x.bib-y.bib);return L.slice(0,R.list.length<30?Math.max(15,Math.ceil(R.list.length*.6)):30).reverse();}

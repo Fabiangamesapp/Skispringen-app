@@ -2,16 +2,18 @@
 // ===== Streckenbau: Verlauf, Höhenprofil, Kurssetzung und Ideallinie. Rechnet ohne Grafik, damit KI und Simulation dieselbe Strecke fahren =====
 // Koordinaten: s = Weg entlang der Piste (m), u = seitlich (m, + = rechts), Fahrtrichtung θ: vorwärts (sinθ, −cosθ) in x/z
 var DP={
- SL:{L:560,hw:13,gap:[9.2,10.8],amp:[2.2,2.7],w:6,mar:.7,mb:.36,ap:.35,cMax:.275,eT:.165,loss:.0052,mt:.02,kU:.003,kT:.0026,al:.24,ad:9,Tu:.09,grip:32,Tp:.42,reb:.24,vs:11,lead:.05,err:.0068,errA:.8,split:3,mf:1},
- GS:{L:1220,hw:17,gap:[24,28],amp:[4,4.9],w:7,mar:1.2,mb:.5,ap:1.2,cMax:.098,eT:.36,loss:.0021,mt:.075,kU:.0021,kT:.0016,al:.17,ad:6,Tu:.2,grip:30,Tp:.67,reb:.3,vs:19,lead:.045,err:.006,errA:1.7,split:3,mf:1},
+ SL:{L:560,hw:13,gap:[8.8,10.1],amp:[2.1,2.55],w:6,mar:.7,mb:.36,ap:.35,cMax:.275,eT:.165,loss:.0052,mt:.02,kU:.003,kT:.0026,al:.24,ad:9,Tu:.09,grip:32,Tp:.42,reb:.24,vs:11,lead:.05,err:.0068,errA:.8,split:3,mf:1},
+ GS:{L:1220,hw:17,gap:[23,26.8],amp:[3.8,4.6],w:7,mar:1.2,mb:.5,ap:1.2,cMax:.098,eT:.36,loss:.0021,mt:.075,kU:.0021,kT:.0016,al:.17,ad:6,Tu:.2,grip:30,Tp:.67,reb:.3,vs:19,lead:.045,err:.006,errA:1.7,split:3,mf:1},
  SG:{L:0,hw:19,gap:[44,53],amp:[6.6,8.4],w:9,mar:1.4,mb:.8,ap:2.5,cMax:.046,eT:.62,loss:.0026,mt:.055,kU:.002,kT:.0013,al:.11,ad:4.5,Tu:.3,grip:23.2,Tp:.9,reb:.35,vs:26,lead:.12,err:.007,errA:2.6,split:4,mf:.9},
  DH:{L:0,hw:19,gap:[82,116],amp:[9,13],w:12,mar:1.7,mb:1,ap:4,cMax:.022,eT:.8,loss:.003,mt:.07,kU:.0021,kT:.0012,al:.085,ad:4,Tu:.38,grip:19.5,Tp:1.6,reb:.35,vs:31,lead:.15,err:.0072,errA:3.2,split:5,mf:.9}};
+// Torzahl nach FIS-Regel: Richtungswechsel als Anteil der Höhenmeter (Slalom 30–35 %, Riesenslalom 11–15 %), daraus der Abstand je Hang. KM = engster erlaubter Bogen (1/m)
+var DCH={SL:[.312,9.5,.93,1.04],GS:[.119,25.5,.92,1.05]},KM={SL:1/4.7,GS:1/14.5,SG:1/31};
 // Abstand Innenstange–Außenstange in m (im Slalom nur am ersten und letzten Tor gesteckt). Zeichnung und Regel nutzen denselben Wert
 var C_OUT={SL:5,GS:6.5,SG:8.5,DH:11};
 var COURSE_CACHE=new Map(),TRACKS={},GRADS={};
 // Einheitliche Streckendefinition in Metern: Originaldaten aus tracks.js, sonst aus den Kurzangaben des Ortes abgeleitet
 function trackDef(vid,disc){const sp=disc==='SG'||disc==='DH',k=vid+(sp?'s':disc);if(TRACKS[k])return TRACKS[k];const v=VENUES[vid];let D;
-  if(sp){if(SPEED[vid])D=SPEED[vid];else{const o=v.s;if(!o)return null;const L=o.len,m=x=>Math.round(x*L);D={L,drop:0,sg:Math.round(L*.72),w:Math.round(L*.07),g:o.prof.map((p,i)=>[m(i/(o.prof.length-1)),p]),b:o.bends.map(([p,d])=>[m(p),130,d*1.25]),j:o.jumps.map(([p,H,n])=>[m(p),H,n]),sec:o.sec.map(([p,n])=>[m(p),n]),rocks:(o.rocks||[]).map(m)};}}
+  if(sp){if(SPEED[vid])D=SPEED[vid];else{const o=v.s;if(!o)return null;const L=o.len,m=x=>Math.round(x*L);D={L,kf:o.kf||1,drop:o.drop||0,sg:o.sg||Math.round(L*.72),w:o.w||Math.round(L*.07),g:o.prof.map((p,i)=>[m(i/(o.prof.length-1)),p]),b:o.bends.map(([p,d])=>[m(p),130,d*1.25]),j:o.jumps.map(([p,H,n])=>[m(p),H,n]),sec:o.sec.map(([p,n])=>[m(p),n]),rocks:(o.rocks||[]).map(m)};}}
   else{const o=v.t;if(!o)return null;const T=TECH[vid]||{},z=T[disc]||[DP[disc].L*o.len,0],L=Math.round(z[0]),m=x=>Math.round(x*L),pr=T.prof||o.prof;let mx=Math.max(...pr),sc=T.mx?T.mx/mx:1;D={real:T.real&&T[disc],am:disc==='GS'?T.am:0,L,drop:z[1],g:pr.map((p,i)=>[m(i/(pr.length-1)),p*(p>mx*.8?sc:1)]),b:(T.bends||o.bends).map(([p,d])=>[m(p),Math.min(110,L*.16),d]),j:[],sec:(T.sec||o.sec).map(([p,n])=>[m(p),n]),c:T.c&&disc==='GS'?[[L*.45,L*.22,T.c]]:null};}
   return TRACKS[k]=D;}
 // Gefälle je Meter (Sinus des Hangwinkels), auf den echten Höhenunterschied abgeglichen, Steilstücke bleiben erhalten
@@ -66,7 +68,10 @@ function makeCourse(vid,disc,sex,seed,run){
   const bow=s=>{let a=0;const w=sp?55:30;for(let i=-w;i<=w;i+=5)a+=kap[at(clamp(s+i,0,L))]*5;return Math.tanh(a/(sp?.5:.28));};
   const gates=[],X=[0],Y=[0];let s=disc==='SL'?14:disc==='GS'?26:sp&&disc==='SG'?46:74,side=k()<.5?1:-1,gi=0,comb=0,ct=0;
   // 2. Durchgang: gleicher Hang, aber neu gesteckt wie von einem zweiten Kurssetzer: Start in die Gegenrichtung, eigener Rhythmus, Kurs auf der anderen Pistenhälfte
-  const two=run===2&&!sp,ph0=hashStr([vid,disc,sex,seed,1].join('|'))%6,sty=two?(k()<.5?-1:1):0,kc=disc==='SL'&&two?(sty>0?.17:.07):.11;if(two)side=RNG('kurs|'+[vid,disc,sex,seed,1].join('|'))()<.5?-1:1;
+  const two=run===2&&!sp,ph0=hashStr([vid,disc,sex,seed,1].join('|'))%6,sty=two?(k()<.5?-1:1):0;if(two)side=RNG('kurs|'+[vid,disc,sex,seed,1].join('|'))()<.5?-1:1;
+  const dz=DCH[disc],gf=dz?clamp((L-(disc==='SL'?23:46))/(dz[0]*(D.drop||h[PRE]-h[PRE+L])*L/FL0)/dz[1],dz[2],dz[3]):1;
+  // Slalom-Figuren wie im Regelwerk: drei Haarnadeln (h), ein bis zwei Vertikale (v), ein bis zwei verzögerte Tore (b)
+  const figs=[];if(disc==='SL'){const F=['h','h','h','v','b'].concat(k()<.5?['v']:[],k()<.6?['b']:[]);for(let i=F.length-1;i>0;i--){const j=k()*(i+1)|0;[F[i],F[j]]=[F[j],F[i]];}F.forEach((f,i)=>figs.push([60+(L-125)*(i+k.range(.1,.75))/F.length,f]));}
   const hard=bends.filter(b=>Math.abs(b.a)>(disc==='SG'?1.05:.75)&&sp&&!jumps.some(J=>Math.abs(J.s-b.s)<b.W*.4+30));
   const free=x=>{for(const J of jumps)if(x>J.s-34&&x<J.s+62)return J;return null;};
   X.push(s*.35);Y.push(0);
@@ -83,14 +88,14 @@ function makeCourse(vid,disc,sex,seed,run){
     if(J){const uu=clamp((Y[Y.length-1]||0)*.35,-3,3);const s0=Math.max(X[X.length-1]+22,J.s-34);for(const [x,g] of [[s0,1],[J.s+4,0],[J.s+48,0],[J.s+66,1]]){if(x<=X[X.length-1]+6)continue;X.push(x);Y.push(uu);if(g)gates.push({s:x,p:uu,t:0,u:uu,k:'d',i:gi++});}
       s=J.s+66+k.range(P.gap[0],P.gap[1])*.75;continue;}
     if(sp){const q=jumps.find(J=>J.s-34>s&&J.s-34<s+(disc==='SG'?27:46));if(q&&gates.length){s=q.s-33.5;continue;}}// kein Richtungstor direkt vor einem Sprungtor
-    let A=k.range(P.amp[0],P.amp[1]),g=k.range(P.gap[0],P.gap[1]);const steep=sstep(.3,.6,sin[at(s)]);A*=D.am||1;if(sp)A*=lerp(disc==='DH'?.4:.75,1,sstep(50,disc==='DH'?330:190,s));if(two){const z=sty*Math.sin(s/L*6.28318);g*=1+.045*z;A*=1+.045*z;}if(sp)A*=lerp(disc==='SG'?.85:.6,1,sstep(.12,.3,sin[at(s)]));A*=lerp(disc==='GS'?.88:.93,disc==='GS'?1.26:1,steep);if(disc==='GS')g*=lerp(1.02,.96,steep);
+    let A=k.range(P.amp[0],P.amp[1]),g=k.range(P.gap[0],P.gap[1])*gf;A*=lerp(1,gf,.8);const steep=sstep(.3,.6,sin[at(s)]);A*=D.am||1;if(sp)A*=lerp(disc==='DH'?.4:.75,1,sstep(50,disc==='DH'?330:190,s));if(two){const z=sty*Math.sin(s/L*6.28318);g*=1+.045*z;A*=1+.045*z;}if(sp)A*=lerp(disc==='SG'?.85:.6,1,sstep(.12,.3,sin[at(s)]));A*=lerp(disc==='GS'?.88:.93,disc==='GS'?1.26:1,steep);if(disc==='GS')g*=lerp(1.02,.96,steep);
     if(disc==='SG'&&D.r){let t=0;for(let q=-20;q<=130;q+=10)t+=sin[at(Math.max(5,s-q))]/16;const q=(D.x||[]).some(q=>q[2]>60&&s+from>q[0]-70&&s+from<q[0]+q[1]+190);A*=Math.min(q?.58:1,lerp(1,.55,sstep(.31,.42,t)));}// in und unter den steilsten Stücken weiter und gerader gesteckt
-    if(disc==='SL'){if(comb<=0&&k()<kc&&s>50&&s<L-60){comb=k()<.6?2:3;ct=comb;}if(comb>0){g=lerp(6.6,7.2,k());A*=.5;comb--;if(comb===0)g=k.range(10.6,11.8);}}
+    let del=0;if(disc==='SL'){if(comb<=0&&figs.length&&s>=figs[0][0]){const f=figs.shift()[1];if(f==='b')del=1;else{comb=f==='h'?2:3;ct=comb;}}if(del){g=k.range(12.6,14.2);A*=1.12;}if(comb>0){g=lerp(6.6,7.2,k());A*=.5;comb--;if(comb===0)g=k.range(10.6,11.8);}}
     if(disc==='GS'&&k()<.08){g*=1.22;A*=1.2;}
     const lim=hw[at(s)]-3.5-(sp?3:0),ctr=(disc==='SL'?2.2:disc==='GS'?3:2.5)*bow(s)*(two?.7:1)+(disc==='SL'?1.1:disc==='GS'?1.7:sp?2:0)*(two?-1.25:1)*Math.sin(s/(sp?260:95)+(two?ph0:hashStr(key)%6)),p0=clamp(ctr+side*A,-lim,lim);let p=p0;
     // Speed: stehen zwei Tore ungewöhnlich eng oder kommt gleich ein Sprung, wird weniger versetzt gesteckt
     if(sp&&gates.length){const q=gates[gates.length-1],f=clamp((s-q.s)/(P.gap[0]*1.02),.2,1),nj=jumps.some(J=>J.s-34>s&&J.s-34<s+P.gap[0]*.85)?.55:1;p=lerp(q.p,p0,Math.pow(f,1.3)*nj*(disc==='DH'&&q.k==='d'?.62:1));}
-    X.push(Math.max(X[X.length-1]+2,s-P.ap));Y.push(p);gates.push({s,p,t:-side,u:0,k:comb>0||ct>0?'v':'o',i:gi++});ct=comb;side=-side;
+    X.push(Math.max(X[X.length-1]+2,s-P.ap));Y.push(p);gates.push({s,p,t:-side,u:0,k:comb>0||ct>0?'v':del?'b':'o',i:gi++});ct=comb;side=-side;
     // in Kurven der Piste folgt die Kurssetzung dem Gelände
     s+=g;}
   X.push(L);Y.push(Y[Y.length-1]*.3);X.push(L+60);Y.push(0);
@@ -98,6 +103,9 @@ function makeCourse(vid,disc,sex,seed,run){
   const W=Math.max(1,Math.round((P.gap[0]+P.gap[1])*.5*.17)),YT=Y.slice(),m=L+61;let sm=null;
   for(let it=0;it<5;it++){sm=natSpline(X,Y,m);let a=sm.u;for(let ps=0;ps<3;ps++){const b=new Float32Array(m);let acc=0;const w=W;for(let i=-w;i<=w;i++)acc+=a[clamp(i,0,m-1)];for(let i=0;i<m;i++){b[i]=acc/(2*w+1);acc+=a[Math.min(m-1,i+w+1)]-a[Math.max(0,i-w)];}a=b;}
     sm.u=a;if(it<4)for(let i=1;i<X.length-1;i++)Y[i]+=(YT[i]-a[Math.round(X[i])])*.95;}
+  // Sehr enge Bögen minimal entschärfen: Wo die Linie enger als erlaubt würde, rückt das Tor ein Stück zur Verbindungslinie der Nachbartore
+  if(KM[disc])for(let ro=0;ro<9;ro++){let n=0;const R=Math.round(P.gap[0]*.3);for(let i=2;i<X.length-2;i++){const c=Math.round(X[i]);let q=0;for(let x=Math.max(2,c-R);x<=Math.min(m-3,c+R);x++)q=Math.max(q,Math.abs((sm.u[x+2]-2*sm.u[x]+sm.u[x-2])/4+kap[x+PRE]));const z=q/KM[disc];if(z>1){n++;const f=(X[i]-X[i-1])/(X[i+1]-X[i-1]),d=(lerp(YT[i-1],YT[i+1],f)-YT[i])*Math.min(.12,(z-1)*.6);YT[i]+=d;Y[i]+=d;}}
+    if(!n)break;for(let it=0;it<2;it++){sm=natSpline(X,Y,m);let a=sm.u;for(let ps=0;ps<3;ps++){const b=new Float32Array(m);let acc=0;const w=W;for(let i=-w;i<=w;i++)acc+=a[clamp(i,0,m-1)];for(let i=0;i<m;i++){b[i]=acc/(2*w+1);acc+=a[Math.min(m-1,i+w+1)]-a[Math.max(0,i-w)];}a=b;}sm.u=a;if(!it)for(let i=1;i<X.length-1;i++)Y[i]+=(YT[i]-a[Math.round(X[i])])*.95;}}
   for(let i=0;i<m;i++){const a=sm.u[Math.max(0,i-2)],b=sm.u[i],c=sm.u[Math.min(m-1,i+2)];sm.u1[i]=(c-a)/4;sm.u2[i]=(c-2*b+a)/4;}
   const lu=new Float32Array(N),l1=new Float32Array(N),lc=new Float32Array(N);
   for(let i=0;i<=L+60;i++){lu[i+PRE]=sm.u[i];l1[i+PRE]=sm.u1[i];lc[i+PRE]=sm.u2[i]/Math.pow(1+sm.u1[i]*sm.u1[i],1.5)+kap[i+PRE];}
@@ -108,8 +116,10 @@ function makeCourse(vid,disc,sex,seed,run){
   // Blaue Farblinien links und rechts laufen wie im Weltcup von Torflagge zu Torflagge
   let cl=null,cr=null;if(sp){const K=[[-PRE,-6,6],[4,-5,5]];for(const g of gates){const a=g.t?g.u+g.t*.39:g.u-g.w/2-.39,b=g.t?g.u-g.t*(g.w+.39):g.u+g.w/2+.39;K.push([g.s,Math.min(a,b),Math.max(a,b)]);}K.push([L+4,-9,9],[L+RUN+9,-9,9]);
     cl=new Float32Array(N);cr=new Float32Array(N);let j=0;for(let i=0;i<N;i++){const x=i-PRE;while(j<K.length-2&&K[j+1][0]<x)j++;const A=K[j],B=K[j+1],f=clamp((x-A[0])/Math.max(1,B[0]-A[0]),0,1),e=f*f*(3-2*f),mx=hw[i]-.6;cl[i]=clamp(lerp(A[1],B[1],e),-mx,mx);cr[i]=clamp(lerp(A[2],B[2],e),-mx,mx);}}
+  // Gemessenes Tempo echter Rennen an Schlüsselstellen (km/h, D.v) und Gleitstücke (D.k): Dort driften alle Fahrer etwas Tempo weg, mit weichem Übergang davor
+  let vc=null,kl=null;if(sp&&D.v){vc=new Float32Array(N).fill(99);for(const [a,b,z] of D.v)for(let i=0;i<N;i++){const x=i-PRE+from,d=Math.max(a-x,x-b,0);if(d<220)vc[i]=Math.min(vc[i],z/3.6+d*(x<a?.115:.3));}}if(sp&&D.k){kl=new Float32Array(N).fill(1);for(const [a,b,f] of D.k)for(let i=0;i<N;i++){const x=i-PRE+from;kl[i]*=lerp(f,1,sstep(0,60,Math.max(a-x,x-b,0)));}}
   const M=P.split,splits=[];for(let i=1;i<=M;i++)splits.push(Math.round(L*(i/(M+1)+(i===1?.0:0))));
-  C={key,vid,disc,sex,seed,run:run||1,v,P,L,PRE,N,kap,sin,h,dh,dd,px,pz,th,cs,hw,cl,cr,gates,jumps,lu,l1,lc,splits,
+  C={key,vid,disc,sex,seed,run:run||1,v,P,L,PRE,N,kap,sin,h,dh,dd,px,pz,th,cs,hw,cl,cr,vc,kl,gates,jumps,lu,l1,lc,splits,
     sec:(D.sec||[]).map(([p,n])=>({s:Math.max(0,p-from),n})).filter((x,i,a)=>!(x.s===0&&a[i+1]&&a[i+1].s===0)),rocks:(sp&&D.rocks||[]).map(q=>q-from).filter(s=>s>40),
     bridge:D.bridge&&D.bridge-from>60?D.bridge-from:0,huts:(D.huts||[]).map(([m,q])=>[m-from,q]).filter(x=>x[0]>30&&x[0]<L-80),kf:sp&&(disc==='SG'&&D.ks||D.kf)||1,real:!!D.real,geo:!!D.r,maxG:(()=>{let m=0;for(let i=from;i<=FL0;i++)m=Math.max(m,G[i]);return m/Math.sqrt(1-m*m);})(),
     drop:!from&&D.drop?D.drop:h[PRE]-h[PRE+L],speed:sp};

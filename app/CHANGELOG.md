@@ -4,6 +4,15 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.23.0
+- Ski Alpin: Ausfälle und Zeitabstände nach echten FIS-Ergebnislisten abgeglichen, größere Starterfelder (Slalom und Riesenslalom bis 66)
+- Ski Alpin: Tore nach FIS-Regel gesteckt (Slalom rund 60 Tore mit Haarnadeln, Vertikalen und verzögerten Toren, Riesenslalom enger), sehr enge Kurven etwas entschärft
+- Ski Alpin: Tempo auf Streif und Lauberhorn an Messwerte echter Rennen angepasst, im Steilhang wird Fallhöhe nach Sprüngen zu Tempo
+- Ski Alpin: Karriere fährt im Europacup den echten Kalender 2026/27 der Herren und Damen, 25 neue Europacup-Orte mit frei gestalteten Hängen
+- Ski Alpin: Val di Fassa nach Geodaten der echten Piste, Narvik mit den Daten der WM-Bewerbung, Damenrennen im März 2027 in Kvitfjell statt Narvik
+- Ski Alpin: Größere Buttons, Zwischenstand zeigt die Ausfälle
+- Ski Alpin: Bestzeiten und Streckenrekorde beginnen wegen der neuen Tore neu
+
 ## 2.22.0
 - Skisprung: Orte im Tal sind richtige Ortschaften – dichter Kern, gewundene Straßen, Bäume zwischen den Häusern, einzelne Höfe außerhalb
 - Skisprung: Gezackte Schneekanten am Talrand und am Seeufer sind weg
