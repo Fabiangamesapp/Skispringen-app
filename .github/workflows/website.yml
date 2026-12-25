@@ -102,6 +102,10 @@ jobs:
           "$BT/apksigner" verify --print-certs "$RUNNER_TEMP/FabianGames.apk" | head -3
           # Version im fertigen APK prüfen
           "$BT/aapt2" dump badging "$RUNNER_TEMP/FabianGames.apk" | head -1
+          "$BT/aapt2" dump badging "$RUNNER_TEMP/FabianGames.apk" | grep -m1 "^application-label:'FabianGames'"
+          # Startbildschirm und beide Spiele müssen enthalten sein
+          for f in index.html skisprung/index.html ski-alpin/index.html ski-alpin/js/tracks.js impressum.html; do unzip -l "$RUNNER_TEMP/FabianGames.apk" | grep -q "assets/public/$f" || { echo "::error::$f fehlt in der APK"; exit 1; }; done
+          echo "APK-Inhalt vollständig"
 
       - name: Website zusammenstellen
         run: |
