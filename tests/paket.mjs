@@ -23,8 +23,10 @@ await alpin(); const a0 = await p.evaluate(() => { const w = newWorld('probe'); 
 // Falsche Eingaben ablehnen, Code im Skispringen über die Einstellungen einfügen
 await sprung(); await p.evaluate(() => settings(() => menu())); await p.evaluate(() => document.querySelector('#mPk').click());
 for (const [t, x] of [['leere Eingabe', ' '], ['falscher Text', 'hallo'], ['abgeschnittener Code', code.slice(0, 80) + '.' + code.split('.')[2]]]) { await p.evaluate(x => { document.querySelector('#pkI').value = x; document.querySelector('#pkGo').click(); }, x); await p.waitForTimeout(200); ok(await p.evaluate(() => !localStorage.getItem('fg_paket') && document.querySelector('#pkM').textContent.length > 5), t + ' wird abgelehnt'); }
-await Promise.all([p.waitForEvent('framenavigated', { timeout: 30000 }), p.evaluate(x => { document.querySelector('#pkI').value = 'Code:\n' + x.replace(/(.{60})/g, '$1\n'); document.querySelector('#pkGo').click(); }, code)]);
-ok(await p.evaluate(() => JSON.parse(localStorage.getItem('fg_paket')).on === 1), 'Code angenommen, Spiel startet neu');
+// nur einfügen, kein weiterer Knopf
+const kopiere = () => p.evaluate(x => navigator.clipboard.writeText(x), code), warte = async f => { await p.evaluate(() => { window.__alt = 1; }); await f(); await p.waitForFunction(() => !window.__alt && !!localStorage.getItem('fg_paket'), null, { timeout: 30000 }).catch(() => {}); }; // neu geladen und Code übernommen
+await c.grantPermissions(['clipboard-read', 'clipboard-write']); await kopiere(); await p.fill('#pkI', ''); await p.focus('#pkI'); await warte(() => p.keyboard.press('Control+V'));
+ok(await p.evaluate(() => JSON.parse(localStorage.getItem('fg_paket')).on === 1), 'Skispringen: Einfügen allein genügt, Spiel startet neu');
 await sprung(); const j1 = await p.evaluate(() => { load(); hub(); return [localStorage.getItem(SAVE_KEY), ATHLETES[0][0], S.player.name, tr('Neujahrstournee')]; });
 ok(j1[1] !== 'Doman Praluz' && !j1[0].includes('"Doman Praluz"') && j1[2] === 'Mia Muster', 'Skispringen: Liste und Spielstand umgestellt', `${j1[1]}, ${j1[3]}`); ok(j1[3] !== 'Neujahrstournee', 'Skispringen: Bezeichnung getauscht');
 await alpin(); const a1 = await p.evaluate(() => { loadAll(); const x = JSON.stringify(DBX.season); return [ALPIN_M[0][0], ALPIN_M[0][2], ALPIN_W[0][0], x.includes('"Marek Oderbach"'), x.includes('"' + ALPIN_M[0][0] + '"'), SHARED.jumpersM[0][0]]; });
@@ -34,4 +36,10 @@ await p.evaluate(() => { CFT = 'save'; draw('cfg'); }); ok(/Paket ist eingeschal
 await p.evaluate(() => save('season')); await Promise.all([p.waitForEvent('framenavigated', { timeout: 30000 }), p.evaluate(() => ACT.pkT())]);
 await alpin(); const a2 = await p.evaluate(() => { loadAll(); save('season'); return [localStorage.getItem('fgski_season'), ALPIN_M[0][0]]; }); ok(a2[1] === a0[1] && ohne(a2[0]) === ohne(a0[0]), 'Ski Alpin: ausgeschaltet, Spielstand wie vorher');
 await sprung(); const j2 = await p.evaluate(() => { load(); return [localStorage.getItem(SAVE_KEY), ATHLETES[0][0]]; }); ok(j2[1] === 'Doman Praluz' && ohne(j2[0]) === ohne(j0), 'Skispringen: ausgeschaltet, Spielstand wie vorher');
+// dasselbe über den Knopf (Zwischenablage) und in Ski Alpin
+const weg = () => p.evaluate(() => localStorage.removeItem('fg_paket')), an = () => p.evaluate(() => !window.__alt && !!localStorage.getItem('fg_paket'));
+await weg(); await sprung(); await p.evaluate(() => { settings(() => menu()); document.querySelector('#mPk').click(); }); await kopiere(); await warte(() => p.evaluate(() => document.querySelector('#pkGo').click())); ok(await an(), 'Skispringen: Knopf holt den kopierten Code');
+await weg(); await alpin(); await p.evaluate(() => ACT.pkI()); await kopiere(); await p.focus('#pkC'); await warte(() => p.keyboard.press('Control+V')); ok(await an(), 'Ski Alpin: Einfügen allein genügt');
+await weg(); await alpin(); await p.evaluate(() => ACT.pkI()); await kopiere(); await warte(() => p.evaluate(() => document.querySelector('.modal [data-y]').click())); ok(await an(), 'Ski Alpin: Knopf holt den kopierten Code');
+await weg(); await alpin(); await p.evaluate(() => { navigator.clipboard.readText = () => Promise.reject(Error('gesperrt')); ACT.pkI(); document.querySelector('.modal [data-y]').click(); }); await p.waitForTimeout(200); ok(/gedrückt/.test(await p.textContent('#pkM')), 'Hinweis, wenn die Zwischenablage gesperrt ist');
 ok(!err.length, 'keine Skriptfehler', err.join(' | ').slice(0, 300)); await b.close(); W.close(); console.log(fail ? `${fail} Fehler` : 'Namenspaket: alles in Ordnung'); process.exit(fail ? 1 : 0);

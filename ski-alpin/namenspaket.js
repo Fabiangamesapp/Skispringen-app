@@ -30,10 +30,13 @@
     return h + `<h2 style="margin-top:26px">Namenspaket</h2><p>${PK ? (ON ? 'Paket ist eingeschaltet' : 'Paket ist ausgeschaltet') + ': <span data-nt>' + esc(PK.p.t || '') + (PK.p.d ? ', ' + esc(PK.p.d) : '') + '</span>' : 'Ein Paket-Code tauscht Namen und Jahrgänge in beiden Spielen aus. Deine Spielstände bleiben erhalten und werden umgestellt.'}</p><div class="grid">${btn('Paket-Code einfügen', 'pkI', 'sec')}${PK ? btn(ON ? 'Paket ausschalten' : 'Paket einschalten', 'pkT', 'sec') : ''}</div>`; };
   Object.assign(ACT, {
     pkT: () => { try { const o = JSON.parse(localStorage.getItem(KEY)); o.on = ON ? 0 : 1; localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} location.reload(); },
-    pkI: () => { const m = modal(`<h2>Paket-Code einfügen</h2><textarea id="pkC" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="FGP1. …" style="width:100%;height:130px;user-select:text;-webkit-user-select:text;font-size:16px"></textarea><button class="btn" data-y>Übernehmen</button><label class="btn sec" style="cursor:pointer;text-align:center"><span>Datei auswählen</span><input type="file" id="pkF" accept=".txt,text/plain" hidden></label><button class="btn sec" data-n>Abbrechen</button>`);
-      const go = async t => { try { await lesen(t); m.remove(); toast('Paket übernommen', 'Das Spiel startet neu.'); neu(); } catch (x) { toast('Das hat nicht geklappt', x.message); } };
+    pkI: () => { const m = modal(`<h2>Paket-Code einfügen</h2><textarea id="pkC" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="FGP1. …" style="width:100%;height:130px;user-select:text;-webkit-user-select:text;font-size:16px"></textarea><p class="mut" id="pkM" role="status">Einfügen genügt, der Code wird sofort übernommen.</p><button class="btn" data-y>Kopierten Code einfügen</button><label class="btn sec" style="cursor:pointer;text-align:center"><span>Datei auswählen</span><input type="file" id="pkF" accept=".txt,text/plain" hidden></label><button class="btn sec" data-n>Abbrechen</button>`);
+      let lauf = false; const f = m.querySelector('#pkC'), go = async t => { if (lauf) return; lauf = true; try { await lesen(t); m.remove(); toast('Paket übernommen', 'Das Spiel startet neu.'); neu(); } catch (x) { lauf = false; toast('Das hat nicht geklappt', x.message); } };
+      f.oninput = () => { if (f.value.trim().length >= 20) go(f.value); };
+      // Knopf: Code aus der Zwischenablage; wo das nicht erlaubt ist, hilft der Hinweis
+      const holen = async () => { if (f.value.trim()) return go(f.value); let t = ''; try { t = await navigator.clipboard.readText(); } catch (e) {} if (t.trim()) return go(t); m.querySelector('#pkM').textContent = 'Halte das Feld gedrückt und tippe auf Einfügen.'; f.focus(); };
       m.querySelector('#pkF').onchange = e => { const f = e.target.files && e.target.files[0]; if (f) f.text().then(go); };
-      m.onclick = e => { if (e.target.closest('[data-n]')) m.remove(); if (e.target.closest('[data-y]')) go(m.querySelector('#pkC').value); }; } });
+      m.onclick = e => { if (e.target.closest('[data-n]')) m.remove(); if (e.target.closest('[data-y]')) holen(); }; } });
   langData(`
 Namenspaket|Name pack|Pack de noms|Pacchetto nomi|Paquete de nombres
 Paket ist eingeschaltet|Pack is switched on|Le pack est activé|Il pacchetto è attivo|El paquete está activado
@@ -44,6 +47,9 @@ Ein Paket-Code tauscht Namen und Jahrgänge in beiden Spielen aus. Deine Spielst
 Paket-Code einfügen|Paste pack code|Coller le code du pack|Incolla codice pacchetto|Pegar código del paquete
 Paket einschalten|Switch pack on|Activer le pack|Attiva pacchetto|Activar paquete
 Paket ausschalten|Switch pack off|Désactiver le pack|Disattiva pacchetto|Desactivar paquete
+Kopierten Code einfügen|Paste copied code|Coller le code copié|Incolla il codice copiato|Pegar el código copiado
+Einfügen genügt, der Code wird sofort übernommen.|Just paste it, the code is applied right away.|Il suffit de le coller, le code est appliqué aussitôt.|Basta incollarlo, il codice viene applicato subito.|Basta con pegarlo, el código se aplica al instante.
+Halte das Feld gedrückt und tippe auf Einfügen.|Press and hold the box, then tap Paste.|Appuie longuement sur le champ, puis touche Coller.|Tieni premuto il campo e tocca Incolla.|Mantén pulsado el campo y toca Pegar.
 Datei auswählen|Choose file|Choisir un fichier|Scegli file|Elegir archivo
 Paket übernommen|Pack imported|Pack importé|Pacchetto importato|Paquete importado
 Das Spiel startet neu.|The game is restarting.|Le jeu redémarre.|Il gioco si riavvia.|El juego se reinicia.

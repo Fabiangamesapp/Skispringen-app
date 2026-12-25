@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.37.0
+- Skisprung und Ski Alpin: Beim Namenspaket genügt jetzt das Einfügen, der Code wird sofort übernommen. Ein Knopf holt den kopierten Code direkt aus der Zwischenablage
+
 ## 2.36.0
 - Ski Alpin: WM 2027 in Crans-Montana wie in echt: Riesenslalom auf der Nationale, Slalom auf dem Zielhang der Mont Lachaux, Abfahrt und Super-G der Damen auf der Mont Lachaux
 - Ski Alpin: Neu nach Geodaten: Narvik und Snowbasin (alle Disziplinen), Gröden Ciampinoi 3, die Technikhänge in Saalbach und Cortina, die Riesenslaloms in Garmisch und Courchevel
