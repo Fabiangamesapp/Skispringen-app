@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.1.1
+- Ski Alpin: „2. Durchgang simulieren“ zeigte nach einem Ausfall oder ohne Qualifikation nur die leere Strecke; jetzt wird der 2. Durchgang simuliert und der Endstand angezeigt
+
 ## 2.1.0
 - Skisprung: Leader-Box mit Sponsorenwand – dunkle Rückwand mit den Logos aus dem Spiel, wie bei der Siegerehrung
 - Skisprung: Die Ski in der Leader-Box haben jetzt die echte Form mit Bindung und Markenaufschrift

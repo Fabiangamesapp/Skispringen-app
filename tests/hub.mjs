@@ -56,6 +56,12 @@ try {
     const r = await p.evaluate(async () => { Object.assign(QK, { m: 'train', v: 'schladming', d: 'SL', sx: 'M', id: null, diff: 'leicht' }); quickGo(); const t0 = performance.now(); while (!(LIVE && LIVE.R)) { if (performance.now() - t0 > 90000) return 'kein Start'; await new Promise(r => setTimeout(r, 100)); }
       const l = LIVE; __back(); const paused = l.paused; l.resume(); l.o.auto = true; let k = 0; while (l.st !== 'glide' && l.st !== 'crash' && k++ < 9000) l.frame(1 / 30); return { paused, st: l.st, t: l.res && l.res.time, btn: document.querySelector('#fgHome').hidden }; });
     ok(r.paused === true, 'Zurück-Taste pausiert den Lauf', JSON.stringify(r)); ok(r.t > 25 && r.t < 80, 'Trainingslauf kommt ins Ziel', JSON.stringify(r));
+    // Ausgeschieden im 1. Durchgang: „2. Durchgang simulieren“ muss zum Endstand führen
+    await p.evaluate(async () => { ACT.soE && FL && FL.after(); Object.assign(QK, { m: 'race', v: 'schladming', d: 'SL', sx: 'M', id: null, diff: 'leicht' }); quickGo(); ACT.brGo(); });
+    await p.waitForFunction(() => LIVE && LIVE.R && !document.querySelector('[data-a=brGo]'), null, { timeout: T });
+    await p.evaluate(() => { LIVE.st = 'run'; LIVE.R.done = true; LIVE.R.dnf = 'Torfehler'; LIVE.end(); for (let i = 0; i < 120; i++) LIVE.frame(1 / 30); });
+    await p.click('[data-a=bdNext]'); await p.click('[data-a=bdSim2]');
+    ok(await p.waitForSelector('[data-a=fbNext]', { timeout: 60000 }).then(() => true, () => false), '2. Durchgang wird nach einem Ausfall simuliert');
     ok(err.length === 0, 'keine Skriptfehler', err.join(' | ')); await b.close();
   }
   A.s.close();
