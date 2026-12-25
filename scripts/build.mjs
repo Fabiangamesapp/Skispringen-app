@@ -16,7 +16,7 @@ const inBody = (html, code) => { const i = html.lastIndexOf('</body>'); if (i < 
 function skisprung(dst, home) {
   cpSync(R('app', 'www'), dst, { recursive: true });
   const f = join(dst, 'index.html');
-  const cfg = { home, menu: '#menu.show #mNew', run: 'Sprung', css: '#fgHome{left:calc(14px + env(safe-area-inset-left,0px));top:calc(14px + env(safe-area-inset-top,0px))}' };
+  const cfg = { home, menu: '#menu.show #mNew', run: 'Sprung', into: '#app', css: '#fgHome{left:calc(14px + var(--sal,0px));top:calc(14px + var(--sat,0px))}' };
   const code = bridge(cfg);
   writeFileSync(f, inBody(readFileSync(f, 'utf8'), code));
   // Cache-Name des Service Workers auch dann ändern, wenn sich nur die Brücke geändert hat

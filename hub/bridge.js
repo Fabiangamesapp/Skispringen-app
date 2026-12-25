@@ -1,5 +1,6 @@
 /* FabianGames-Brücke: wird beim Bauen in die Kopien der Spiele eingesetzt (scripts/build.mjs), die Quellen bleiben unverändert.
-   Zeigt im Hauptmenü des Spiels den Knopf „Alle Spiele“ und regelt in der App die Zurück-Taste. */
+   Zeigt im Hauptmenü des Spiels den Knopf „Alle Spiele“ und regelt in der App die Zurück-Taste.
+   C.into: Element, in das Knopf und Rückfrage kommen – beim Skisprung #app, damit beide im Hochformat mitgedreht werden. */
 (function(){
   var C=__CFG__,P=null;try{P=window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()?Capacitor.Plugins:null;}catch(e){}
   function home(){location.replace(C.home);}
@@ -9,7 +10,7 @@
   var a=document.createElement('div');a.id='fgAsk';a.hidden=true;a.innerHTML='<div role="dialog" aria-label="Spiel verlassen"><b>Zurück zu allen Spielen?</b><p>Ein laufender '+C.run+' wird dabei abgebrochen.</p><button type="button">Weiterspielen</button><button type="button">Zu allen Spielen</button></div>';
   a.querySelectorAll('button')[0].onclick=function(){a.hidden=true;};a.querySelectorAll('button')[1].onclick=home;
   function menu(){return !!document.querySelector(C.menu);}
-  function add(){document.head.appendChild(st);document.body.appendChild(b);document.body.appendChild(a);setInterval(function(){var h=!menu();if(b.hidden!==h)b.hidden=h;},400);}
+  function add(){document.head.appendChild(st);var z=C.into&&document.querySelector(C.into)||document.body;z.appendChild(b);z.appendChild(a);setInterval(function(){var h=!menu();if(b.hidden!==h)b.hidden=h;},400);}
   if(document.body)add();else document.addEventListener('DOMContentLoaded',add);
   if(P){if(C.free&&P.ScreenOrientation)P.ScreenOrientation.unlock().catch(function(){});
     if(P.App)P.App.addListener('backButton',function(){if(!a.hidden){a.hidden=true;return;}if(menu()){home();return;}try{if(window.onAppBack&&window.onAppBack())return;}catch(e){}a.hidden=false;});}

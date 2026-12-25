@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.1.2
+- Skisprung: Knopf „Alle Spiele“ und die Rückfrage beim Verlassen drehen sich im Hochformat mit dem Spiel mit und verdecken den Titel nicht mehr
+
 ## 2.1.1
 - Ski Alpin: „2. Durchgang simulieren“ zeigte nach einem Ausfall oder ohne Qualifikation nur die leere Strecke; jetzt wird der 2. Durchgang simuliert und der Endstand angezeigt
 
