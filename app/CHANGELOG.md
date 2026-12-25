@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.33.0
+- Ski Alpin: Sechs Speed-Orte im Europacup nach Geodaten: Santa Caterina (Deborah Compagnoni), Pass Thurn, Orcières, Sella Nevea (Canin), Bjelašnica (olympische Abfahrt) und Zinal. Damit folgt jedes Europacup-Rennen der Herren einer echten Piste
+- Ski Alpin: Bestzeiten und Bahnrekorde beginnen nur auf diesen Strecken neu
+
 ## 2.32.0
 - Ski Alpin: Alle Technik-Orte im Europacup der Herren nach Geodaten: neu Suomu, Turnau, Verbier (La Pasay in Bruson), La Molina, Baqueira-Beret und St. Anton
 - Ski Alpin: Ergebnistafel zeigt, in welchem Abschnitt du am meisten Zeit verloren hast
