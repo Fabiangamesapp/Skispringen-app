@@ -5,7 +5,7 @@ function loadP(p,t){const L=$('#load');L.classList.remove('off');$('#load u').st
 function loadOff(){$('#load').classList.add('off');}
 async function busy(t,f){loadP(0,t);await frame2();try{return await f();}finally{loadOff();}}
 var FL=null;// aktiver Rennablauf
-function setLive(l){if(LIVE&&LIVE!==l)LIVE.dispose();LIVE=l;if(!l){$('#race').hidden=true;$('#rep').hidden=true;$('#pause').hidden=true;}}
+function setLive(l){if(LIVE&&LIVE!==l)LIVE.dispose();LIVE=l;sndScene(!!l);if(!l){sayStop();$('#race').hidden=true;$('#rep').hidden=true;$('#pause').hidden=true;}}
 var over=h=>{$('#app').innerHTML=`<div class="over">${h}</div>`;};
 var hdCls=R=>R.ev.major==='OL'?'ol':R.ev.major?'wm':'';
 function raceTitle(R){return R.title||(R.ev.major?(R.majorName||R.ev.major):R.tier===4?(R.ev.fin?'Weltcupfinale':'Weltcup'):TIERS[R.tier].n);}

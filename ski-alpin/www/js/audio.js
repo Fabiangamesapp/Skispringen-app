@@ -1,10 +1,10 @@
 'use strict';
 // ===== Ton: vollständig synthetisch (Fahrtwind, Kanten, Stangen, Kuhglocken, Publikum, Startsignal) + Kommentator über Sprachausgabe =====
 var SND={c:null,on:true,voice:true,vol:.8};
-function sndInit(){if(SND.c||!SND.on)return;try{const c=SND.c=new (window.AudioContext||window.webkitAudioContext)();const m=SND.m=c.createGain();m.gain.value=SND.vol;const cp=c.createDynamicsCompressor();m.connect(cp);cp.connect(c.destination);
+function sndInit(){if(SND.c||!SND.on)return;try{const c=SND.c=new (window.AudioContext||window.webkitAudioContext)();const m=SND.m=c.createGain();m.gain.value=SND.vol;const cp=c.createDynamicsCompressor();m.connect(cp);cp.connect(c.destination);const bus=SND.bus=c.createGain();bus.gain.value=0;bus.connect(m);
     const n=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.n=n;
-    const loop=(type,f,q)=>{const s=c.createBufferSource();s.buffer=n;s.loop=true;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(b);b.connect(g);g.connect(m);s.start(0,Math.random()*2);return {b,g};};
-    SND.wind=loop('bandpass',500,.5);SND.edge=loop('highpass',2600,.4);SND.scr=loop('bandpass',1500,.9);SND.crowd=loop('bandpass',780,.6);}catch(e){SND.c=null;}}
+    const loop=(type,f,q)=>{const s=c.createBufferSource();s.buffer=n;s.loop=true;const b=c.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;const g=c.createGain();g.gain.value=0;s.connect(b);b.connect(g);g.connect(bus);s.start(0,Math.random()*2);return {b,g};};
+    SND.wind=loop('bandpass',500,.5);SND.edge=loop('highpass',2600,.4);SND.scr=loop('bandpass',1500,.9);SND.crowd=loop('bandpass',780,.6);sndScene(SND.on3d);}catch(e){SND.c=null;}}
 // iPhone: Ohne Angabe schaltet der Stummschalter alle Spielgeräusche ab (nur die Sprachausgabe bliebe hörbar).
 // „playback“ stellt das Spiel mit Videos gleich; ältere Geräte brauchen dafür ein stilles, laufendes Audioelement.
 function sndSession(on){try{if(navigator.audioSession){navigator.audioSession.type=on?'playback':'auto';return;}if(!/iP(hone|ad|od)/.test(navigator.userAgent)&&!(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))return;
@@ -16,6 +16,8 @@ function sndResume(){if(!SND.on||document.hidden)return;sndSession(true);const c
 for(const n of ['touchend','pointerup','keydown'])addEventListener(n,()=>{if(SND.c&&SND.c.state!=='running')sndResume();},{passive:true,capture:true});
 function sndSet(on){SND.on=on;if(!on)sndSession(false);if(!on&&SND.c){SND.m.gain.value=0;}else if(on){sndInit();if(SND.m)SND.m.gain.value=SND.vol;sndResume();}}
 function sndRun(v,edge,skid,air,crowd){const c=SND.c;if(!c||!SND.on)return;const t=c.currentTime,s=(p,x)=>p.setTargetAtTime(x,t,.05);s(SND.wind.g.gain,Math.min(.5,v*v*.00042));s(SND.wind.b.frequency,260+v*24);s(SND.edge.g.gain,air?0:Math.min(.16,edge*.0075+v*.0006));s(SND.edge.b.frequency,2200+edge*60);s(SND.scr.g.gain,air?0:Math.min(.42,skid*.5));s(SND.crowd.g.gain,crowd*.22);}
+// Dauergeräusche (Fahrtwind, Kante, Rutschen, Publikum) laufen über einen eigenen Regler: nur im Rennen, in der Wiederholung und bei der Siegerehrung offen
+function sndScene(on){SND.on3d=on;const c=SND.c;if(!c||!SND.bus)return;const t=c.currentTime,g=SND.bus.gain;g.cancelScheduledValues(t);g.setTargetAtTime(on?1:0,t,on?.08:.05);if(!on)for(const k of ['wind','edge','scr','crowd']){const x=SND[k].g.gain;x.cancelScheduledValues(t);x.setTargetAtTime(0,t,.05);}}
 function sndQuiet(){if(SND.c)for(const k of ['wind','edge','scr'])SND[k].g.gain.setTargetAtTime(0,SND.c.currentTime,.12);}
 function sndCrowd(x){if(SND.c&&SND.on)SND.crowd.g.gain.setTargetAtTime(x*.3,SND.c.currentTime,.3);}
 function tone(f,d,g,type,at){const c=SND.c;if(!c||!SND.on)return;const o=c.createOscillator(),a=c.createGain(),t=c.currentTime+(at||0);o.type=type||'sine';o.frequency.value=f;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.006);a.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(a);a.connect(SND.m);o.start(t);o.stop(t+d+.02);}
