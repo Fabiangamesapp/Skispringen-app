@@ -88,7 +88,12 @@ function botInput(R,B,o){const C=R.C,P=C.P,v=R.v,b=B.b,i0=clamp(R.s+C.PRE|0,0,C.
 function simRun(C,perf,b,cond,seed,o){o=o||{};const R=newRun(C,perf,cond,{wear:o.wear,cap:1.02}),B=newBot(C,b,seed),I={st:0,br:0,tk:0},dt=o.dt||1/40;let n=0;const T=o.trace?[]:null;
   while(!R.done){if(R.np<5&&R.t>=R.np*.6)pushOff(R,b.push||.88);if(n%2===0)botInput(R,B,I);stepRun(R,dt,I.st,I.br,I.tk);n++;if(T&&n%2===0)T.push(R.s,R.u,R.y,R.psi,R.lat,R.v,R.tk,R.air?1:0,R.skid,R.load);}
   return {time:R.dnf?null:R.time,dnf:R.dnf,at:R.s,splits:R.splits,vmax:R.vmax*3.6,vf:R.v*3.6,perfect:R.perfect,turns:R.turns,maxAir:R.maxAir,trace:T,tdt:dt*2};}
-if(typeof module!=='undefined')Object.assign(globalThis,{perfFrom,newRun,stepRun,newBot,botInput,simRun,G0});
+// Ideallinie als gefahrene Spur: eine fehlerfreie Fahrt mit derselben Physik. u = seitliche Lage je Meter, q = Kurvendruck 0–1
+function idealTrack(C,cond){if(C.idt)return C.idt;const u=C.lu.slice(),q=new Float32Array(C.N);let r=null;try{r=simRun(C,perfFrom({tech:90},{disc:C.disc}),{err:0,errA:0,margin:.5,wob:0,react:1,risk:.97,press:1},{sn:cond.sn},1,{trace:true,dt:1/60});}catch(e){}
+  if(r&&!r.dnf){const T=r.trace;for(let a=0;a+19<T.length;a+=10){const s0=T[a],s1=T[a+10];for(let i=Math.max(0,Math.ceil(s0));i<=s1&&i<=C.L;i++){const f=(i-s0)/Math.max(1e-6,s1-s0);u[i+C.PRE]=T[a+1]+(T[a+11]-T[a+1])*f;q[i+C.PRE]=Math.min(1.2,Math.abs(T[a+4]+(T[a+14]-T[a+4])*f)/C.P.grip);}}}
+  else for(let i=0;i<C.N;i++)q[i]=Math.abs(C.lc[i])*C.P.vs*C.P.vs/C.P.grip;
+  return C.idt={u,q};}
+if(typeof module!=='undefined')Object.assign(globalThis,{idealTrack,perfFrom,newRun,stepRun,newBot,botInput,simRun,G0});
 
 // Tastendruck → Kantwinkel: kurzer Druck = sanfter Schwung, längeres Halten = voller Zug
 function keyEdge(R,k,dt,w){if(k!==R.kk){R.kk=k;R.kt=0;}if(!k)return 0;R.kt+=dt;return k*(w==null?1:w)*(.55+.45*sstep(0,HR[R.C.disc],R.kt));}

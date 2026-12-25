@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.5.0
+- Ski Alpin: Kurse nach Weltcup-Messdaten neu gesteckt: mehr Tore in Super-G und Abfahrt, weitere Schwünge im Slalom und Riesenslalom, steile Hänge mit mehr Versatz, der Kurs folgt den Bögen der Piste
+- Ski Alpin: Blaue Farblinien laufen in Super-G und Abfahrt von Torflagge zu Torflagge, die Ideallinie ist jetzt die wirklich gefahrene Spur
+- Ski Alpin: Zeitanzeige wie im Fernsehen mit allen Zwischenzeiten, Abstand zum Führenden in Grün oder Rot, Zwischenrang, Vorsprung aus dem 1. Lauf und Rangliste im Ziel
+- Ski Alpin: Streckenrekorde und Zeitfahr-Bestzeiten beginnen neu, weil sich die Kurse geändert haben
+
 ## 2.4.0
 - Skisprung: Im Hauptmenü steht jetzt der goldene Schriftzug aus dem neuen Logo, auf Englisch als „Ski Jumping“; als Vektorgrafik in jeder Größe scharf
 
