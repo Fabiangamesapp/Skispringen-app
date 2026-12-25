@@ -11,8 +11,8 @@ function save(w){const o=DBX[w];if(o&&o.W)o.savedAt=Date.now();const j=JSON.stri
 function loadAll(){for(const k in SKEY){const v=lsGet(SKEY[k]);if(!v)continue;try{const o=JSON.parse(v);if(o)DBX[k]=o;}catch(e){if(k==='career'){try{DBX.career=JSON.parse(lsGet(SKEY.career+'_b'));}catch(_){}}}}migrate();}
 // 2.7: Tore nach FIS-Regel neu gesteckt, dazu echtes Tempo auf den Abfahrten. Alte Rekorde und Bestzeiten passen nicht mehr dazu
 function migrate(){for(const w of ['career','season']){const W=DBX[w]&&DBX[w].W;if(!W)continue;if(W.cv!==6){W.rec={};W.cv=6;}
-    // 2.8: zehn Technikhänge aus Geodaten, Bahnrekorde dort beginnen neu
-    if(!W.tg){for(const k in W.rec){const p=k.split('|');if(TECHG[p[0]+p[1]])delete W.rec[k];}W.tg=1;}
+    // 2.8 und 2.9: Technikhänge aus Geodaten, Bahnrekorde dort beginnen neu
+    if(W.tg!==2){for(const k in W.rec){const p=k.split('|');if(TECHG[p[0]+p[1]]&&(!W.tg||['kitz','gurgl','flachau','garmisch','are'].includes(p[0])))delete W.rec[k];}W.tg=2;}
     // Narvik hat die Rennen im März 2027 abgesagt, gefahren wird in Kvitfjell
     if(W.year===2027&&W.cal&&W.cal.W)for(const e of W.cal.W)if(e.v==='narvik'&&!e.major&&!(W.ev||{})[e.id])e.v='kvitfjell';}
   const alt=k=>{const p=k.split('|');return !k.endsWith('|6')||TECHG[p[0]+p[1]]&&p[4]!=='t';};

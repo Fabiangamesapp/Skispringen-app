@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.27.0
+- Ski Alpin: Fünf weitere Technikhänge nach Geodaten der echten Pisten: Kitzbühel (Ganslern), Flachau (Nachtriesenslalom und Nachtslalom), Gurgl (Kirchenkar), Garmisch (Gudiberg) und Åre (Störtloppsbacken)
+- Ski Alpin: Start- und Zielhöhen nach offiziellen Angaben, Laufzeiten mit echten Siegerzeiten abgeglichen
+- Ski Alpin: Bestzeiten und Bahnrekorde beginnen nur auf diesen Hängen neu
+
 ## 2.26.0
 - Ski Alpin: Zehn Slalom- und Riesenslalomhänge nach Geodaten der echten Pisten: Adelboden, Schladming, Alta Badia, Kranjska Gora, Kronplatz, Sölden, Val d’Isère, Madonna di Campiglio, Levi und Wengen
 - Ski Alpin: Verlauf, Gefälle, Seehöhe und Wald nach Karte und Höhenmodell, Laufzeiten mit echten Siegerzeiten abgeglichen
