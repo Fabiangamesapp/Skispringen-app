@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.20.0
+- Skisprung: Berge sehen natürlich aus – breite Gipfel, Grate, Fels mit Schneerinnen und Bergwald statt spitzer Nadeln, jeder Ort mit eigener Bergkette
+- Skisprung: Zuschauer auf „Niedrig“ und „Mittel“ sind auf beiden Tribünenseiten richtig beleuchtet statt fast schwarz
+
 ## 2.19.0
 - Ski Alpin: Kitzbühel, Wengen, Bormio, Gröden, Garmisch, Cortina und Kvitfjell nach Geodaten der echten Pisten neu gebaut – Kurvenverlauf, Gefälle und Seehöhen, Sprünge und Abschnitte an ihrer Stelle, Wald und freie Hänge nach Karte
 - Ski Alpin: Enge S-Kurve vor dem Hundschopf, neue Abschnittsnamen in Kvitfjell und Garmisch
