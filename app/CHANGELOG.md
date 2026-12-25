@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.26.0
+- Ski Alpin: Zehn Slalom- und Riesenslalomhänge nach Geodaten der echten Pisten: Adelboden, Schladming, Alta Badia, Kranjska Gora, Kronplatz, Sölden, Val d’Isère, Madonna di Campiglio, Levi und Wengen
+- Ski Alpin: Verlauf, Gefälle, Seehöhe und Wald nach Karte und Höhenmodell, Laufzeiten mit echten Siegerzeiten abgeglichen
+- Ski Alpin: Bestzeiten und Bahnrekorde beginnen nur auf diesen Hängen neu
+
 ## 2.25.0
 - Skisprung: Echtes Stadionpublikum statt gefiltertem Rauschen – es wird lauter, je weiter der Flug geht, jubelt nach weiten Sprüngen und raunt nach kurzen (Aufnahmen: freesound.org 274516 und 397434, CC0)
 - Skisprung: Absprung und Aufsetzen sind auch über kleine Handy-Lautsprecher zu hören, vorher lagen sie fast nur im Bass

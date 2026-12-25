@@ -11,9 +11,12 @@ function save(w){const o=DBX[w];if(o&&o.W)o.savedAt=Date.now();const j=JSON.stri
 function loadAll(){for(const k in SKEY){const v=lsGet(SKEY[k]);if(!v)continue;try{const o=JSON.parse(v);if(o)DBX[k]=o;}catch(e){if(k==='career'){try{DBX.career=JSON.parse(lsGet(SKEY.career+'_b'));}catch(_){}}}}migrate();}
 // 2.7: Tore nach FIS-Regel neu gesteckt, dazu echtes Tempo auf den Abfahrten. Alte Rekorde und Bestzeiten passen nicht mehr dazu
 function migrate(){for(const w of ['career','season']){const W=DBX[w]&&DBX[w].W;if(!W)continue;if(W.cv!==6){W.rec={};W.cv=6;}
+    // 2.8: zehn Technikhänge aus Geodaten, Bahnrekorde dort beginnen neu
+    if(!W.tg){for(const k in W.rec){const p=k.split('|');if(TECHG[p[0]+p[1]])delete W.rec[k];}W.tg=1;}
     // Narvik hat die Rennen im März 2027 abgesagt, gefahren wird in Kvitfjell
     if(W.year===2027&&W.cal&&W.cal.W)for(const e of W.cal.W)if(e.v==='narvik'&&!e.major&&!(W.ev||{})[e.id])e.v='kvitfjell';}
-  for(const k in DBX.pb)if(!k.endsWith('|6'))delete DBX.pb[k];for(const k in DBX.ghost)if(!k.endsWith('|6')||!DBX.ghost[k].d)delete DBX.ghost[k];}
+  const alt=k=>{const p=k.split('|');return !k.endsWith('|6')||TECHG[p[0]+p[1]]&&p[4]!=='t';};
+  for(const k in DBX.pb)if(alt(k))delete DBX.pb[k];for(const k in DBX.ghost)if(alt(k)||!DBX.ghost[k].d)delete DBX.ghost[k];}
 function wipe(w){DBX[w]=w==='custom'?[]:w==='pb'||w==='ghost'?{}:null;try{localStorage.removeItem(SKEY[w]);}catch(e){}delete MEMS[SKEY[w]];cloudPush(w);}
 async function pack(json){const cs=new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(json));w.close();const u=new Uint8Array(await new Response(cs.readable).arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);}
 async function unpack(d){const b=atob(d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter();w.write(u);w.close();return new Response(ds.readable).text();}

@@ -12,7 +12,7 @@ var DCH={SL:[.312,9.5,.93,1.04],GS:[.119,25.5,.92,1.05]},KM={SL:1/4.7,GS:1/14.5,
 var C_OUT={SL:5,GS:6.5,SG:8.5,DH:11};
 var COURSE_CACHE=new Map(),TRACKS={},GRADS={};
 // Einheitliche Streckendefinition in Metern: Originaldaten aus tracks.js, sonst aus den Kurzangaben des Ortes abgeleitet
-function trackDef(vid,disc){const sp=disc==='SG'||disc==='DH',k=vid+(sp?'s':disc);if(TRACKS[k])return TRACKS[k];const v=VENUES[vid];let D;
+function trackDef(vid,disc){const sp=disc==='SG'||disc==='DH',k=vid+(sp?'s':disc);if(TRACKS[k])return TRACKS[k];if(!sp&&TECHG[k])return TRACKS[k]=TECHG[k];const v=VENUES[vid];let D;
   if(sp){if(SPEED[vid])D=SPEED[vid];else{const o=v.s;if(!o)return null;const L=o.len,m=x=>Math.round(x*L);D={L,kf:o.kf||1,drop:o.drop||0,sg:o.sg||Math.round(L*.72),w:o.w||Math.round(L*.07),g:o.prof.map((p,i)=>[m(i/(o.prof.length-1)),p]),b:o.bends.map(([p,d])=>[m(p),130,d*1.25]),j:o.jumps.map(([p,H,n])=>[m(p),H,n]),sec:o.sec.map(([p,n])=>[m(p),n]),rocks:(o.rocks||[]).map(m)};}}
   else{const o=v.t;if(!o)return null;const T=TECH[vid]||{},z=T[disc]||[DP[disc].L*o.len,0],L=Math.round(z[0]),m=x=>Math.round(x*L),pr=T.prof||o.prof;let mx=Math.max(...pr),sc=T.mx?T.mx/mx:1;D={real:T.real&&T[disc],am:disc==='GS'?T.am:0,L,drop:z[1],g:pr.map((p,i)=>[m(i/(pr.length-1)),p*(p>mx*.8?sc:1)]),b:(T.bends||o.bends).map(([p,d])=>[m(p),Math.min(110,L*.16),d]),j:[],sec:(T.sec||o.sec).map(([p,n])=>[m(p),n]),c:T.c&&disc==='GS'?[[L*.45,L*.22,T.c]]:null};}
   return TRACKS[k]=D;}
@@ -39,7 +39,7 @@ function makeCourse(vid,disc,sex,seed,run){
   const v=VENUES[vid],P=DP[disc],sp=disc==='SG'||disc==='DH',D=trackDef(vid,disc);if(!D)throw Error('Keine Strecke '+vid+' '+disc);
   const r=RNG('gelände|'+vid+(sp?'s':disc)),k=RNG('kurs|'+key),FL0=D.L;
   // Super-G startet weiter unten auf der Abfahrtsstrecke, Damenabfahrt je nach Ort ebenfalls
-  const from=disc==='SG'?FL0-D.sg:disc==='DH'&&sex==='W'?(D.w||0):!sp&&sex==='W'?Math.round(FL0*.07):0,L=Math.round(FL0-from);
+  const from=disc==='SG'?FL0-D.sg:disc==='DH'&&sex==='W'?(D.w||0):!sp&&sex==='W'&&!D.dam?Math.round(FL0*.07):0,L=Math.round(FL0-from);
   const PRE=60,RUN=130,N=PRE+L+RUN+2; // Vorlauf hinter dem Start und Auslauf im Zielraum
   const kap=new Float32Array(N),sin=new Float32Array(N),h=new Float32Array(N),px=new Float32Array(N),pz=new Float32Array(N),th=new Float32Array(N),cs=new Float32Array(N),hw=new Float32Array(N);
   const at=s=>clamp(Math.round(s+PRE),0,N-1),bends=[];
@@ -121,7 +121,7 @@ function makeCourse(vid,disc,sex,seed,run){
   const M=P.split,splits=[];for(let i=1;i<=M;i++)splits.push(Math.round(L*(i/(M+1)+(i===1?.0:0))));
   C={key,vid,disc,sex,seed,run:run||1,v,P,L,PRE,N,kap,sin,h,dh,dd,px,pz,th,cs,hw,cl,cr,vc,kl,gates,jumps,lu,l1,lc,splits,
     sec:(D.sec||[]).map(([p,n])=>({s:Math.max(0,p-from),n})).filter((x,i,a)=>!(x.s===0&&a[i+1]&&a[i+1].s===0)),rocks:(sp&&D.rocks||[]).map(q=>q-from).filter(s=>s>40),
-    bridge:D.bridge&&D.bridge-from>60?D.bridge-from:0,huts:(D.huts||[]).map(([m,q])=>[m-from,q]).filter(x=>x[0]>30&&x[0]<L-80),kf:sp&&(disc==='SG'&&D.ks||D.kf)||1,real:!!D.real,geo:!!D.r,maxG:(()=>{let m=0;for(let i=from;i<=FL0;i++)m=Math.max(m,G[i]);return m/Math.sqrt(1-m*m);})(),
+    bridge:D.bridge&&D.bridge-from>60?D.bridge-from:0,huts:(D.huts||[]).map(([m,q])=>[m-from,q]).filter(x=>x[0]>30&&x[0]<L-80),kf:(disc==='SG'&&D.ks||D.kf)||1,kw:sp?1:D.kf||1,real:!!D.real,geo:!!D.r,maxG:(()=>{let m=0;for(let i=from;i<=FL0;i++)m=Math.max(m,G[i]);return m/Math.sqrt(1-m*m);})(),
     drop:!from&&D.drop?D.drop:h[PRE]-h[PRE+L],speed:sp};
   COURSE_CACHE.set(key,C);if(COURSE_CACHE.size>6)COURSE_CACHE.delete(COURSE_CACHE.keys().next().value);return C;}
 function secName(C,s){let n='';for(const x of C.sec)if(s>=x.s)n=x.n;return n;}
