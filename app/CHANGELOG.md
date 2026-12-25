@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.17.0
+- Skisprung: Windpunkte richten sich nach dem Wind, der im Flug wirklich da war – gleich gute Sprünge liegen dadurch deutlich näher beieinander, Können zählt mehr
+- Skisprung: Sehr weite Sprünge enden nach einer sauberen Landung viel seltener mit einem zufälligen Sturz oder einer Schneeberührung
+- Skisprung: Die Sprunganalyse in der Wiederholung zeigt, wie viele Meter der Wind ausgemacht hat
+
 ## 2.16.1
 - Ski Alpin: Weite Sprünge wie an der Mausefalle führen nicht mehr allein durch die harte Landung zum Sturz; wer schon wackelt, kann weiterhin stürzen und liest dann „Sturz bei der Landung“
 - Ski Alpin: Slalomhilfe auf Leicht etwas zurückgenommen, die Stärke des Athleten zählt dadurch mehr
