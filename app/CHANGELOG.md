@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.3.2
+- Ski Alpin: Der 2. Durchgang wird jetzt deutlich anders gesteckt als der 1. (Start in die Gegenrichtung, eigener Rhythmus, andere Pistenseite). Der Hang bleibt derselbe
+
 ## 2.3.1
 - Ski Alpin: Schon ein Fuß auf der falschen Seite einer Stange zählt als Torfehler, innen wie außen. Die Grenze liegt genau an der sichtbaren Stange
 - Ski Alpin: Die Meldung „Torfehler“ erscheint klein und nur noch knapp eine Sekunde, vorher blieb sie stehen

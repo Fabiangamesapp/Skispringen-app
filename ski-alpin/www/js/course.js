@@ -58,6 +58,8 @@ function makeCourse(vid,disc,sex,seed,run){
   const dd=new Float32Array(N);for(let i=4;i<N-4;i++)dd[i]=(dh[i+4]+dh[i+3]-dh[i-3]-dh[i-4])/14;
   // --- Kurssetzung ---
   const gates=[],X=[0],Y=[0];let s=disc==='SL'?14:disc==='GS'?26:sp&&disc==='SG'?46:74,side=k()<.5?1:-1,gi=0,comb=0,ct=0;
+  // 2. Durchgang: gleicher Hang, aber neu gesteckt wie von einem zweiten Kurssetzer: Start in die Gegenrichtung, eigener Rhythmus, Kurs auf der anderen Pistenhälfte
+  const two=run===2&&!sp,ph0=hashStr([vid,disc,sex,seed,1].join('|'))%6,sty=two?(k()<.5?-1:1):0,kc=disc==='SL'&&two?(sty>0?.17:.07):.11;if(two)side=RNG('kurs|'+[vid,disc,sex,seed,1].join('|'))()<.5?-1:1;
   const hard=bends.filter(b=>Math.abs(b.a)>.55&&sp&&!jumps.some(J=>Math.abs(J.s-b.s)<b.W*.4+30));
   const free=x=>{for(const J of jumps)if(x>J.s-34&&x<J.s+62)return J;return null;};
   X.push(s*.35);Y.push(0);
@@ -69,10 +71,10 @@ function makeCourse(vid,disc,sex,seed,run){
       q(B.s-B.W*.5,ly+(en-ly)*f1,0);q(B.s,ap*(.55+.45*f1),g0);q(B.s+B.W*.5,en*.8*f2,g0);side=g0;s=Math.max(s+20,B.s+B.W*.5+k.range(P.gap[0],P.gap[1])*.62);continue;}
     if(J){const uu=clamp((Y[Y.length-1]||0)*.35,-3,3);const s0=Math.max(X[X.length-1]+22,J.s-34);for(const [x,g] of [[s0,1],[J.s+4,0],[J.s+48,0],[J.s+66,1]]){if(x<=X[X.length-1]+6)continue;X.push(x);Y.push(uu);if(g)gates.push({s:x,p:uu,t:0,u:uu,k:'d',i:gi++});}
       s=J.s+66+k.range(P.gap[0],P.gap[1])*.75;continue;}
-    let A=k.range(P.amp[0],P.amp[1]),g=k.range(P.gap[0],P.gap[1]);const steep=sstep(.3,.6,sin[at(s)]);A*=D.am||1;if(sp)A*=lerp(.45,1,sstep(.12,.3,sin[at(s)]));A*=lerp(.93,disc==='GS'?1.08:disc==='SL'?.97:1.06,steep);
-    if(disc==='SL'){if(comb<=0&&k()<.11&&s>50&&s<L-60){comb=k()<.6?2:3;ct=comb;}if(comb>0){g=lerp(6.6,7.2,k());A*=.5;comb--;if(comb===0)g=k.range(10.6,11.8);}}
+    let A=k.range(P.amp[0],P.amp[1]),g=k.range(P.gap[0],P.gap[1]);const steep=sstep(.3,.6,sin[at(s)]);A*=D.am||1;if(two){const z=sty*Math.sin(s/L*6.28318);g*=1+.045*z;A*=1+.045*z;}if(sp)A*=lerp(.45,1,sstep(.12,.3,sin[at(s)]));A*=lerp(.93,disc==='GS'?1.08:disc==='SL'?.97:1.06,steep);
+    if(disc==='SL'){if(comb<=0&&k()<kc&&s>50&&s<L-60){comb=k()<.6?2:3;ct=comb;}if(comb>0){g=lerp(6.6,7.2,k());A*=.5;comb--;if(comb===0)g=k.range(10.6,11.8);}}
     if(disc==='GS'&&k()<.08){g*=1.22;A*=1.2;}
-    const lim=hw[at(s)]-3.5-(sp?3:0),ctr=(disc==='SL'?1.5:disc==='GS'?2.6:sp?3:0)*Math.sin(s/(sp?260:95)+hashStr(key)%6),p=clamp(ctr+side*A,-lim,lim);
+    const lim=hw[at(s)]-3.5-(sp?3:0),ctr=(disc==='SL'?1.5:disc==='GS'?2.6:sp?3:0)*(two?-1.25:1)*Math.sin(s/(sp?260:95)+(two?ph0:hashStr(key)%6)),p=clamp(ctr+side*A,-lim,lim);
     X.push(Math.max(X[X.length-1]+2,s-P.ap));Y.push(p);gates.push({s,p,t:-side,u:0,k:comb>0||ct>0?'v':'o',i:gi++});ct=comb;side=-side;
     // in Kurven der Piste folgt die Kurssetzung dem Gelände
     s+=g;}
