@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.24.0
+- Skisprung: Im Auslauf fährt der Springer mit weichen Knien und leichter Vorlage statt aufrecht auf gestreckten Beinen
+- Skisprung: Beim Abschwingen legt er sich gegen die Fahrtrichtung, geht tief und balanciert mit den Armen – gewunken und gejubelt wird davor und danach
+- Skisprung: Mit den Ski in der Hand wechselt er zwischen Stand- und Spielbein und sieht sich um
+
 ## 2.23.0
 - Ski Alpin: Ausfälle und Zeitabstände nach echten FIS-Ergebnislisten abgeglichen, größere Starterfelder (Slalom und Riesenslalom bis 66)
 - Ski Alpin: Tore nach FIS-Regel gesteckt (Slalom rund 60 Tore mit Haarnadeln, Vertikalen und verzögerten Toren, Riesenslalom enger), sehr enge Kurven etwas entschärft
