@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.16.0
+- Skisprung: Gesichter der Athleten wirken lebendiger – weiche Schatten um Augen, Nase und Kinn, entspannter Blick, natürliche Haut-, Lippen- und Augenfarben
+- Skisprung: Hände mit locker gebeugten Fingern, Handfläche und Fingerzwischenräumen statt glatter Puppenhände
+- Skisprung: Kinnriemen liegt geschlossen unter dem Kinn, zwischen Kiefer und Kragen ist Haut statt eines hellen Streifens zu sehen
+
 ## 2.15.2
 - Ski Alpin: Nach dem letzten Tor geht der Athlet in jeder Disziplin in die Hocke, auch im Slalom; im Slalom tiefere Grundhaltung
 - Ski Alpin: Hilfe im Slalom und Riesenslalom auf Leicht, Mittel und Schwer verstärkt, damit saubere Läufe im Feld mithalten

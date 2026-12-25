@@ -7364,13 +7364,14 @@ function a3FaceTex(p,look){const F=A3.F,N=512*512,c=document.createElement('canv
   const hc=A3HAIR[p.hair]||A3HAIR.braun,hm_=(hc[0]+hc[1]+hc[2])/3,bc=hc.map(v=>v*(hm_>0.2?0.5:0.8)),bcol=hc.map(v=>v*(hm_>0.15?0.7:0.85)),dark=1-Math.min(1,hm_/0.6);
   const cov={'glatt':[0.05,0,0,0],'leichte Stoppeln':[0.45,0,0,0],'Stoppeln':[0.75,0,0,0],'Dreitagebart':[1,0.2,0,0.1],'kurzer Vollbart':[1,0.85,0,0.3],'Kinnbart':[0.35,0,0.95,0.5],'Schnurrbart':[0.3,0,0,0.95]}[p.beard]||[0.05,0,0,0];
   const ec=A3EYES[p.eyes]||A3EYES.braun,rd=p.red||0.4,fr=p.freckles||0,brow=Math.min(1,p.brow||1);
-  const sA=look.A||[0.1,0.1,0.3],sB=look.B||[0.1,0.6,0.9],lin=v=>Math.pow(Math.max(0,Math.min(1,v)),2.2);const cA=sA.map(v=>lin(v)*0.95),cB=sB.map(lin);
+  const clr=look.fem?0.9:p.beard==='glatt'?0.55:0,hk=a3LabLin(tL-5,ta+1.5,tb+1);
   for(let i=0;i<N;i++){const q=i*4;let L=F.L[i],a=F.A[i],b=F.B[i];const head=m1[q]/255,hair=m1[q+1]/255,lp=m1[q+2]/255;
     const lum=L/100;let r,g,bl,hA=0;
     if(head>0.001){const sk=head*(1-hair);
       L=L+((tL+(L-mlab[0])*0.8)-L)*sk;a=a+((ta+(a-mlab[1])*0.85)-a)*sk;b=b+((tb+(b-mlab[2])*0.85)-b)*sk;
-      L-=lp*(2.5+0.05*(tL-55));a+=lp*6;b+=lp*3.2;
-      const ck=m3[q+1]/255,ns=m3[q+2]/255;a+=(ck*5.5+ns*4.5)*rd*sk;L-=(ck*1.2+ns*1.5)*rd*sk;
+      if(clr>0){const q1=Math.min(1,Math.max(m2[q+1],m2[q+2],m3[q])/255*1.3)*clr*sk*(1-lp);if(q1>0){L+=(Math.max(L,tL-1)-L)*q1*0.8;a+=(ta+1-a)*q1;b+=(tb-b)*q1;}}
+      L-=lp*(7+0.12*(tL-55));a+=lp*6.5;b+=lp*5;
+      const ck=m3[q+1]/255,ns=m3[q+2]/255;a+=(ck*7.5+ns*6)*rd*sk;L-=(ck*1.2+ns*1.5)*rd*sk;
       [r,g,bl]=a3LabLin(L,a,b);
       const hd=Math.max(0.4,Math.min(1.3,lum/0.16)),browR=m2[q]>2,hm=hair*(browR?brow:1),hcol=browR?bc:hc;if(!browR)hA=hair;
       r=r*(1-hm)+hcol[0]*hd*hm;g=g*(1-hm)+hcol[1]*hd*hm;bl=bl*(1-hm)+hcol[2]*hd*hm;
@@ -7384,11 +7385,11 @@ function a3FaceTex(p,look){const F=A3.F,N=512*512,c=document.createElement('canv
       if(fr>0){const f=F.frk[i]*Math.min(1,ck*1.4+ns*1.6)*fr*0.55*sk;if(f>0){r*=1-f*0.28;g*=1-f*0.45;bl*=1-f*0.58;}}
     }else{[r,g,bl]=a3LabLin(L,a,b);}
     const ir=m4[q+1]/255;if(ir>0.002&&lum>=0.08){const il=Math.pow(Math.max(0.3,Math.min(1.6,lum/0.25)),1.4);r=r*(1-ir)+ec[0]*il*ir;g=g*(1-ir)+ec[1]*il*ir;bl=bl*(1-ir)+ec[2]*il*ir;}
-    const co=m4[q]/255,ed=m4[q+2]/255,yy=i>>9,band=yy>=150&&yy<400;
+    const yy=i>>9,band=yy>=150&&yy<400,kf=band?2.2:1,co=Math.min(1,m4[q]/255*kf),ed=Math.min(1,m4[q+2]/255*kf);
     // Kragen nur am Hals; die Stellen am Hinterkopf unter dem Helmrand (oben/unten im Atlas) bekommen Haarfarbe statt Anzugfarbe
-    if(co>0.002){if(band){const sh=Math.max(0.6,Math.min(1.15,lum/0.12));r=r*(1-co)+cA[0]*sh*co;g=g*(1-co)+cA[1]*sh*co;bl=bl*(1-co)+cA[2]*sh*co;}
+    if(co>0.002){if(band){r=r*(1-co)+hk[0]*co;g=g*(1-co)+hk[1]*co;bl=bl*(1-co)+hk[2]*co;}
       else{const hd=Math.max(0.45,Math.min(1.2,lum/0.16));r=r*(1-co)+hc[0]*hd*co;g=g*(1-co)+hc[1]*hd*co;bl=bl*(1-co)+hc[2]*hd*co;hA=Math.max(hA,co);}}
-    if(ed>0.002&&band){r=r*(1-ed)+cB[0]*ed;g=g*(1-ed)+cB[1]*ed;bl=bl*(1-ed)+cB[2]*ed;}
+    if(ed>0.002&&band){r=r*(1-ed)+hk[0]*ed;g=g*(1-ed)+hk[1]*ed;bl=bl*(1-ed)+hk[2]*ed;}
     o[q]=a3enc(r);o[q+1]=a3enc(g);o[q+2]=a3enc(bl);o[q+3]=hA>0.02?255-Math.round(Math.min(1,hA)*100):head>0.001?255-Math.round(Math.min(1,lp*1.4)*45):255;} /* 1.145: Haare = Alpha bis 155 */ // Alpha: Lippen (etwas mehr Glanz im Shader)
   x.putImageData(im,0,0);return c;}
 // ---------- Aufkleber: Startnummer vorne/hinten, Sponsor auf Oberschenkeln und Helm ----------
@@ -7634,11 +7635,18 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
     base=mix(base,vec3(0.06,0.06,0.065),sole);base=mix(base,vec3(0.3,0.3,0.31),welt);
     base=mix(base,base*0.55+vec3(0.012),strap)*(1.0-edge*0.35);base=mix(base,vec3(0.4,0.41,0.43),bk);
     ro=mix(mix(mix(ro,0.85,sole),0.7,strap),0.22,bk);cc=mix(cc,0.0,max(sole,strap));cc=mix(cc,0.8,heel*(1.0-strap));f0=mix(f0,vec3(0.6,0.6,0.62),bk);}}
-  else if(part>2.5){base=uGlove*mix(1.0,dt,0.45);ro=0.62;sheen=0.3;
+  else if(part>2.5){base=mix(vec3(0.17,0.17,0.18),vec3(0.84,0.84,0.85),uGlove)*mix(1.0,dt,0.45);ro=0.62;sheen=0.3;
    {vec3 q=vec3(abs(vL.x)-0.588,vL.y-1.046,vL.z-0.081);float u=dot(q,vec3(0.634,-0.679,0.369));
     float cuff=1.0-smoothstep(0.012,0.02,u),stc=(1.0-smoothstep(0.0015,0.004,abs(u-0.016)))*step(0.5,fract(dot(q,vec3(0.0,0.0,1.0))*180.0+vL.y*180.0));
     base=mix(base,mix(uGlove,uSA,0.85)*0.9,cuff);base=mix(base,vec3(0.75),stc*0.6*(1.0-smoothstep(1.5,4.0,d)));
-    float gr=vnz(vL*620.0);base*=0.92+0.12*gr*(1.0-cuff);ro=mix(0.5,0.7,gr);cc=0.15*(1.0-cuff);}}
+    float gr=vnz(vL*620.0);base*=0.92+0.12*gr*(1.0-cuff);ro=mix(0.55,0.72,gr);cc=0.06*(1.0-cuff);
+    /* 2.16 Hand: Handfläche aus dunklerem Leder, Schatten zwischen den Fingern, Falten an den Fingergelenken (Lage in der offenen Hand: ha längs, hq quer) */
+    float hs=sign(vL.x),ha=dot(q,vec3(0.536,-0.809,0.241)),hq=dot(q,vec3(-0.307,0.079,0.948));vec3 bn=normalize(vBN);bn.x*=hs;
+    float pf=smoothstep(0.05,0.3,dot(bn,vec3(-0.786,-0.582,-0.206)))*(1.0-cuff),sf=abs(dot(bn,vec3(-0.307,0.079,0.948))),fi=smoothstep(0.066,0.086,ha);
+    float zw=sf*sf*fi*(1.0-smoothstep(0.03,0.04,abs(hq-0.0025))),kn=0.03*hq,g1=abs(ha-0.076-kn),g2=abs(ha-0.112-kn),g3=abs(ha-0.137-kn);
+    float gf=max(1.0-smoothstep(0.0005,0.0028,min(g2,g3)),0.3*(1.0-smoothstep(0.0,0.009,g1)))*(1.0-smoothstep(0.04,0.045,hq))*(1.0-0.45*pf);
+    base*=mix(vec3(1.0),vec3(0.62,0.6,0.58),pf*0.8);base*=1.0-0.4*zw-0.09*gf;fo=0.45*zw+0.06*gf+0.15*pf;
+    Np=normalize(N-Ut*gf*0.2*sign(ha-0.1));}}
   else{base=suitOne(pc.x,pc.y,pc.z,pc.w);vec3 p0=base;/* ohne Druck, für die Nahterkennung */ro=0.6;sheen=0.6;f0=vec3(0.035);
    /* nur aus der Nähe sichtbar (aus der Ferne würde das feine Muster flimmern) */
    if(uPrint>0.5&&d<12.0){float am=vL.y>0.95?smoothstep(-0.02,0.02,abs(vL.x)-0.172-(vL.y>1.3?(vL.y-1.3)*0.106:(1.3-vL.y)*0.9)):0.0; /* Ärmelnaht: 4 cm weicher Übergang */
@@ -7667,7 +7675,7 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
    float fp=vL.y*110.0-uTimeF*48.0+vL.x*25.0;
    Np=normalize(N-Ut*(cos(ph)*0.28*fA+cos(fp)*0.3*fl));fo=fA*smoothstep(0.15,1.0,0.5-0.5*sin(ph))*0.13;}}
  else if(m<1.5){vec4 tx=texture2D(uTA,vT);base=tx.rgb;skin=1.0;ro=0.5;f0=vec3(0.028);
-  float hm=vL.y>1.55&&(vL.z<0.09||vL.y>1.72)?smoothstep(0.08,0.3,1.0-tx.a):0.0,lip=vL.z>0.09&&vL.y<1.66?clamp((1.0-tx.a)*5.0,0.0,1.0):0.0;ro=mix(ro,0.3,lip);
+  float hm=vL.y>1.55&&(vL.z<0.09||vL.y>1.72)?smoothstep(0.08,0.3,1.0-tx.a):0.0,lip=vL.z>0.09&&vL.y<1.66?clamp((1.0-tx.a)*5.0,0.0,1.0):0.0;ro=mix(ro,0.42,lip);
   /* 1.133 Augen: Iris mit Fasern, dunklem Rand und Pupille, Lidschatten auf dem Augapfel, Blinzeln und Blickrichtung (Augapfel = eigenes Feld im Gesichtsatlas) */
   if(vT.x>0.2&&vT.x<0.325&&vT.y>0.87&&vT.y<0.99){vec2 q=vT-vec2(0.2635,0.932);q+=uFace.zw*0.012;float r=length(q)/0.0188,aa=clamp(d*0.05,0.03,0.3),an=atan(q.y,q.x);
     vec3 sc=vec3(0.74,0.7,0.68)-vec3(0.05,0.13,0.13)*smoothstep(1.4,2.5,r);float fb=0.5+0.5*sin(an*23.0+sin(an*7.0)*2.0);
@@ -7714,11 +7722,15 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
    else{float nv0=dot(N,V);if(nv0<0.3){N=normalize(N+V*(0.3-nv0));Np=N;}cc=0.2;}}
  else if(m<5.5){float g=clamp((vL.y-1.63+uGup*0.12)/0.08,0.0,1.0);base=mix(uL1,uL0,g);a=0.88;}
  else{vec4 tx=texture2D(uTA,vT);if(tx.a<0.5)discard;base=tx.rgb;ro=0.5;if(vL.y>1.6){ro=0.55;f0=vec3(0.02);cc=0.9;}else sheen=0.4;}
- base=skin>0.5?mix(base,base*base*1.15,0.55)*mix(vec3(1.05,0.985,0.945),vec3(1.0),eye):base*base*1.15; /* Haut etwas wärmer – wirkte im Schatten grau */
+ base=skin>0.5?mix(base,base*base*1.15,0.55)*mix(vec3(1.03,0.94,0.88),vec3(0.9),eye):base*base*1.15; /* Haut etwas wärmer – wirkte im Schatten grau */
  // Stoff hat keine 100 % Rückstrahlung: Grundfarbe begrenzen, damit Licht und Schatten auf dem Anzug sichtbar bleiben
  if(suit>0.5)base*=0.8;
  if(uWet>0.0){ro=mix(ro,ro*0.45,uWet);base*=1.0-0.15*uWet*suit;}
  float nl=dot(Np,uSun),dif=max(nl,0.0),shd=band>0.5?1.0:shadowF(dot(N,uSun));vec3 amb=mix(uGnd*1.7,uSky,Np.y*0.5+0.5)*(1.0-fo);
+ if(skin>0.5&&vL.z>0.0){/* 2.16 Umgebungslicht kommt nicht überall gleich hin – ohne diese Schattierung wirkte das Gesicht wie eine glatte Maske */
+  float ax=abs(vL.x),y=vL.y;vec2 a1=vec2(ax-0.0165,y-1.688)*vec2(90.0,75.0),a2=vec2(ax-0.034,y-1.6975)*vec2(48.0,150.0),a3=vec2(ax,y-1.632)*vec2(62.0,125.0),a4=vec2(ax,y-1.5985)*vec2(50.0,140.0),a5=vec2(ax-0.031,y-1.6165)*vec2(150.0,130.0);
+  float ka=0.42*exp(-dot(a1,a1))+0.4*exp(-dot(a2,a2))+(0.3*exp(-dot(a3,a3))+0.34*exp(-dot(a4,a4))+0.3*exp(-dot(a5,a5)))*smoothstep(0.08,0.1,vL.z)+0.5*smoothstep(1.706,1.738,y)+0.4*smoothstep(0.15,-0.7,Np.y)*smoothstep(1.625,1.59,y)+0.22*smoothstep(0.05,0.08,ax);
+  ka=min(ka,0.75)*(1.0-0.7*eye)*(1.0-0.35*uNight);amb*=1.0-0.62*ka;base*=mix(vec3(1.0),vec3(0.86,0.72,0.68),ka);}
  vec3 lamp=vec3(0.0),lgl=vec3(0.0);if(uLampI>0.0){vec3 ld=vec3(0.0,0.02,0.0);float li=0.0;for(int i=0;i<NL;i++){vec3 dl=uLP[i]-vW;float r2=dot(dl,dl),w=1.0/(1.0+r2*0.0012);dl*=inversesqrt(r2);float c=dot(Np,dl);if(skin>0.5){c=(c+0.18)/1.18;ld+=dl*w;li+=w;}lamp+=vec3(max(c,0.0)*w);}lamp*=uLampI*vec3(1.0,0.95,0.86);
   /* 1.140 Haut im Flutlicht: Schatten unter Brauen, Nase und Kinn, weicher roter Übergang, Glanz von den Masten – vorher überstrahlt und flach */
   if(skin>0.5){float lm=lamp.g,hk=1.2*lm/(1.0+1.1*lm),kk=uNight*smoothstep(1.1,1.65,li),ob=smoothstep(-0.75,0.55,Np.y),vf=max(dot(Np,V),0.0);vec3 weich=lamp*0.93+uLampI*vec3(0.4,0.37,0.33)*(0.45+0.55*vf),hell=vec3(1.04,0.95,0.86)*(hk*0.92*mix(0.62,1.0,ob)+uLampI*0.13*(0.4+0.6*vf))+vec3(0.05,0.008,0.0)*smoothstep(0.02,0.3,lm)*(1.0-smoothstep(0.25,0.6,lm));
@@ -7734,7 +7746,7 @@ void main(){if(uDepth>0.5){gl_FragColor=pk(gl_FragCoord.z);return;}
  if(sheen>0.0)lit+=mix(base,vec3(0.9),0.25-0.19*suit)*(1.0-0.75*inn)*sheen*(amb*0.55+sun*dif*0.7)*pow(1.0-nv,3.0);
  if(skin>0.5){float wr=max((nl+0.28)/1.28,0.0),ss=smoothstep(-0.35,0.15,nl)*(1.0-smoothstep(0.15,0.6,nl)),shs=mix(shd,1.0,0.22);
   lit=base*(amb*0.74+uSunC*shs*wr*0.95+lamp)+vec3(0.075,0.018,0.004)*ss*shs+vec3(0.03,0.006,0.001)*(1.0-shd)*step(0.0,nl)
-   +sun*(ggx(Np,V,uSun,ro*0.8,f0)*0.55+ggx(Np,V,uSun,min(1.0,ro*1.5),f0)*0.35)+mix(envC(R,ro),amb,ro*ro)*(f0+(Fe-f0)*0.35)*(0.35+eye*4.0)+sun*ggx(Np,V,uSun,0.09,vec3(0.03))*eye*0.6+lgl;}
+   +sun*(ggx(Np,V,uSun,ro*0.8,f0)*0.55+ggx(Np,V,uSun,min(1.0,ro*1.5),f0)*0.35)+mix(envC(R,ro),amb,ro*ro)*(f0+(Fe-f0)*0.35)*(0.35+eye*1.7)+sun*ggx(Np,V,uSun,0.09,vec3(0.03))*eye*0.6+lgl;}
  if(cc>0.0){float Fc=0.04+0.96*pow(1.0-max(dot(N,V),0.0),5.0);vec3 R0=reflect(-V,N);lit=lit*(1.0-Fc*cc)+cc*(Fc*envC(R0,0.04)+sun*ggx(N,V,uSun,0.08,vec3(0.04)));}
  if(m>4.5&&m<5.5){float F=0.04+0.96*pow(1.0-nv,5.0);vec3 R0=reflect(-V,N);lit=envC(R0,0.03)*mix(base*1.6,vec3(1.0),F)*0.9+sun*ggx(N,V,uSun,0.09,mix(base,vec3(1.0),0.4))*1.4;}
  lit=grade(aces(lit*1.5));
@@ -7755,7 +7767,8 @@ function a3Griff(S,D){const P=S.bP,N=S.bN,Jn=S.bJ,Wn=S.bW,U=Float32Array.from(P)
       if(!R)continue;for(let k=0;k<3;k++)U[i*3+k]=W0[k]+f[k]*na+l[k]*nq+p[k]*nc;const v=[N[i*3],N[i*3+1],N[i*3+2]],m=R([d3(v,f),d3(v,l),d3(v,p)]);for(let k=0;k<3;k++)UN[i*3+k]=Math.max(-127,Math.min(127,Math.round(f[k]*m[0]+l[k]*m[1]+p[k]*m[2])));}}}
 // 1.142 Nasenwurzel: Das Kopfmodell hat dort nur wenige Punkte, ihre Flächenrichtung zeigt stark nach unten – unter Flutlicht wurden daraus dunkle, kantige Flecken neben der Nase.
 // Einmal beim Laden abgemildert (kein Aufwand je Bild); Lidränder und Augäpfel bleiben unberührt.
-function a3Nasenwurzel(S){const P=S.hP,N=S.hN,T=S.hT;if(!P||!N||!T)return;
+function a3Kinnriemen(S){const P=S.hpP;if(!P)return;const st=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v);};for(let i=0;i<P.length;i+=3){if(P[i+1]>1.605||P[i+2]<0.02)continue;P[i+2]+=0.024*(1-st(1.57,1.605,P[i+1]))*(1-st(0.04,0.09,Math.abs(P[i])));}} /* 2.16: der Riemen steckte vorne im Kragen und endete links und rechts zerfranst */
+function a3Nasenwurzel(S){a3Kinnriemen(S);const P=S.hP,N=S.hN,T=S.hT;if(!P||!N||!T)return;
   for(let i=0;i<P.length/3;i++)if(Math.abs(P[i*3])>0.09&&P[i*3+1]<1.6&&P[i*3+1]>1.57&&Math.abs(P[i*3+2])<0.01){const q=P[i*3+1]<1.585?1:0;P[i*3]=Math.sign(P[i*3])*(0.0605-0.002*q);P[i*3+1]=1.612-0.006*q;P[i*3+2]=-0.003;} /* 1.145: drei Haarspitzen standen am Hals 3 cm seitlich ab */const st=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v);};
   for(let i=0;i<P.length/3;i++){const y=P[i*3+1],ny=N[i*3+1];if(ny>=0||P[i*3+2]<0.108||y<1.683||y>1.71)continue;const tx=T[i*2]/65535,ty=T[i*2+1]/65535;if(tx>0.2&&tx<0.325&&ty>0.87&&ty<0.99)continue;
     const w=(1-st(0.022,0.034,Math.abs(P[i*3])))*st(1.683,1.6855,y)*(1-st(1.703,1.71,y))*(1-st(74,96,-ny));if(w<=0)continue;
@@ -7895,8 +7908,8 @@ function a3Draw(e,opt,gl0,env){const gl=gl0||G3.gl;if(!A3.ok)return;const C=a3Ct
   else if(G3.urec){const last=new Map();for(const r of G3.urec)last.set(r[1],r);for(const [k,r] of last){const l=L[k];if(l)gl['_'+r[0]](l,r[2],r[3],r[4],r[5]);}}
   const u3=(k,v)=>{if(L[k])gl.uniform3fv(L[k],v);},u1=(k,v)=>{if(L[k])gl.uniform1f(L[k],v);};
   gl.uniform4fv(L.uB,e.B);u1('uGup',0);u1('uPov',e.pov?1:0);u1('uPovY',e.povY||99);u1('uAlpha',(opt&&opt.alpha)||1);if(opt&&opt.noFog)u1('uNoFog',1);
-  {const fp=a3FaceOf(look),sd=(hashStr(look.name||'x')%1000)/1000,t=typeof CER!=='undefined'&&CER?CER.t:typeof J!=='undefined'&&J&&!env?J.t:0,k=t/(2.9+sd*1.6)+sd*7,f=k-Math.floor(k),bl=!env&&f<0.052?Math.sin(Math.PI*f/0.052):0,q=Math.floor(t*0.55+sd*9),h=v=>{const x=Math.sin(v*127.1+sd*311.7)*43758.5453;return x-Math.floor(x)-0.5;};
-   u1('uMund',Math.min(1,(e.mouth||0)*1.9+Math.max(0,(e.smile||0)-0.45)*0.9));if(L.uFace)gl.uniform4f(L.uFace,(e.smile||0)*(0.85+0.15*sd),bl,env?0:h(q)*0.55,env?0:h(q+31)*0.2);const ec=A3EYES[fp.eyes]||A3EYES.braun,sk=A3SKIN[fp.skin]||A3SKIN.hell,ld=a3LabLin(sk[0]-7,sk[1]+3,sk[2]+1);u3('uIris',ec.map(v=>Math.pow(v,0.62)));u3('uLid',ld.map(v=>a3enc(v)/255));}
+  {const fp=a3FaceOf(look),sd=(hashStr(look.name||'x')%1000)/1000,t=typeof CER!=='undefined'&&CER?CER.t:typeof J!=='undefined'&&J&&!env?J.t:0,k=t/(2.9+sd*1.6)+sd*7,f=k-Math.floor(k),bl0=0.33+0.1*sd,bl=!env&&f<0.052?Math.max(bl0,Math.sin(Math.PI*f/0.052)):bl0,q=Math.floor(t*0.55+sd*9),h=v=>{const x=Math.sin(v*127.1+sd*311.7)*43758.5453;return x-Math.floor(x)-0.5;};
+   u1('uMund',Math.min(1,(e.mouth||0)*1.9+Math.max(0,(e.smile||0)-0.45)*0.9));if(L.uFace)gl.uniform4f(L.uFace,(e.smile||0)*(0.85+0.15*sd),bl,env?0:h(q)*0.55,env?0:h(q+31)*0.2);const ec=A3EYES[fp.eyes]||A3EYES.braun,sk=A3SKIN[fp.skin]||A3SKIN.hell,ld=a3LabLin(sk[0]-7,sk[1]+3,sk[2]+1);u3('uIris',ec.map(v=>Math.pow(v,0.78)));u3('uLid',ld.map(v=>a3enc(v)/255));}
   u3('uSA',look.A);u3('uSB',look.B);u3('uSC',look.C);u1('uPrint',A3PRINT[look.print]||0);u1('uStyle',(typeof SUIT_IDX!=='undefined'&&SUIT_IDX[look.style])||0);u3('uGlove',look.glove||[0.1,0.1,0.12]);u3('uBoot',look.boot||[0.1,0.1,0.12]);u3('uBootA',look.bootAcc||[0.8,0.1,0.1]);
   u3('uHB',look.helmBase||[0.1,0.1,0.1]);u3('uHA',look.helmAcc||[0.9,0.9,0.9]);u1('uHS',A3HST[look.helmStyle]||0);
   const lt=look.lensT||['#fff','#333'];u3('uHF0',typeof hex3==='function'?hex3(lt[0]):[1,1,1]);u3('uHF1',typeof hex3==='function'?hex3(lt[1]):[0.2,0.2,0.2]);
@@ -7917,7 +7930,7 @@ function a3Parts(C,e,R,dep){const gl=C.gl,L=C.L,look=e.look,u1=(k,v)=>{if(L[k])g
     gl.bindBuffer(gl.ARRAY_BUFFER,M.J);gl.enableVertexAttribArray(5);gl.vertexAttribPointer(5,4,gl.UNSIGNED_BYTE,false,0,0);
     gl.bindBuffer(gl.ARRAY_BUFFER,M.W);gl.enableVertexAttribArray(6);gl.vertexAttribPointer(6,4,gl.UNSIGNED_BYTE,true,0,0);
     gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,texA);if(texB){gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,texB);}
-    u1('uMat',mat);u1('uGup',gup||0);if(L.uGrip)gl.uniform2f(L.uGrip,mat===0&&e.grip?e.grip[0]:0,mat===0&&e.grip?e.grip[1]:0);u1('uSole',mat===0?1:0);u1('uPush',mat===6?0.008:0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,M.I);const o=i0||0;gl.drawElements(gl.TRIANGLES,M.n-o,M.it,o*(M.it===gl.UNSIGNED_INT?4:2));};
+    u1('uMat',mat);u1('uGup',gup||0);if(L.uGrip){const g0=mat!==0?0:typeof J!=='undefined'&&J&&!e.cer&&(J.phase==='inrun'||J.phase==='flight')?0.1:0.24,g=e.grip;gl.uniform2f(L.uGrip,mat===0?Math.max(g?g[0]:0,g0):0,mat===0?Math.max(g?g[1]:0,g0*0.85):0);}u1('uSole',mat===0?1:0);u1('uPush',mat===6?0.008:0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,M.I);const o=i0||0;gl.drawElements(gl.TRIANGLES,M.n-o,M.it,o*(M.it===gl.UNSIGNED_INT?4:2));};
   const m=C.m,t=C.t,g=e.gup||0;
   if(dep){draw(m.b,0,t.suitA,t.suitD);if(!e.pov){draw(m.nk,1,R.face,null);if(look.fem)draw(m.pt,1,R.face,null);draw(m.h,1,R.face,null,R.P);draw(m.hs,2,t.shell);draw(m.hp,3,t.hparts);draw(m.gf,4,t.gog,null,null,g);}
     gl.disableVertexAttribArray(5);gl.disableVertexAttribArray(6);gl.activeTexture(gl.TEXTURE0);return;}
