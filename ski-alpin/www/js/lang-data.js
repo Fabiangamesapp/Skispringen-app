@@ -1055,4 +1055,117 @@ Startseite|Home|Accueil|Home|Inicio
 Weich andrücken schneidet sauber, ruckartig stellt den Ski quer und bremst.|Press smoothly to carve cleanly, a sudden jerk turns the ski sideways and slows you down.|Appuie en douceur pour couper net, un geste brusque met le ski en travers et freine.|Premi con dolcezza per condurre pulito, uno strappo mette lo sci di traverso e frena.|Pulsa con suavidad para tallar limpio, un tirón cruza el esquí y frena.
 Sturz bei der Landung|Crashed on landing|Chute à la réception|Caduta all’atterraggio|Caída en el aterrizaje
 Meiste Zeit verloren: {}, {} s|Most time lost: {1}, {2} s|Plus grosse perte de temps : {1}, {2} s|Tempo perso soprattutto: {1}, {2} s|Mayor pérdida de tiempo: {1}, {2} s
+# 3.6 Karriere-Zentrale
+Zentrale|Home|Accueil|Centrale|Central
+Zu tun|To do|À faire|Da fare|Por hacer
+Sponsor|Sponsor|Sponsor|Sponsor|Patrocinador
+Sponsor wählen|Choose a sponsor|Choisir un sponsor|Scegli uno sponsor|Elegir patrocinador
+{} Angebote liegen vor|{1} offers waiting|{1} offres en attente|{1} offerte in attesa|{1} ofertas disponibles
+Noch 1 Aktion frei|1 action left|Encore 1 action|Ancora 1 azione|Queda 1 acción
+Noch {} Aktionen frei|{1} actions left|Encore {1} actions|Ancora {1} azioni|Quedan {1} acciones
+{} Aktionen frei|{1} actions left|{1} actions restantes|{1} azioni libere|{1} acciones libres
+{} Aktion frei|{1} action left|{1} action restante|{1} azione libera|{1} acción libre
+Trainieren oder erholen|Train or rest|S’entraîner ou récupérer|Allenarsi o recuperare|Entrenar o descansar
+Brille wechseln|Change goggles|Changer de masque|Cambia maschera|Cambiar gafas
+{} passt besser zum Licht|{1} suits the light better|{1} convient mieux à la lumière|{1} è più adatta alla luce|{1} va mejor con la luz
+Neues Material möglich|New gear available|Nouveau matériel possible|Nuovo materiale possibile|Nuevo material disponible
+Ausrüster wählen|Choose an equipment brand|Choisir un équipementier|Scegli un fornitore|Elegir marca de material
+Bringt Geld und besseres Material|Brings money and better gear|Apporte argent et meilleur matériel|Porta soldi e materiale migliore|Da dinero y mejor material
+Verletzt|Injured|Blessé|Infortunato|Lesionado
+in {} Tagen|in {1} days|dans {1} jours|tra {1} giorni|en {1} días
+morgen|tomorrow|demain|domani|mañana
+Aufträge|Tasks|Missions|Obiettivi|Encargos
+Aufträge für dieses Rennen|Tasks for this race|Missions pour cette course|Obiettivi per questa gara|Encargos para esta carrera
+Gewinne das Rennen|Win the race|Gagne la course|Vinci la gara|Gana la carrera
+Erreiche die Top {}|Finish in the top {1}|Termine dans le top {1}|Arriva tra i primi {1}|Termina entre los {1} primeros
+Triff alle Tore, ohne Torfehler|Clear every gate without a fault|Passe toutes les portes sans faute|Passa tutte le porte senza errori|Pasa todas las puertas sin fallo
+{} perfekte Schwünge in einem Lauf|{1} perfect turns in one run|{1} virages parfaits en une manche|{1} curve perfette in una manche|{1} giros perfectos en una manga
+Höchstens {} s hinter dem Sieger|At most {1} s behind the winner|Au plus {1} s derrière le vainqueur|Al massimo {1} s dal vincitore|Como máximo a {1} s del ganador
+Eins von beiden genügt.|Either one is enough.|L’un des deux suffit.|Basta uno dei due.|Basta con uno de los dos.
+Spitzenplätze|Top finishes|Places d’honneur|Piazzamenti di vertice|Puestos de cabeza
+Tabelle|Standings|Classement|Classifica|Clasificación
+Tabelle: Platz {} von {}|Standings: {1} of {2}|Classement : {1} sur {2}|Classifica: {1} di {2}|Clasificación: {1} de {2}
+Fahre unter die ersten fünf, dann hast du einen festen Startplatz im Weltcup.|Finish in the top five to earn a regular World Cup start.|Termine dans les cinq premiers pour obtenir une place fixe en Coupe du monde.|Arriva tra i primi cinque e avrai un posto fisso in Coppa del Mondo.|Termina entre los cinco primeros y tendrás plaza fija en la Copa del Mundo.
+Noch keine Punkte|No points yet|Pas encore de points|Ancora nessun punto|Aún sin puntos
+Noch {} Punkte bis Platz {}|{1} points to rank {2}|Encore {1} points jusqu’à la place {2}|Ancora {1} punti per il posto {2}|Faltan {1} puntos para el puesto {2}
+Du führst mit {} Punkten Vorsprung.|You lead by {1} points.|Tu mènes avec {1} points d’avance.|Sei in testa con {1} punti di vantaggio.|Lideras con {1} puntos de ventaja.
+Du führst.|You are in the lead.|Tu es en tête.|Sei in testa.|Vas en cabeza.
+Wertungen ansehen|View standings|Voir les classements|Vedi le classifiche|Ver clasificaciones
+Trainer planen lassen|Let the coach plan|Laisser l’entraîneur planifier|Fai pianificare l’allenatore|Que planifique el entrenador
+Verteilt deine freie Aktion|Uses your free action|Utilise ton action libre|Usa la tua azione libera|Usa tu acción libre
+Verteilt deine {} freien Aktionen|Uses your {1} free actions|Répartit tes {1} actions libres|Distribuisce le tue {1} azioni libere|Reparte tus {1} acciones libres
+Verteilt alles sinnvoll|Spends everything sensibly|Répartit tout judicieusement|Distribuisce tutto in modo sensato|Lo reparte todo con criterio
+Plan erledigt|Plan completed|Plan exécuté|Piano completato|Plan completado
+einmal erholt|rested once|une récupération|un recupero|un descanso
+{}-mal erholt|rested {1} times|{1} récupérations|{1} recuperi|{1} descansos
+dabei verletzt|injured in the process|blessure en plus|infortunio nel mezzo|lesión incluida
+Alle Meldungen|All news|Toutes les nouvelles|Tutte le notizie|Todas las noticias
+Ziele und Rivalen|Goals and rivals|Objectifs et rivaux|Obiettivi e rivali|Objetivos y rivales
+Als Nächstes|Up next|Prochaine|Prossima|Siguiente
+ohne dich|without you|sans toi|senza di te|sin ti
+Aus im 1. Lauf|Out in run 1|Sorti en 1re manche|Fuori nella 1ª manche|Fuera en la 1.ª manga
+Aus im 2. Lauf|Out in run 2|Sorti en 2e manche|Fuori nella 2ª manche|Fuera en la 2.ª manga
+Ausgeschieden im 1. Lauf|Out in run 1|Sorti en 1re manche|Fuori nella 1ª manche|Fuera en la 1.ª manga
+Ausgeschieden im 2. Lauf|Out in run 2|Sorti en 2e manche|Fuori nella 2ª manche|Fuera en la 2.ª manga
+Nicht im 2. Lauf|Not in run 2|Pas en 2e manche|Non nella 2ª manche|Sin 2.ª manga
+Gesamtwertung {}. Alle Rennen der Klasse zählen, auch die ohne dich.|Overall standings, {1}. Every race of the class counts, including those without you.|Classement général {1}. Toutes les courses de la catégorie comptent, même sans toi.|Classifica generale {1}. Contano tutte le gare della categoria, anche quelle senza di te.|Clasificación general {1}. Cuentan todas las carreras de la categoría, también las que no corres.
+In der Qualifikation gibt es keine Tabelle. Rang fünf oder besser genügt.|There are no standings in qualifying. Fifth place or better is enough.|Pas de classement en qualification. La cinquième place ou mieux suffit.|Nella qualificazione non c’è classifica. Basta il quinto posto o meglio.|En la clasificación previa no hay tabla. Basta con ser quinto o mejor.
+Direkte Duelle, du zuerst. Je Duell zählt, wer weiter vorn ist.|Head-to-head, you first. Whoever finishes ahead wins the duel.|Duels directs, toi en premier. Le mieux classé gagne le duel.|Scontri diretti, tu per primo. Vince chi arriva davanti.|Duelos directos, tú primero. Gana quien acaba delante.
+Stärkste Disziplin {}|Best discipline: {1}|Meilleure discipline : {1}|Disciplina migliore: {1}|Mejor disciplina: {1}
+Einheiten|Sessions|Séances|Sessioni|Sesiones
+Empfohlen|Recommended|Recommandé|Consigliato|Recomendado
+Die Saison ist zu Ende|The season is over|La saison est terminée|La stagione è finita|La temporada ha terminado
+Bis {}, {}|Until {1}, {2}|Jusqu’à {1}, {2}|Fino a {1}, {2}|Hasta {1}, {2}
+Frische {}|Freshness {1}|Fraîcheur {1}|Freschezza {1}|Frescura {1}
+Ein Lager bringt mehr als einzelne Einheiten, kostet aber Geld und zwei Aktionen.|A camp yields more than single sessions but costs money and two actions.|Un stage apporte plus que des séances isolées, mais coûte de l’argent et deux actions.|Un ritiro rende più delle singole sessioni, ma costa soldi e due azioni.|Una concentración rinde más que sesiones sueltas, pero cuesta dinero y dos acciones.
+Grundausstattung ohne Zusatzwirkung.|Basic gear without extra effect.|Équipement de base sans effet supplémentaire.|Dotazione base senza effetti aggiuntivi.|Equipo básico sin efecto adicional.
+Verglichen mit|Compared with|Comparé à|Confrontato con|Comparado con
+Wirkung auf die Uhr|Effect on the clock|Effet sur le chrono|Effetto sul cronometro|Efecto en el crono
+Richtwert je Lauf, gemessen in Testfahrten auf Weltcupstrecken.|Guide value per run, measured in test runs on World Cup courses.|Valeur indicative par manche, mesurée lors d’essais sur des pistes de Coupe du monde.|Valore indicativo per manche, misurato in prove su piste di Coppa del Mondo.|Valor orientativo por manga, medido en pruebas en pistas de la Copa del Mundo.
+gleich|same|égal|uguale|igual
+Lohnt sich|Worth it|Vaut le coup|Conviene|Merece la pena
+Kaufen für {}|Buy for {1}|Acheter pour {1}|Compra per {1}|Comprar por {1}
+Es fehlen {}|{1} short|Il manque {1}|Mancano {1}|Faltan {1}
+Gekauft|Bought|Acheté|Acquistato|Comprado
+Liegt im Skisack.|It is in the ski bag.|Il est dans le sac à skis.|È nella sacca degli sci.|Está en la bolsa de esquís.
+Ist angelegt.|It is equipped.|Il est équipé.|È indossato.|Está equipado.
+Angelegt: {}|Equipped: {1}|Équipé : {1}|Indossato: {1}|Equipado: {1}
+Belohnung|Reward|Récompense|Ricompensa|Recompensa
+Flachlicht|Flat light|Lumière plate|Luce piatta|Luz plana
+Nacht|Night|Nuit|Notte|Noche
+Kantengriff|Edge grip|Accroche|Presa di spigolo|Agarre de canto
+Kantenwechsel|Edge change|Changement de carre|Cambio di spigolo|Cambio de canto
+Aerodynamik|Aerodynamics|Aérodynamique|Aerodinamica|Aerodinámica
+Balance|Balance|Équilibre|Equilibrio|Equilibrio
+Der Trainer erhöht den Ertrag jeder Einheit. Das Gehalt wird sofort und danach jährlich fällig.|The coach raises the gain of every session. The salary is due now and then every year.|L’entraîneur augmente le gain de chaque séance. Le salaire est dû tout de suite, puis chaque année.|L’allenatore aumenta il guadagno di ogni sessione. Lo stipendio si paga subito e poi ogni anno.|El entrenador aumenta la mejora de cada sesión. El sueldo se paga ahora y después cada año.
+Ertrag|gain|gain|guadagno|mejora
+Schwerpunkt|Focus|Priorité|Specialità|Especialidad
+Angebote|Offers|Offres|Offerte|Ofertas
+Je Rennen|Per race|Par course|Per gara|Por carrera
+Je Sieg|Per win|Par victoire|Per vittoria|Por victoria
+{} Podestplätze|{1} podiums|{1} podiums|{1} podi|{1} podios
+Ein neuer Vertrag ersetzt den laufenden.|A new contract replaces the current one.|Un nouveau contrat remplace l’actuel.|Un nuovo contratto sostituisce quello attuale.|Un nuevo contrato sustituye al actual.
+Kein Vertrag. Neue Angebote kommen beim Aufstieg und zu Saisonbeginn.|No contract. New offers arrive on promotion and at the start of a season.|Aucun contrat. De nouvelles offres arrivent lors d’une promotion et en début de saison.|Nessun contratto. Nuove offerte arrivano con la promozione e a inizio stagione.|Sin contrato. Llegan nuevas ofertas al ascender y al empezar la temporada.
+Keine Zusatzwirkung|No extra effect|Aucun effet supplémentaire|Nessun effetto aggiuntivo|Sin efecto adicional
+Startwert {}|Start rating {1}|Indice de départ {1}|Valore di partenza {1}|Índice de salida {1}
+Beim nächsten Mal startest du weiter vorn.|You will start further forward next time.|La prochaine fois, tu partiras plus tôt.|La prossima volta partirai più avanti.|La próxima vez saldrás antes.
+. Beim nächsten Mal startest du weiter vorn.|. You will start further forward next time.|. La prochaine fois, tu partiras plus tôt.|. La prossima volta partirai più avanti.|. La próxima vez saldrás antes.
+. Beim nächsten Mal startest du etwas weiter hinten.|. You will start a little further back next time.|. La prochaine fois, tu partiras un peu plus tard.|. La prossima volta partirai un po’ più indietro.|. La próxima vez saldrás algo más tarde.
+Der Startwert bestimmt deine Startnummer: Die besten 15 werden ausgelost, danach geht es der Reihe nach. Gute Ergebnisse bringen dich nach vorn.|The start rating decides your bib: the best 15 are drawn, the rest follow in order. Good results move you up.|L’indice de départ détermine ton dossard : les 15 meilleurs sont tirés au sort, les autres suivent dans l’ordre. De bons résultats te font avancer.|Il valore di partenza decide il pettorale: i migliori 15 vengono sorteggiati, poi si segue l’ordine. I buoni risultati ti portano avanti.|El índice de salida decide tu dorsal: los 15 mejores se sortean y el resto sigue en orden. Los buenos resultados te hacen avanzar.
+{} von {} Erfolgen, dazu {} erfüllte Rennaufträge.|{1} of {2} achievements, plus {3} completed race tasks.|{1} succès sur {2}, plus {3} missions de course accomplies.|{1} traguardi su {2}, più {3} obiettivi di gara completati.|{1} de {2} logros y {3} encargos de carrera cumplidos.
+Diese Saison|This season|Cette saison|Questa stagione|Esta temporada
+Ändern|Change|Modifier|Cambia|Cambiar
+Tabelle wird berechnet|Calculating standings|Calcul du classement|Calcolo della classifica|Calculando la clasificación
+Gesamtsieg|Overall win|Victoire au général|Vittoria generale|Victoria general
+{} gewinnt die Gesamtwertung. Prämie: {}.|{1} wins the overall title. Bonus: {2}.|{1} remporte le classement général. Prime : {2}.|{1} vince la classifica generale. Premio: {2}.|{1} gana la clasificación general. Prima: {2}.
+Technik +{}|Technique +{1}|Technique +{1}|Tecnica +{1}|Técnica +{1}
+Kanteneinsatz +{}|Edging +{1}|Prise de carres +{1}|Uso lamine +{1}|Canteo +{1}
+Gleiten +{}|Gliding +{1}|Glisse +{1}|Scorrevolezza +{1}|Deslizamiento +{1}
+Sprung +{}|Jumping +{1}|Saut +{1}|Salto +{1}|Salto +{1}
+Stabilität +{}|Stability +{1}|Stabilité +{1}|Stabilità +{1}|Estabilidad +{1}
+Kondition +{}|Fitness +{1}|Condition +{1}|Resistenza +{1}|Resistencia +{1}
+Slalom +{}|Slalom +{1}|Slalom +{1}|Slalom +{1}|Eslalon +{1}
+Riesenslalom +{}|Giant slalom +{1}|Slalom géant +{1}|Slalom gigante +{1}|Eslalon gigante +{1}
+Super-G +{}|Super-G +{1}|Super-G +{1}|Super-G +{1}|Supergigante +{1}
+Abfahrt +{}|Downhill +{1}|Descente +{1}|Discesa +{1}|Descenso +{1}
 `);

@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.39.0
+- Ski Alpin: Karriere-Menü komplett neu: feste Navigation mit Zentrale, Saison, Training, Shop, Team und Profil, eigener Athlet in 3D
+- Ski Alpin: Neu in der Karriere: Tabelle jeder Klasse, Aufstiegsanzeige, zwei Aufträge je Rennen, Liste „Zu tun“, Trainer plant die Aktionen
+- Ski Alpin: Shop mit Vorschau am eigenen Athleten, Vergleich und Wirkung in Sekunden, Material wirkt deutlich stärker
+- Ski Alpin: Startnummer nach Leistung und Ergebnissen statt immer am Ende, Ausfall im 2. Lauf steht vor den Ausfällen im 1. Lauf
+- Ski Alpin: Damen-Weltcup im März 2027 wieder in Kvitfjell (Narvik hat abgesagt)
+
 ## 2.38.0
 - Ski Alpin: Ein eingefügtes Namenspaket gilt sofort, ohne Neustart, und auch dort, wo der Browser nichts speichert
 - Ski Alpin: Mit Namenspaket fahren keine Skispringer mehr als Quereinsteiger mit, an ihrer Stelle starten Skirennläufer aus dem Paket

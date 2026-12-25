@@ -55,12 +55,14 @@ function aiPerf(a,disc,o){const r=o.r,home=o.nat===a.nat?.5:0,day=r.gauss()*(1.9
 function startList(W,ev,sx,o){o=o||{};const disc=ev.disc,all=Object.values(W.ath).filter(a=>a.sx===sx&&!a.ret&&!(a.inj>0)&&!a.me);const r=RNG(W.seed+'|sl|'+W.year+ev.id);let L,size;
   if(o.tier!=null&&o.tier<4){const T=TIERS[o.tier];size=T.field;const c=(T.lo+T.hi)/2;L=all.filter(a=>a.r[disc]>=T.lo-4&&a.r[disc]<=T.hi&&(bestR(a)<=T.hi+3)&&(!o.nat||a.nat===o.nat||o.tier!==3));
     L=L.map(a=>[a,Math.abs(a.r[disc]-c)*.05+r()*1.6-(ageOf(a,W.year)<21&&o.tier<2?.5:0)-(a.src==='C'?9:0)]).sort((x,y)=>x[1]-y[1]).slice(0,size).map(x=>x[0]).sort((x,y)=>y.r[disc]-x.r[disc]);
+    // Eigener Athlet: Platz in der Setzliste nach Startwert (Leistung und bisherige Ergebnisse), die ersten 15 werden ausgelost
+    if(o.me){L=L.filter(a=>a.id!==o.me.id);if(L.length>=size)L.pop();const sv=o.sv==null?o.me.r[disc]:o.sv,i=L.findIndex(a=>a.r[disc]<sv);L.splice(i<0?L.length:i,0,o.me);}
     const k=L.slice(0,15).map(a=>[r(),a]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);L=k.concat(L.slice(15));}
   else{size=ev.fin?25:ev.major?56:disc==='SL'?66:disc==='GS'?66:disc==='SG'?60:55;const q=ev.major?4:9,cnt={};
     L=all.filter(a=>a.r[disc]>=(ev.major?60:62)&&(ev.major!=='KM'||contOf(a.nat)===(o.cont||'EU')));L.sort((x,y)=>(y.wl[disc]+y.r[disc]*4)-(x.wl[disc]+x.r[disc]*4));
     if(ev.fin)L.sort((x,y)=>(W.pts[sx][disc][y.id]||0)-(W.pts[sx][disc][x.id]||0)||y.wl[disc]-x.wl[disc]);
     L=L.filter(a=>{cnt[a.nat]=(cnt[a.nat]||0)+1;return cnt[a.nat]<=(ev.fin?99:q)||(a.src==='C');}).slice(0,size);}
-  if(o.me){const m=o.me;L=L.filter(a=>a.id!==m.id);if(L.length>=size)L.pop();L.push(m);if(!(o.tier<4))L.sort((x,y)=>((y.wl||{})[disc]||0)-((x.wl||{})[disc]||0));}
+  if(o.me&&!(o.tier<4)){const m=o.me;L=L.filter(a=>a.id!==m.id);if(L.length>=size)L.pop();L.push(m);L.sort((x,y)=>((y.wl||{})[disc]||0)-((x.wl||{})[disc]||0));}
   if(!(o.tier<4)){const sh=a=>a.map(x=>[r(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);L=sh(L.slice(0,15)).concat(sh(L.slice(15,30)),L.slice(30));}
   return L;}
 function createRace(W,ev,sx,o){o=o||{};const cond=o.cond||eventCond(W,ev,sx),disc=ev.disc,seed=o.seed||W.year+'-'+ev.id,L=o.list||startList(W,ev,sx,o);
@@ -71,9 +73,11 @@ function entrySim(W,R,e,run,pos,trace){const C=raceCourse(R,run),r=RNG(R.seed+'|
 function order2(R){ // zweiter Durchgang: Top 30 in umgekehrter Reihenfolge
   const L=R.list.filter(e=>R.r1[e.id]&&R.r1[e.id].time!=null).sort((x,y)=>R.r1[x.id].time-R.r1[y.id].time||x.bib-y.bib);return L.slice(0,R.list.length<30?Math.max(15,Math.ceil(R.list.length*.6)):30).reverse();}
 function simulateRun(W,R,run,skip){const L=run===1?R.list:order2(R),res=run===1?R.r1:R.r2;L.forEach((e,i)=>{if(skip&&skip===e.id)return;if(!res[e.id])res[e.id]=entrySim(W,R,e,run,i);});return L;}
+// Ohne Rang: erst Ausfälle im 2. Lauf, dann nicht Qualifizierte, zuletzt Ausfälle im 1. Lauf
+var grp=x=>x.t!=null?0:x.b?1:x.dnf==='nq'?2:3;
 function classify(R,upTo){ // Endstand bzw. Zwischenstand
   const two=R.runs===2,o=[];for(const e of R.list){const a=R.r1[e.id],b=R.r2[e.id];let t=null,dnf=null;if(!a)continue;if(a.time==null)dnf=a.dnf;else if(!two||upTo===1)t=a.time;else if(b){if(b.time==null)dnf=b.dnf;else t=r2(a.time+b.time);}else if(R.run===2||R.fin2){dnf='nq';}else t=a.time;o.push({e,t,dnf,a,b});}
-  o.sort((x,y)=>(x.t==null)-(y.t==null)||x.t-y.t||(x.dnf==='nq'?0:1)-(y.dnf==='nq'?0:1)||x.a.time-y.a.time||x.e.bib-y.e.bib);let last=null,rk=0;o.forEach((x,i)=>{if(x.t==null){x.rk=null;return;}if(x.t!==last){rk=i+1;last=x.t;}x.rk=rk;});return o;}
+  o.sort((x,y)=>(x.t==null)-(y.t==null)||x.t-y.t||grp(x)-grp(y)||(x.a.time!=null&&y.a.time!=null?x.a.time-y.a.time:0)||x.e.bib-y.e.bib);let last=null,rk=0;o.forEach((x,i)=>{if(x.t==null){x.rk=null;return;}if(x.t!==last){rk=i+1;last=x.t;}x.rk=rk;});return o;}
 function recKey(R){return R.vid+'|'+R.disc+'|'+R.sx;}
 function commitRace(W,R){ // Punkte, Statistik, Form, Verletzungen; gibt die Endwertung zurück
   const res=classify(R),d=R.disc,sx=R.sx,wc=R.tier===4&&!R.free,M=R.ev.major,rr=RNG(R.seed+'|post');let awards=[];
