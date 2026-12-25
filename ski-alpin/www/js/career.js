@@ -19,7 +19,7 @@ var LVL=x=>{let l=1;while(x>=lvlXp(l+1))l++;return l;},lvlXp=l=>Math.round(90*Ma
 var DIFFS={leicht:{n:'Leicht',boost:{grip:.04,mu:.86,aero:.94,loss:.9,bal:1.5},cap:1,pen:2,assist:.62,cue:1,hu:2.6,ab:1,tol:.5,d:'Du lenkst, das Spiel hilft beim Dosieren. Pfeile zeigen die Richtung, jeder Torfehler kostet 2 s, auch wenn nur ein Fuß falsch vorbeifährt'},
  mittel:{n:'Mittel',boost:{grip:.03,mu:.92,aero:.96,loss:.92,bal:1.25},cap:1.02,pen:0,assist:.36,hu:2.4,ab:1,tol:.4,d:'Etwas Hilfe beim Dosieren, Torfehler bedeutet Ausscheiden'},
  schwer:{n:'Schwer',boost:{grip:.012,mu:.97,aero:.99,loss:.96,bal:1.05},cap:1.08,pen:0,assist:.15,hu:2.1,tol:.2,d:'Kaum Hilfe, Überdruck lässt den Ski ausbrechen'},
- extrem:{n:'Simulation',boost:{grip:0,mu:1,aero:1,loss:1,bal:1},cap:1.2,pen:0,assist:0,hu:1.8,tol:.09,d:'Dieselbe Physik wie die KI, keine Lenkhilfe, volle Kantengewalt'}};
+ extrem:{n:'Simulation',boost:{grip:0,mu:1,aero:1,loss:1,bal:1},cap:1.1,pen:0,assist:0,hu:1.8,tol:.2,d:'Dieselbe Physik wie die KI, nichts wird für dich dosiert. Nur ganz knapp am Tor hilft das Spiel minimal'}};
 function applyDiff(p,k){const b=DIFFS[k].boost;p.grip*=1+b.grip;p.mu*=b.mu;p.aero*=b.aero;p.loss*=b.loss;p.bal*=b.bal;return p;}
 function newCareer(o){const W=newWorld('w'+(o.seed||Date.now()));
   const S={v:1,mode:'career',cid:'c'+(o.seed||Date.now()),W,diff:o.diff||'mittel',money:1500,xp:0,tier:0,at:o.start?o.start.at:{tech:49,edge:49,glide:48,air:47,bal:50,fit:50},fatigue:8,form:0,moral:60,inj:null,coach:'c0',brand:'b0',spons:null,offers:[],gear:Object.assign({},DEFAULT_GEAR),owned:Object.values(DEFAULT_GEAR),

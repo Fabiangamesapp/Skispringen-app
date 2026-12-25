@@ -58,9 +58,9 @@ function stepRun(R,dt,st,br,tk){
   // Tore
   const g=C.gates[R.g];if(g&&R.s>=g.s){const w=(g.s-s0)/Math.max(1e-6,R.s-s0),uu=u0+(R.u-u0)*w;R.g++;R.last=g;R.gd=0;
     if(g.t){const d=g.t*(g.u-uu);R.gd=d;const hit=PC[C.disc],min=FP[C.disc];
-      if(d<min||d>g.w-FO){R.gm=g.i;if(R.noFail){R.ev='miss';}else if(R.penalty){R.pen+=R.penalty;R.ev='miss';}else{R.dnf=d<min&&d>-.45&&!C.speed?'Einfädler':'Torfehler';R.done=true;}}
+      if(d<min||d>g.w-FO){R.gm=g.i;if(R.noFail){R.ev='miss';R.ms=(R.ms||0)+1;}else if(R.penalty){R.pen+=R.penalty;R.ev='miss';}else{R.dnf=d<min&&d>-.45&&!C.speed?'Einfädler':'Torfehler';R.done=true;}}
       else if(d<hit&&!R.air){R.ev=R.ev||'pole';R.hitG=g.i;if(C.disc==='SL')R.v-=.06;else if(C.disc==='GS'){R.v-=.14;R.bal-=.03/p.bal;}else{R.v-=.45;R.bal-=.16/p.bal;}}}
-    else{const d=uu-g.u;R.gd=d;if(Math.abs(d)>g.w*.5-FO){if(R.noFail)R.ev='miss';else if(R.penalty){R.pen+=R.penalty;R.ev='miss';}else{R.dnf='Torfehler';R.done=true;}}else if(Math.abs(d)>g.w*.5-FO-.3){R.v-=.5;R.bal-=.16;R.hitG=g.i;R.ev='pole';}}}
+    else{const d=uu-g.u;R.gd=d;if(Math.abs(d)>g.w*.5-FO){if(R.noFail){R.ev='miss';R.ms=(R.ms||0)+1;}else if(R.penalty){R.pen+=R.penalty;R.ev='miss';}else{R.dnf='Torfehler';R.done=true;}}else if(Math.abs(d)>g.w*.5-FO-.3){R.v-=.5;R.bal-=.16;R.hitG=g.i;R.ev='pole';}}}
   if(R.sp<C.splits.length&&R.s>=C.splits[R.sp]){R.splits.push(R.t-(R.s-C.splits[R.sp])/Math.max(1,sd)+R.pen);R.sp++;R.ev='split';}
   if(!R.done){const out=Math.abs(R.u)-C.hw[i];
     if(out>5.2){if(R.noFail){R.u=Math.sign(R.u)*(C.hw[i]+5);R.psi*=-.3;R.v*=.6;}else{R.done=true;R.dnf='Sturz ins Netz';}}

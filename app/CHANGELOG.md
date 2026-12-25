@@ -4,6 +4,14 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.6.0
+- Ski Alpin: Ski einstellen vor dem Rennen (Kante, Wachs, Abstimmung) passend zu Schnee und Temperatur, mit Empfehlung vom Servicemann
+- Ski Alpin: Laufanalyse nach jedem Lauf zeigt Meter für Meter, wo Zeit verloren geht, und gibt einen Tipp dazu
+- Ski Alpin: Fahrschule mit fünf kurzen Übungen und Sternen
+- Ski Alpin: Im Zeitfahren fährt ohne eigene Bestzeit ein Geist im Tempo der Goldzeit mit
+- Ski Alpin: Fantribünen an Sprüngen und Schlüsselstellen, viel mehr Kommentare ohne schnelle Wiederholung
+- Ski Alpin: Stufe Simulation im Slalom fairer
+
 ## 2.5.0
 - Ski Alpin: Kurse nach Weltcup-Messdaten neu gesteckt: mehr Tore in Super-G und Abfahrt, weitere Schwünge im Slalom und Riesenslalom, steile Hänge mit mehr Versatz, der Kurs folgt den Bögen der Piste
 - Ski Alpin: Blaue Farblinien laufen in Super-G und Abfahrt von Torflagge zu Torflagge, die Ideallinie ist jetzt die wirklich gefahrene Spur
