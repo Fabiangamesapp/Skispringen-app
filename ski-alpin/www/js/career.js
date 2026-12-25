@@ -16,10 +16,11 @@ var BRANDS=[
  {id:'b4',n:'Volare',d:'Hohes Fixum, solides Material',pay:1.7,win:.6,fx:{grip:.7,glide:1}}];
 var CAMPS=[{id:'k1',n:'Gletscherwoche Sölden',cost:3500,ap:2,g:['tech','edge'],v:1.7},{id:'k2',n:'Speedcamp Chile',cost:12000,ap:2,g:['glide','air','DH','SG'],v:2.1},{id:'k3',n:'Slalomcamp Neuseeland',cost:11000,ap:2,g:['edge','tech','SL','GS'],v:2.1},{id:'k4',n:'Athletikblock Olympiazentrum',cost:5000,ap:2,g:['fit','bal'],v:2.3}];
 var LVL=x=>{let l=1;while(x>=lvlXp(l+1))l++;return l;},lvlXp=l=>Math.round(90*Math.pow(l-1,1.62));
-var DIFFS={leicht:{n:'Leicht',boost:{grip:.04,mu:.86,aero:.94,loss:.86,bal:1.5},cap:1,pen:2,assist:.62,cue:1,hu:2.6,ab:1,tol:.5,kx:.1,d:'Du lenkst, das Spiel hilft beim Dosieren. Pfeile zeigen die Richtung, jeder Torfehler kostet 2 s, auch wenn nur ein Fuß falsch vorbeifährt'},
- mittel:{n:'Mittel',boost:{grip:.03,mu:.92,aero:.96,loss:.9,bal:1.25},cap:1.02,pen:0,assist:.36,hu:2.4,ab:1,tol:.4,kx:.08,d:'Etwas Hilfe beim Dosieren, Torfehler bedeutet Ausscheiden'},
- schwer:{n:'Schwer',boost:{grip:.012,mu:.97,aero:.99,loss:.95,bal:1.05},cap:1.08,pen:0,assist:.15,hu:2.1,tol:.2,kx:.05,d:'Kaum Hilfe, Überdruck lässt den Ski ausbrechen'},
- extrem:{n:'Simulation',boost:{grip:0,mu:1,aero:1,loss:1,bal:1},cap:1.1,pen:0,assist:0,hu:1.8,tol:.2,d:'Dieselbe Physik wie die KI, nichts wird für dich dosiert. Nur ganz knapp am Tor hilft das Spiel minimal'}};
+// Fahrhilfen (aid: Pfeile, Ideallinie, Lenkhilfe, Bremshilfe, Torhilfe) gibt es nur auf Leicht. Mittel und Schwer unterscheiden sich allein durch den Ski: lv = wie schnell er reagiert und wie viel er verzeiht (nur beim Selbstfahren)
+var DIFFS={leicht:{n:'Leicht',aid:1,boost:{grip:.04,mu:.86,aero:.94,loss:.86,bal:1.5},cap:1,pen:2,assist:.62,cue:1,hu:2.6,ab:1,tol:.5,kx:.1,d:'Alle Fahrhilfen an: Pfeile, Ideallinie, Hilfe beim Lenken, beim Bremsen und am Tor. Jeder Torfehler kostet 2 s, auch wenn nur ein Fuß falsch vorbeifährt'},
+ mittel:{n:'Mittel',boost:{grip:.03,mu:.92,aero:.96,loss:.9,bal:1.25},lv:{grip:1.125,loss:.95,edge:2.4,bal:1.08},cap:1,pen:0,assist:0,hu:2.2,tol:0,kx:.1,d:'Ohne Fahrhilfen. Der Ski reagiert schnell und verzeiht kleine Fehler, ein Torfehler bedeutet Ausscheiden'},
+ schwer:{n:'Schwer',boost:{grip:.012,mu:.97,aero:.99,loss:.95,bal:1.05},lv:{grip:1.057,loss:.95,edge:1.5,bal:1.1},cap:1.04,pen:0,assist:0,hu:2,tol:0,kx:.04,d:'Ohne Fahrhilfen. Der Ski verzeiht wenig, Überdruck lässt ihn ausbrechen'},
+ extrem:{n:'Simulation',boost:{grip:0,mu:1,aero:1,loss:1,bal:1},cap:1.1,pen:0,assist:0,hu:1.8,tol:0,d:'Ohne Fahrhilfen und mit derselben Physik wie die KI. Nur für geübte Fahrer'}};
 function applyDiff(p,k){const b=DIFFS[k].boost;p.grip*=1+b.grip;p.mu*=b.mu;p.aero*=b.aero;p.loss*=b.loss;p.bal*=b.bal;return p;}
 function newCareer(o){const W=newWorld('w'+(o.seed||Date.now()));
   const S={v:1,mode:'career',cid:'c'+(o.seed||Date.now()),W,diff:o.diff||'mittel',money:1500,xp:0,tier:0,at:o.start?o.start.at:{tech:49,edge:49,glide:48,air:47,bal:50,fit:50},fatigue:8,form:0,moral:60,inj:null,coach:'c0',brand:'b0',spons:null,offers:[],gear:Object.assign({},DEFAULT_GEAR),owned:Object.values(DEFAULT_GEAR),

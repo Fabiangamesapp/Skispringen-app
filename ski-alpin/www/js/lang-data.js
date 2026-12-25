@@ -135,12 +135,14 @@ Bronze|Bronze|Bronze|Bronzo|Bronce
 Leicht|Easy|Facile|Facile|Fácil
 Schwer|Hard|Difficile|Difficile|Difícil
 Simulation|Simulation|Simulation|Simulazione|Simulación
-Du lenkst, das Spiel hilft beim Dosieren.|You steer, the game helps with the dose.|Tu diriges, le jeu t’aide à doser.|Tu sterzi, il gioco ti aiuta a dosare.|Tú giras, el juego te ayuda a dosificar.
-Pfeile zeigen die Richtung, jeder Torfehler kostet 2 s, auch wenn nur ein Fuß falsch vorbeifährt|Arrows show the way; every missed gate costs 2 s, even if only one foot passes wrong|Des flèches montrent la direction ; chaque porte manquée coûte 2 s, même pour un seul pied|Le frecce indicano la direzione; ogni porta saltata costa 2 s, anche con un solo piede|Las flechas marcan la dirección; cada puerta fallada cuesta 2 s, aunque sea con un solo pie
-Etwas Hilfe beim Dosieren, Torfehler bedeutet Ausscheiden|Some help with the dose, a missed gate means you are out|Un peu d’aide, une porte manquée élimine|Un po’ di aiuto, porta saltata significa eliminazione|Algo de ayuda, fallar una puerta es eliminación
-Kaum Hilfe, Überdruck lässt den Ski ausbrechen|Hardly any help, too much pressure makes the ski break away|Presque pas d’aide, trop de pression fait décrocher le ski|Quasi nessun aiuto, troppa pressione fa scappare lo sci|Casi sin ayuda, demasiada presión hace derrapar el esquí
-Dieselbe Physik wie die KI, nichts wird für dich dosiert.|Same physics as the AI, nothing is dosed for you.|Même physique que l’IA, rien n’est dosé pour toi.|Stessa fisica dell’IA, niente viene dosato per te.|La misma física que la IA, nada se dosifica por ti.
-Nur ganz knapp am Tor hilft das Spiel minimal|Only right at the gate does the game help a tiny bit|Le jeu n’aide un tout petit peu qu’au ras de la porte|Solo proprio alla porta il gioco aiuta un minimo|Solo justo en la puerta el juego ayuda un poquito
+Alle Fahrhilfen an: Pfeile, Ideallinie, Hilfe beim Lenken, beim Bremsen und am Tor.|All driving aids on: arrows, racing line, help with steering, braking and at the gates.|Toutes les aides activées : flèches, ligne idéale, aide à la direction, au freinage et aux portes.|Tutti gli aiuti attivi: frecce, linea ideale, aiuto nella sterzata, in frenata e alle porte.|Todas las ayudas activas: flechas, línea ideal, ayuda al girar, al frenar y en las puertas.
+Jeder Torfehler kostet 2 s, auch wenn nur ein Fuß falsch vorbeifährt|Every missed gate costs 2 s, even if only one foot passes wrong|Chaque porte manquée coûte 2 s, même pour un seul pied|Ogni porta saltata costa 2 s, anche con un solo piede|Cada puerta fallada cuesta 2 s, aunque sea con un solo pie
+Ohne Fahrhilfen.|No driving aids.|Sans aides.|Senza aiuti.|Sin ayudas.
+Der Ski reagiert schnell und verzeiht kleine Fehler, ein Torfehler bedeutet Ausscheiden|The ski responds quickly and forgives small mistakes, a missed gate means you are out|Le ski réagit vite et pardonne les petites erreurs, une porte manquée élimine|Lo sci reagisce in fretta e perdona i piccoli errori, una porta saltata significa eliminazione|El esquí responde rápido y perdona pequeños errores, fallar una puerta es eliminación
+Der Ski verzeiht wenig, Überdruck lässt ihn ausbrechen|The ski forgives little, too much pressure makes it break away|Le ski pardonne peu, trop de pression le fait décrocher|Lo sci perdona poco, troppa pressione lo fa scappare|El esquí perdona poco, demasiada presión lo hace derrapar
+Ohne Fahrhilfen und mit derselben Physik wie die KI.|No driving aids and the same physics as the AI.|Sans aides et avec la même physique que l’IA.|Senza aiuti e con la stessa fisica dell’IA.|Sin ayudas y con la misma física que la IA.
+Nur für geübte Fahrer|For experienced skiers only|Réservé aux skieurs expérimentés|Solo per sciatori esperti|Solo para esquiadores expertos
+Nur auf Leicht.|Easy only.|Facile uniquement.|Solo su Facile.|Solo en Fácil.
 Sonne|Sun|Soleil|Sole|Sol
 Bewölkt|Cloudy|Nuageux|Nuvoloso|Nublado
 Schneefall|Snowfall|Neige|Nevicata|Nevada
@@ -207,7 +209,8 @@ Komplettes Starterfeld, Ergebnis zählt nicht für die Karriere.|Full field, the
 Allein gegen die Uhr und deinen eigenen Geist.|Alone against the clock and your own ghost.|Seul contre le chrono et ton propre fantôme.|Da solo contro il tempo e il tuo fantasma.|Solo contra el reloj y tu propio fantasma.
 Ohne Bestzeit fährt der Geist die Goldzeit.|Without a best time, the ghost skis the gold time.|Sans record, le fantôme skie le temps en or.|Senza record, il fantasma scia il tempo da oro.|Sin mejor marca, el fantasma baja el tiempo de oro.
 Gold, Silber und Bronze als Zielzeiten.|Gold, silver and bronze as target times.|Or, argent et bronze comme temps à battre.|Oro, argento e bronzo come tempi da battere.|Oro, plata y bronce como tiempos objetivo.
-Ohne Ausscheiden, mit Ideallinie.|No disqualification, with racing line.|Sans élimination, avec la ligne idéale.|Senza eliminazione, con linea ideale.|Sin eliminación, con línea ideal.
+Ohne Ausscheiden.|No disqualification.|Sans élimination.|Senza eliminazione.|Sin eliminación.
+Mit Ideallinie auf Leicht.|With racing line on Easy.|Avec la ligne idéale en Facile.|Con linea ideale su Facile.|Con línea ideal en Fácil.
 Zum Kennenlernen der Strecken.|To get to know the courses.|Pour découvrir les pistes.|Per conoscere le piste.|Para conocer las pistas.
 Die Favoriten in der TV-Perspektive, jeder Lauf ist echt gefahren.|The favourites as on TV, every run is really skied.|Les favoris comme à la télé, chaque manche est vraiment skiée.|I favoriti come in TV, ogni manche è davvero sciata.|Los favoritos como en la tele, cada manga se esquía de verdad.
 Rennen starten|Start race|Lancer la course|Avvia gara|Empezar carrera

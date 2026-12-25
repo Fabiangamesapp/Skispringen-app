@@ -8,7 +8,7 @@ function perfFrom(a,o){o=o||{};const f=k=>(a[k]==null?a.tech:a[k])-88;const g=o.
   return {grip:(1+.0017*f('tech'))*(1+(g.grip||0)*.0045),loss:Math.max(.5,1-({SL:.004,GS:.0052,SG:.0036,DH:.002}[o.disc]||.005)*f('tech'))*(1-(g.grip||0)*.0034-(g.edge||0)*.0021),edge:Math.max(.55,1+.006*f('edge'))*(1+(g.edge||0)*.012),
     mu:Math.max(.6,1-.0042*f('glide'))*(1-(g.glide||0)*.0095),aero:Math.max(.8,1-.0013*f('glide'))*(1-(g.aero||0)*.0048),bal:Math.max(.45,1+.007*f('bal'))*(1+(g.bal||0)*.02),
     air:Math.max(.5,1+.006*f('air')),fat:clamp(1-(a.fit==null?85:a.fit)/100,0,1),boost:o.boost||0};}
-function newRun(C,perf,cond,o){o=o||{};return {C,p:perf,sn:cond.sn,wind:cond.wind||0,wear:o.wear||0,s:0,u:0,v:o.v0==null?1.1:o.v0,pu:-9,np:0,psi:0,e:0,P:0,tk:0,air:false,y:C.h[C.PRE],vy:0,at:0,bal:1,t:0,skid:0,al:0,uw:0,lat:0,load:1,g:0,sp:0,
+function newRun(C,perf,cond,o){o=o||{};if(o.lv){perf=Object.assign({},perf);for(const k in o.lv)perf[k]*=o.lv[k];}return {C,p:perf,sn:cond.sn,wind:cond.wind||0,wear:o.wear||0,s:0,u:0,v:o.v0==null?1.1:o.v0,pu:-9,np:0,psi:0,e:0,P:0,tk:0,air:false,y:C.h[C.PRE],vy:0,at:0,bal:1,t:0,skid:0,al:0,uw:0,lat:0,load:1,g:0,sp:0,
   splits:[],vmax:0,pen:0,done:false,dnf:null,ev:null,cap:o.cap==null?1.04:o.cap,penalty:o.penalty||0,noFail:!!o.noFail,help:(o.tol||0)*{SL:2.1,GS:2.6,SG:3,DH:3.4}[C.disc],kt:0,impact:0,perfect:0,turns:0,hu:(o.hu||0)*(C.speed?.5:1),as:o.hu&&(C.disc==='SL'||C.disc==='GS')?(o.as>.8?.5:o.as||0)*(C.disc==='SL'?1:.4):0,airD:0,jumpS:0,maxAir:0,hk:o.hu?o.kx||0:0};}
 // Tempo an Schlüsselstellen: über dem Messwert echter Rennen bremst das Driften, je schneller, desto stärker
 function vcap(m,v){return v>m?Math.min(6.5,(v-m)*1.5):0;}

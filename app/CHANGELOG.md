@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.42.0
+- Ski Alpin: Fahrhilfen (Pfeile, Ideallinie, Hilfe beim Lenken, beim Bremsen und am Tor) gibt es nur noch auf Leicht. Mittel, Schwer und Simulation unterscheiden sich allein durch das Verhalten des Skis
+- Ski Alpin: Auf Mittel und Schwer reagiert der Ski schneller, damit die Tore auch ohne Hilfe gut zu treffen sind
+- Ski Alpin: Persönliche Bestzeiten im Zeitfahren stehen wieder in der Statistik
+
 ## 2.41.0
 - Skisprung: Fluganzeige besser lesbar. Der Zustand (Perfekt, Stabil, zu weit vorn …) steht groß auf dunklem Grund, der Rahmen zeigt ihn zusätzlich in Farbe, ein grüner Bereich markiert die gute Haltung
 - Skisprung: Die Fluganzeige ist flacher und sitzt tiefer, die Ski bleiben beim Absprung und im Flug frei
