@@ -9,7 +9,7 @@ function perfFrom(a,o){o=o||{};const f=k=>(a[k]==null?a.tech:a[k])-88;const g=o.
     mu:Math.max(.6,1-.0042*f('glide'))*(1-(g.glide||0)*.0055),aero:Math.max(.8,1-.0013*f('glide'))*(1-(g.aero||0)*.0026),bal:Math.max(.45,1+.007*f('bal'))*(1+(g.bal||0)*.02),
     air:Math.max(.5,1+.006*f('air')),fat:clamp(1-(a.fit==null?85:a.fit)/100,0,1),boost:o.boost||0};}
 function newRun(C,perf,cond,o){o=o||{};return {C,p:perf,sn:cond.sn,wind:cond.wind||0,wear:o.wear||0,s:0,u:0,v:o.v0==null?1.1:o.v0,pu:-9,np:0,psi:0,e:0,P:0,tk:0,air:false,y:C.h[C.PRE],vy:0,at:0,bal:1,t:0,skid:0,al:0,uw:0,lat:0,load:1,g:0,sp:0,
-  splits:[],vmax:0,pen:0,done:false,dnf:null,ev:null,cap:o.cap==null?1.04:o.cap,penalty:o.penalty||0,noFail:!!o.noFail,help:(o.tol||0)*{SL:2.1,GS:2.6,SG:3,DH:3.4}[C.disc],kt:0,impact:0,perfect:0,turns:0,hu:(o.hu||0)*(C.speed?.5:1),as:o.hu&&(C.disc==='SL'||C.disc==='GS')?(o.as||0)*(C.disc==='SL'?1:.4):0,airD:0,jumpS:0,maxAir:0};}
+  splits:[],vmax:0,pen:0,done:false,dnf:null,ev:null,cap:o.cap==null?1.04:o.cap,penalty:o.penalty||0,noFail:!!o.noFail,help:(o.tol||0)*{SL:2.1,GS:2.6,SG:3,DH:3.4}[C.disc],kt:0,impact:0,perfect:0,turns:0,hu:(o.hu||0)*(C.speed?.5:1),as:o.hu&&(C.disc==='SL'||C.disc==='GS')?(o.as>.8?.5:o.as||0)*(C.disc==='SL'?1:.4):0,airD:0,jumpS:0,maxAir:0};}
 // Abstoß aus dem Starthaus: Kraft 0–1, wirkt bei wenig Tempo am stärksten; zu hastiges Nachsetzen verpufft
 var PUSH_MAX=6,PUSH_S={SL:11,GS:22,SG:42,DH:48};
 function pushOpen(R){return !R.done&&!R.air&&R.np<PUSH_MAX&&R.s<PUSH_S[R.C.disc]&&R.v<11.5&&R.t<5&&(!R.np||R.t-R.pu<1.5);}
@@ -56,8 +56,9 @@ function stepRun(R,dt,st,br,tk){
     if(!R.air){const vy=dh*sd,yb=R.y+(R.vyg==null?vy:R.vyg)*dt-.5*G0*dt*dt;
       if(C.speed&&yb>hg+.004&&vv>12){let up=(R.vyg||vy)-vg;if(R.tk>.5)up*=1;R.air=true;R.at=0;R.jumpS=R.s;R.vy=(R.vyg||vy)-(R.press?up*.55+.6:0);R.y=Math.max(hg,yb-(R.press?.05:0));R.ev='jump';}
       else{R.y=hg;R.vyg=vg;}}
-    else{R.vy-=G0*dt;R.y+=R.vy*dt;if(R.y<=hg){const im=Math.max(0,vg-R.vy);R.air=false;R.y=hg;R.vyg=vg;R.impact=im;R.airD=R.s-R.jumpS;if(R.airD>R.maxAir)R.maxAir=R.airD;
-        if(R.at>.22){R.ev='land';R.v-=Math.min(2.2,Math.max(0,im-1.2)*.28)/p.air;R.bal-=Math.max(0,im-3.2)*.105/p.air*(1+Math.abs(R.psi)*1.2)*(R.tk>.6?1:1.15);}
+    else{R.vy-=G0*dt;R.y+=R.vy*dt;if(R.y<=hg){// Die Beine federn: über 6 m/s zählt nur noch knapp die Hälfte des zusätzlichen Aufpralls
+        const i0=Math.max(0,vg-R.vy),im=i0<6?i0:6+(i0-6)*.42;R.air=false;R.y=hg;R.vyg=vg;R.impact=im;R.airD=R.s-R.jumpS;if(R.airD>R.maxAir)R.maxAir=R.airD;
+        if(R.at>.22){R.ev='land';R.v-=Math.min(2.2,Math.max(0,im-1.2)*.28)/p.air;R.bal-=Math.min(.8,Math.max(0,im-3.2)*.105/p.air*(1+Math.abs(R.psi)*1.2)*(R.tk>.6?1:1.15));}
         else R.ev=null;}}}
   // Tore
   const g=C.gates[R.g];if(g&&R.s>=g.s){const w=(g.s-s0)/Math.max(1e-6,R.s-s0),uu=u0+(R.u-u0)*w;R.g++;R.last=g;R.gd=0;
@@ -68,7 +69,7 @@ function stepRun(R,dt,st,br,tk){
   if(R.sp<C.splits.length&&R.s>=C.splits[R.sp]){R.splits.push(R.t-(R.s-C.splits[R.sp])/Math.max(1,sd)+R.pen);R.sp++;R.ev='split';}
   if(!R.done){const out=Math.abs(R.u)-C.hw[i];
     if(out>5.2){if(R.noFail){R.u=Math.sign(R.u)*(C.hw[i]+5);R.psi*=-.3;R.v*=.6;}else{R.done=true;R.dnf='Sturz ins Netz';}}
-    if(R.bal<=0){if(R.noFail)R.bal=.4;else{R.done=true;R.dnf='Sturz';}}
+    if(R.bal<=0){if(R.noFail)R.bal=.4;else{R.done=true;R.dnf=R.ev==='land'?'Sturz bei der Landung':'Sturz';}}
     if(R.t>240){R.done=true;R.dnf='Zeitlimit';}
     if(R.s>=C.L){R.done=true;R.time=r2(R.t-(R.s-C.L)/Math.max(1,sd)+R.pen);R.vf=R.v;}}
   return R;}

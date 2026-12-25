@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.16.1
+- Ski Alpin: Weite Sprünge wie an der Mausefalle führen nicht mehr allein durch die harte Landung zum Sturz; wer schon wackelt, kann weiterhin stürzen und liest dann „Sturz bei der Landung“
+- Ski Alpin: Slalomhilfe auf Leicht etwas zurückgenommen, die Stärke des Athleten zählt dadurch mehr
+
 ## 2.16.0
 - Skisprung: Gesichter der Athleten wirken lebendiger – weiche Schatten um Augen, Nase und Kinn, entspannter Blick, natürliche Haut-, Lippen- und Augenfarben
 - Skisprung: Hände mit locker gebeugten Fingern, Handfläche und Fingerzwischenräumen statt glatter Puppenhände

@@ -1043,4 +1043,5 @@ Protektor SL|SL protector|Protection SL|Protettore SL|Protector SL
 Lauf|Run|Manche|Manche|Manga
 Startseite|Home|Accueil|Home|Inicio
 Weich andrücken schneidet sauber, ruckartig stellt den Ski quer und bremst.|Press smoothly to carve cleanly, a sudden jerk turns the ski sideways and slows you down.|Appuie en douceur pour couper net, un geste brusque met le ski en travers et freine.|Premi con dolcezza per condurre pulito, uno strappo mette lo sci di traverso e frena.|Pulsa con suavidad para tallar limpio, un tirón cruza el esquí y frena.
+Sturz bei der Landung|Crashed on landing|Chute à la réception|Caduta all’atterraggio|Caída en el aterrizaje
 `);
