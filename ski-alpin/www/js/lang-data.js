@@ -1170,4 +1170,13 @@ Riesenslalom +{}|Giant slalom +{1}|Slalom géant +{1}|Slalom gigante +{1}|Eslalo
 Super-G +{}|Super-G +{1}|Super-G +{1}|Super-G +{1}|Supergigante +{1}
 Abfahrt +{}|Downhill +{1}|Descente +{1}|Discesa +{1}|Descenso +{1}
 Wertungen {}|Standings {1}|Classements {1}|Classifiche {1}|Clasificaciones {1}
+# 3.13 Rückblende
+Rückblende|Rewind|Retour arrière|Riavvolgi|Rebobinar
+Aufgeben|Give up|Abandonner|Arrenditi|Abandonar
+letzte in diesem Lauf|last one this run|dernier de cette manche|ultimo in questa manche|última en esta manga
+noch {} in diesem Lauf|{1} left this run|encore {1} dans cette manche|ancora {1} in questa manche|quedan {1} en esta manga
+Bis zu {} Rückblenden je Lauf.|Up to {1} rewinds per run.|Jusqu’à {1} retours arrière par manche.|Fino a {1} riavvolgimenti per manche.|Hasta {1} rebobinados por manga.
+Eine Rückblende je Lauf.|One rewind per run.|Un retour arrière par manche.|Un riavvolgimento per manche.|Un rebobinado por manga.
+Keine Rückblende.|No rewind.|Pas de retour arrière.|Nessun riavvolgimento.|Sin rebobinado.
+Ohne Rückblende.|No rewind here.|Sans retour arrière.|Senza riavvolgimento.|Sin rebobinado.
 `);
