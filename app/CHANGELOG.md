@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 1.173.0
+- Kameraschnitt auf die Leader-Box (Einzel, ab Grafik „Hoch“): echtes 3D-Modell mit Gesicht, Helm und Anzug statt der einfachen Figur
+- Jubel mit geballten Fäusten; wer verdrängt wird, stützt die Hände auf die Knie oder fasst sich an den Helm
+- Leistung: Der Springer hinter der Kamera wird im Schnitt nicht mehr gezeichnet – der Schnitt braucht dadurch weniger als vorher
+
 ## 1.172.0
 - Kommentator nennt bei knapp verpasster Führung (unter 3 Punkten) den Rückstand – live, beim eigenen Sprung und im Team; bei Punktgleichheit sagt er „Gleichauf“
 - Fehler behoben: Punktabstände im Kommentar wurden auf halbe Punkte gerundet, jetzt stimmen sie auf den Zehntelpunkt
