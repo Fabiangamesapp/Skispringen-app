@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.10.1
+- Skisprung: Ansicht „Von hinten“ – Weite und Landenote stehen jetzt rechts neben dem Springer statt über seinem Kopf; im Flug verdeckt die Fluganzeige die Ski nicht mehr
+- Skisprung: Sprachliste zeigt jede Sprache immer mit ihrem eigenen Namen (auf Englisch stand „German“ statt „Deutsch“)
+
 ## 2.10.0
 - Ski Alpin: Neues Hauptmenü – Karriere oben, darunter Schnelles Rennen, Weltcup, Meisterschaften und Fahrschule, unten Athleten, Ranglisten, Statistik, Shop und Einstellungen
 - Ski Alpin: „Zurück“ geht immer genau eine Ebene hoch; nach einem Rennen landet man wieder dort, wo man es gestartet hat. Gilt auch für die Zurück-Taste und die Zurück-Geste im Browser
