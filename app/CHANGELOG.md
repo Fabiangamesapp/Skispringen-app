@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.61.1
+- Ski Alpin, Wiederholung: Torstangen sind beim Heranzoomen nicht mehr dick wie Pfosten, Kameras stehen höher, wo Kuppen den Fahrer verdeckt haben
+- Ski Alpin: Belichtung passt sich dem Hang an, Sonnenhänge überstrahlen nicht mehr, Schattenhänge sind heller
+
 ## 2.61.0
 - Ski Alpin, Karriere: Zwischen den Rennen stehen Entscheidungen an (Saisonplan, Technikumstellung, Testski, Versprechen im Interview, Knie, Fieber, Sponsorenabend und mehr) mit Folgen, die sofort, nach Wochen oder im nächsten Rennen kommen
 - Ski Alpin, Karriere: Vertrauen des Trainers und Beliebtheit bei den Fans verändern Training und Einnahmen, Liste „Läuft noch“ und Verlauf aller Entscheidungen
