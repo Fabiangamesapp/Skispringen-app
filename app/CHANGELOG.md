@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.60.0
+- Ski Alpin: Berge neu gezeichnet, mit Schneerinnen, Felsbändern und Bergwald statt grauer Flächen; Eiger, Mönch und Jungfrau sind keine Kegel mehr
+- Ski Alpin: Felsen mit echter Struktur und Schneehauben, Felsentor am Hundschopf und am Tofana-Schuss neu gebaut
+- Ski Alpin: Baumschatten fallen jetzt auf die Piste, blanke Stellen im Schnee glänzen, Talboden mit Feldern und Wald
+- Ski Alpin: An mehreren Orten (z. B. Wengen, Saalbach, Val di Fassa) lag das Gelände weit unter der Piste, jetzt schließt der Hang richtig an
+- Ski Alpin: Mehr Leben neben der Strecke: Wehfahnen, Schneemobile, Pistenraupen, Kaminrauch, Dohlen, Gleitschirme und der Hubschrauber der Übertragung
+
 ## 2.59.0
 - Ski Alpin: Fahrgefühl überarbeitet. Wer einen Schwung zu lange hält, rutscht jetzt sichtbar weg und verliert Tempo; die Anzeige nennt den Verlust in km/h
 - Ski Alpin: Feiner Schneestrahl auf der Kante, Schneewolke und breite Spur beim Rutschen, Kamera geht in Kurven, bei Tempo und Landungen mit
