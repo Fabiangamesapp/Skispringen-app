@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.59.0
+- Ski Alpin: Fahrgefühl überarbeitet. Wer einen Schwung zu lange hält, rutscht jetzt sichtbar weg und verliert Tempo; die Anzeige nennt den Verlust in km/h
+- Ski Alpin: Feiner Schneestrahl auf der Kante, Schneewolke und breite Spur beim Rutschen, Kamera geht in Kurven, bei Tempo und Landungen mit
+- Ski Alpin: Pfeil warnt kurz vor einem Torfehler, roter Rand bei wenig Gleichgewicht, nach einem Ausfall steht der Grund da
+- Ski Alpin: Fahrer bleibt im Hochformat im Bild und versinkt neben der Piste nicht mehr im Schnee
+- Android-App: Vibration funktioniert jetzt (Berechtigung fehlte bisher)
+
 ## 2.58.0
 - Ski Alpin: Schwierigkeit angeglichen, gleich gutes Fahren bringt in Slalom, Riesenslalom, Super-G und Abfahrt jetzt ähnliche Plätze
 - Ski Alpin: Automatische Hocke in Super-G und Abfahrt setzt nach einem Schwung schneller wieder ein

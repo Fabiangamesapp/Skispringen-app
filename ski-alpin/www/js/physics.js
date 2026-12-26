@@ -1,6 +1,7 @@
 'use strict';
 // ===== Fahrphysik. Spieler und jeder KI-Fahrer laufen durch dieselbe Funktion stepRun() =====
 // Tordurchfahrt nach Regel: beide Füße zwischen den Stangen. FP = Platz, den der innere Fuß neben der Fahrermitte braucht, FO = der äußere (gemessen an der 3D-Figur). Ein Fuß auf der falschen Seite = Torfehler. PC = ab hier kostet die Berührung Tempo
+var OV=[1.7,.3];// überzogener Schwung: Bremsung in m/s² und Gleichgewicht je Sekunde
 var FP={SL:.21,GS:.23,SG:.24,DH:.24},FO=.3,PC={SL:.45,GS:.62,SG:.8,DH:.9};
 var HT={SL:.085,GS:.112,SG:.135,DH:.16},HR={SL:.16,GS:.24,SG:.3,DH:.36},G0=9.81,KG=.35,KL=.5,HB=.1,HD=.5,LK4=[.55,1.05,1.6,2.3],LK9=[.4,.8,1.2,1.6,2,2.5,3,3.6,4.3];
 // Leistungsprofil 0–100 je Bereich → Faktoren der Physik (88 = Weltcup-Schnitt)
@@ -10,7 +11,9 @@ function perfFrom(a,o){o=o||{};const f=k=>(a[k]==null?a.tech:a[k])-88;const g=o.
     air:Math.max(.5,1+.006*f('air')),fat:clamp(1-(a.fit==null?85:a.fit)/100,0,1),boost:o.boost||0};}
 // Selbst gefahren: cm = Lenkreserve, um wie viel enger als der KI-Ski der eigene Ski bei vollem Druck dreht. eq = wie weit die Schwäche des Athleten beim Lenken ausgeglichen wird (1 = ein schwacher Athlet lenkt sich wie ein Weltcupfahrer, er bleibt nur langsamer)
 function newRun(C,perf,cond,o){o=o||{};let cm=1,vp=0;const vg=perf.grip;if(o.lv){const l=o.lv[C.disc]||{},eq=o.lv.eq||0;perf=Object.assign({},perf);for(const k in l)if(k==='cm')cm=l.cm;else if(k==='vp')vp=l.vp;else perf[k]*=l[k];if(eq&&perf.ag<1)perf.grip*=lerp(1,1/perf.ag,eq);if(eq&&perf.ae<1)perf.edge*=lerp(1,1/perf.ae,eq);if(eq)perf.bal=lerp(perf.bal,Math.max(perf.bal,l.bal||1),eq);}return {C,cm,vg,vr:vp&&o.hu?paceOf(C,cond):null,vp:vp*(1+.6*((perf.ag||1)-1)),p:perf,sn:cond.sn,wind:cond.wind||0,wear:o.wear||0,s:0,u:0,v:o.v0==null?1.1:o.v0,pu:-9,np:0,psi:0,e:0,P:0,tk:0,air:false,y:C.h[C.PRE],vy:0,at:0,bal:1,t:0,skid:0,al:0,uw:0,lat:0,load:1,g:0,sp:0,
-  splits:[],vmax:0,pen:0,done:false,dnf:null,ev:null,cap:o.cap==null?1.04:o.cap,penalty:o.penalty||0,noFail:!!o.noFail,help:(o.tol||0)*{SL:2.1,GS:2.6,SG:3,DH:3.4}[C.disc],kt:0,impact:0,perfect:0,turns:0,hu:(o.hu||0)*(C.speed?.5:1),as:o.hu&&(C.disc==='SL'||C.disc==='GS')?(o.as>.8?.5:o.as||0)*(C.disc==='SL'?1:.4):0,airD:0,jumpS:0,maxAir:0,hk:o.hu?o.kx||0:0};}
+  splits:[],vmax:0,pen:0,done:false,dnf:null,ev:null,cap:o.cap==null?1.04:o.cap,penalty:o.penalty||0,noFail:!!o.noFail,help:(o.tol||0)*{SL:2.1,GS:2.6,SG:3,DH:3.4}[C.disc],kt:0,impact:0,perfect:0,turns:0,hu:(o.hu||0)*(C.speed?.5:1),as:o.hu&&(C.disc==='SL'||C.disc==='GS')?(o.as>.8?.5:o.as||0)*(C.disc==='SL'?1:.4):0,airD:0,jumpS:0,maxAir:0,hk:o.hu?o.kx||0:0,ov:0,kv:o.hu?(o.as?.5:1):0};}
+// Sichtbares Rutschen 0..1: Kante über der Haftgrenze, quergestellter Ski oder überzogener Schwung
+function slipOf(R){return R.air?0:Math.max(R.skid,R.al*1.5,R.ov*.9);}
 // Renntempo: Geschwindigkeit eines starken Weltcupfahrers Meter für Meter (gleiche Physik, gleiche Strecke). vp = ab welchem Vielfachen davon der selbst gefahrene Ski driftet
 function paceOf(C,cond){if(C.pace)return C.pace;const o=new Float32Array(C.N).fill(99);try{const r=simRun(C,perfFrom({tech:92},{disc:C.disc}),{err:0,errA:0,margin:.5,wob:0,react:1,risk:.97,press:1},{sn:cond.sn},1,{trace:1}),T=r.trace;if(!r.dnf){let a=0;for(let i=0;i<=C.L;i++){while(a+20<T.length&&T[a+10]<i)a+=10;o[i+C.PRE]=T[a+5];}
   // über gut zwei Tore glätten, damit das Tempo im einzelnen Schwung frei bleibt
@@ -46,13 +49,15 @@ function stepRun(R,dt,st,br,tk){
     const sg=R.e>.22?1:R.e<-.22?-1:0;
     if(sg&&sg===R.sgn)R.P=Math.min(1.7,R.P+dt/P.Tp*(la/G));
     else if(R.sgn&&!sg||sg&&sg!==R.sgn){if(R.P>.3){const ql=Math.exp(-Math.pow((R.P-.85)/.3,2));R.v+=P.reb*ql*(1-R.skid);R.uw=Math.min(1,.3+R.P*.65);R.turns++;R.ev='turn';R.q=ql;if(ql>.8)R.perfect++;}R.P=0;}
-    R.sgn=sg;if(R.P>1.35)acc-=1.1*(R.P-1.35);
+    R.sgn=sg;if(R.P>1.35&&!R.hu)acc-=1.1*(R.P-1.35);
+    // Mensch: Wer den Schwung zu lange hält, überzieht ihn. Der Ski schmiert weg, das kostet Tempo und Gleichgewicht, bis der Fahrer loslässt
+    if(R.hu){const o=sg?clamp((R.P-1.12)/.45,0,1):0;R.ov+=(o-R.ov)*Math.min(1,dt*(o>R.ov?6:9));acc-=OV[0]*R.ov*R.kv;R.bal-=dt*OV[1]*R.ov*R.kv/p.bal;}
     R.bal+=dt*(.2*p.bal-R.skid*.62/p.bal-(C.speed?sn.rough*.05*(v/30):0)-(soft?.5:0)-(R.load>2.3?.25:0)-(br&&Math.abs(R.e)>.8&&v>20?.2:0));if(R.bal>1)R.bal=1;
     // Mensch: ohne Tastendruck dreht der Ski zurück in die Falllinie
     // Flacher Ski gleitet geradeaus weiter. Erst wenn länger niemand lenkt, zieht er langsam Richtung Tal
     if(R.hu){R.fl=Math.abs(tgt)>.06?0:(R.fl||0)+dt;c-=R.hu*HB*R.psi*sstep(HD,HD+.6,R.fl)/Math.max(3,v);}
     c+=-.3*G0*(-dh)*sp/(v*v+9)-G0*C.cs[i]*.32/(v*v+30);
-  }else{acc=-kd*v*v*1.05;c=0;R.e*=1-Math.min(1,dt*3);R.lat=0;R.skid*=.9;R.al*=.9;R.uw=0;R.at+=dt;R.P=0;R.sgn=0;}
+  }else{acc=-kd*v*v*1.05;c=0;R.e*=1-Math.min(1,dt*3);R.lat=0;R.skid*=.9;R.al*=.9;R.ov*=.9;R.uw=0;R.at+=dt;R.P=0;R.sgn=0;}
   R.v=Math.max(.6,v+acc*dt);const vv=R.v,sd=vv*cp/Math.max(.35,1-kap*R.u);
   R.psi=clamp(R.psi+vv*c*dt-kap*sd*dt,-1.35,1.35);const s0=R.s,u0=R.u;
   R.s+=sd*dt;R.u+=vv*sp*dt;R.t+=dt;if(vv>R.vmax)R.vmax=vv;
@@ -115,6 +120,10 @@ function keyEdge(R,k,dt,w){if(k!==R.kk){R.kk=k;R.kt=0;}if(!k)return 0;R.kt+=dt;r
 var TW={SL:[.95,.25],GS:[.75,.45],SG:[.5,.55],DH:[.4,.6]};
 function thumb(d,f){const t=TW[d]||TW.DH;return lerp(t[0],1,clamp((f-.1)/t[1],0,1));}
 // Rechnet die Fingerstellung (0–1) auf den Halt um, den Ski und Tempo gerade hergeben: ganz außen = an der Haltegrenze
+// Vorwarnung am Tor: rechnet den laufenden Schwung ein kurzes Stück voraus. Ergebnis: Richtung, in die sofort gelenkt werden muss (-1/1), sonst 0
+
+var GW={SL:.42,GS:.46,SG:.55,DH:.62};
+function gateWarn(R,W){const C=R.C,g=C.gates[R.g];if(!g||!g.t||R.air||R.done)return 0;const v=Math.max(3,R.v);let T=(g.s-R.s)/Math.max(3,v*Math.cos(R.psi));if(T<.06||T>(W||GW[C.disc]))return 0;const n=Math.max(1,Math.ceil(T/.04)),h=T/n,w=R.lat/v,k=C.kap[clamp(Math.round(R.s+C.PRE),0,C.N-1)]*v;let u=R.u,a=R.psi;for(let i=0;i<n;i++){a+=(w-k*Math.cos(a))*h;u+=v*Math.sin(a)*h;}const d=g.t*(g.u-u),z=C.speed?.25:.12;return d+(R.help||0)*.7<FP[C.disc]-z?-g.t:d>g.w-FO+z?g.t:0;}
 function gripSteer(R,st){return st*(R.lim||1);}
 // Automatische Hocke: sobald kaum Kurvendruck anliegt
 // Nach dem letzten Tor geht es in jeder Disziplin in der Hocke ins Ziel, im Slalom sonst nur auf längeren geraden Stücken

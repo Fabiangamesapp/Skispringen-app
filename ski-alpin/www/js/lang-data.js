@@ -1195,4 +1195,13 @@ Stärksten Athleten nehmen|Use the strongest athlete|Prendre le meilleur athlèt
 Ohne Pfeile, Bremshilfe und Torhilfe.|No arrows, braking aid or gate aid.|Sans flèches, aide au freinage ni aide aux portes.|Senza frecce, aiuto alla frenata e alle porte.|Sin flechas, ayuda de frenado ni de puertas.
 Schwunghilfe im Slalom|Turn aid in slalom|Aide au virage en slalom|Aiuto in curva nello slalom|Ayuda de giro en eslalon
 Dosiert auf Mittel und Schwer deinen Druck im Schwung. Sie lenkt nie von selbst.|On Medium and Hard it balances your pressure in the turn. It never steers by itself.|En Moyen et Difficile, elle dose ta pression dans le virage. Elle ne dirige jamais seule.|Su Media e Difficile dosa la tua pressione in curva. Non sterza mai da sola.|En Media y Difícil dosifica tu presión en el giro. Nunca dirige por sí sola.
+Gleichgewicht!|Balance!|Équilibre !|Equilibrio!|¡Equilibrio!
+Zu nah an der Stange|Too close to the pole|Trop près du piquet|Troppo vicino al palo|Demasiado cerca del palo
+Zu direkt aufs Tor|Too direct at the gate|Trop direct sur la porte|Troppo diretto sulla porta|Demasiado directo a la puerta
+Zu weit außen|Too wide|Trop large|Troppo largo|Demasiado abierto
+Landung hat zu viel Gleichgewicht gekostet|The landing cost too much balance|La réception a coûté trop d'équilibre|L'atterraggio è costato troppo equilibrio|El aterrizaje costó demasiado equilibrio
+Rutschen, Landungen, Stangen und Torgefahr spüren.|Feel skids, landings, poles and gate danger.|Ressentir dérapages, réceptions, piquets et portes en danger.|Senti slittate, atterraggi, pali e porte a rischio.|Siente derrapes, aterrizajes, palos y puertas en peligro.
+Schwung zu lange gehalten|Held the turn too long|Virage tenu trop longtemps|Curva tenuta troppo a lungo|Giro mantenido demasiado tiempo
+Schwünge zu lange gehalten: früher loslassen|Turns held too long: release earlier|Virages tenus trop longtemps : relâche plus tôt|Curve tenute troppo a lungo: rilascia prima|Giros demasiado largos: suelta antes
+Der Ring ums Tempo zeigt den Schwung: Grün ist der beste Moment zum Loslassen, bei Rot rutscht der Ski und du verlierst Tempo.|The ring around your speed shows the turn: green is the best moment to release, on red the ski skids and you lose speed.|L'anneau autour de la vitesse montre le virage : vert, c'est le meilleur moment pour relâcher ; rouge, le ski dérape et tu perds de la vitesse.|L'anello intorno alla velocità mostra la curva: verde è il momento migliore per rilasciare, rosso lo sci slitta e perdi velocità.|El anillo alrededor de la velocidad muestra el giro: verde es el mejor momento para soltar; en rojo el esquí derrapa y pierdes velocidad.
 `);

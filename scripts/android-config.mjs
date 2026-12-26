@@ -31,6 +31,9 @@ let m = readFileSync(mp, 'utf8');
 if (!/android:allowBackup="true"/.test(m)) throw new Error('AndroidManifest: allowBackup nicht gefunden');
 m = m.replace('android:allowBackup="true"',
   'android:allowBackup="true"\n        android:fullBackupContent="@xml/backup_rules"\n        android:dataExtractionRules="@xml/data_extraction_rules"');
+// Vibration (Landungen, Rutschen, Stangen): Ohne diese Berechtigung ignoriert das WebView navigator.vibrate
+if (!/<\/manifest>/.test(m)) throw new Error('AndroidManifest: Ende nicht gefunden');
+if (!m.includes('android.permission.VIBRATE')) m = m.replace('</manifest>', '    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>');
 writeFileSync(mp, m);
 
 // 3) leere Cordova-Platzhalter entfernen (keine Cordova-Plugins im Einsatz). Muss NACH „npx cap sync“ laufen,

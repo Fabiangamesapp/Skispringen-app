@@ -106,6 +106,7 @@ jobs:
           # Version im fertigen APK prüfen
           "$BT/aapt2" dump badging "$RUNNER_TEMP/FabianGames.apk" | head -1
           "$BT/aapt2" dump badging "$RUNNER_TEMP/FabianGames.apk" | grep -m1 "^application-label:'FabianGames'"
+          "$BT/aapt2" dump permissions "$RUNNER_TEMP/FabianGames.apk" | grep -q "android.permission.VIBRATE" || { echo "::error::Berechtigung für Vibration fehlt"; exit 1; }
           # Startbildschirm und beide Spiele müssen enthalten sein
           for f in index.html skisprung/index.html ski-alpin/index.html ski-alpin/js/tracks.js impressum.html; do unzip -l "$RUNNER_TEMP/FabianGames.apk" | grep -q "assets/public/$f" || { echo "::error::$f fehlt in der APK"; exit 1; }; done
           echo "APK-Inhalt vollständig"

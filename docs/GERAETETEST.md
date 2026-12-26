@@ -16,5 +16,5 @@ Abläufe (jeweils einmal): Karriere Herren und Damen · Team · Mixed · Viersch
 Online-Duell zwischen zwei Handys (Code kopieren/teilen, Sprung, Ergebnis, Trennen) · App in den Hintergrund und zurück
 (Spiel pausiert) · Drehung gesperrt im Querformat · Ton an/aus · Android-Zurück-Taste.
 
-Datenschutz: in den Android-Einstellungen „Apps → Skisprung → Berechtigungen“ steht nur Internet. Sicherung:
+Datenschutz: in den Android-Einstellungen „Apps → Skisprung → Berechtigungen“ stehen nur Internet und Vibration. Sicherung:
 `adb shell bmgr backupnow de.fabiangames.skisprung`, App löschen, neu installieren, `adb shell bmgr restore …` → Karriere wieder da.
