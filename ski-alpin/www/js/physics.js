@@ -9,7 +9,7 @@ function perfFrom(a,o){o=o||{};const f=k=>(a[k]==null?a.tech:a[k])-88;const g=o.
     mu:Math.max(.6,1-.0042*f('glide'))*(1-(g.glide||0)*.0095),aero:Math.max(.8,1-.0013*f('glide'))*(1-(g.aero||0)*.0048),bal:Math.max(.45,1+.007*f('bal'))*(1+(g.bal||0)*.02),
     air:Math.max(.5,1+.006*f('air')),fat:clamp(1-(a.fit==null?85:a.fit)/100,0,1),boost:o.boost||0};}
 // Selbst gefahren: cm = Lenkreserve, um wie viel enger als der KI-Ski der eigene Ski bei vollem Druck dreht. eq = wie weit die Schwäche des Athleten beim Lenken ausgeglichen wird (1 = ein schwacher Athlet lenkt sich wie ein Weltcupfahrer, er bleibt nur langsamer)
-function newRun(C,perf,cond,o){o=o||{};let cm=1,vp=0;if(o.lv){const l=o.lv[C.disc]||o.lv.x,eq=o.lv.eq||0;perf=Object.assign({},perf);for(const k in l)if(k==='cm')cm=l.cm;else if(k==='vp')vp=l.vp;else perf[k]*=l[k];if(eq&&perf.ag<1)perf.grip*=lerp(1,1/perf.ag,eq);if(eq&&perf.ae<1)perf.edge*=lerp(1,1/perf.ae,eq);if(eq)perf.bal=lerp(perf.bal,Math.max(perf.bal,l.bal||1),eq);}return {C,cm,vr:vp&&o.hu?paceOf(C,cond):null,vp:vp*(1+.6*((perf.ag||1)-1)),p:perf,sn:cond.sn,wind:cond.wind||0,wear:o.wear||0,s:0,u:0,v:o.v0==null?1.1:o.v0,pu:-9,np:0,psi:0,e:0,P:0,tk:0,air:false,y:C.h[C.PRE],vy:0,at:0,bal:1,t:0,skid:0,al:0,uw:0,lat:0,load:1,g:0,sp:0,
+function newRun(C,perf,cond,o){o=o||{};let cm=1,vp=0;const vg=perf.grip;if(o.lv){const l=o.lv[C.disc]||o.lv.x,eq=o.lv.eq||0;perf=Object.assign({},perf);for(const k in l)if(k==='cm')cm=l.cm;else if(k==='vp')vp=l.vp;else perf[k]*=l[k];if(eq&&perf.ag<1)perf.grip*=lerp(1,1/perf.ag,eq);if(eq&&perf.ae<1)perf.edge*=lerp(1,1/perf.ae,eq);if(eq)perf.bal=lerp(perf.bal,Math.max(perf.bal,l.bal||1),eq);}return {C,cm,vg,vr:vp&&o.hu?paceOf(C,cond):null,vp:vp*(1+.6*((perf.ag||1)-1)),p:perf,sn:cond.sn,wind:cond.wind||0,wear:o.wear||0,s:0,u:0,v:o.v0==null?1.1:o.v0,pu:-9,np:0,psi:0,e:0,P:0,tk:0,air:false,y:C.h[C.PRE],vy:0,at:0,bal:1,t:0,skid:0,al:0,uw:0,lat:0,load:1,g:0,sp:0,
   splits:[],vmax:0,pen:0,done:false,dnf:null,ev:null,cap:o.cap==null?1.04:o.cap,penalty:o.penalty||0,noFail:!!o.noFail,help:(o.tol||0)*{SL:2.1,GS:2.6,SG:3,DH:3.4}[C.disc],kt:0,impact:0,perfect:0,turns:0,hu:(o.hu||0)*(C.speed?.5:1),as:o.hu&&(C.disc==='SL'||C.disc==='GS')?(o.as>.8?.5:o.as||0)*(C.disc==='SL'?1:.4):0,airD:0,jumpS:0,maxAir:0,hk:o.hu?o.kx||0:0};}
 // Renntempo: Geschwindigkeit eines starken Weltcupfahrers Meter für Meter (gleiche Physik, gleiche Strecke). vp = ab welchem Vielfachen davon der selbst gefahrene Ski driftet
 function paceOf(C,cond){if(C.pace)return C.pace;const o=new Float32Array(C.N).fill(99);try{const r=simRun(C,perfFrom({tech:92},{disc:C.disc}),{err:0,errA:0,margin:.5,wob:0,react:1,risk:.97,press:1},{sn:cond.sn},1,{trace:1}),T=r.trace;if(!r.dnf){let a=0;for(let i=0;i<=C.L;i++){while(a+20<T.length&&T[a+10]<i)a+=10;o[i+C.PRE]=T[a+5];}
@@ -41,7 +41,7 @@ function stepRun(R,dt,st,br,tk){
     if(lat>G){const ov=lat/G-1;c=Math.sign(cd)*G/(v*v)*(1-.16*Math.min(ov,1));sk=Math.min(1,ov*2.4);}else c=cd;
     if(br)sk=Math.max(sk,.55);R.skid+=(sk-R.skid)*Math.min(1,dt*9);
     const la=Math.min(lat,G);R.lat=la*Math.sign(cd);
-    acc=-G0*dh*cp-sn.mu*P.mf*p.mu*G0*R.load*(1+(soft?2.8:0)+R.wear*sn.rough*.35)-kd*v*v-p.loss*C.kw*(R.hu&&C.disc==='SL'?R.hk?.78:.9:1)*(1-KL*R.as)*((P.loss*la+P.mt)*la*(1+R.skid*.6)+Math.sin(R.al)*(la+3))-R.skid*4.2-(br?Math.min(6,v*.45):0)-(soft?.02*v*v*.25:0)-(R.sc||0)-(R.vr&&R.t>4?vcap(R.vr[i]*R.vp,v):0)-(C.vc?vcap(C.vc[i]*Math.pow(p.grip,1.4),v):0);
+    acc=-G0*dh*cp-sn.mu*P.mf*p.mu*G0*R.load*(1+(soft?2.8:0)+R.wear*sn.rough*.35)-kd*v*v-p.loss*C.kw*(R.hu&&C.disc==='SL'?R.hk?.78:.9:1)*(1-KL*R.as)*((P.loss*la+P.mt)*la*(1+R.skid*.6)+Math.sin(R.al)*(la+3))-R.skid*4.2-(br?Math.min(6,v*.45):0)-(soft?.02*v*v*.25:0)-(R.sc||0)-(R.vr&&R.t>4?vcap(R.vr[i]*R.vp,v):0)-(C.vc?vcap(C.vc[i]*Math.pow(R.vg,1.4),v):0);
     // Belastung während der Kurve, Entlastung beim Kantenwechsel
     const sg=R.e>.22?1:R.e<-.22?-1:0;
     if(sg&&sg===R.sgn)R.P=Math.min(1.7,R.P+dt/P.Tp*(la/G));
@@ -61,7 +61,7 @@ function stepRun(R,dt,st,br,tk){
   // senkrecht: Abheben, Flug, Landung
   {const q2=clamp(R.s+C.PRE,0,C.N-2),a=q2|0,g=q2-a,hg=C.h[a]+(C.h[a+1]-C.h[a])*g,vg=(C.dh[a]+(C.dh[a+1]-C.dh[a])*g)*sd;
     if(!R.air){const vy=dh*sd,yb=R.y+(R.vyg==null?vy:R.vyg)*dt-.5*G0*dt*dt;
-      if(C.speed&&yb>hg+.004&&vv>12){let up=(R.vyg||vy)-vg;if(R.tk>.5)up*=1;R.air=true;R.at=0;R.jumpS=R.s;R.vy=(R.vyg||vy)-(R.press?up*.55+.6:0);R.y=Math.max(hg,yb-(R.press?.05:0));R.ev='jump';}
+      if(C.speed&&yb>hg+.004&&vv>12){let up=(R.vyg||vy)-vg;if(!R.press)up*=.72;R.air=true;R.at=0;R.jumpS=R.s;R.vy=(R.vyg||vy)-(R.press?up*.55+.6:0);R.y=Math.max(hg,yb-(R.press?.05:0));R.ev='jump';}
       else{R.y=hg;R.vyg=vg;}}
     else{R.vy-=G0*dt;R.y+=R.vy*dt;if(R.y<=hg){// Die Beine federn: über 6 m/s zählt nur noch knapp die Hälfte des zusätzlichen Aufpralls
         const i0=Math.max(0,vg-R.vy),im=i0<6?i0:6+(i0-6)*.42;R.air=false;R.y=hg;R.vyg=vg;R.impact=im;R.airD=R.s-R.jumpS;if(R.airD>R.maxAir)R.maxAir=R.airD;

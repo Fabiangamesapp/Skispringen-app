@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.57.0
+- Ski Alpin: Sprungweiten nach Messungen und Angaben der Veranstalter, zum Beispiel Mausefalle knapp 60 m, San Pietro über 50 m, Kamelbuckel rund 60 m
+- Ski Alpin: Aufsprunghänge neu geformt, Landungen passen zur Flugbahn
+- Ski Alpin: Tempo in Gröden, Wengen, Garmisch, Bormio und Cortina an echte Siegerzeiten angeglichen
+- Ski Alpin: Eigener Fahrer ist auf Mittel und Schwer in den gebremsten Schlüsselstellen nicht mehr schneller als die Weltspitze
+
 ## 2.56.0
 - Ski Alpin: Slalom, der eigene Ski wird nicht mehr schneller als die Weltspitze, dadurch bleibt mehr Zeit zum Lenken und ein schlechter Lauf reicht nicht mehr zum Sieg
 - Ski Alpin: Schwunghilfe im Slalom auf Mittel und Schwer, dosiert nur den eigenen Druck, in den Einstellungen abschaltbar

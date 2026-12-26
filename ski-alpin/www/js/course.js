@@ -37,6 +37,8 @@ function natSpline(X,Y,n){ // natürlicher kubischer Spline durch die Tor-Durchf
   for(let s=0;s<n;s++){const x=clamp(s,X[0],X[m-1]);while(k<m-2&&x>X[k+1])k++;const h=X[k+1]-X[k],A=(X[k+1]-x)/h,B=1-A;
     u[s]=A*Y[k]+B*Y[k+1]+((A*A*A-A)*M[k]+(B*B*B-B)*M[k+1])*h*h/6;u1[s]=(Y[k+1]-Y[k])/h+((3*B*B-1)*M[k+1]-(3*A*A-1)*M[k])*h/6;u2[s]=A*M[k]+B*M[k+1];}
   return {u,u1,u2};}
+// Aufsprunghang: Hinter der Kante wird der Hang bis zur Zielweite T steiler (e = Mehrgefälle), damit die Fahrer wie in echt weit fliegen und weich landen. Danach gleicht ein flacheres Stück die Höhe wieder aus
+function landing(x,T,e){const a=T*.8,b=T*1.25,c=b+30,E=a/2+(b-a)+15,G=Math.max(90,T*2.6);if(x<a)return e*x/a;if(x<b)return e;if(x<c)return e*(1-sstep(0,1,(x-b)/30));return x<c+G?-e*E/G*(1-Math.cos((x-c)/G*6.28318)):0;}
 function makeCourse(vid,disc,sex,seed,run){
   const key=[vid,disc,sex,seed,run||1].join('|');let C=COURSE_CACHE.get(key);if(C){return C;}
   const v=VENUES[vid],P=DP[disc],sp=disc==='SG'||disc==='DH',D=trackDef(vid,disc,sex);if(!D)throw Error('Keine Strecke '+vid+' '+disc);
@@ -49,13 +51,13 @@ function makeCourse(vid,disc,sex,seed,run){
   // D.r = echte Fahrtrichtung alle 30 m (aus den Geodaten der Piste), sonst einzelne Bögen aus D.b. D.b dient dann nur der Kurssetzung
   if(D.r){const R=D.r,H=new Float32Array(L+1);for(let s=0;s<=L;s++){const q=clamp((s+from)/30,0,R.length-1.001),j=q|0;H[s]=lerp(R[j],R[j+1],q-j)*Math.PI/180;}const w=22;for(let s=0;s<L-15;s++){const d=(H[Math.min(L,s+w)]-H[Math.max(0,s-w)])/(2*w);kap[at(s)]=d*sstep(0,40,s)*sstep(L-15,L-70,s);}for(let ps=0;ps<2;ps++){const b=kap.slice();for(let i=6;i<N-6;i++){let t=0;for(let q=-6;q<=6;q++)t+=b[i+q];kap[i]=t/13;}}}
   for(const [m,W0,d0] of D.b){const big=sp&&Math.abs(d0)>40,W=W0*(D.r?1:big?1.4:sp?1.15:1),deg=d0*(D.r?1:big?.84:1),c=m-from,a=deg*Math.PI/180;if(c<W*.5+15)continue;bends.push({s:c,W,a});if(!D.r)for(let s=Math.max(0,c-W/2)|0;s<c+W/2&&s<L-20;s++)kap[at(s)]+=a/W*(1-Math.cos((s-c+W/2)/W*6.28318));}
-  const jumps=[];for(const [m,H,n] of D.j||[]){const s=m-from;if(s>90&&s<L-70)jumps.push({s:Math.round(s),H:H*(disc==='SG'?.95:1)*(sex==='W'?.88:1),n});}
+  const jumps=[];for(const [m,H,n,T,e] of D.j||[]){const s=m-from;if(s>90&&s<L-70)jumps.push({s:Math.round(s),H:H*(disc==='SG'?.95:1)*(sex==='W'?.88:1),n,T:T||0,e:e||0});}
   const waves=[0,1,2,3].map(()=>[r.range(38,86),r.range(0,6.28),sp?r.range(.08,.2):r.range(.03,.09)]);
   const dh=new Float32Array(N),G=gradOf(D,vid+(sp?SPEED[vid+'W']&&sex==='W'?'W':'s':disc));
   for(let i=0;i<N;i++){const s=i-PRE;let g=G[clamp(Math.round(s+from),0,G.length-1)];if(s<0)g=s<-14?.02:lerp(.05,g,.6);if(s>L-12)g=lerp(g,-.02,sstep(L-12,L+62,s));if(s>L+62)g=lerp(-.02,-.13,sstep(L+62,L+RUN,s));
     sin[i]=g;
     let w=0;const en=sstep(10,60,s)*sstep(L+5,L-40,s);for(const [l,ph,A] of waves)w+=A*en*6.28318/l*Math.cos(s/l*6.28318+ph);
-    for(const J of jumps){const x=s-J.s,R=16;if(x>-R&&x<=0)w+=J.H*2*(x+R)/(R*R);else if(x>0&&x<=9)w-=J.H/9*1.0;if(x>0&&x<70)w-=J.H*.035*Math.sin(x/70*Math.PI);}
+    for(const J of jumps){const x=s-J.s,R=16;if(x>-R&&x<=0)w+=J.H*2*(x+R)/(R*R);else if(x>0&&x<=9)w-=J.H/9*1.0;if(x>0&&x<70)w-=J.H*.035*Math.sin(x/70*Math.PI);if(J.e&&x>0)w-=landing(x,J.T,J.e);}
     dh[i]=Math.max(-.72,-sin[i]+w);}
   for(let i=0;i<N;i++){const s=i-PRE;let w=P.hw*(1+.1*Math.sin(s/160+hashStr(vid)%7)+.07*Math.sin(s/61));for(const [m,W,b] of D.n||[]){const d=Math.abs(s+from-m-W/2)-W/2;w=lerp(Math.min(w,b),w,sstep(0,55,d));}
     for(const [m,W,b] of D.br||[]){const d=Math.abs(s+from-m-W/2)-W/2;w=lerp(Math.max(w,b),w,sstep(0,70,d));}
