@@ -1191,4 +1191,8 @@ Hier bist du zum Tor zurückgestiegen.|This is where you climbed back to the gat
 Automatisch der stärkste Athlet|Strongest athlete, picked automatically|Meilleur athlète, choisi automatiquement|Atleta più forte, scelto in automatico|El atleta más fuerte, elegido automáticamente
 Diese Disziplin liegt dem Athleten nicht. Auch fehlerfrei verliert er mehrere Sekunden.|This discipline does not suit this athlete. Even a clean run loses several seconds.|Cette discipline ne convient pas à cet athlète. Même sans faute, il perd plusieurs secondes.|Questa disciplina non è adatta all'atleta. Anche senza errori perde diversi secondi.|Esta disciplina no va con este atleta. Incluso sin fallos pierde varios segundos.
 Stärksten Athleten nehmen|Use the strongest athlete|Prendre le meilleur athlète|Usa l'atleta più forte|Usar al atleta más fuerte
+# 3.18 Schwunghilfe
+Ohne Pfeile, Bremshilfe und Torhilfe.|No arrows, braking aid or gate aid.|Sans flèches, aide au freinage ni aide aux portes.|Senza frecce, aiuto alla frenata e alle porte.|Sin flechas, ayuda de frenado ni de puertas.
+Schwunghilfe im Slalom|Turn aid in slalom|Aide au virage en slalom|Aiuto in curva nello slalom|Ayuda de giro en eslalon
+Dosiert auf Mittel und Schwer deinen Druck im Schwung. Sie lenkt nie von selbst.|On Medium and Hard it balances your pressure in the turn. It never steers by itself.|En Moyen et Difficile, elle dose ta pression dans le virage. Elle ne dirige jamais seule.|Su Media e Difficile dosa la tua pressione in curva. Non sterza mai da sola.|En Media y Difícil dosifica tu presión en el giro. Nunca dirige por sí sola.
 `);

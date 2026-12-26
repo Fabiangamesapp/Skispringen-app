@@ -2,6 +2,8 @@
 // ===== Live-Fahrt: Eingabe, Kamera, TV-Einblendungen, Kommentar, Wiederholung, Siegerehrung =====
 var CFG=Object.assign({q:null,snd:1,voice:1,ctrl:'tasten',tuck:1,cam:'verfolger',vib:1},(()=>{try{return JSON.parse(localStorage.getItem('fgski_cfg')||'{}');}catch(e){return {};}})());
 // Ideallinie: ohne eigene Wahl nur auf Leicht an, danach gilt der Schalter für jede Schwierigkeit
+// Schwunghilfe im Slalom (Mittel und Schwer): dosiert den eigenen Druck, lenkt nie von selbst. In den Einstellungen abschaltbar
+function dosOf(df,d){return CFG.dz===0?0:((DIFFS[df]||{}).dz||{})[d]||0;}
 function lineOn(df){return CFG.idl==null?df==='leicht':!!CFG.idl;}
 function saveCfg(){try{localStorage.setItem('fgski_cfg',JSON.stringify(CFG));}catch(e){}}
 var IN={l:0,r:0,tk:0,br:0,ax:0,kl:0,kr:0,w:1};
@@ -79,7 +81,7 @@ function kom(k,o,force){const L=KOM[k];if(!L)return;const U=kom.u||(kom.u={}),h=
 // ---------- Live-Lauf ----------
 class LiveRun{
   // o: C, cond, perf, cap, pen, assist, ath{n,nat,sx,look}, bib, best{splits,time}, base (Zeit 1. Lauf), title, noFail, ghost(trace), wear, major
-  constructor(o){this.o=o;const C=this.C=o.C;o.assist=helpFor(C.disc,o.assist||0);this.W=GX.world;this.fem=o.ath.sx==='W';this.st='intro';this.t=0;this.R=newRun(C,o.perf,o.cond,{cap:o.cap,penalty:o.pen,noFail:o.noFail,wear:o.wear||0,hu:o.auto?0:(o.hu||2),as:o.assist||0,tol:o.auto?0:o.tol,kx:o.kx,lv:o.auto?null:o.lv});this.B=newBot(C,{err:0,errA:0,margin:.5,wob:0,react:1,risk:.98,press:0},1);this.BI={};this.tr=[];this.idle=0;this.acc=0;this.cc=0;this.SH=[];this.rbN=0;this.rbO=null;$('#rb').hidden=$('#rbs').hidden=true;$('#race').classList.remove('rw');
+  constructor(o){this.o=o;const C=this.C=o.C;o.assist=helpFor(C.disc,o.assist||0);this.W=GX.world;this.fem=o.ath.sx==='W';this.st='intro';this.t=0;this.R=newRun(C,o.perf,o.cond,{cap:o.cap,penalty:o.pen,noFail:o.noFail,wear:o.wear||0,hu:o.auto?0:(o.hu||2),as:o.assist||0,tol:o.auto?0:o.tol,kx:o.kx,lv:o.auto?null:o.lv});this.B=newBot(C,{err:0,errA:0,margin:C.disc==='SL'&&(DIFFS[o.df]||{}).mg||.5,wob:0,react:1,risk:.98,press:0},1);this.BI={};this.tr=[];this.idle=0;this.acc=0;this.cc=0;this.SH=[];this.rbN=0;this.rbO=null;$('#rb').hidden=$('#rbs').hidden=true;$('#race').classList.remove('rw');
     const lk=o.look||{};this.S=new SK.Skier({n:o.ath.n,nat:o.ath.nat,bib:o.bib,disc:C.disc,fem:this.fem,look:lk,ski:o.ski,spons:o.spons,bibStyle:o.bibStyle});GX.scene.add(this.S.g);this.cam=new ChaseCam(C);this.cm=CFG.cam;this.W.clearTrack();if(this.W.wand)this.W.wand.rotation.y=0;$('#tL').classList.remove('cue');$('#tR').classList.remove('cue');this.W.lineGap(C.disc==='SL'&&(DIFFS[o.df]||{}).mg);this.W.setLine(o.line);this.W.cU.ch.value=.3;
     if(o.ghost){this.G=new SK.Skier({n:o.ghostN||'Geist',nat:o.ghostNat||'SUI',bib:1,disc:C.disc,look:{}});for(const m in this.G.mats){this.G.mats[m].transparent=true;this.G.mats[m].opacity=.38;this.G.mats[m].depthWrite=true;}GX.scene.add(this.G.g);}
     this.hud();placeSkier(this.S,C,0,0,null,0);this.count=3.4;this.lastB=9;}
@@ -152,7 +154,7 @@ class LiveRun{
   hAt(s){const C=this.C,q=clamp(s+C.PRE,0,C.N-2),i=q|0;return lerp(C.h[i],C.h[i+1],q-i);}
   clock(t,v,s){$('#hTime').textContent=fmtT(Math.floor((t+this.R.pen+(this.o.base||0))*100)/100);$('#hSpeed').textContent=Math.round(v*3.6);const pd=$('#pDot');if(pd){const p=clamp(s/this.C.L,0,1);pd.setAttribute('cx',(p*100).toFixed(1));pd.setAttribute('cy',PF(p).toFixed(1));}}
   step(h){const R=this.R,C=this.C,o=this.o,I=this.BI;if(this.cc%12===0&&this.rbLeft())this.rbSave();let st=0,br=0;if(o.auto&&R.np<5&&R.t>=R.np*.6)pushOff(R,.88);const po=pushOpen(R)&&!o.auto;if(this.cc++%4===0)botInput(R,this.B,I);const l=IN.l||IN.kl,r=IN.r||IN.kr;br=IN.br||IN.kbr||(l&&r)?1:0;const ax=CFG.ctrl==='wischen'&&IN.ax!=null?IN.ax:0;const kd=l&&r?this.ld||0:(r?1:0)-(l?1:0);if(!(l&&r))this.ld=kd;st=gripSteer(R,ax||keyEdge(R,kd,h,l&&r?.6:IN.kl||IN.kr?1:IN.w));this.cue=o.cue&&!kd&&!ax&&!po&&!R.air&&Math.abs(I.st)>.2?Math.sign(I.st):0;
-    if(po){br=0;if(!st)st=I.st;}const s=po&&st===I.st?st:carryOn(R,assistSteer(st,I.st,o.assist||0,C.disc),I.st,o.assist||0,C.disc,h);if(o.ab&&I.br&&!po)br=1;
+    const az=o.assist||dosOf(o.df,C.disc);if(po){br=0;if(!st)st=I.st;}const s=po&&st===I.st?st:carryOn(R,assistSteer(st,I.st,az,C.disc),I.st,az,C.disc,h);if(o.ab&&I.br&&!po)br=1;
     if(st||ax){this.idle=0;}else this.idle+=h;const man=IN.tk||IN.ktk;R.press=!!man||this.pj&&R.s<this.pj.s+4&&R.s>this.pj.s-90;const auto=CFG.tuck?autoTuck(R,br):0;R.pend=man;
     scrub(R,o.auto||po?0:I.st,o.assist||0,C.disc);stepRun(R,h,o.auto?I.st:s,o.auto?I.br:br,man&&(C.disc!=='SL'||R.g>=C.gates.length)?1:auto);if(o.endAt&&R.s>=o.endAt&&!R.done){R.done=true;R.time=r2(R.t);R.vf=R.v;}this.ev();if(this.cc%4===0)this.tr.push(R.s,R.u,R.y,R.psi,R.lat,R.v,R.tk,R.air?1:0,Math.max(R.skid,R.al*1.5),R.load);}
   ev(){const R=this.R,C=this.C,S=this.S,W=this.W,o=this.o;if(R.hitG!=null&&R.hitG!==this.lh){this.lh=R.hitG;if(!C.gates[R.hitG].t){W.hitGate(R.hitG,R.psi,R.v);sfx.pole();}}
