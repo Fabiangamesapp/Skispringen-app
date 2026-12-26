@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.58.0
+- Ski Alpin: Schwierigkeit angeglichen, gleich gutes Fahren bringt in Slalom, Riesenslalom, Super-G und Abfahrt jetzt ähnliche Plätze
+- Ski Alpin: Automatische Hocke in Super-G und Abfahrt setzt nach einem Schwung schneller wieder ein
+
 ## 2.57.0
 - Ski Alpin: Sprungweiten nach Messungen und Angaben der Veranstalter, zum Beispiel Mausefalle knapp 60 m, San Pietro über 50 m, Kamelbuckel rund 60 m
 - Ski Alpin: Aufsprunghänge neu geformt, Landungen passen zur Flugbahn
