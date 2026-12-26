@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.55.0
+- Ski Alpin: Slalom auf Mittel und Schwer leichter zu lenken: schnellerer Ski, mehr Halt, eingeblendete Linie mit mehr Abstand zur Stange
+- Ski Alpin: Ein schwächerer eigener Athlet lenkt sich fast wie ein starker, die Stärke entscheidet über das Tempo
+- Ski Alpin: Im Slalom zieht der Ski voll, auch wenn der Daumen nicht ganz außen liegt
+- Ski Alpin: Lenkpfeil aus einem früheren Lauf auf Leicht bleibt nicht mehr stehen
+
 ## 2.54.0
 - Ski Alpin: Schnelles Rennen wählt beim Wechsel der Disziplin automatisch den passenden Athleten, vorher fuhr der Abfahrer auch den Slalom
 - Ski Alpin: Hinweis, wenn ein selbst gewählter Athlet in der Disziplin schwach ist, mit Knopf für den stärksten
