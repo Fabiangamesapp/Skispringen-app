@@ -229,3 +229,6 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 #race.wackel::before{background:radial-gradient(ellipse at 50% 45%,rgba(200,10,40,0) 52%,rgba(200,10,40,.5) 100%);animation:wackelp .42s ease-in-out infinite alternate}@keyframes wackelp{from{opacity:.55}to{opacity:1}}@media(prefers-reduced-motion:reduce){#race.wackel::before{animation:none}}
 #hPress .sp b.slow{color:#ff7a70}#rTxt.v{color:#ff7a70}#race.rw #hWarn{opacity:0}
 @media(orientation:portrait){#race:has(#rb.lauf:not([hidden])) #hMsg{top:calc(27% + 42px)}}
+/* Karriere: Entscheidungen */
+.entc{border:2px solid var(--blue)}.entc>small{font-weight:600;color:var(--blue)}.entc h2{margin:2px 0 4px}.entc .opt{margin:8px 0 0;padding:11px 13px}.entc .opt small+small{margin-top:4px}.entc p.mut{margin:12px 0 0;font-size:14px}.lfd{padding:7px 0;border-top:1px solid var(--line)}h2+.lfd{border-top:0}.lfd b{display:block;font-weight:600;line-height:1.2}.lfd small{color:var(--mut);font-size:14.5px}.pb small{display:block;color:var(--mut);font-size:14px;font-weight:400}.rings+.pb{margin-top:4px}
+.entl{padding:9px 0;border-top:1px solid var(--line)}h2+.entl{border-top:0}.entl small{color:var(--mut);font-size:14px;display:block}.entl b{display:block;font-weight:600}.entl span{display:block}.entl em{display:block;font-style:normal;color:var(--mut)}

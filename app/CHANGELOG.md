@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.61.0
+- Ski Alpin, Karriere: Zwischen den Rennen stehen Entscheidungen an (Saisonplan, Technikumstellung, Testski, Versprechen im Interview, Knie, Fieber, Sponsorenabend und mehr) mit Folgen, die sofort, nach Wochen oder im nächsten Rennen kommen
+- Ski Alpin, Karriere: Vertrauen des Trainers und Beliebtheit bei den Fans verändern Training und Einnahmen, Liste „Läuft noch“ und Verlauf aller Entscheidungen
+- Ski Alpin, Karriere: Rivalen entfernt
+- Ski Alpin: Ausfälle der Gegner mit echten FIS-Ergebnislisten abgeglichen, im Riesenslalom weniger, in der Abfahrt etwas mehr, dazu echte Stürze statt nur Torfehler
+- Ski Alpin: Slalom in Val d’Isère war mit manchen Kurssetzungen kaum fahrbar, im Steilhang wird jetzt weiter gesteckt
+
 ## 2.60.0
 - Ski Alpin: Berge neu gezeichnet, mit Schneerinnen, Felsbändern und Bergwald statt grauer Flächen; Eiger, Mönch und Jungfrau sind keine Kegel mehr
 - Ski Alpin: Felsen mit echter Struktur und Schneehauben, Felsentor am Hundschopf und am Tofana-Schuss neu gebaut

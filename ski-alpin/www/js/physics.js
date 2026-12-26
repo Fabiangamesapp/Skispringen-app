@@ -76,7 +76,7 @@ function stepRun(R,dt,st,br,tk){
   // Tore
   const g=C.gates[R.g];if(g&&R.s>=g.s){const w=(g.s-s0)/Math.max(1e-6,R.s-s0),uu=u0+(R.u-u0)*w;R.g++;R.last=g;R.gd=0;
     if(g.t){const d=g.t*(g.u-uu);R.gd=d;const hit=PC[C.disc],min=FP[C.disc];
-      if(d<min||d>g.w-FO){R.gm=g.i;if(R.noFail){R.ev='miss';R.ms=(R.ms||0)+1;}else if(R.penalty){R.pen+=R.penalty;R.ev='miss';}else{R.dnf=d<min&&d>-.45&&!C.speed?'Einfädler':'Torfehler';R.done=true;}}
+      if(d<min||d>g.w-FO){R.gm=g.i;if(R.noFail){R.ev='miss';R.ms=(R.ms||0)+1;}else if(R.penalty){R.pen+=R.penalty;R.ev='miss';}else{R.dnf=d<min&&d>-.45&&C.disc==='SL'?'Einfädler':'Torfehler';R.done=true;}}
       else if(d<hit&&!R.air){R.ev=R.ev||'pole';R.hitG=g.i;if(C.disc==='SL')R.v-=.06;else if(C.disc==='GS'){R.v-=.14;R.bal-=.03/p.bal;}else{R.v-=.45;R.bal-=.16/p.bal;}}}
     else{const d=uu-g.u;R.gd=d;if(Math.abs(d)>g.w*.5-FO){if(R.noFail){R.ev='miss';R.ms=(R.ms||0)+1;}else if(R.penalty){R.pen+=R.penalty;R.ev='miss';}else{R.dnf='Torfehler';R.done=true;}}else if(Math.abs(d)>g.w*.5-FO-.3){R.v-=.5;R.bal-=.16;R.hitG=g.i;R.ev='pole';}}}
   if(R.sp<C.splits.length&&R.s>=C.splits[R.sp]){R.splits.push(R.t-(R.s-C.splits[R.sp])/Math.max(1,sd)+R.pen);R.sp++;R.ev='split';}
@@ -89,7 +89,9 @@ function stepRun(R,dt,st,br,tk){
 // ===== Steuerung der KI: folgt der Ideallinie, plant Tempo voraus, macht individuelle Fehler =====
 function newBot(C,b,seed){const r=RNG(seed),er=new Float32Array(C.gates.length+2);let slip=-1;
   const P=C.P;for(let i=0;i<C.gates.length;i++){if(r()<P.err*b.err){er[i]=(r()<.8?-1:.55)*(C.gates[i].t||1)*P.errA*(.35+Math.abs(r.gauss())*.8)*b.errA;}}
-  return {b,er,j1:r.range(-1,1),j2:r.range(0,6),r};}
+  const B={b,er,j1:r.range(-1,1),j2:r.range(0,6),r};
+  // Verkanter oder Innenski: kostet Gleichgewicht und Tempo, im schlimmsten Fall folgt ein Sturz. Eigener Zufall, damit die Linienfehler gleich bleiben
+  if(b.fall){const q=RNG(seed+'|sturz');B.fa=new Float32Array(C.gates.length+2);for(let i=2;i<C.gates.length;i++)if(q()<b.fall)B.fa[i]=.38+Math.abs(q.gauss())*.52;}return B;}
 function botInput(R,B,o){const C=R.C,P=C.P,v=R.v,b=B.b,i0=clamp(R.s+C.PRE|0,0,C.N-2),la=i=>clamp((R.s+i+C.PRE)|0,0,C.N-2);
   const g=C.gates[R.g],pg=R.g>0?C.gates[R.g-1]:null;let off=0;
   if(g){const e=B.er[R.g];if(e){off+=e*sstep(g.s-(P.gap[0]*1.0),g.s-2,R.s);}if(R.g>0&&B.er[R.g-1])off+=B.er[R.g-1]*(1-sstep(pg.s,pg.s+P.gap[0]*.9,R.s));off-=g.t*b.margin*P.mb;}
@@ -104,7 +106,7 @@ function botInput(R,B,o){const C=R.C,P=C.P,v=R.v,b=B.b,i0=clamp(R.s+C.PRE|0,0,C.
   if(R.g>=C.gates.length&&R.t>5){o.tk=1;o.br=0;}R.press=R.C.speed&&b.press>.5;return o;}
 // Fährt ein ganzes Rennen am Stück (Startliste, Zuschauermodus, Weltsimulation). trace: Aufzeichnung für 3D-Wiedergabe
 function simRun(C,perf,b,cond,seed,o){o=o||{};const R=newRun(C,perf,cond,{wear:o.wear,cap:1.02}),B=newBot(C,b,seed),I={st:0,br:0,tk:0},dt=o.dt||1/40;let n=0;const T=o.trace?[]:null;
-  while(!R.done){if(R.np<5&&R.t>=R.np*.6)pushOff(R,b.push||.88);if(n%2===0)botInput(R,B,I);stepRun(R,dt,I.st,I.br,I.tk);n++;if(T&&n%2===0)T.push(R.s,R.u,R.y,R.psi,R.lat,R.v,R.tk,R.air?1:0,Math.max(R.skid,R.al*1.5),R.load);}
+  let ga=0;while(!R.done){if(R.np<5&&R.t>=R.np*.6)pushOff(R,b.push||.88);if(B.fa&&R.g!==ga){ga=R.g;const f=B.fa[ga];if(f&&!R.air){R.bal-=f;R.v-=f*1.1;R.skid=Math.max(R.skid,Math.min(.8,f*.8));}}if(n%2===0)botInput(R,B,I);stepRun(R,dt,I.st,I.br,I.tk);n++;if(T&&n%2===0)T.push(R.s,R.u,R.y,R.psi,R.lat,R.v,R.tk,R.air?1:0,Math.max(R.skid,R.al*1.5),R.load);}
   return {time:R.dnf?null:R.time,dnf:R.dnf,at:R.s,splits:R.splits,vmax:R.vmax*3.6,vf:R.v*3.6,perfect:R.perfect,turns:R.turns,maxAir:R.maxAir,trace:T,tdt:dt*2};}
 // Ideallinie als gefahrene Spur: eine fehlerfreie Fahrt mit derselben Physik. u = seitliche Lage je Meter, q = Kurvendruck 0–1
 // mg = Abstand zur Stange (.5 = Rennlinie). Die eingeblendete Linie hält auf Mittel und Schwer etwas mehr Abstand, damit ein kleiner Fehler nicht gleich ein Einfädler ist

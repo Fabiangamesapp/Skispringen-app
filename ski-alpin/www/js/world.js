@@ -47,11 +47,11 @@ function eventCond(W,ev,sx){const r=RNG(W.seed+'|w|'+W.year+'|'+ev.v+'|'+ev.day)
   const s=r();const late=ev.day>150;let sn=w==='schnee'?(s<.45?'neu':'griffig'):late?(s<.5?'weich':s<.75?'griffig':'kompakt'):s<.3?'eis':s<.72?'kompakt':'griffig';
   return {wx:w,snow:sn,sn:SNOW[sn],wind:Math.round(r.range(-1.8,1.8)*10)/10,temp:Math.round((late?1:-6)+r.range(-7,5))};}
 // Abgleich mit FIS-Ergebnislisten 2025 und 2026: ERR = Fehlerhäufigkeit je Durchgang (Ausfälle), WCT = wie stark der hintere Teil des Weltcupfeldes zurückfällt
-var ERR={SL:[2.2,.65],GS:[4,2.8],SG:[4,1],DH:[2,1]},WCT={SL:.6,GS:.9,SG:.2,DH:.15};
+var ERR={SL:[1.5,.8],GS:[1.65,.85],SG:[2.7,1],DH:[1.7,1]},FALL={SL:[.0016,.001],GS:[.0055,.003],SG:[.0075,0],DH:[.0055,0]},WCT={SL:.6,GS:.9,SG:.2,DH:.15};
 function aiPerf(a,disc,o){const r=o.r,home=o.nat===a.nat?.5:0,day=r.gauss()*(1.9-a.con*.0115)*1.9;
   let R=a.r[disc]+a.form*.45+(a.conf-50)*.022+home+day;if(o.wc&&R<86)R=86-(86-R)*WCT[disc];const em=o.run?ERR[disc][o.run-1]:1,h=RNG(a.id+'s'),q=()=>(h()-.5)*5;
   const p={tech:R+q(),edge:R+q(),glide:R+q()+(a.sty-.5)*1.5,bal:R+q()-(a.sty-.5)*8,air:R+q(),fit:80+q()*2};
-  return {perf:perfFrom(p,{disc}),bot:{err:(.55+(100-a.con)*.017+a.sty*.55+Math.max(0,82-R)*.012)*(o.big?1.08:1)*em,errA:1,margin:.62-a.sty*.32+Math.max(0,90-R)*.009,wob:.3+Math.max(0,96-R)*.017,react:1,risk:.9+a.sty*.11,press:R>72?1:0},R};}
+  return {perf:perfFrom(p,{disc}),bot:{err:(.55+(100-a.con)*.017+a.sty*.55+Math.max(0,82-R)*.012)*(o.big?1.08:1)*em,errA:1,margin:.62-a.sty*.32+Math.max(0,90-R)*.009,wob:.3+Math.max(0,96-R)*.017,react:1,risk:.9+a.sty*.11,press:R>72?1:0,fall:FALL[disc][(o.run||1)-1]*(.55+(100-a.con)*.017+Math.max(0,82-R)*.012)*(o.wc?1:.6)},R};}
 function startList(W,ev,sx,o){o=o||{};const disc=ev.disc,all=Object.values(W.ath).filter(a=>a.sx===sx&&!a.ret&&!(a.inj>0)&&!a.me);const r=RNG(W.seed+'|sl|'+W.year+ev.id);let L,size;
   if(o.tier!=null&&o.tier<4){const T=TIERS[o.tier];size=T.field;const c=(T.lo+T.hi)/2;L=all.filter(a=>a.r[disc]>=T.lo-4&&a.r[disc]<=T.hi&&(bestR(a)<=T.hi+3)&&(!o.nat||a.nat===o.nat||o.tier!==3));
     L=L.map(a=>[a,Math.abs(a.r[disc]-c)*.05+r()*1.6-(ageOf(a,W.year)<21&&o.tier<2?.5:0)-(a.src==='C'?9:0)]).sort((x,y)=>x[1]-y[1]).slice(0,size).map(x=>x[0]).sort((x,y)=>y.r[disc]-x.r[disc]);

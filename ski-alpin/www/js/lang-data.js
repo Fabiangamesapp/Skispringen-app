@@ -1204,4 +1204,172 @@ Rutschen, Landungen, Stangen und Torgefahr spüren.|Feel skids, landings, poles 
 Schwung zu lange gehalten|Held the turn too long|Virage tenu trop longtemps|Curva tenuta troppo a lungo|Giro mantenido demasiado tiempo
 Schwünge zu lange gehalten: früher loslassen|Turns held too long: release earlier|Virages tenus trop longtemps : relâche plus tôt|Curve tenute troppo a lungo: rilascia prima|Giros demasiado largos: suelta antes
 Der Ring ums Tempo zeigt den Schwung: Grün ist der beste Moment zum Loslassen, bei Rot rutscht der Ski und du verlierst Tempo.|The ring around your speed shows the turn: green is the best moment to release, on red the ski skids and you lose speed.|L'anneau autour de la vitesse montre le virage : vert, c'est le meilleur moment pour relâcher ; rouge, le ski dérape et tu perds de la vitesse.|L'anello intorno alla velocità mostra la curva: verde è il momento migliore per rilasciare, rosso lo sci slitta e perdi velocità.|El anillo alrededor de la velocidad muestra el giro: verde es el mejor momento para soltar; en rojo el esquí derrapa y pierdes velocidad.
+Wie soll die Saison laufen?|How should the season go?|Quel plan pour la saison ?|Come vuoi impostare la stagione?|¿Cómo planteamos la temporada?
+Dein Trainer braucht eine Richtung.|Your coach needs a direction.|Ton entraîneur a besoin d'une direction.|Il tuo allenatore ha bisogno di una direzione.|Tu entrenador necesita un rumbo.
+Sie gilt für die ganze Saison.|It applies to the whole season.|Elle vaut pour toute la saison.|Vale per tutta la stagione.|Vale para toda la temporada.
+Voll auf Technik|All in on technical events|Priorité à la technique|Tutto sulla tecnica|Todo a la técnica
+Training in Slalom und Riesenslalom bringt 25 % mehr, in Super-G und Abfahrt 20 % weniger|Training in slalom and giant slalom yields 25% more, in super-G and downhill 20% less|L'entraînement en slalom et géant rapporte 25 % de plus, en super-G et descente 20 % de moins|L'allenamento in slalom e gigante rende il 25% in più, in super-G e discesa il 20% in meno|Entrenar eslalon y gigante rinde un 25 % más; supergigante y descenso, un 20 % menos
+Voll auf Speed|All in on speed events|Priorité à la vitesse|Tutto sulla velocità|Todo a la velocidad
+Training in Super-G und Abfahrt bringt 25 % mehr, in Slalom und Riesenslalom 20 % weniger|Training in super-G and downhill yields 25% more, in slalom and giant slalom 20% less|L'entraînement en super-G et descente rapporte 25 % de plus, en slalom et géant 20 % de moins|L'allenamento in super-G e discesa rende il 25% in più, in slalom e gigante il 20% in meno|Entrenar supergigante y descenso rinde un 25 % más; eslalon y gigante, un 20 % menos
+Breit aufgestellt|All-round|Polyvalent|A tutto campo|Todoterreno
+Alle Disziplinen gleich, jede Einheit kostet weniger Frische|All disciplines equal, every session costs less freshness|Toutes les disciplines à égalité, chaque séance coûte moins de fraîcheur|Tutte le discipline alla pari, ogni seduta costa meno freschezza|Todas las disciplinas por igual, cada sesión cuesta menos frescura
+Technik umstellen?|Change your technique?|Changer de technique ?|Cambiare tecnica?|¿Cambiar la técnica?
+Dein Trainer will deine Position über dem Ski ändern.|Your coach wants to change your position over the ski.|Ton entraîneur veut changer ta position sur le ski.|Il tuo allenatore vuole cambiare la tua posizione sugli sci.|Tu entrenador quiere cambiar tu posición sobre el esquí.
+Bis das sitzt, dauert es.|It takes time to settle in.|Il faudra du temps pour l'assimiler.|Ci vuole tempo per assimilarla.|Tardarás en asimilarlo.
+Umstellen|Change it|Changer|Cambiare|Cambiarla
+Kanteneinsatz sofort −1, nach fünf Wochen {}|Edging −1 now, {1} after five weeks|Prise de carre −1 tout de suite, {1} après cinq semaines|Presa di spigolo −1 subito, {1} dopo cinque settimane|Canteo −1 ahora, {1} tras cinco semanas
+So weiterfahren wie bisher|Keep skiing as before|Continuer comme avant|Continuare come prima|Seguir como hasta ahora
+Das Knie zwickt|Your knee hurts|Le genou tire|Il ginocchio fa male|Molestias en la rodilla
+Nach dem Training ist das Knie dick.|After training the knee is swollen.|Après l'entraînement, le genou est enflé.|Dopo l'allenamento il ginocchio è gonfio.|Tras el entrenamiento la rodilla está hinchada.
+Der Arzt rät zur Vorsicht.|The doctor advises caution.|Le médecin conseille la prudence.|Il medico consiglia prudenza.|El médico aconseja prudencia.
+Behandeln lassen|Get it treated|Se faire soigner|Farsi curare|Tratarla
+Kein Risiko|No risk|Aucun risque|Nessun rischio|Sin riesgo
+Nächstes Rennen auslassen|Skip the next race|Renoncer à la prochaine course|Saltare la prossima gara|Saltarse la próxima carrera
+Kein Risiko, aber keine Punkte|No risk, but no points|Aucun risque, mais aucun point|Nessun rischio, ma niente punti|Sin riesgo, pero sin puntos
+Durchbeißen|Tough it out|Serrer les dents|Stringere i denti|Aguantar
+Risiko: In einem von drei Fällen fällst du nach dem nächsten Rennen drei Wochen aus|Risk: one in three that you miss three weeks after the next race|Risque : une chance sur trois d'être absent trois semaines après la prochaine course|Rischio: una volta su tre resti fermo tre settimane dopo la prossima gara|Riesgo: una de cada tres veces estarás tres semanas de baja tras la próxima carrera
+Ein Ski aus dem Testlabor|A ski from the test lab|Un ski du laboratoire|Uno sci dal laboratorio|Un esquí del laboratorio
+Der neue Belag ist auf dem Prüfstand schnell.|The new base is fast on the test bench.|La nouvelle semelle est rapide au banc d'essai.|La nuova soletta è veloce al banco di prova.|La nueva suela es rápida en el banco de pruebas.
+Im Rennen kennt ihn niemand.|Nobody has raced it yet.|Personne ne l'a essayée en course.|In gara non l'ha provata nessuno.|Nadie la ha probado en carrera.
+Im nächsten Rennen testen|Test it in the next race|L'essayer à la prochaine course|Provarlo nella prossima gara|Probarlo en la próxima carrera
+In sechs von zehn Fällen schneller, sonst langsamer.|Faster six times out of ten, otherwise slower.|Plus rapide six fois sur dix, sinon plus lent.|Più veloce sei volte su dieci, altrimenti più lento.|Más rápido seis de cada diez veces; si no, más lento.
+Du erfährst es erst nachher|You only find out afterwards|Tu ne le sauras qu'après|Lo scopri solo dopo|Lo sabrás después
+Beim alten Ski bleiben|Stick with the old ski|Garder l'ancien ski|Tenere lo sci vecchio|Seguir con el esquí de siempre
+Keine Änderung|No change|Aucun changement|Nessun cambiamento|Sin cambios
+Frage im Fernsehinterview|A question on live TV|Question en direct à la télé|Domanda in diretta TV|Pregunta en directo en la tele
+Der Reporter will wissen, was du dir für das nächste Rennen vornimmst.|The reporter wants to know your goal for the next race.|Le journaliste veut connaître ton objectif pour la prochaine course.|Il giornalista vuole sapere il tuo obiettivo per la prossima gara.|El reportero quiere saber tu objetivo para la próxima carrera.
+Ich gewinne das Rennen|I will win the race|Je vais gagner la course|Vincerò la gara|Voy a ganar la carrera
+Ich fahre in die Top {}|I will finish in the top {1}|Je finirai dans le top {1}|Arriverò tra i primi {1}|Acabaré entre los {1} primeros
+Gelingt es: +10 Fans, +8 Motivation.|If you make it: +10 fans, +8 motivation.|Si tu réussis : +10 fans, +8 motivation.|Se ce la fai: +10 tifosi, +8 motivazione.|Si lo logras: +10 fans, +8 motivación.
+Sonst: −8 Fans, −8 Motivation|Otherwise: −8 fans, −8 motivation|Sinon : −8 fans, −8 motivation|Altrimenti: −8 tifosi, −8 motivazione|Si no: −8 fans, −8 motivación
+Ich schaue von Lauf zu Lauf|I take it run by run|Je prends manche après manche|Penso a una manche alla volta|Voy manga a manga
+Abend mit dem Sponsor|Evening with the sponsor|Soirée avec le sponsor|Serata con lo sponsor|Velada con el patrocinador
+{} lädt kurz vor dem Rennen Kunden ein und will dich dabeihaben.|{1} is hosting clients right before the race and wants you there.|{1} invite des clients juste avant la course et veut ta présence.|{1} invita dei clienti poco prima della gara e ti vuole presente.|{1} invita a clientes justo antes de la carrera y quiere que asistas.
+Hingehen|Go|Y aller|Andarci|Ir
+Absagen|Decline|Refuser|Rifiutare|Rechazar
+Der Sponsor zahlt ab jetzt 10 % weniger je Rennen|From now on the sponsor pays 10% less per race|Le sponsor paie désormais 10 % de moins par course|D'ora in poi lo sponsor paga il 10% in meno a gara|El patrocinador paga desde ahora un 10 % menos por carrera
+Besuch im Skiclub|Visit to the ski club|Visite au ski-club|Visita allo sci club|Visita al club de esquí
+Dein Heimatverein fragt, ob du mit den Kindern trainierst.|Your home club asks if you will train with the kids.|Ton club te demande d'entraîner les enfants.|Il tuo club ti chiede di allenarti con i bambini.|Tu club pregunta si entrenarás con los niños.
+Einen Tag mitfahren|Ski with them for a day|Skier avec eux une journée|Sciare con loro un giorno|Esquiar un día con ellos
+Dem Verein Geld geben|Give the club money|Donner de l'argent au club|Dare soldi al club|Dar dinero al club
+Keine Zeit|No time|Pas le temps|Non ho tempo|No tengo tiempo
+Eine Woche auf dem Gletscher|A week on the glacier|Une semaine sur le glacier|Una settimana sul ghiacciaio|Una semana en el glaciar
+Dort oben liegt perfekter Schnee, aber die dünne Luft macht müde.|The snow up there is perfect, but the thin air is tiring.|La neige y est parfaite, mais l'air raréfié fatigue.|Lassù la neve è perfetta, ma l'aria sottile stanca.|Arriba la nieve es perfecta, pero el aire fino cansa.
+Mitfahren|Join|Participer|Partecipare|Apuntarse
+Nach drei Wochen: Gleiten {}, Kondition {}|After three weeks: gliding {1}, fitness {2}|Après trois semaines : glisse {1}, condition {2}|Dopo tre settimane: scorrimento {1}, condizione {2}|Tras tres semanas: deslizamiento {1}, forma física {2}
+Zu Hause bleiben|Stay at home|Rester à la maison|Restare a casa|Quedarse en casa
+Ein Skitechniker ist frei|A ski technician is available|Un technicien de ski est libre|Uno skiman è libero|Hay un técnico de esquí libre
+Er hat schon Weltcupsieger betreut und würde dich fünf Rennen lang begleiten.|He has worked with World Cup winners and would join you for five races.|Il a suivi des vainqueurs de Coupe du monde et t'accompagnerait cinq courses.|Ha seguito vincitori di Coppa del Mondo e ti seguirebbe per cinque gare.|Ha trabajado con ganadores de la Copa del Mundo y te acompañaría cinco carreras.
+Fünf Rennen lang mehr Halt und besseres Gleiten|More grip and better gliding for five races|Plus d'accroche et meilleure glisse pendant cinq courses|Più tenuta e miglior scorrimento per cinque gare|Más agarre y mejor deslizamiento durante cinco carreras
+Zu teuer|Too expensive|Trop cher|Troppo caro|Demasiado caro
+Schüttelfrost vor der Anreise|Chills before departure|Frissons avant le départ|Brividi prima della partenza|Escalofríos antes del viaje
+In der Nacht hattest du Fieber.|You had a fever during the night.|Tu as eu de la fièvre cette nuit.|Stanotte hai avuto la febbre.|Anoche tuviste fiebre.
+Am Morgen geht es etwas besser.|In the morning you feel a little better.|Ce matin, ça va un peu mieux.|Stamattina va un po' meglio.|Por la mañana estás algo mejor.
+Rennen auslassen|Skip the race|Renoncer à la course|Saltare la gara|Saltarse la carrera
+Trotzdem starten|Race anyway|Partir quand même|Gareggiare lo stesso|Competir de todos modos
+Risiko: In einem von vier Fällen liegst du danach zwei Wochen im Bett|Risk: one in four that you spend the next two weeks in bed|Risque : une chance sur quatre de passer deux semaines au lit|Rischio: una volta su quattro resti due settimane a letto|Riesgo: una de cada cuatro veces pasarás dos semanas en cama
+Kritik in der Zeitung|Criticism in the paper|Critique dans le journal|Critica sul giornale|Críticas en el periódico
+Ein Kommentator schreibt, du hättest im Kader nichts verloren.|A columnist writes that you do not belong in the squad.|Un chroniqueur écrit que tu n'as rien à faire dans l'équipe.|Un commentatore scrive che non meriti un posto in squadra.|Un columnista escribe que no pintas nada en el equipo.
+Auf der Piste antworten|Answer on the slope|Répondre sur la piste|Rispondere in pista|Responder en la pista
+Ein guter Lauf im nächsten Rennen bringt +8 Fans|A good result in the next race brings +8 fans|Un bon résultat à la prochaine course rapporte +8 fans|Un buon risultato nella prossima gara porta +8 tifosi|Un buen resultado en la próxima carrera da +8 fans
+Öffentlich kontern|Hit back in public|Répliquer en public|Ribattere in pubblico|Replicar en público
+Kommt gut an oder geht nach hinten los: +8 oder −10 Fans|It lands well or backfires: +8 or −10 fans|Ça plaît ou ça se retourne contre toi : +8 ou −10 fans|Piace o si ritorce contro: +8 o −10 tifosi|Gusta o sale mal: +8 o −10 fans
+Der Spruch sitzt, die Leute stehen hinter dir.|The line lands, people are behind you.|La réplique fait mouche, les gens sont avec toi.|La battuta funziona, la gente è con te.|La frase funciona, la gente está contigo.
+Der Spruch kommt schlecht an.|The line goes down badly.|La réplique passe mal.|La battuta non piace.|La frase cae mal.
+Nicht reagieren|Do not react|Ne pas réagir|Non reagire|No reaccionar
+Einladung zum Showrennen|Invitation to an exhibition race|Invitation à une course exhibition|Invito a una gara esibizione|Invitación a una exhibición
+Ein Veranstalter zahlt gut für einen Auftritt unter der Woche.|A promoter pays well for a midweek appearance.|Un organisateur paie bien pour une apparition en semaine.|Un organizzatore paga bene per un'apparizione infrasettimanale.|Un organizador paga bien por una aparición entre semana.
+Antreten|Take part|Participer à la course|Gareggiare|Participar
+Kleines Risiko: Prellung|Small risk: bruise|Petit risque : contusion|Piccolo rischio: contusione|Pequeño riesgo: contusión
+Du stürzt beim Showrennen: Prellung.|You crash in the exhibition race: bruise.|Tu chutes pendant l'exhibition : contusion.|Cadi nella gara esibizione: contusione.|Te caes en la exhibición: contusión.
+Ablehnen|Turn it down|Décliner|Declinare|Declinar
+Streit um den Trainingsplan|Argument over the training plan|Désaccord sur le plan d'entraînement|Discussione sul piano di allenamento|Discusión por el plan de entrenamiento
+Dein Trainer will drei harte Tage einschieben.|Your coach wants to add three hard days.|Ton entraîneur veut ajouter trois jours difficiles.|Il tuo allenatore vuole aggiungere tre giorni duri.|Tu entrenador quiere añadir tres días duros.
+Du fühlst dich müde.|You feel tired.|Tu te sens fatigué.|Ti senti stanco.|Te sientes cansado.
+Mitziehen|Go along|Suivre|Seguirlo|Seguirle
+Kondition {}|Fitness {1}|Condition {1}|Condizione {1}|Forma física {1}
+Kürzertreten|Ease off|Lever le pied|Rallentare|Aflojar
+Der Verband braucht dich|The federation needs you|La fédération a besoin de toi|La federazione ha bisogno di te|La federación te necesita
+Für das Teamrennen am Wochenende fehlt noch ein Startplatz.|One spot is still open for the team race this weekend.|Il manque un partant pour la course par équipes du week-end.|Manca un posto per la gara a squadre del fine settimana.|Falta una plaza para la carrera por equipos del fin de semana.
+Für das Team fahren|Race for the team|Courir pour l'équipe|Correre per la squadra|Correr por el equipo
+Auf mich schauen|Look after myself|Penser à moi|Pensare a me|Pensar en mí
+Spendenaufruf nach einer Lawine|Appeal after an avalanche|Appel aux dons après une avalanche|Raccolta fondi dopo una valanga|Colecta tras una avalancha
+Ein Bergdorf sammelt für den Wiederaufbau der Skischule.|A mountain village is raising money to rebuild its ski school.|Un village de montagne collecte pour reconstruire l'école de ski.|Un paese di montagna raccoglie fondi per ricostruire la scuola di sci.|Un pueblo de montaña recauda fondos para reconstruir la escuela de esquí.
+Spenden|Donate|Donner|Donare|Donar
+Den Aufruf teilen|Share the appeal|Partager l'appel|Condividere l'appello|Compartir la colecta
+Noch einmal auf den Hang|Back on the slope|Encore une fois sur la pente|Ancora una volta sul pendio|Otra vez a la ladera
+Der Rennleiter lässt dich am Vorabend die Strecke in Ruhe ansehen.|The race director lets you study the course the evening before.|Le directeur de course te laisse étudier la piste la veille.|Il direttore di gara ti fa studiare la pista la sera prima.|El director de carrera te deja estudiar la pista la víspera.
+Strecke einprägen|Memorise the course|Mémoriser le tracé|Memorizzare il tracciato|Memorizar el trazado
+Mehr Halt und Stabilität im nächsten Rennen|More grip and stability in the next race|Plus d'accroche et de stabilité à la prochaine course|Più tenuta e stabilità nella prossima gara|Más agarre y estabilidad en la próxima carrera
+Früh ins Bett|Early to bed|Se coucher tôt|A letto presto|A dormir temprano
+{} Frische|{1} freshness|{1} fraîcheur|{1} freschezza|{1} frescura
+{} Motivation|{1} motivation|{1} motivation|{1} motivazione|{1} motivación
+{} Fans|{1} fans|{1} fans|{1} tifosi|{1} fans
+{} Vertrauen des Trainers|{1} coach's trust|{1} confiance de l'entraîneur|{1} fiducia dell'allenatore|{1} confianza del entrenador
+Form steigt|Form improves|La forme monte|La forma sale|Sube la forma
+Form sinkt|Form drops|La forme baisse|La forma cala|Baja la forma
+Keine Aktion frei|No action left|Aucune action libre|Nessuna azione libera|Sin acciones libres
+Umstellung geschafft|Change complete|Changement réussi|Cambio riuscito|Cambio logrado
+Die neue Position sitzt: Kanteneinsatz {}.|The new position works: edging {1}.|La nouvelle position est acquise : prise de carre {1}.|La nuova posizione funziona: presa di spigolo {1}.|La nueva posición funciona: canteo {1}.
+Höhentraining zahlt sich aus|Altitude training pays off|L'altitude porte ses fruits|L'allenamento in quota paga|El entrenamiento en altura da frutos
+Die Gletscherwoche wirkt: Gleiten {}, Kondition {}.|The glacier week pays off: gliding {1}, fitness {2}.|La semaine au glacier paie : glisse {1}, condition {2}.|La settimana sul ghiacciaio rende: scorrimento {1}, condizione {2}.|La semana en el glaciar rinde: deslizamiento {1}, forma física {2}.
+Wort gehalten|Promise kept|Parole tenue|Parola mantenuta|Palabra cumplida
+Große Worte, kleines Ergebnis|Big words, small result|Grands mots, petit résultat|Grandi parole, piccolo risultato|Mucho hablar, poco resultado
+Versprochen und geliefert: +10 Fans, +8 Motivation.|Promised and delivered: +10 fans, +8 motivation.|Promis et tenu : +10 fans, +8 motivation.|Promesso e mantenuto: +10 tifosi, +8 motivazione.|Prometido y cumplido: +10 fans, +8 motivación.
+Angekündigt und nicht geschafft: −8 Fans, −8 Motivation.|Announced and missed: −8 fans, −8 motivation.|Annoncé et manqué : −8 fans, −8 motivation.|Annunciato e fallito: −8 tifosi, −8 motivazione.|Anunciado y fallado: −8 fans, −8 motivación.
+Testski überzeugt|Test ski convinces|Le ski test convainc|Lo sci test convince|El esquí de prueba convence
+Testski enttäuscht|Test ski disappoints|Le ski test déçoit|Lo sci test delude|El esquí de prueba decepciona
+Der Testski war schnell.|The test ski was fast.|Le ski test était rapide.|Lo sci test era veloce.|El esquí de prueba fue rápido.
+Du darfst ihn noch vier Rennen fahren.|You can use it for four more races.|Tu peux le garder encore quatre courses.|Puoi usarlo per altre quattro gare.|Puedes usarlo cuatro carreras más.
+Der Testski war langsam und geht zurück ins Labor.|The test ski was slow and goes back to the lab.|Le ski test était lent et retourne au laboratoire.|Lo sci test era lento e torna in laboratorio.|El esquí de prueba fue lento y vuelve al laboratorio.
+Kritiker verstummen|Critics fall silent|Les critiques se taisent|I critici tacciono|Los críticos callan
+Kritik bleibt|Criticism remains|La critique demeure|La critica resta|La crítica sigue
+Antwort auf der Piste gegeben: +8 Fans.|Answered on the slope: +8 fans.|Réponse donnée sur la piste : +8 fans.|Risposta data in pista: +8 tifosi.|Respuesta dada en la pista: +8 fans.
+Die Antwort auf der Piste blieb aus.|The answer on the slope never came.|La réponse sur la piste n'est pas venue.|La risposta in pista non è arrivata.|La respuesta en la pista no llegó.
+Knie macht nicht mit|Knee gives out|Le genou lâche|Il ginocchio cede|La rodilla no aguanta
+Glück gehabt|Lucky escape|Coup de chance|Tutto bene|Hubo suerte
+Das Knie hat nicht gehalten: drei Wochen Pause.|The knee did not hold: three weeks off.|Le genou n'a pas tenu : trois semaines d'arrêt.|Il ginocchio non ha retto: tre settimane di stop.|La rodilla no aguantó: tres semanas de baja.
+Das Knie hat gehalten.|The knee held.|Le genou a tenu.|Il ginocchio ha retto.|La rodilla aguantó.
+Grippe|Flu|Grippe|Influenza|Gripe
+einer Grippe|the flu|une grippe|un'influenza|una gripe
+Wieder gesund|Healthy again|De nouveau en forme|Di nuovo in salute|Recuperado
+Aus dem Fieber wurde eine Grippe: zwei Wochen Pause.|The fever turned into flu: two weeks off.|La fièvre est devenue une grippe : deux semaines d'arrêt.|La febbre è diventata influenza: due settimane di stop.|La fiebre acabó en gripe: dos semanas de baja.
+Das Fieber ist überstanden.|The fever has passed.|La fièvre est passée.|La febbre è passata.|La fiebre ha pasado.
+Zwangspause|Forced break|Pause forcée|Pausa forzata|Pausa forzosa
+Skitechniker|Ski technician|Technicien de ski|Skiman|Técnico de esquí
+Testski|Test ski|Ski test|Sci test|Esquí de prueba
+Strecke eingeprägt|Course memorised|Tracé mémorisé|Tracciato memorizzato|Trazado memorizado
+Technik umgestellt|Technique changed|Technique changée|Tecnica cambiata|Técnica cambiada
+Gletscherwoche|Glacier week|Semaine au glacier|Settimana sul ghiacciaio|Semana en el glaciar
+wirkt in einer Woche|takes effect in a week|effet dans une semaine|effetto tra una settimana|efecto en una semana
+wirkt in {} Wochen|takes effect in {1} weeks|effet dans {1} semaines|effetto tra {1} settimane|efecto en {1} semanas
+noch 1 Rennen|1 more race|encore 1 course|ancora 1 gara|1 carrera más
+noch {} Rennen|{1} more races|encore {1} courses|ancora {1} gare|{1} carreras más
+Versprochen: Sieg|Promised: win|Promis : victoire|Promesso: vittoria|Prometido: victoria
+Versprochen: Top {}|Promised: top {1}|Promis : top {1}|Promesso: primi {1}|Prometido: los {1} primeros
+Knie|Knee|Genou|Ginocchio|Rodilla
+Fieber|Fever|Fièvre|Febbre|Fiebre
+Kritik|Criticism|Critique|Critica|Crítica
+entscheidet sich im nächsten Rennen|decided in the next race|se décide à la prochaine course|si decide nella prossima gara|se decide en la próxima carrera
+Saisonplan: Technik|Season plan: technical|Plan de saison : technique|Piano stagionale: tecnica|Plan de temporada: técnica
+Saisonplan: Speed|Season plan: speed|Plan de saison : vitesse|Piano stagionale: velocità|Plan de temporada: velocidad
+Saisonplan: breit aufgestellt|Season plan: all-round|Plan de saison : polyvalent|Piano stagionale: a tutto campo|Plan de temporada: todoterreno
+gilt bis Saisonende|valid until the end of the season|valable jusqu'à la fin de saison|vale fino a fine stagione|vale hasta final de temporada
+Ziele und Entscheidungen|Goals and decisions|Objectifs et décisions|Obiettivi e decisioni|Objetivos y decisiones
+Entscheidungen|Decisions|Décisions|Decisioni|Decisiones
+Entscheidung|Decision|Décision|Decisione|Decisión
+Noch keine Entscheidung getroffen.|No decision made yet.|Aucune décision prise.|Ancora nessuna decisione.|Aún no has tomado decisiones.
+Ohne Antwort|No answer|Sans réponse|Nessuna risposta|Sin respuesta
+Ohne Antwort bis zum Rennen gilt die letzte Möglichkeit.|If you do not answer before the race, the last option applies.|Sans réponse avant la course, la dernière option s'applique.|Senza risposta prima della gara vale l'ultima opzione.|Si no respondes antes de la carrera, vale la última opción.
+Läuft noch|Still in play|En cours|In corso|En curso
+Vertrauen des Trainers|Coach's trust|Confiance de l'entraîneur|Fiducia dell'allenatore|Confianza del entrenador
+Training bringt {} % mehr|Training yields {1}% more|L'entraînement rapporte {1} % de plus|L'allenamento rende il {1}% in più|Entrenar rinde un {1} % más
+Training bringt {} % weniger|Training yields {1}% less|L'entraînement rapporte {1} % de moins|L'allenamento rende il {1}% in meno|Entrenar rinde un {1} % menos
+Training bringt normal viel|Training yields the normal amount|L'entraînement rapporte normalement|L'allenamento rende normalmente|Entrenar rinde lo normal
+Fans|Fans|Fans|Tifosi|Fans
+Sponsoren und Medien zahlen {} % mehr|Sponsors and media pay {1}% more|Sponsors et médias paient {1} % de plus|Sponsor e media pagano il {1}% in più|Patrocinadores y medios pagan un {1} % más
+Sponsoren und Medien zahlen {} % weniger|Sponsors and media pay {1}% less|Sponsors et médias paient {1} % de moins|Sponsor e media pagano il {1}% in meno|Patrocinadores y medios pagan un {1} % menos
+Sponsoren und Medien zahlen normal viel|Sponsors and media pay the normal amount|Sponsors et médias paient normalement|Sponsor e media pagano normalmente|Patrocinadores y medios pagan lo normal
+Folgen deiner Entscheidung|Consequences of your decision|Conséquences de ta décision|Conseguenze della tua decisione|Consecuencias de tu decisión
+1 Aktion|1 action|1 action|1 azione|1 acción
 `);
