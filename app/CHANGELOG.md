@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.54.0
+- Ski Alpin: Schnelles Rennen wählt beim Wechsel der Disziplin automatisch den passenden Athleten, vorher fuhr der Abfahrer auch den Slalom
+- Ski Alpin: Hinweis, wenn ein selbst gewählter Athlet in der Disziplin schwach ist, mit Knopf für den stärksten
+- Ski Alpin: Slalom auf Leicht und Mittel leichter, angeglichen an Riesenslalom und Super-G
+
 ## 2.53.0
 - Ski Alpin: Haltung nach Messwerten von Weltcup-Läufern: langes Außenbein, stark gebeugtes Innenbein, tiefer beim Umkanten, Oberkörper bleibt zum Tal gerichtet
 - Ski Alpin: Hocke nach dem letzten Tor setzt früher ein, in langen Kurven von Super-G und Abfahrt öffnet sie sich

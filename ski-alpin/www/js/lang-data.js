@@ -1187,4 +1187,8 @@ Weiter geht es|Off you go again|C'est reparti|Si riparte|Seguimos
 Da steigt {n} wieder hinauf, der Lauf zählt noch!|{n} is climbing back up, this run still counts!|{n} remonte, la manche compte encore !|{n} risale, la manche conta ancora!|¡{n} vuelve a subir, la manga aún cuenta!
 Zurück zum Tor! {n} will diesen Lauf ins Ziel bringen.|Back to the gate! {n} wants to finish this run.|Retour à la porte ! {n} veut finir cette manche.|Di nuovo alla porta! {n} vuole finire questa manche.|¡De vuelta a la puerta! {n} quiere terminar esta manga.
 Hier bist du zum Tor zurückgestiegen.|This is where you climbed back to the gate.|C'est ici que tu es remonté à la porte.|Qui sei risalito alla porta.|Aquí volviste a subir a la puerta.
+# 3.16 Fahrerwahl
+Automatisch der stärkste Athlet|Strongest athlete, picked automatically|Meilleur athlète, choisi automatiquement|Atleta più forte, scelto in automatico|El atleta más fuerte, elegido automáticamente
+Diese Disziplin liegt dem Athleten nicht. Auch fehlerfrei verliert er mehrere Sekunden.|This discipline does not suit this athlete. Even a clean run loses several seconds.|Cette discipline ne convient pas à cet athlète. Même sans faute, il perd plusieurs secondes.|Questa disciplina non è adatta all'atleta. Anche senza errori perde diversi secondi.|Esta disciplina no va con este atleta. Incluso sin fallos pierde varios segundos.
+Stärksten Athleten nehmen|Use the strongest athlete|Prendre le meilleur athlète|Usa l'atleta più forte|Usar al atleta más fuerte
 `);
