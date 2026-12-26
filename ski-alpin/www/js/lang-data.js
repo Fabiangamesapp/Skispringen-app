@@ -1178,4 +1178,13 @@ noch {} in diesem Lauf|{1} left this run|encore {1} dans cette manche|ancora {1}
 Ohne Rückblende.|No rewind here.|Sans retour arrière.|Senza riavvolgimento.|Sin rebobinado.
 Wie weit zurück?|How far back?|Jusqu’où revenir ?|Quanto indietro?|¿Cuánto atrás?
 Hier weiterfahren|Continue from here|Reprendre ici|Riparti da qui|Seguir desde aquí
+# 3.15 Zurücksteigen
+Zurücksteigen|Climb back|Remonter|Risali|Volver a subir
+Uhr läuft weiter|Clock keeps running|Le chrono tourne|Il tempo corre|El crono sigue
+Schneller: links, rechts, links tippen|Faster: tap left, right, left|Plus vite : gauche, droite, gauche|Più veloce: sinistra, destra, sinistra|Más rápido: izquierda, derecha, izquierda
+Weiter geht es|Off you go again|C'est reparti|Si riparte|Seguimos
+{n} gibt nicht auf und steigt zum Tor zurück!|{n} is not giving up and climbs back to the gate!|{n} n'abandonne pas et remonte vers la porte !|{n} non si arrende e risale alla porta!|¡{n} no se rinde y sube de nuevo a la puerta!
+Da steigt {n} wieder hinauf, der Lauf zählt noch!|{n} is climbing back up, this run still counts!|{n} remonte, la manche compte encore !|{n} risale, la manche conta ancora!|¡{n} vuelve a subir, la manga aún cuenta!
+Zurück zum Tor! {n} will diesen Lauf ins Ziel bringen.|Back to the gate! {n} wants to finish this run.|Retour à la porte ! {n} veut finir cette manche.|Di nuovo alla porta! {n} vuole finire questa manche.|¡De vuelta a la puerta! {n} quiere terminar esta manga.
+Hier bist du zum Tor zurückgestiegen.|This is where you climbed back to the gate.|C'est ici que tu es remonté à la porte.|Qui sei risalito alla porta.|Aquí volviste a subir a la puerta.
 `);

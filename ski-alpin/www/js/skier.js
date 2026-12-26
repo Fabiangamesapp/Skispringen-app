@@ -74,23 +74,24 @@ var SK={ready:false,parts:{},B:{}};
     // q: {roll, tk 0–1, load, air, brake, steer, v, mode}
     pose(q,dt){const s=this.st,z=q.snap?1:Math.min(1,dt*9),o=this.o,mode=q.mode||'ski',SL=o.disc==='SL';s.ph+=dt;
       if(this.anim)return this.anim(this,dt,s.ph);
-      const roll0=clamp(q.roll||0,-1.08,1.08);s.roll+=(roll0-s.roll)*Math.min(1,dt*13);s.tk+=((q.tk||0)-s.tk)*z;s.air+=((q.air?1:0)-s.air)*Math.min(1,dt*8);s.hit=Math.max(0,s.hit-dt*3.2);s.pf+=((q.brake?1:0)-s.pf)*Math.min(1,dt*10);s.ext+=((q.ext||0)-s.ext)*Math.min(1,dt*6);s.pb=(s.pb||0)+((q.pu!=null?1:0)-(s.pb||0))*Math.min(1,dt*14);if(q.pu!=null)s.pq=q.pu<0?0:q.pu<.55?sstep(0,.55,q.pu):1-sstep(.62,1,q.pu)*.9;
+      const roll0=clamp(q.roll||0,-1.08,1.08);s.roll+=(roll0-s.roll)*Math.min(1,dt*13);/* In langen Kurven geht die Hocke auf */s.tk+=((q.tk||0)*(1-.5*sstep(.32,.66,Math.abs(s.roll)))-s.tk)*z;s.air+=((q.air?1:0)-s.air)*Math.min(1,dt*8);s.hit=Math.max(0,s.hit-dt*3.2);s.pf+=((q.brake?1:0)-s.pf)*Math.min(1,dt*10);s.ext+=((q.ext||0)-s.ext)*Math.min(1,dt*6);s.psi=(s.psi||0)+(clamp(q.psi||0,-.95,.95)-(s.psi||0))*Math.min(1,dt*9);s.pb=(s.pb||0)+((q.pu!=null?1:0)-(s.pb||0))*Math.min(1,dt*14);if(q.pu!=null)s.pq=q.pu<0?0:q.pu<.55?sstep(0,.55,q.pu):1-sstep(.62,1,q.pu)*.9;
       const tk=s.tk,rl=s.roll,ar=Math.abs(rl),sg=Math.sign(rl)||1,bounce=(q.shake||0)*Math.sin(s.ph*47)*.012;
-      const w=lerp(lerp(SL?.17:.2,.15,tk),.2,ar)+s.pf*.02;
+      const w=lerp(lerp(SL?.17:.2,.16,tk),.225,ar)+s.pf*.02;
       const Rz=new THREE.Matrix4().makeRotationZ(rl),Rs=new THREE.Matrix4().makeRotationZ(rl*1.02);
       // Rolle positiv = Neigung zur linken Körperseite (−X nach unten?): makeRotationZ(+) kippt +Y nach −X, also zur rechten Seite des Fahrers
-      const hh=lerp(lerp(SL?.655:.7,SL?.6:.62,clamp((q.load||1)-1,0,1)),.5,tk)+s.air*(.02-tk*.03)+bounce+s.ext*.14,back=lerp(-.1,-.2,tk)-s.pf*.05;
+      // Beine nach Messungen an Weltcup-Läufern: beim Umkanten beide gebeugt, im Schwung das Außenbein lang (Knie um 130°), das Innenbein stark gebeugt (um 67°)
+      const tn=sstep(.12,.85,ar),hh=lerp(lerp(SL?.61:.665,SL?.605:.605,tn)-clamp((q.load||1)-1.2,0,1)*.02,.5,tk)+s.air*(.02-tk*.03)+bounce+s.ext*.17,back=lerp(lerp(-.13,-.17,tn),-.2,tk)-s.pf*.05;
       const hip=v(0,hh+.09,0).applyMatrix4(Rz);hip.z=back;hip.y=Math.max(hip.y,.36);
       const adv=[.5,-.5].map(k=>k*.18*clamp(rl*1.6,-1,1)); // innerer Ski leicht voraus
-      const foot=[0,1].map(i=>{const sx=i?-1:1,inner=(sx<0?1:-1)*sg>0;const f=v(sx*w,.07+(s.air>.4?Math.sin(s.ph*3+i)*.01:0),adv[i]*(-1)*1.0);if(ar>.25&&inner)f.x+=-0;return f;});
+      const foot=[0,1].map(i=>{const sx=i?-1:1,inner=(sx<0?1:-1)*sg>0;const f=v(sx*w,.07+(s.air>.4?Math.sin(s.ph*3+i)*.01:0),adv[i]*(-1)*1.0);if(ar>.25&&inner)f.x+=-0;if(q.step){const p=(((q.step.p+(i===q.step.up?0:.5))%1)+1)%1,o=p<.5?-.085+.34*p:.085-.34*(p-.5);f.x+=o*(q.step.up?-1:1);f.y+=p<.5?Math.sin(p*6.283)*.13:0;}return f;});
       const ankle=foot.map((f,i)=>v(0,.092,-.035).applyMatrix4(Rs).add(f));
       // Becken und Wirbelsäule
-      const lean=lerp(lerp(SL?.62:.66,.5,ar),1.2,tk)+s.air*.12-s.ext*.38+s.pf*.1+s.pb*lerp(-.12,.62,s.pq||0),tr=rl*lerp(SL?.42:.62,.55,tk),yaw=-rl*.16;
+      const lean=lerp(lerp(SL?.74:.76,.64,tn),1.2,tk)+s.air*.12-s.ext*.38+s.pf*.1+s.pb*lerp(-.12,.62,s.pq||0),tr=rl*lerp(SL?.42:.62,.55,tk),yaw=-rl*.1*(1-tk)+s.psi*lerp(SL?.62:.42,.12,tk);
       const mk=(p,r,y)=>new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(p,y,r,'ZYX'));
-      const pel=mk(lean*.62,lerp(rl,tr,.45),yaw*1.4),sp1=mk(lean*.86,lerp(rl,tr,.75),yaw),sp2=mk(lean*1.06,tr,yaw*.6),sp3=mk(lean*1.2,tr*.92,yaw*.3);
+      const pel=mk(lean*.62,lerp(rl,tr,.45),yaw*.45),sp1=mk(lean*.86,lerp(rl,tr,.75),yaw*.7),sp2=mk(lean*1.06,tr,yaw*.88),sp3=mk(lean*1.2,tr*.92,yaw);
       const hc=v(0,SK.rest[SK.B['L Thigh']].y,0),p0=v().copy(hip);
       this.setBone('Pelvis',pel,p0);const t=v();this.setBone('Spine',sp1,this.joint('Pelvis','Spine',t));this.setBone('Spine1',sp2,this.joint('Spine','Spine1',t));this.setBone('Spine2',sp3,this.joint('Spine1','Spine2',t));
-      const look=(q.look||0),hd=mk(lerp(.12,.5,tk)-s.ext*.1,tr*.35,look-rl*.12);this.setBone('Neck',mk(lerp(.45,1.02,tk)-s.ext*.2,tr*.65,look*.4),this.joint('Spine2','Neck',t));this.setBone('Head',hd,this.joint('Neck','Head',t));this.setBone('MJaw',hd,this.joint('Head','MJaw',t));
+      const look=(q.look||0),hd=mk(lerp(.12,.5,tk)-s.ext*.1,tr*.35,look-rl*.12*(1-s.pf)+yaw*.8);this.setBone('Neck',mk(lerp(.45,1.02,tk)-s.ext*.2,tr*.65,look*.4+yaw*.9),this.joint('Spine2','Neck',t));this.setBone('Head',hd,this.joint('Neck','Head',t));this.setBone('MJaw',hd,this.joint('Head','MJaw',t));
       this.legs(foot,ankle,Rs,rl,s);
       // Arme
       const ch=this.P[SK.B.Spine2],F=v(0,0,1);[0,1].forEach(i=>{const sx=i?-1:1,S=i?'R':'L';this.setBone(S+' Clavicle',sp3,this.joint('Spine2',S+' Clavicle',t));const sh=this.joint(S+' Clavicle',S+' UpperArm',v()).clone();

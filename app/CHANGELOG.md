@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.53.0
+- Ski Alpin: Haltung nach Messwerten von Weltcup-Läufern: langes Außenbein, stark gebeugtes Innenbein, tiefer beim Umkanten, Oberkörper bleibt zum Tal gerichtet
+- Ski Alpin: Hocke nach dem letzten Tor setzt früher ein, in langen Kurven von Super-G und Abfahrt öffnet sie sich
+- Ski Alpin: Rückblende auch während der Fahrt im Pausemenü
+- Ski Alpin: Nach einem Einfädler oder Torfehler im Slalom zum Tor zurücksteigen und den Lauf beenden, die Uhr läuft weiter
+
 ## 2.52.0
 - Ski Alpin: Bei der Rückblende wählst du mit einem Regler selbst, wie weit es zurückgeht (bis zu 10 Sekunden), mit Vorschau
 - Ski Alpin: Drei Rückblenden je Lauf auf jeder Schwierigkeitsstufe

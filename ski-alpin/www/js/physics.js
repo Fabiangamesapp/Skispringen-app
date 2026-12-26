@@ -109,7 +109,7 @@ function keyEdge(R,k,dt,w){if(k!==R.kk){R.kk=k;R.kt=0;}if(!k)return 0;R.kt+=dt;r
 function gripSteer(R,st){return st*(R.lim||1);}
 // Automatische Hocke: sobald kaum Kurvendruck anliegt
 // Nach dem letzten Tor geht es in jeder Disziplin in der Hocke ins Ziel, im Slalom sonst nur auf längeren geraden Stücken
-function autoTuck(R,br){if(!br&&R.g>=R.C.gates.length&&R.t>5)return Math.abs(R.lat)<9?1:0;if(R.C.disc==='SL')return !br&&R.v>9&&(R.fl||0)>.4&&Math.abs(R.lat)<3?1:0;if(br||R.v<(R.C.speed?7:14)||R.t-R.pu<.5)return 0;const x=Math.abs(R.lat)+Math.abs(R.kt&&R.kk?R.kt*4:0);R.ti=x<(R.C.speed?8.5:5)?(R.ti||0)+1:0;return R.air||R.ti>12?1:0;}
+function autoTuck(R,br){if(!br&&R.g>=R.C.gates.length&&R.t>5)return Math.abs(R.lat)<13?1:0;if(R.C.disc==='SL')return !br&&R.v>9&&(R.fl||0)>.4&&Math.abs(R.lat)<3?1:0;if(br||R.v<(R.C.speed?7:14)||R.t-R.pu<.5)return 0;const x=Math.abs(R.lat)+Math.abs(R.kt&&R.kk?R.kt*4:0);R.ti=x<(R.C.speed?8.5:5)?(R.ti||0)+1:0;return R.air||R.ti>12?1:0;}
 // Lenkhilfe: dosiert nur, was der Spieler selbst lenkt (a = Stärke 0–1). Ohne Eingabe lenkt niemand
 // d = Disziplin: Im Slalom folgen die Tore im Sekundentakt, deshalb fängt die Hilfe dort zu langes oder zu spätes Drücken stärker ab
 // Zu schnell für den nächsten Bogen: Mit Hilfe rutscht der Fahrer selbst etwas Tempo weg, bis der Ski den Bogen wieder halten kann
