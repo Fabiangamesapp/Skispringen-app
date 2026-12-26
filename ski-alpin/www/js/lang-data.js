@@ -1175,8 +1175,7 @@ Rückblende|Rewind|Retour arrière|Riavvolgi|Rebobinar
 Aufgeben|Give up|Abandonner|Arrenditi|Abandonar
 letzte in diesem Lauf|last one this run|dernier de cette manche|ultimo in questa manche|última en esta manga
 noch {} in diesem Lauf|{1} left this run|encore {1} dans cette manche|ancora {1} in questa manche|quedan {1} en esta manga
-Bis zu {} Rückblenden je Lauf.|Up to {1} rewinds per run.|Jusqu’à {1} retours arrière par manche.|Fino a {1} riavvolgimenti per manche.|Hasta {1} rebobinados por manga.
-Eine Rückblende je Lauf.|One rewind per run.|Un retour arrière par manche.|Un riavvolgimento per manche.|Un rebobinado por manga.
-Keine Rückblende.|No rewind.|Pas de retour arrière.|Nessun riavvolgimento.|Sin rebobinado.
 Ohne Rückblende.|No rewind here.|Sans retour arrière.|Senza riavvolgimento.|Sin rebobinado.
+Wie weit zurück?|How far back?|Jusqu’où revenir ?|Quanto indietro?|¿Cuánto atrás?
+Hier weiterfahren|Continue from here|Reprendre ici|Riparti da qui|Seguir desde aquí
 `);

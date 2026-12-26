@@ -23,7 +23,7 @@ async function boot(){setLang(firstLang(),1);applyMode();new MutationObserver(ap
   UI.stack=[];draw('home');await startMenu();loadP(1,'Fertig');loadOff();requestAnimationFrame(loop);cloudInit();}
 // App-Hülle: Zurück-Taste (true = im Spiel erledigt) und Gerätetemperatur (0 normal … 3 heiß)
 window.onAppBack=()=>{if($('.modal [data-n]')){back();return true;}
-  if(LIVE instanceof LiveRun){if(!$('#pSet').hidden&&!$('#pause').hidden)pauseMain();else if(LIVE.paused)LIVE.resume();else LIVE.pause();return true;}
+  if(LIVE instanceof LiveRun){if(!$('#pSet').hidden&&!$('#pause').hidden)pauseMain();else if(LIVE.paused)LIVE.resume();else if(LIVE.rw&&LIVE.rw.sel)LIVE.rbCancel();else LIVE.pause();return true;}
   if(LIVE instanceof Replay){$('#repEnd').click();return true;}if(LIVE&&LIVE.isCer){ACT.cerEnd();return true;}if(UI.cur==='home')return false;
   if(UI.cur==='race'&&!(FL&&FL.brief)){const b=$('#app [data-a=anB]')||$('#app [data-a=soE]')||$('#app [data-a=scE]')||$('#app [data-a=sumOk]')||$('#app [data-a=fbNext]')||$('#app [data-a=bdNext]');if(b)b.click();return true;}back();return true;};
 // Zurück-Geste im Browser: Vorratseinträge im Verlauf, damit sie im Spiel eine Ebene zurückführt statt die Seite zu verlassen

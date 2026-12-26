@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.52.0
+- Ski Alpin: Bei der Rückblende wählst du mit einem Regler selbst, wie weit es zurückgeht (bis zu 10 Sekunden), mit Vorschau
+- Ski Alpin: Drei Rückblenden je Lauf auf jeder Schwierigkeitsstufe
+
 ## 2.51.0
 - Ski Alpin: Rückblende nach Einfädler oder Torfehler: ein paar Sekunden zurückspulen und weiterfahren, auf Leicht dreimal, auf Mittel zweimal und auf Schwer einmal je Lauf
 
