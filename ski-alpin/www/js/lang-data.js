@@ -866,7 +866,7 @@ Los gehts|Let’s go|C’est parti|Si parte|Vamos
 # Nachrichten
 Willkommen im Kader|Welcome to the squad|Bienvenue dans le groupe|Benvenuto in squadra|Bienvenido al equipo
 {} startet in die Saison {}|{1} starts the {2} season|{1} entame la saison {2}|{1} inizia la stagione {2}|{1} empieza la temporada {2}
-Erstes Ziel: zwei Podestplätze bei den Nachwuchswettbewerben.|First goal: two podiums in the junior races.|Premier objectif : deux podiums chez les juniors.|Primo obiettivo: due podi nelle gare giovanili.|Primer objetivo: dos podios en carreras juveniles.
+Erstes Ziel: drei Podestplätze bei den Nachwuchswettbewerben.|First goal: three podiums in the junior races.|Premier objectif : trois podiums chez les juniors.|Primo obiettivo: tre podi nelle gare giovanili.|Primer objetivo: tres podios en carreras juveniles.
 Wieder fit|Fit again|De nouveau en forme|Di nuovo in forma|De nuevo en forma
 Die Ärzte geben grünes Licht nach {}.|The doctors give the go-ahead after {1}.|Les médecins donnent leur feu vert après {1}.|I medici danno il via libera dopo {1}.|Los médicos dan luz verde tras {1}.
 einer Muskelzerrung|a muscle strain|une élongation|uno stiramento|una distensión muscular
@@ -1193,7 +1193,7 @@ Diese Disziplin liegt dem Athleten nicht. Auch fehlerfrei verliert er mehrere Se
 Stärksten Athleten nehmen|Use the strongest athlete|Prendre le meilleur athlète|Usa l'atleta più forte|Usar al atleta más fuerte
 # 3.18 Schwunghilfe
 Ohne Pfeile, Bremshilfe und Torhilfe.|No arrows, braking aid or gate aid.|Sans flèches, aide au freinage ni aide aux portes.|Senza frecce, aiuto alla frenata e alle porte.|Sin flechas, ayuda de frenado ni de puertas.
-Schwunghilfe im Slalom|Turn aid in slalom|Aide au virage en slalom|Aiuto in curva nello slalom|Ayuda de giro en eslalon
+Schwunghilfe|Turn aid|Aide au virage|Aiuto in curva|Ayuda de giro
 Dosiert auf Mittel und Schwer deinen Druck im Schwung. Sie lenkt nie von selbst.|On Medium and Hard it balances your pressure in the turn. It never steers by itself.|En Moyen et Difficile, elle dose ta pression dans le virage. Elle ne dirige jamais seule.|Su Media e Difficile dosa la tua pressione in curva. Non sterza mai da sola.|En Media y Difícil dosifica tu presión en el giro. Nunca dirige por sí sola.
 Gleichgewicht!|Balance!|Équilibre !|Equilibrio!|¡Equilibrio!
 Zu nah an der Stange|Too close to the pole|Trop près du piquet|Troppo vicino al palo|Demasiado cerca del palo
@@ -1363,7 +1363,6 @@ Ohne Antwort|No answer|Sans réponse|Nessuna risposta|Sin respuesta
 Ohne Antwort bis zum Rennen gilt die letzte Möglichkeit.|If you do not answer before the race, the last option applies.|Sans réponse avant la course, la dernière option s'applique.|Senza risposta prima della gara vale l'ultima opzione.|Si no respondes antes de la carrera, vale la última opción.
 Läuft noch|Still in play|En cours|In corso|En curso
 Vertrauen des Trainers|Coach's trust|Confiance de l'entraîneur|Fiducia dell'allenatore|Confianza del entrenador
-Training bringt {} % mehr|Training yields {1}% more|L'entraînement rapporte {1} % de plus|L'allenamento rende il {1}% in più|Entrenar rinde un {1} % más
 Training bringt {} % weniger|Training yields {1}% less|L'entraînement rapporte {1} % de moins|L'allenamento rende il {1}% in meno|Entrenar rinde un {1} % menos
 Training bringt normal viel|Training yields the normal amount|L'entraînement rapporte normalement|L'allenamento rende normalmente|Entrenar rinde lo normal
 Fans|Fans|Fans|Tifosi|Fans
@@ -1372,4 +1371,45 @@ Sponsoren und Medien zahlen {} % weniger|Sponsors and media pay {1}% less|Sponso
 Sponsoren und Medien zahlen normal viel|Sponsors and media pay the normal amount|Sponsors et médias paient normalement|Sponsor e media pagano normalmente|Patrocinadores y medios pagan lo normal
 Folgen deiner Entscheidung|Consequences of your decision|Conséquences de ta décision|Conseguenze della tua decisione|Consecuencias de tu decisión
 1 Aktion|1 action|1 action|1 azione|1 acción
+# 3.25 Stab und Stützpunkt
+Stab|Staff|Staff|Staff|Equipo
+Servicemann|Ski technician|Technicien|Skiman|Técnico de esquís
+Physiotherapeut|Physiotherapist|Kinésithérapeute|Fisioterapista|Fisioterapeuta
+Athletiktrainer|Fitness coach|Préparateur physique|Preparatore atletico|Preparador físico
+Manager|Manager|Manager|Manager|Mánager
+Präpariert Kanten und Belag vor jedem Rennen|Prepares edges and base before every race|Prépare carres et semelles avant chaque course|Prepara lamine e soletta prima di ogni gara|Prepara cantos y suela antes de cada carrera
+Du erholst dich schneller und verletzt dich seltener|You recover faster and get injured less often|Tu récupères plus vite et te blesses moins souvent|Recuperi più in fretta e ti infortuni meno|Te recuperas antes y te lesionas menos
+Holt aus jeder Einheit mehr heraus|Gets more out of every session|Tire plus de chaque séance|Ricava di più da ogni seduta|Saca más de cada sesión
+Verhandelt mit Sponsoren und Medien|Negotiates with sponsors and media|Négocie avec sponsors et médias|Tratta con sponsor e media|Negocia con patrocinadores y medios
+Halt und Gleiten +{}|Grip and glide +{1}|Accroche et glisse +{1}|Tenuta e scorrevolezza +{1}|Agarre y deslizamiento +{1}
+Erholung +{} %, Verletzungsrisiko −{} %|Recovery +{1}%, injury risk −{2}%|Récupération +{1} %, risque de blessure −{2} %|Recupero +{1}%, rischio infortuni −{2}%|Recuperación +{1} %, riesgo de lesión −{2} %
+Stufe {}: {}|Level {1}: {2}|Niveau {1} : {2}|Livello {1}: {2}|Nivel {1}: {2}
+Noch nicht besetzt|Vacant|Poste vacant|Posto libero|Puesto libre
+Höchste Stufe|Highest level|Niveau maximal|Livello massimo|Nivel máximo
+ab Europacup|from Europa Cup|dès la Coupe d’Europe|dalla Coppa Europa|desde la Copa de Europa
+ab Weltcup|from World Cup|dès la Coupe du monde|dalla Coppa del Mondo|desde la Copa del Mundo
+Aufwerten|Upgrade|Améliorer|Migliora|Mejorar
+Vertrag beenden|End contract|Mettre fin au contrat|Termina contratto|Terminar contrato
+Der Vertrag endet sofort. Bezahltes Gehalt gibt es nicht zurück.|The contract ends immediately. Salary already paid is not refunded.|Le contrat prend fin immédiatement. Le salaire versé n’est pas remboursé.|Il contratto termina subito. Lo stipendio pagato non viene rimborsato.|El contrato termina de inmediato. El sueldo pagado no se devuelve.
+Dein eigenes Team. Das Gehalt wird sofort und danach zu jedem Saisonende fällig.|Your own team. Salaries are due now and then at the end of every season.|Ta propre équipe. Le salaire est dû tout de suite, puis à chaque fin de saison.|La tua squadra. Lo stipendio si paga subito e poi a ogni fine stagione.|Tu propio equipo. El sueldo se paga ahora y luego al final de cada temporada.
+Gehälter pro Saison|Salaries per season|Salaires par saison|Stipendi a stagione|Sueldos por temporada
+Stützpunkt daheim|Home base|Base à domicile|Base a casa|Base en casa
+Einmal bezahlt, gilt es für deine ganze Karriere.|Pay once, keep it for your whole career.|Payé une fois, valable toute ta carrière.|Paghi una volta, vale per tutta la carriera.|Pagas una vez y vale para toda tu carrera.
+Kraftraum|Gym|Salle de musculation|Palestra|Gimnasio
+Training von Kondition und Balance bringt 30 % mehr|Fitness and balance training yields 30% more|L’entraînement condition et équilibre rapporte 30 % de plus|L’allenamento di condizione ed equilibrio rende il 30% in più|El entrenamiento de forma y equilibrio rinde un 30 % más
+Wachsraum|Wax room|Salle de fartage|Sala sciolinatura|Sala de encerado
+Besseres Gleiten in allen Disziplinen|Better glide in all disciplines|Meilleure glisse dans toutes les disciplines|Più scorrevolezza in tutte le discipline|Mejor deslizamiento en todas las disciplinas
+Eigener Trainingshang|Your own training slope|Ta propre piste d’entraînement|La tua pista d’allenamento|Tu propia pista de entrenamiento
+Training aller vier Disziplinen bringt 25 % mehr|Training in all four disciplines yields 25% more|L’entraînement des quatre disciplines rapporte 25 % de plus|L’allenamento delle quattro discipline rende il 25% in più|El entrenamiento de las cuatro disciplinas rinde un 25 % más
+Skischule für den Nachwuchs|Ski school for juniors|École de ski pour les jeunes|Scuola sci per giovani|Escuela de esquí para jóvenes
+Deine Beliebtheit fällt nie mehr unter 60|Your popularity never drops below 60 again|Ta popularité ne descend plus sous 60|La tua popolarità non scende più sotto 60|Tu popularidad no vuelve a bajar de 60
+Bauen|Build|Construire|Costruisci|Construir
+gebaut|built|construit|costruito|construido
+Einmalige Kosten: {}.|One-off cost: {1}.|Coût unique : {1}.|Costo unico: {1}.|Coste único: {1}.
+Stab verkleinert|Staff reduced|Staff réduit|Staff ridotto|Equipo reducido
+Für das Gehalt fehlt das Geld: {} verlässt das Team.|No money for the salary: {1} leaves the team.|Pas assez d’argent pour le salaire : {1} quitte l’équipe.|Mancano i soldi per lo stipendio: {1} lascia la squadra.|No hay dinero para el sueldo: {1} deja el equipo.
+Team ausbauen|Expand your team|Renforcer l’équipe|Amplia la squadra|Ampliar el equipo
+Du kannst dir mehr Personal oder einen Ausbau leisten|You can afford more staff or a new facility|Tu peux t’offrir du personnel ou un équipement|Puoi permetterti più personale o una struttura|Puedes permitirte más personal o una instalación
+Geschafft: Zum Saisonende steigst du auf.|Done: you move up at the end of the season.|C’est fait : tu montes en fin de saison.|Fatto: sali a fine stagione.|Conseguido: subes al final de la temporada.
+Eins von beiden genügt. Aufgestiegen wird höchstens einmal je Winter, also zum Saisonende.|Either one is enough. You can move up only once per winter, so at the end of the season.|L’un des deux suffit. On ne monte qu’une fois par hiver, donc en fin de saison.|Basta uno dei due. Si sale una sola volta per inverno, quindi a fine stagione.|Basta con uno de los dos. Solo se sube una vez por invierno, así que al final de la temporada.
 `);

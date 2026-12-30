@@ -2,14 +2,16 @@
 // ===== Streckenbau: Verlauf, Höhenprofil, Kurssetzung und Ideallinie. Rechnet ohne Grafik, damit KI und Simulation dieselbe Strecke fahren =====
 // Koordinaten: s = Weg entlang der Piste (m), u = seitlich (m, + = rechts), Fahrtrichtung θ: vorwärts (sinθ, −cosθ) in x/z
 var DP={
- SL:{L:560,hw:13,gap:[8.8,10.1],amp:[2.1,2.55],w:6,mar:.7,mb:.36,ap:.35,cMax:.275,eT:.165,loss:.0052,mt:.02,kU:.003,kT:.0026,al:.24,ad:9,Tu:.09,grip:32,Tp:.42,reb:.24,vs:11,lead:.05,err:.0068,errA:.8,split:3,mf:1},
- GS:{L:1220,hw:17,gap:[23,26.8],amp:[3.8,4.6],w:7,mar:1.2,mb:.5,ap:1.2,cMax:.098,eT:.36,loss:.0021,mt:.075,kU:.0021,kT:.0016,al:.17,ad:6,Tu:.2,grip:30,Tp:.67,reb:.3,vs:19,lead:.045,err:.006,errA:1.7,split:3,mf:1},
- SG:{L:0,hw:19,gap:[44,53],amp:[6.6,8.4],w:9,mar:1.4,mb:.8,ap:2.5,cMax:.046,eT:.62,loss:.0026,mt:.055,kU:.002,kT:.0013,al:.11,ad:4.5,Tu:.3,grip:23.2,Tp:.9,reb:.35,vs:26,lead:.12,err:.007,errA:2.6,split:4,mf:.9},
- DH:{L:0,hw:19,gap:[82,116],amp:[9,13],w:12,mar:1.7,mb:1,ap:4,cMax:.022,eT:.8,loss:.003,mt:.07,kU:.0021,kT:.0012,al:.085,ad:4,Tu:.38,grip:19.5,Tp:1.6,reb:.35,vs:31,lead:.15,err:.0072,errA:3.2,split:5,mf:.9}};
+ SL:{L:560,hw:13,gap:[8.8,10.1],amp:[2.1,2.55],w:6,mar:.7,mb:.36,ap:.35,cMax:.275,eT:.165,loss:.0052,mt:.02,kU:.003,kT:.0026,al:.24,ad:9,Tu:.09,grip:32,Tp:.42,reb:.24,vs:11,lead:.05,err:.0068,errA:.8,split:3,mf:1,mx:.033},
+ GS:{L:1220,hw:17,gap:[23,26.8],amp:[3.8,4.6],w:7,mar:1.2,mb:.5,ap:1.2,cMax:.098,eT:.36,loss:.0021,mt:.075,kU:.0021,kT:.0016,al:.17,ad:6,Tu:.2,grip:30,Tp:.67,reb:.3,vs:19,lead:.045,err:.006,errA:1.7,split:3,mf:1,mx:.0287},
+ SG:{L:0,hw:19,gap:[44,53],amp:[6.6,8.4],w:9,mar:1.4,mb:.8,ap:2.5,cMax:.046,eT:.62,loss:.0026,mt:.055,kU:.002,kT:.0013,al:.11,ad:4.5,Tu:.3,grip:23.2,Tp:.9,reb:.35,vs:26,lead:.12,err:.007,errA:2.6,split:4,mf:.9,mx:.0224},
+ DH:{L:0,hw:19,gap:[82,116],amp:[9,13],w:12,mar:1.7,mb:1,ap:4,cMax:.022,eT:.8,loss:.003,mt:.07,kU:.0021,kT:.0012,al:.085,ad:4,Tu:.38,grip:19.5,Tp:1.6,reb:.35,vs:31,lead:.15,err:.0072,errA:3.2,split:5,mf:.9,mx:.003}};
 // Torzahl nach FIS-Regel: Richtungswechsel als Anteil der Höhenmeter (Slalom 30–35 %, Riesenslalom 11–15 %), daraus der Abstand je Hang. KM = engster erlaubter Bogen (1/m)
-var DCH={SL:[.312,9.5,.93,1.04],GS:[.119,25.5,.92,1.05]},KM={SL:1/4.7,GS:1/14.5,SG:1/31};
+var DCH={SL:[.312,9.5,.93,1.04],GS:[.119,25.5,.92,1.05]},KM={SL:1/5.1,GS:1/16.5,SG:1/36};
+// Leichter gesteckt als in echt: Tore stehen seitlich weniger weit versetzt (EZ = Anteil am echten Versatz), Durchfahrten sind breiter. Gilt für alle Fahrer gleich
+var EZ={SL:.92,GS:.87,SG:.86,DH:.78};
 // Abstand Innenstange–Außenstange in m (im Slalom nur am ersten und letzten Tor gesteckt). Zeichnung und Regel nutzen denselben Wert
-var C_OUT={SL:5,GS:6.5,SG:8.5,DH:11};
+var C_OUT={SL:5.5,GS:7.5,SG:10,DH:13};
 var COURSE_CACHE=new Map(),TRACKS={},GRADS={};
 // Einheitliche Streckendefinition in Metern: Originaldaten aus tracks.js, sonst aus den Kurzangaben des Ortes abgeleitet
 function trackDef(vid,disc,sex){const sp=disc==='SG'||disc==='DH';if(sp&&sex==='W'&&SPEED[vid+'W'])return SPEED[vid+'W']; // eigene Damenstrecke
@@ -81,19 +83,19 @@ function makeCourse(vid,disc,sex,seed,run){
   const free=x=>{for(const J of jumps)if(x>J.s-34&&x<J.s+62)return J;return null;};
   X.push(s*.35);Y.push(0);
   // Abfahrt mit bekannter Fahrlinie: Tore stehen dort, wo sie auf der Karte stehen, je Rennen nur leicht verschoben
-  if(disc==='DH'&&D.t){let lx=0;const E=D.t.map(([m,p,t,z])=>({s:m-from+k.range(-5,5),p:p*k.range(.92,1.08)*(from?clamp((m-from-20)/220,.2,1):1),t,z}));for(const J of jumps)for(const d of [-24,4,48,66])E.push({s:J.s+d,j:J,g:d!==4&&d!==48});E.sort((x,y)=>x.s-y.s);
+  if(disc==='DH'&&D.t){let lx=0;const E=D.t.map(([m,p,t,z])=>({s:m-from+k.range(-5,5),p:p*EZ.DH*k.range(.92,1.08)*(from?clamp((m-from-20)/220,.2,1):1),t,z}));for(const J of jumps)for(const d of [-24,4,48,66])E.push({s:J.s+d,j:J,g:d!==4&&d!==48});E.sort((x,y)=>x.s-y.s);
     for(const e of E){if(e.s<64||e.s>L-55)continue;const J=!e.j&&jumps.find(J=>e.s>J.s-46&&e.s<J.s+84);if(J)continue;if(e.s<=X[X.length-1]+6)continue;if(e.j){if(e.j!==lx){lx=e.j;e.j.uu=clamp(Y[Y.length-1]*.35,-3,3);}X.push(e.s);Y.push(e.j.uu);if(e.g)gates.push({s:e.s,p:e.j.uu,t:0,u:e.j.uu,k:'d',i:gi++});}
       else{const lm=hw[at(e.s)]-6;X.push(e.s-P.ap);const p=clamp(e.p,-lm,lm);Y.push(p);if(!e.z)gates.push({s:e.s,p,t:e.t||-Math.sign(p),u:0,k:'o',i:gi++});}}s=L;}
   while(s<L-(disc==='SL'?9:disc==='GS'?20:disc==='SG'?34:60)){
     const J=sp&&free(s);
     const B=!J&&hard.find(b=>s>b.s-b.W*.62&&s<b.s+b.W*.2);
-    if(B){const g0=Math.sign(B.a),h1=Math.max(3,hw[at(B.s)]-6),en=clamp(-g0*h1*.55,-9,9),ap=clamp(g0*h1*.6,-9,9),lx=X[X.length-1],q=(x,p,t)=>{if(x<=X[X.length-1]+14||D.r&&jumps.some(J=>x>J.s-62&&x<J.s+72))return;X.push(x);Y.push(p);if(t)gates.push({s:x,p,t,u:0,k:'o',i:gi++});};
+    if(B){const g0=Math.sign(B.a),h1=Math.max(3,hw[at(B.s)]-6),en=clamp(-g0*h1*.55,-9,9)*EZ[disc],ap=clamp(g0*h1*.6,-9,9)*EZ[disc],lx=X[X.length-1],q=(x,p,t)=>{if(x<=X[X.length-1]+14||D.r&&jumps.some(J=>x>J.s-62&&x<J.s+72))return;X.push(x);Y.push(p);if(t)gates.push({s:x,p,t,u:0,k:'o',i:gi++});};
       const ly=Y[Y.length-1],d1=B.s-B.W*.5-lx,f1=clamp((d1-25)/125,.12,1),nb=bends.find(b=>b.s>B.s+5),f2=nb&&Math.abs(nb.a)>.45&&Math.sign(nb.a)!==g0?clamp((nb.s-B.s-60)/200,.25,1):1;
       q(B.s-B.W*.5,ly+(en-ly)*f1,0);{const z=gates[gates.length-1];q(B.s,ap*(.55+.45*f1)*(z&&z.k==='d'&&B.s-z.s<115?.6:1),g0);}q(B.s+B.W*.5,en*.8*f2,g0);side=g0;s=Math.max(s+20,B.s+B.W*.5+k.range(P.gap[0],P.gap[1])*.62);continue;}
     if(J){const uu=clamp((Y[Y.length-1]||0)*.35,-3,3);const s0=Math.max(X[X.length-1]+22,J.s-34);for(const [x,g] of [[s0,1],[J.s+4,0],[J.s+48,0],[J.s+66,1]]){if(x<=X[X.length-1]+6)continue;X.push(x);Y.push(uu);if(g)gates.push({s:x,p:uu,t:0,u:uu,k:'d',i:gi++});}
       s=J.s+66+k.range(P.gap[0],P.gap[1])*.75;continue;}
     if(sp){const q=jumps.find(J=>J.s-34>s&&J.s-34<s+(disc==='SG'?27:46));if(q&&gates.length){s=q.s-33.5;continue;}}// kein Richtungstor direkt vor einem Sprungtor
-    let A=k.range(P.amp[0],P.amp[1]),g=k.range(P.gap[0],P.gap[1])*gf*(D.gp||1);A*=lerp(1,gf,.8);const steep=sstep(.3,.6,sin[at(s)]);A*=D.am||1;if(sp)A*=lerp(disc==='DH'?.4:.75,1,sstep(50,disc==='DH'?330:190,s));if(two){const z=sty*Math.sin(s/L*6.28318);g*=1+.045*z;A*=1+.045*z;}if(sp)A*=lerp(disc==='SG'?.85:.6,1,sstep(.12,.3,sin[at(s)]));A*=lerp(disc==='GS'?.88:.93,disc==='GS'?1.26:1,steep);if(disc==='GS')g*=lerp(1.02,.96,steep);if(disc==='SL')g*=1+.11*sstep(.46,.54,sin[at(s)]);/* im steilsten Stück etwas weiter gesteckt, sonst ist mancher Kurs auch fehlerfrei nicht fahrbar */
+    let A=k.range(P.amp[0],P.amp[1]),g=k.range(P.gap[0],P.gap[1])*gf*(D.gp||1);A*=lerp(1,gf,.8);const steep=sstep(.3,.6,sin[at(s)]);A*=(D.am||1)*EZ[disc];if(sp)A*=lerp(disc==='DH'?.4:.75,1,sstep(50,disc==='DH'?330:190,s));if(two){const z=sty*Math.sin(s/L*6.28318);g*=1+.045*z;A*=1+.045*z;}if(sp)A*=lerp(disc==='SG'?.85:.6,1,sstep(.12,.3,sin[at(s)]));A*=lerp(disc==='GS'?.88:.93,disc==='GS'?1.26:1,steep);if(disc==='GS')g*=lerp(1.02,.96,steep);if(disc==='SL')g*=1+.11*sstep(.46,.54,sin[at(s)]);/* im steilsten Stück etwas weiter gesteckt, sonst ist mancher Kurs auch fehlerfrei nicht fahrbar */
     if(disc==='SG'&&D.r){let t=0;for(let q=-20;q<=130;q+=10)t+=sin[at(Math.max(5,s-q))]/16;const q=(D.x||[]).some(q=>q[2]>60&&s+from>q[0]-70&&s+from<q[0]+q[1]+190);A*=Math.min(q?.58:1,lerp(1,.55,sstep(.31,.42,t)));}// in und unter den steilsten Stücken weiter und gerader gesteckt
     let del=0;if(disc==='SL'){if(comb<=0&&figs.length&&s>=figs[0][0]){const f=figs.shift()[1];if(f==='b')del=1;else{comb=f==='h'?2:3;ct=comb;}}if(del){g=k.range(12.6,14.2);A*=1.12;}if(comb>0){g=lerp(6.6,7.2,k());A*=.5;comb--;if(comb===0)g=k.range(10.6,11.8);}}
     if(disc==='GS'&&k()<.08){g*=1.22;A*=1.2;}

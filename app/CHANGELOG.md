@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.62.0
+- Ski Alpin: Strecken leichter zu fahren als in echt. Die Tore stehen weniger weit versetzt (Slalom 8 %, Riesenslalom und Super-G rund 14 %, Abfahrt 22 %), die Siegerzeiten bleiben wie im Weltcup
+- Ski Alpin: Abfahrt auf allen Stufen einfacher, ein zu langer Schwung kostet auf Leicht und Mittel weniger, Schwunghilfe jetzt in allen Disziplinen
+- Ski Alpin, Karriere: eigener Stab (Servicemann, Physiotherapeut, Athletiktrainer, Manager) mit Gehalt je Saison und ein Stützpunkt zum Ausbauen
+- Ski Alpin, Karriere: Aufstieg langsamer, mehr Podestplätze oder Punkte nötig und höchstens eine Klasse je Winter
+- Ski Alpin: Zielzeiten, eigene Bestzeiten und Geisterfahrer beim Zeitfahren beginnen neu, weil die Tore anders stehen
+
 ## 2.61.1
 - Ski Alpin, Wiederholung: Torstangen sind beim Heranzoomen nicht mehr dick wie Pfosten, Kameras stehen höher, wo Kuppen den Fahrer verdeckt haben
 - Ski Alpin: Belichtung passt sich dem Hang an, Sonnenhänge überstrahlen nicht mehr, Schattenhänge sind heller
