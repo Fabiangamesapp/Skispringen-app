@@ -39,7 +39,7 @@ python3 -m http.server 8080 -d app/www        # http://localhost:8080  (?debug=1
 node tests/run.mjs app/www                    # Pflicht: Punkte, Physik, Online-Prüfung, Offline-Start
 node tests/gfxswitch.mjs app/www              # bei Shader-/Grafikänderungen (bis 10 min)
 node tests/duell.mjs app/www                  # bei Online-Änderungen
-node tests/alpin-duell.mjs                       # Ski Alpin online (2-Spieler-Karriere auf zwei Handys, js/online.js + js/duo.js)
+node tests/alpin-duell.mjs                       # Ski Alpin online (2-Spieler-Karriere auf zwei Handys: js/online.js + js/duo.js; Bestenliste mit Freunden: js/liga.js)
 ```
 `tests/hub.mjs` und `tests/paket.mjs` prüfen App und Website zusammen. `minify` und `stamp` verändern `app/www` direkt, daher den kompletten Build nur in einer Kopie oder in GitHub Actions ausführen.
 

@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.72.0
+- Ski Alpin: Bestenliste mit Freunden im Zeitfahren – Gruppe gründen, Code oder Link verschicken, Zeiten auf allen Strecken vergleichen (Ranglisten, „Freunde“)
+- Ski Alpin: Gegen den Geist und die Zwischenzeiten eines Mitspielers fahren; Hinweis, wenn jemand deine Bestzeit unterbietet
+- Kein eigener Server und keine Anmeldung: Die Einträge laufen verschlüsselt über dieselben Vermittler wie das Online-Duell, jedes Handy der Gruppe hält eine Kopie
+- Ski Alpin: Genauere Prüfung, ob beide Handys in der 2-Spieler-Karriere denselben Spielstand haben
+- Datenschutzerklärung und Website ergänzt
+
 ## 2.71.1
 - Skisprung: Schatten, aufgewirbelter Schnee und Landespur liegen auch bei Seitenwind genau unter den Ski
 

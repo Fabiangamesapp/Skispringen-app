@@ -1671,4 +1671,59 @@ Dein Lauf wurde schon simuliert|Your run was already simulated|Ta descente a dé
 Der andere Spieler wollte nicht warten.|The other player didn’t want to wait.|L’autre joueur n’a pas voulu attendre.|L’altro giocatore non ha voluto aspettare.|El otro jugador no quiso esperar.
 Fahr mit mir die 2-Spieler-Karriere in Ski Alpin World Cup.|Race the 2-player career in Ski Alpin World Cup with me.|Rejoins-moi pour la carrière à 2 dans Ski Alpin World Cup.|Gareggia con me nella carriera a 2 di Ski Alpin World Cup.|Corre conmigo la carrera a 2 en Ski Alpin World Cup.
 Ziel {}|Finish {1}|Arrivée {1}|Arrivo {1}|Meta {1}
+Freunde|Friends|Amis|Amici|Amigos
+Bestenliste mit Freunden|Leaderboard with friends|Classement entre amis|Classifica con gli amici|Clasificación con amigos
+Vergleicht eure Zeiten und fahrt gegen den Geist des anderen.|Compare your times and race each other’s ghost.|Comparez vos temps et courez contre le fantôme de l’autre.|Confrontate i tempi e gareggiate contro il fantasma dell’altro.|Comparad tiempos y corred contra el fantasma del otro.
+Gruppe anlegen oder beitreten|Create or join a group|Créer ou rejoindre un groupe|Crea o entra in un gruppo|Crear o unirse a un grupo
+Dein Gegner|Your opponent|Ton adversaire|Il tuo avversario|Tu rival
+Tippe auf einen Mitspieler, um gegen seinen Geist und seine Zwischenzeiten zu fahren.|Tap a player to race their ghost and split times.|Touche un joueur pour courir contre son fantôme et ses temps intermédiaires.|Tocca un giocatore per sfidare il suo fantasma e i suoi intermedi.|Toca a un jugador para correr contra su fantasma y sus parciales.
+Hier ist noch niemand aus deiner Gruppe gefahren. Leg die erste Zeit vor.|Nobody in your group has raced here yet. Set the first time.|Personne de ton groupe n’a encore couru ici. Signe le premier temps.|Nessuno del tuo gruppo ha ancora gareggiato qui. Fai il primo tempo.|Nadie de tu grupo ha corrido aquí todavía. Marca el primer tiempo.
+Alle Strecken|All courses|Toutes les pistes|Tutte le piste|Todas las pistas
+{}, Stärke {}|{1}, rating {2}|{1}, niveau {2}|{1}, livello {2}|{1}, nivel {2}
+Die Bestenliste mit Freunden gibt es auf der Website und in der Android-App, nicht hier in Claude.|The leaderboard with friends is on the website and in the Android app, not here in Claude.|Le classement entre amis est sur le site et dans l’appli Android, pas ici dans Claude.|La classifica con gli amici è sul sito e nell’app Android, non qui in Claude.|La clasificación con amigos está en la web y en la app de Android, no aquí en Claude.
+Vergleiche deine Zeiten im Zeitfahren mit Freunden. Eine Gruppe hat bis zu {} Mitglieder und braucht keine Anmeldung. Deine bisherigen Bestzeiten kommen mit hinein.|Compare your time trial results with friends. A group has up to {1} members and needs no account. Your existing best times are included.|Compare tes chronos avec tes amis. Un groupe compte jusqu’à {1} membres, sans inscription. Tes records actuels sont inclus.|Confronta i tuoi tempi con gli amici. Un gruppo ha fino a {1} membri, senza registrazione. I tuoi record attuali sono inclusi.|Compara tus tiempos con amigos. Un grupo tiene hasta {1} miembros y no hace falta registrarse. Tus mejores tiempos actuales se incluyen.
+Dein Name in der Liste|Your name in the list|Ton nom dans la liste|Il tuo nome nella lista|Tu nombre en la lista
+Einer Gruppe beitreten|Join a group|Rejoindre un groupe|Entra in un gruppo|Unirse a un grupo
+Neue Gruppe|New group|Nouveau groupe|Nuovo gruppo|Grupo nuevo
+Du bekommst einen Code, den du deinen Freunden schickst.|You get a code to send to your friends.|Tu reçois un code à envoyer à tes amis.|Ricevi un codice da mandare agli amici.|Recibes un código para enviar a tus amigos.
+Gruppe gründen|Create group|Créer le groupe|Crea gruppo|Crear grupo
+Name und Zeiten laufen verschlüsselt über öffentliche Vermittlungsserver. Mehr dazu steht in der Datenschutzerklärung.|Name and times are encrypted and pass through public relay servers. See the privacy policy for more.|Nom et temps sont chiffrés et passent par des serveurs relais publics. Détails dans la politique de confidentialité.|Nome e tempi sono cifrati e passano da server pubblici. Maggiori dettagli nell’informativa sulla privacy.|El nombre y los tiempos van cifrados por servidores públicos. Más detalles en la política de privacidad.
+Gruppe|Group|Groupe|Gruppo|Grupo
+Bestzeiten|Best times|Records|Migliori tempi|Mejores tiempos
+Eine Bestzeit zählt, sobald mindestens zwei die Strecke gefahren sind.|A best time counts once at least two have raced the course.|Un record compte dès que deux joueurs ont couru la piste.|Un miglior tempo conta quando almeno due hanno fatto la pista.|Un mejor tiempo cuenta cuando al menos dos han corrido la pista.
+Wird abgeglichen|Syncing|Synchronisation|Sincronizzazione|Sincronizando
+Keine Verbindung. Gezeigt wird der letzte Stand.|No connection. Showing the last known state.|Pas de connexion. Dernier état connu affiché.|Nessuna connessione. Mostrato l’ultimo stato.|Sin conexión. Se muestra el último estado.
+Abgeglichen um {}|Synced at {1}|Synchronisé à {1}|Sincronizzato alle {1}|Sincronizado a las {1}
+Noch nicht abgeglichen|Not synced yet|Pas encore synchronisé|Non ancora sincronizzato|Aún sin sincronizar
+Jetzt abgleichen|Sync now|Synchroniser|Sincronizza ora|Sincronizar ahora
+Freunde einladen|Invite friends|Inviter des amis|Invita amici|Invitar a amigos
+Gruppe verlassen|Leave group|Quitter le groupe|Lascia il gruppo|Salir del grupo
+Gruppe verlassen?|Leave group?|Quitter le groupe ?|Lasciare il gruppo?|¿Salir del grupo?
+Deine Zeiten verschwinden aus der Liste der anderen. Deine eigenen Bestzeiten bleiben auf diesem Gerät.|Your times disappear from the others’ list. Your own best times stay on this device.|Tes temps disparaissent de la liste des autres. Tes propres records restent sur cet appareil.|I tuoi tempi spariscono dalla lista degli altri. I tuoi record restano su questo dispositivo.|Tus tiempos desaparecen de la lista de los demás. Tus mejores tiempos siguen en este dispositivo.
+Zum Verlassen brauchst du kurz Internet.|You need to be online briefly to leave.|Il faut Internet un instant pour quitter.|Per uscire serve un attimo Internet.|Para salir necesitas Internet un momento.
+Noch offen|Not raced|À faire|Da fare|Pendiente
+Noch keine Zeiten. Fahr eine Strecke im Zeitfahren, dann steht sie hier.|No times yet. Race a time trial and it shows up here.|Pas encore de temps. Fais un contre-la-montre et il apparaîtra ici.|Ancora nessun tempo. Fai una prova a tempo e comparirà qui.|Aún no hay tiempos. Haz una contrarreloj y aparecerá aquí.
+Zeitgleich mit {} auf Platz 1 in deiner Gruppe.|Tied with {1} for 1st in your group.|À égalité avec {1} à la 1re place de ton groupe.|A pari tempo con {1} al 1º posto nel tuo gruppo.|Empatado con {1} en el 1.er puesto de tu grupo.
+Platz {} von {} in deiner Gruppe. {} führt mit {} ({}).|Rank {1} of {2} in your group. {3} leads with {4} ({5}).|{1}e sur {2} dans ton groupe. {3} mène en {4} ({5}).|{1}º su {2} nel tuo gruppo. {3} guida con {4} ({5}).|Puesto {1} de {2} en tu grupo. {3} lidera con {4} ({5}).
+Platz 1 von {} in deiner Gruppe, {} vor {}.|Rank 1 of {1} in your group, {2} ahead of {3}.|1er sur {1} dans ton groupe, {2} devant {3}.|1º su {1} nel tuo gruppo, {2} davanti a {3}.|Puesto 1 de {1} en tu grupo, {2} por delante de {3}.
+Schlag meine Zeiten im Zeitfahren von Ski Alpin World Cup.|Beat my time trial results in Ski Alpin World Cup.|Bats mes chronos dans Ski Alpin World Cup.|Batti i miei tempi in Ski Alpin World Cup.|Supera mis tiempos en Ski Alpin World Cup.
+Keine Verbindung. Bitte prüfe dein Internet und versuche es noch einmal.|No connection. Check your internet and try again.|Pas de connexion. Vérifie ton accès Internet et réessaie.|Nessuna connessione. Controlla Internet e riprova.|Sin conexión. Comprueba tu Internet e inténtalo otra vez.
+{} gibt es schon|{1} already exists|{1} existe déjà|{1} esiste già|{1} ya existe
+Bist du das, zum Beispiel auf einem anderen Gerät? Dann werden die Zeiten zusammengelegt.|Is that you, for example on another device? Then the times are merged.|C’est toi, par exemple sur un autre appareil ? Les temps seront alors réunis.|Sei tu, ad esempio su un altro dispositivo? Allora i tempi vengono uniti.|¿Eres tú, por ejemplo en otro dispositivo? Entonces se unen los tiempos.
+Ja, das bin ich|Yes, that’s me|Oui, c’est moi|Sì, sono io|Sí, soy yo
+Nein, jemand anderes|No, someone else|Non, quelqu’un d’autre|No, un’altra persona|No, otra persona
+Diese Gruppe ist voll.|This group is full.|Ce groupe est complet.|Questo gruppo è pieno.|Este grupo está lleno.
+Du bist in der Gruppe|You joined the group|Tu es dans le groupe|Sei nel gruppo|Estás en el grupo
+Du bist in der Gruppe mit {}|You are in a group with {1}|Tu es dans le groupe avec {1}|Sei nel gruppo con {1}|Estás en el grupo con {1}
+Noch sind keine Zeiten da. Sie kommen, sobald ein anderer aus der Gruppe das Spiel öffnet.|No times yet. They arrive once someone else from the group opens the game.|Pas encore de temps. Ils arrivent dès qu’un autre membre ouvre le jeu.|Ancora nessun tempo. Arrivano quando un altro del gruppo apre il gioco.|Aún no hay tiempos. Llegan cuando otro del grupo abra el juego.
+Du bist schon in einer Gruppe|You are already in a group|Tu es déjà dans un groupe|Sei già in un gruppo|Ya estás en un grupo
+Verlass sie zuerst, dann kannst du der neuen beitreten.|Leave it first, then you can join the new one.|Quitte-le d’abord, puis rejoins le nouveau.|Lascialo prima, poi entra nel nuovo.|Sal primero y luego únete al nuevo.
+Schick sie deinen Freunden.|Send it to your friends.|Envoie-la à tes amis.|Mandalo ai tuoi amici.|Envíasela a tus amigos.
+{} hat deine Bestzeit unterboten|{1} beat your best time|{1} a battu ton record|{1} ha battuto il tuo record|{1} ha superado tu mejor tiempo
+{}, {}: {} ({})|{1}, {2}: {3} ({4})|{1}, {2} : {3} ({4})|{1}, {2}: {3} ({4})|{1}, {2}: {3} ({4})
+Geist wird geladen|Loading ghost|Chargement du fantôme|Caricamento fantasma|Cargando fantasma
+Geist von {} nicht erreichbar|{1}’s ghost is not available|Fantôme de {1} indisponible|Fantasma di {1} non disponibile|Fantasma de {1} no disponible
+Du fährst gegen die Zwischenzeiten.|You race against the split times.|Tu cours contre les temps intermédiaires.|Gareggi contro i tempi intermedi.|Corres contra los parciales.
+Mit Freunden vergleichen|Compare with friends|Comparer avec des amis|Confronta con gli amici|Comparar con amigos
+Strecken|Courses|Pistes|Piste|Pistas
 `);

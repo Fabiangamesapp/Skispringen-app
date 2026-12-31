@@ -27,8 +27,8 @@ function onlNorm(s){return String(s||'').toUpperCase().replace(/O/g,'0').replace
 function onlCodeOk(c){return c.length===27&&onlCheck(c.slice(0,26))===c[26];}
 function onlFmt(c){return String(c||'').replace(/(.{4})(?=.)/g,'$1-');}
 var onlHex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
-async function onlDerive(code){const E=new TextEncoder(),room=onlHex(await crypto.subtle.digest('SHA-256',E.encode('fgalpin-room|'+code))).slice(0,32);
-  const kb=await crypto.subtle.digest('SHA-256',E.encode('fgalpin-key|'+code)),key=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['encrypt','decrypt']);return {room,key};}
+async function onlDerive(code,art='fgalpin'){const E=new TextEncoder(),room=onlHex(await crypto.subtle.digest('SHA-256',E.encode(art+'-room|'+code))).slice(0,32);
+  const kb=await crypto.subtle.digest('SHA-256',E.encode(art+'-key|'+code)),key=await crypto.subtle.importKey('raw',kb,'AES-GCM',false,['encrypt','decrypt']);return {room,key};}
 function onlB64(u){let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);}
 function onlUnB64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}
 function onlStr(s,n){return String(s==null?'':s).normalize('NFC').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069<>]/g,'').slice(0,n||200);}
@@ -69,7 +69,7 @@ var MQ={use(){return {join:async(name,key)=>{if(!key)throw {code:'nokey'};
     onPeers:(cb,err)=>{const o={cb,err};cbs.push(o);setTimeout(emit,0);return ()=>{const i=cbs.indexOf(o);if(i>=0)cbs.splice(i,1);};},
     leave:async()=>{closed=true;clearInterval(hb);clearInterval(ping);document.removeEventListener('visibilitychange',wach);removeEventListener('online',wach);for(const K of LK){clearTimeout(K.to);send(K,'');try{K.ws.send(new Uint8Array([0xE0,0]));}catch(_){}zu(K);}}};}};}};
 // ---- Zustand ----
-var NET={ver:'3.29',role:null,room:null,code:null,other:null,osid:null,sid:Math.random().toString(36).slice(2,9),out:[],seq:0,lastIn:0,buf:null,base:null,ph:'hub',rdy:0,ordy:0,lv:null,olv:null,mjI:0,ep:1,err:'',eigen:undefined,unsub:null,mt:0,ts:0};
+var NET={ver:'3.30',role:null,room:null,code:null,other:null,osid:null,sid:Math.random().toString(36).slice(2,9),out:[],seq:0,lastIn:0,buf:null,base:null,ph:'hub',rdy:0,ordy:0,lv:null,olv:null,mjI:0,ep:1,err:'',eigen:undefined,unsub:null,mt:0,ts:0};
 var NET_WEB='https://fabiangamesapp.github.io/Skispringen-app/ski-alpin/spielen/';
 var netAvail=()=>!(window.claude&&claude.use)&&typeof WebSocket!=='undefined'&&!!(window.crypto&&crypto.subtle)&&typeof CompressionStream!=='undefined';
 var netOn=()=>!!(NET.room&&NET.other&&NET.other.ver===NET.ver),netIch=()=>NET.role==='g'?1:0,netEr=()=>DBX.duo?duoVor(DBX.duo.S[1-netIch()]):'';
@@ -84,7 +84,7 @@ var netN=(v,a,b,z)=>{v=Number(v);return Number.isFinite(v)?clamp(v,a,b):z;};
 function netDiff(a,b){if(a===b)return undefined;const o=x=>x&&typeof x==='object'&&!Array.isArray(x);if(o(a)&&o(b)){const r={};let n=0;for(const k in b){const d=k in a?netDiff(a[k],b[k]):{$v:b[k]};if(d!==undefined){r[k]=d;n++;}}const x=Object.keys(a).filter(k=>!(k in b));if(x.length){r.$x=x;n++;}return n?r:undefined;}return JSON.stringify(a)===JSON.stringify(b)?undefined:{$v:b};}
 function netPatch(a,p){if(p&&typeof p==='object'&&'$v' in p)return p.$v;const r=a&&typeof a==='object'?a:{};for(const k in p){if(k==='$x'){for(const x of p.$x)delete r[x];continue;}r[k]=netPatch(r[k],p[k]);}return r;}
 var netRund=(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v,netKopie=o=>JSON.parse(JSON.stringify(o,netRund));
-function netHash(o){const s=JSON.stringify(o);let h=2166136261;for(let i=0;i<s.length;i+=7){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return s.length+'.'+(h>>>0).toString(36);}
+function netHash(o){const s=JSON.stringify(o);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return s.length+'.'+(h>>>0).toString(36);}
 // Reihenfolge der Schlüssel vereinheitlichen, sonst unterscheiden sich die Prüfsummen nach einem Flicken
 function netOrd(o){if(Array.isArray(o))return o.map(netOrd);if(o&&typeof o==='object'){const r={};for(const k of Object.keys(o).sort())r[k]=netOrd(o[k]);return r;}return o;}
 // ---- Nachrichten: gepackt, in Stücken, jede wird quittiert ----
@@ -113,14 +113,15 @@ function netUi(){if(UI.cur==='career'||UI.cur==='netw'||UI.cur==='netj')UI.redra
 // Gegenseite ist neu da (erstes Mal oder nach dem Neuladen)
 function netNeu(){if(!netGast()){netFull(1).then(()=>{if(NET.ph==='race'&&netF())netSend('race',netRace());netSend('rdy',NET.rdy);});}else{NET.ordy=0;if(netF()&&!FL.fertig){setLive(null);FL=null;$('#race').hidden=true;NET.ph='hub';CT='over';UI.stack=[['home']];if(DBX.duo){duoIn(1);draw('career');}toast('Verbindung neu aufgebaut','Das Rennen beginnt von vorn.');}}}
 // ---- Abgleich: Gastgeber → Gast ----
-var netBild=()=>netSan(netOrd(netKopie(ser('duo'))),0,{n:0});
+// Wer gerade angezeigt wird (act), ist auf jedem Handy anders und gehört nicht zum Abgleich
+var netBild=()=>{const o=netSan(netOrd(netKopie(ser('duo'))),0,{n:0});o.act=0;return o;};
 async function netFull(o){if(!netOn()||netGast())return;clearTimeout(NET.ts);NET.base=netBild();return netSend('full',{D:NET.base,k:o?++NET.ep:NET.ep});}
 async function netSync(o){if(!netOn()||netGast())return;clearTimeout(NET.ts);if(!NET.base)return netFull(o);const b=netBild(),p=netDiff(NET.base,b);NET.base=b;if(o)NET.ep++;if(p||o)return netSend('patch',{p:p||{},k:NET.ep,h:netHash(b)});}
 // Wird beim Speichern aufgerufen. Rückgabe true: Der Gast speichert nichts auf seinem Gerät, sein Stand geht zum Gastgeber
 function netSave(){if(!NET.room)return false;clearTimeout(NET.ts);if(netGast()){if(!NET.da)return false;if(NET.ph==='hub'&&DBX.duo)NET.ts=setTimeout(netS2,600);return true;}if(DUA&&DBX.duo&&DBX.duo.act===1)NET.ep++;if(NET.ph==='hub')NET.ts=setTimeout(()=>netSync(0),1200);return false;}
 function netS2(){clearTimeout(NET.ts);const D=DBX.duo;if(!D||!D.S)return;const S=Object.assign({},D.S[1],{W:undefined}),a=D.W.ath.P2;return netSend('s2',{k:NET.ep,S,a:{n:a.n,r:a.r,look:a.look,bib0:a.bib0}});}
 // Gast: Abbild übernehmen. Der Gastgeber zählt k hoch, wenn er auch den Stand von Spieler 2 geändert hat (Rennen, Pause, Saisonende). Ältere Meldungen des Gastes gelten dann nicht mehr
-function netNimm(b,k){k=netN(k,0,1e9,0);const o=k!==NET.ep||!NET.da;NET.ep=k;const alt=DBX.duo,neu=JSON.parse(JSON.stringify(b)),S=alt&&NET.da&&alt.S[1],a=S&&alt.W.ath.P2;for(const s of neu.S)s.W=neu.W;if(!o&&S){neu.S[1]=S;S.W=neu.W;for(const k of ['n','r','look','bib0','eff'])neu.W.ath.P2[k]=a[k];}
+function netNimm(b,k){k=netN(k,0,1e9,0);const o=k!==NET.ep||!NET.da;NET.ep=k;const alt=DBX.duo,neu=Object.assign(JSON.parse(JSON.stringify(b)),{act:1}),S=alt&&NET.da&&alt.S[1],a=S&&alt.W.ath.P2;for(const s of neu.S)s.W=neu.W;if(!o&&S){neu.S[1]=S;S.W=neu.W;for(const k of ['n','r','look','bib0','eff'])neu.W.ath.P2[k]=a[k];}
   if(NET.eigen===undefined)NET.eigen=alt||null;DBX.duo=neu;NET.da=1;if(DUA)DBX.career=neu.S[1];if(FL&&FL.net){FL.W=neu.W;for(const p of FL.P)p.S=neu.S[p.k];if(FL.cur){FL.S=FL.cur.S;FL.me=ME(FL.S);}}}
 // ---- Rennen: alles, was der Gast für seinen Lauf braucht ----
 var netE=x=>x?{t:x.time,d:x.dnf||0,s:(x.splits||[]).map(r2),v:Math.round(x.vmax||0),p:x.perfect||0,a:Math.round(x.maxAir||0),x:x.pen||0}:null;
