@@ -26,7 +26,7 @@ async function laden(pg) {
       if (RP) { const b = document.querySelector('#rpX,#rpSkip'); if (b) b.click(); return; }
     } catch (e) { (window.spielfehler = window.spielfehler || []).push(String(e)); } }, 60); });
 }
-const bis = async (pg, f, ms = 30000, a) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await pg.evaluate(f, a)) return (Date.now() - t) / 1000; } catch (_) {} await schlaf(100); } return 0; };
+const bis = async (pg, f, ms = 30000, a) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await pg.evaluate(f, a)) return Math.max(1, Date.now() - t) / 1000; /* nie 0: das hieße „nicht erreicht“ */ } catch (_) {} await schlaf(100); } return 0; };
 async function paar(urlsA, urlsB, extraB = '') {
   const A = await seite(urlsA), B = await seite(urlsB || urlsA, extraB);
   await A.evaluate(() => { newCareer('Host Eins', 'GER', 'mittel', 'm'); const q = JSON.parse(JSON.stringify(S.player)); q.name = 'Gast Zwei'; q.nat = 'AUT'; duoInit(q); for (const k in S.player.stats) { S.player.stats[k] = 85; S.duo.other.player.stats[k] = 84; } hub(); document.querySelector('#olH').click(); });
