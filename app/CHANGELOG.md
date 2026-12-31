@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.69.0
+- Skisprung: Abwechslungsreiche Reaktionen nach dem Sprung – Faust, Kusshand, Hand aufs Herz, Gruß vom Helm, Achselzucken, Hand in die Hüfte oder an die Stirn, passend zum Ergebnis
+- Skisprung: Der Springer schaut zuerst zur Anzeigetafel; derselbe Springer reagiert nicht mehr nach jedem Sprung gleich
+
 ## 2.68.1
 - Ski Alpin: Das Namenspaket gilt auch in der 2-Spieler-Karriere, wenn es später eingeschaltet wird
 
