@@ -1460,4 +1460,104 @@ Gegnerstufe {}|Opponent level {1}|Niveau d’adversaires {1}|Livello avversari {
 Gilt für alle Disziplinen.|Applies to all disciplines.|Valable pour toutes les disciplines.|Vale per tutte le discipline.|Vale para todas las disciplinas.
 Gilt für {}.|Applies to {1}.|Valable pour {1}.|Vale per {1}.|Vale para {1}.
 mittelschwer|medium|moyen|medio|medio
+# 3.27 Kommentar
+Vier Jahre Arbeit für diesen einen Lauf. {n} ist unterwegs.|Four years of work for this one run. {n} is on course.|Quatre ans de travail pour cette descente. {n} est en piste.|Quattro anni di lavoro per questa discesa. {n} è in pista.|Cuatro años de trabajo para esta bajada. {n} ya está en pista.
+Olympia! Hier werden Karrieren entschieden. Los geht es für {n}.|The Olympics! Careers are decided here. Off goes {n}.|Les Jeux ! Ici se jouent des carrières. C’est parti pour {n}.|Le Olimpiadi! Qui si decidono le carriere. Via per {n}.|¡Los Juegos! Aquí se deciden carreras. Allá va {n}.
+Die ganze Welt schaut zu, wenn {n} jetzt startet.|The whole world is watching as {n} starts now.|Le monde entier regarde {n} s’élancer.|Tutto il mondo guarda la partenza di {n}.|El mundo entero mira la salida de {n}.
+Nur drei bekommen heute eine Medaille. {n} will eine davon.|Only three will win a medal today. {n} wants one of them.|Seuls trois auront une médaille aujourd’hui. {n} en veut une.|Solo tre avranno una medaglia oggi. {n} ne vuole una.|Solo tres tendrán medalla hoy. {n} quiere una.
+WM-Rennen! Heute zählt nur das Podest. {n} ist auf der Strecke.|World Championship race! Only the podium counts today. {n} is on course.|Course des Mondiaux ! Seul le podium compte. {n} est en piste.|Gara mondiale! Oggi conta solo il podio. {n} è in pista.|¡Carrera del Mundial! Hoy solo cuenta el podio. {n} está en pista.
+Es geht um den Weltmeistertitel. {n} stößt sich ab.|The world title is at stake. {n} pushes off.|Le titre mondial est en jeu. {n} s’élance.|In palio c’è il titolo mondiale. {n} parte.|Está en juego el título mundial. {n} sale.
+Punkte gibt es hier keine, nur Medaillen. {n} startet.|No points here, only medals. {n} starts.|Pas de points ici, seulement des médailles. {n} part.|Qui niente punti, solo medaglie. Parte {n}.|Aquí no hay puntos, solo medallas. Sale {n}.
+Ein Lauf, eine Chance auf Gold. {n} legt los.|One run, one shot at gold. {n} gets going.|Une descente, une chance de décrocher l’or. {n} y va.|Una discesa, una chance per l’oro. Ecco {n}.|Una bajada, una oportunidad de oro. Arranca {n}.
+Weltcupfinale! Hier sind nur noch die Besten dabei. {n} ist unterwegs.|World Cup final! Only the best are here. {n} is on course.|Finale de la Coupe du monde ! Seuls les meilleurs sont là. {n} est en piste.|Finale di Coppa! Ci sono solo i migliori. {n} è in pista.|¡Final de la Copa! Solo quedan los mejores. {n} está en pista.
+Das letzte Rennen des Winters für {n}.|The last race of the winter for {n}.|Dernière course de l’hiver pour {n}.|L’ultima gara dell’inverno per {n}.|La última carrera del invierno para {n}.
+Heimrennen! Hört euch diesen Empfang für {n} an!|Home race! Listen to that welcome for {n}!|Course à domicile ! Écoutez cet accueil pour {n} !|Gara di casa! Sentite che accoglienza per {n}!|¡Carrera en casa! ¡Qué recibimiento para {n}!
+Vor eigenem Publikum startet jetzt {n}.|In front of the home crowd, here comes {n}.|Devant son public, voici {n}.|Davanti al pubblico di casa, ecco {n}.|Ante su público sale {n}.
+Die Fahnen gehen hoch, {n} fährt daheim.|The flags go up, {n} is racing at home.|Les drapeaux se lèvent, {n} court chez soi.|Si alzano le bandiere, {n} gareggia in casa.|Se alzan las banderas, {n} corre en casa.
+Halbzeitführung! {n} startet zuletzt und hat alles in der Hand.|Halfway leader! {n} starts last with everything in hand.|En tête à mi-course ! {n} part en dernier, tout est entre ses mains.|In testa a metà gara! {n} parte alla fine e ha tutto in mano.|¡Líder tras la primera manga! {n} sale al final con todo en su mano.
+Alle warten im Ziel, nur {n} steht noch oben.|Everyone is waiting at the finish, only {n} is still up there.|Tous attendent en bas, il ne reste que {n} en haut.|Tutti aspettano al traguardo, in cima resta solo {n}.|Todos esperan en meta, arriba solo queda {n}.
+Diesen Vorsprung jetzt verwalten oder ausbauen? {n} fährt los.|Defend the lead or extend it? {n} sets off.|Gérer l’avance ou l’augmenter ? {n} s’élance.|Gestire il vantaggio o aumentarlo? {n} parte.|¿Defender la ventaja o ampliarla? {n} arranca.
+Zweiter Lauf, neuer Kurs. {n} will nach vorne.|Second run, new course. {n} wants to move up.|Deuxième manche, nouveau tracé. {n} veut remonter.|Seconda manche, nuovo tracciato. {n} vuole risalire.|Segunda manga, nuevo trazado. {n} quiere remontar.
+Jetzt ist nichts mehr zu verlieren. {n} greift an.|Nothing left to lose. {n} attacks.|Plus rien à perdre. {n} attaque.|Niente più da perdere. {n} attacca.|Ya no hay nada que perder. {n} ataca.
+Mit einem guten Lauf ist hier noch viel möglich für {n}.|A good run could still change a lot for {n}.|Avec une bonne manche, tout reste possible pour {n}.|Con una buona manche è ancora tutto aperto per {n}.|Con una buena manga aún es posible mucho para {n}.
+Flutlicht an, Ring frei für {n}.|Floodlights on, the stage is set for {n}.|Projecteurs allumés, place à {n}.|Riflettori accesi, tocca a {n}.|Focos encendidos, es el turno de {n}.
+Unter Flutlicht wirkt alles noch schneller. {n} startet.|Everything looks faster under the lights. {n} starts.|Sous les projecteurs, tout paraît plus rapide. {n} part.|Sotto i riflettori tutto sembra più veloce. Parte {n}.|Bajo los focos todo parece más rápido. Sale {n}.
+Die Sicht ist schlecht, jetzt braucht {n} Mut.|Visibility is poor, {n} needs courage now.|La visibilité est mauvaise, il faut du courage à {n}.|La visibilità è scarsa, a {n} serve coraggio.|Hay mala visibilidad, {n} necesita valor.
+Man sieht kaum drei Tore weit. {n} muss blind vertrauen.|You can barely see three gates ahead. {n} has to trust the line.|On voit à peine trois portes. {n} doit faire confiance à sa ligne.|Si vedono appena tre porte. {n} deve fidarsi della linea.|Apenas se ven tres puertas. {n} debe confiar en su línea.
+Eine frühe Startnummer, die Piste ist noch glatt. Gute Karten für {n}.|An early bib, the piste is still smooth. A good chance for {n}.|Un petit dossard, la piste est encore lisse. Belle chance pour {n}.|Pettorale basso, pista ancora liscia. Buona occasione per {n}.|Dorsal bajo, la pista sigue lisa. Buena ocasión para {n}.
+{n} legt eine erste Marke vor.|{n} sets an early mark.|{n} pose une première référence.|{n} fissa un primo riferimento.|{n} marca una primera referencia.
+Mit hoher Startnummer auf zerfahrener Piste: {n}.|High bib, rutted piste: {n}.|Gros dossard, piste marquée : {n}.|Pettorale alto, pista segnata: {n}.|Dorsal alto, pista marcada: {n}.
+Die Spuren sind tief geworden. Mal sehen, was {n} daraus macht.|The ruts are deep now. Let’s see what {n} makes of it.|Les traces sont profondes. Voyons ce qu’en fait {n}.|Le tracce sono profonde. Vediamo cosa sa fare {n}.|Las roderas ya son profundas. Veamos qué hace {n}.
+Sechzig Tore in nicht einmal einer Minute. {n} ist unterwegs.|Sixty gates in under a minute. {n} is on course.|Soixante portes en moins d’une minute. {n} est en piste.|Sessanta porte in meno di un minuto. {n} è in pista.|Sesenta puertas en menos de un minuto. {n} está en pista.
+Slalom, da entscheidet der Rhythmus. {n} startet.|Slalom, it’s all about rhythm. {n} starts.|En slalom, tout est question de rythme. {n} part.|Nello slalom decide il ritmo. Parte {n}.|En eslalon manda el ritmo. Sale {n}.
+Kurze Ski, schnelle Beine: {n}.|Short skis, quick feet: {n}.|Skis courts, jambes rapides : {n}.|Sci corti, gambe veloci: {n}.|Esquís cortos, piernas rápidas: {n}.
+Riesenslalom, die Grundschule des Skirennsports. {n} zeigt sie uns.|Giant slalom, the foundation of ski racing. {n} shows us how.|Le géant, l’école du ski de course. {n} nous la montre.|Il gigante, la base dello sci. {n} ce la mostra.|El gigante, la escuela del esquí. {n} nos la enseña.
+Runde Schwünge, viel Druck: Das ist die Aufgabe für {n}.|Round turns, plenty of pressure: that is the task for {n}.|Des courbes rondes, beaucoup de pression : voilà la tâche de {n}.|Curve rotonde e tanta pressione: è il compito di {n}.|Curvas redondas y mucha presión: esa es la tarea de {n}.
+{n} braucht jetzt Geduld am Tor und Mut dazwischen.|{n} needs patience at the gate and courage in between.|{n} a besoin de patience à la porte et d’audace entre deux.|A {n} servono pazienza alla porta e coraggio nel mezzo.|{n} necesita paciencia en la puerta y valor entre ellas.
+Super-G ohne Trainingslauf, nur mit der Besichtigung im Kopf. {n} startet.|Super-G with no training run, just the inspection in mind. {n} starts.|Super-G sans entraînement, juste la reconnaissance en tête. {n} part.|Super-G senza prove, solo la ricognizione in testa. Parte {n}.|Supergigante sin entrenamiento, solo el reconocimiento en la cabeza. Sale {n}.
+Hier muss jede Kuppe sitzen. {n} ist auf dem Weg.|Every roll has to be right here. {n} is on the way.|Chaque bosse doit être bien négociée. {n} est en route.|Ogni dosso va preso bene. {n} è in pista.|Aquí hay que acertar cada cambio de rasante. {n} va en camino.
+Tempo und Technik zugleich, das liegt nicht jedem. {n} fährt los.|Speed and technique at once, not for everyone. {n} sets off.|Vitesse et technique à la fois, ce n’est pas donné à tous. {n} s’élance.|Velocità e tecnica insieme, non è per tutti. {n} parte.|Velocidad y técnica a la vez, no es para todos. {n} arranca.
+Die Königsdisziplin! {n} stürzt sich hinunter.|The king of disciplines! {n} plunges down.|La discipline reine ! {n} plonge dans la pente.|La disciplina regina! {n} si lancia giù.|¡La prueba reina! {n} se lanza cuesta abajo.
+Rund zwei Minuten volle Konzentration warten auf {n}.|About two minutes of full focus lie ahead for {n}.|Environ deux minutes de concentration totale attendent {n}.|Circa due minuti di massima concentrazione per {n}.|A {n} le esperan unos dos minutos de máxima concentración.
+Über hundert Sachen auf blankem Schnee: {n} ist bereit.|Over a hundred on hard snow: {n} is ready.|Plus de cent à l’heure sur neige dure pour {n}.|Oltre i cento all’ora sulla neve dura per {n}.|A más de cien sobre nieve dura: {n} está a punto.
+{v} km/h zeigt die Messung!|{v} km/h on the speed trap!|{v} km/h au radar !|{v} km/h al rilevamento!|¡{v} km/h en el radar!
+Jetzt geht die Post ab, {v} km/h!|Now it’s really flying, {v} km/h!|Ça file maintenant, {v} km/h !|Ora si vola, {v} km/h!|¡Ahora sí que vuela, {v} km/h!
+{v} km/h, und das auf zwei schmalen Kanten!|{v} km/h, on two thin edges!|{v} km/h, sur deux carres si fines !|{v} km/h, su due lamine sottili!|¡{v} km/h sobre dos cantos finísimos!
+Tiefer kann man kaum hocken: {v} km/h.|You can hardly tuck any lower: {v} km/h.|Difficile de se faire plus petit : {v} km/h.|Più bassi di così è difficile: {v} km/h.|Más agachado, imposible: {v} km/h.
+Jetzt wird es richtig steil!|Now it gets really steep!|Maintenant, ça devient vraiment raide !|Ora diventa davvero ripido!|¡Ahora se pone muy empinado!
+Hier fällt der Hang einfach weg.|The slope just drops away here.|Ici, la pente se dérobe.|Qui il pendio sparisce sotto gli sci.|Aquí la ladera desaparece bajo los esquís.
+Im Steilhang kommt alles auf den Außenski an.|On the steep it all comes down to the outside ski.|Dans le raide, tout repose sur le ski extérieur.|Sul ripido conta solo lo sci esterno.|En lo empinado todo depende del esquí exterior.
+Im Flachen gilt: Ski laufen lassen.|On the flat, just let the skis run.|Sur le plat, il faut laisser glisser.|In piano bisogna lasciar correre gli sci.|En lo llano hay que dejar correr los esquís.
+Hier gewinnt der bessere Wachser.|This is where the better wax wins.|Ici, c’est le meilleur fartage qui gagne.|Qui vince la sciolina migliore.|Aquí gana la mejor cera.
+Jetzt bloß kein Tempo verschenken.|Don’t give any speed away now.|Surtout ne pas perdre de vitesse ici.|Ora non bisogna perdere velocità.|Ahora no hay que regalar velocidad.
+Der Zielhang! Noch einmal alles geben!|The final pitch! One last push!|Le mur final ! Il faut tout donner !|Il muro finale! Bisogna dare tutto!|¡El muro final! ¡Hay que darlo todo!
+Die letzten Tore, die Beine brennen!|The last gates, the legs are burning!|Les dernières portes, les jambes brûlent !|Le ultime porte, le gambe bruciano!|¡Las últimas puertas, arden las piernas!
+Man hört schon das Publikum im Ziel!|You can hear the crowd at the finish!|On entend déjà le public à l’arrivée !|Si sente già il pubblico al traguardo!|¡Ya se oye al público en la meta!
+Nur noch wenige Sekunden bis ins Ziel.|Just a few seconds to the finish.|Plus que quelques secondes.|Mancano pochi secondi.|Faltan pocos segundos.
+Jetzt nur keinen Fehler mehr!|No mistakes now!|Plus d’erreur maintenant !|Ora niente errori!|¡Ahora ni un fallo más!
+Der Rhythmus ist wieder da.|The rhythm is back.|Le rythme est revenu.|Il ritmo è tornato.|Ha recuperado el ritmo.
+Gut gefangen nach dem Rutscher.|Good recovery after that slide.|Bien rattrapé après la glissade.|Ben ripreso dopo la sbandata.|Buena recuperación tras el derrape.
+Den Fehler abgehakt, jetzt läuft es wieder.|Mistake forgotten, it’s flowing again.|Erreur oubliée, ça repart.|Errore dimenticato, ora scorre di nuovo.|Error olvidado, vuelve a fluir.
+Das war Zentimeterarbeit am Tor!|That was a matter of centimetres at the gate!|C’était une question de centimètres !|Questione di centimetri alla porta!|¡Fue cuestión de centímetros!
+Ganz eng! Da war kaum noch Platz.|So tight! Hardly any room there.|Très serré ! Il n’y avait presque plus de place.|Strettissimo! Quasi non c’era spazio.|¡Muy justo! Casi no quedaba sitio.
+Da fliegt die Stange zur Seite!|The pole goes flying!|Le piquet vole !|Il palo vola via!|¡El palo sale volando!
+Da hat {n} Zeit gutgemacht!|{n} has made up time there!|{n} a repris du temps !|{n} ha recuperato tempo!|¡{n} ha recuperado tiempo!
+Dieser Abschnitt war stark, der Abstand stimmt jetzt.|A strong section, the gap looks better now.|Belle portion, l’écart est meilleur.|Tratto forte, il distacco ora è migliore.|Gran tramo, la diferencia mejora.
+Es wird immer schneller!|Getting faster and faster!|De plus en plus vite !|Sempre più veloce!|¡Cada vez más rápido!
+Noch vorne, aber der Vorsprung schmilzt!|Still ahead, but the lead is melting!|Toujours devant, mais l’avance fond !|Ancora davanti, ma il vantaggio si scioglie!|¡Sigue delante, pero la ventaja se derrite!
+Da ging Zeit verloren, es wird knapp.|Time lost there, it’s getting close.|Du temps perdu, ça devient serré.|Tempo perso, si fa stretta.|Tiempo perdido, se pone ajustado.
+Das reicht noch, aber gerade so.|Still enough, but only just.|C’est encore bon, mais de peu.|Basta ancora, ma di poco.|Aún basta, pero por poco.
+Goldkurs! {n} steht ganz oben!|On course for gold! {n} is on top!|Vers l’or ! {n} est tout en haut !|In corsa per l’oro! {n} è in testa!|¡Camino del oro! ¡{n} está en lo más alto!
+Diese Zeit kann eine Medaille wert sein! {n} führt!|That time could be worth a medal! {n} leads!|Ce temps peut valoir une médaille ! {n} est en tête !|Questo tempo può valere una medaglia! {n} è in testa!|¡Ese tiempo puede valer medalla! ¡{n} lidera!
+Was für ein Lauf auf der größten Bühne! {n} führt!|What a run on the biggest stage! {n} leads!|Quelle manche sur la plus grande scène ! {n} est en tête !|Che discesa sul palcoscenico più grande! {n} in testa!|¡Qué bajada en el mayor escenario! ¡{n} lidera!
+Medaillenrang für {n}! Jetzt heißt es zittern.|A medal position for {n}! Now comes the wait.|Place de médaille pour {n} ! Il faut attendre maintenant.|Posizione da medaglia per {n}! Ora si trema.|¡Puesto de medalla para {n}! Ahora toca esperar.
+Rang {r}, das wäre im Moment eine Medaille!|Rank {r}, that would be a medal right now!|Rang {r}, ce serait une médaille pour l’instant !|Posto {r}, per ora sarebbe una medaglia!|¡Puesto {r}, ahora mismo sería medalla!
+{n} schaut auf die Tafel und kann es kaum fassen: Rang {r}!|{n} looks at the board in disbelief: rank {r}!|{n} regarde le tableau, incrédule : rang {r} !|{n} guarda il tabellone senza parole: posto {r}!|{n} mira el marcador y no se lo cree: ¡puesto {r}!
+So bitter, nur {d} Sekunden fehlen!|So cruel, just {d} seconds short!|Quelle déception, il ne manque que {d} seconde !|Che beffa, mancano solo {d} secondi!|¡Qué rabia, faltan solo {d} segundos!
+Ein Wimpernschlag! {d} Sekunden hinter der Spitze.|The blink of an eye! {d} seconds off the lead.|Un battement de cil ! {d} seconde derrière la tête.|Un battito di ciglia! {d} secondi dalla vetta.|¡Un parpadeo! A {d} segundos de la cabeza.
+Fast! {d} Sekunden, das ist eine Skilänge.|Almost! {d} seconds, that’s one ski length.|Presque ! {d} seconde, c’est une longueur de ski.|Quasi! {d} secondi, la lunghezza di uno sci.|¡Casi! {d} segundos, el largo de un esquí.
+Rang {r}, da war heute mehr drin.|Rank {r}, there was more in it today.|Rang {r}, il y avait mieux à faire.|Posto {r}, oggi si poteva fare di più.|Puesto {r}, hoy se podía más.
+Kein guter Tag für {n}, Rang {r}.|Not a good day for {n}, rank {r}.|Mauvais jour pour {n}, rang {r}.|Giornata no per {n}, posto {r}.|No es el día de {n}, puesto {r}.
+Im Ziel, aber der Rückstand ist groß. Rang {r}.|At the finish, but the gap is big. Rank {r}.|À l’arrivée, mais l’écart est grand. Rang {r}.|Al traguardo, ma il distacco è grande. Posto {r}.|En meta, pero la diferencia es grande. Puesto {r}.
+# 3.27 WM und Olympia
+Kämpfe um Gold|Fight for gold|Vise l’or|Lotta per l’oro|Lucha por el oro
+Weiter: {}. Rennen|Continue: race {1}|Suite : course {1}|Continua: gara {1}|Continuar: carrera {1}
+Es geht um Medaillen|Medals are at stake|Des médailles sont en jeu|In palio ci sono medaglie|Hay medallas en juego
+Beendet|Finished|Terminé|Concluso|Terminado
+Läuft gerade|Under way|En cours|In corso|En curso
+Morgen geht es los|Starts tomorrow|Ça commence demain|Si comincia domani|Empieza mañana
+In {} Tagen|In {1} days|Dans {1} jours|Tra {1} giorni|En {1} días
+Qualifiziert|Qualified|Qualifié|Qualificato|Clasificado
+Stärke {} von 76|Strength {1} of 76|Force {1} sur 76|Forza {1} su 76|Fuerza {1} de 76
+Ab dem Weltcup bist du dabei. Bis dahin fahren die anderen um die Medaillen.|You join in once you reach the World Cup. Until then the others race for the medals.|Tu seras de la partie dès la Coupe du monde. D’ici là, les autres se disputent les médailles.|Ci sarai anche tu dalla Coppa del Mondo. Fino ad allora sono gli altri a giocarsi le medaglie.|Participarás cuando llegues a la Copa del Mundo. Hasta entonces, los demás compiten por las medallas.
+Deine Medaillen:|Your medals:|Tes médailles :|Le tue medaglie:|Tus medallas:
+Dein Programm|Your programme|Ton programme|Il tuo programma|Tu programa
+Favoriten|Favourites|Favoris|Favoriti|Favoritos
+{} Rennen, {} Medaillen|{1} races, {2} medals|{1} courses, {2} médailles|{1} gare, {2} medaglie|{1} carreras, {2} medallas
+Hier gibt es keine Weltcuppunkte. Es zählen nur die ersten drei Plätze.|There are no World Cup points here. Only the top three places count.|Pas de points de Coupe du monde ici. Seules les trois premières places comptent.|Qui niente punti di Coppa. Contano solo i primi tre posti.|Aquí no hay puntos de la Copa. Solo cuentan los tres primeros puestos.
+Zum ersten Rennen|To the first race|Vers la première course|Alla prima gara|A la primera carrera
+Gold!|Gold!|L’or !|Oro!|¡Oro!
+Silber!|Silver!|L’argent !|Argento!|¡Plata!
+Bronze!|Bronze!|Le bronze !|Bronzo!|¡Bronce!
+Danach: {}, {}|Next: {1}, {2}|Ensuite : {1}, {2}|Poi: {1}, {2}|Después: {1}, {2}
 `);

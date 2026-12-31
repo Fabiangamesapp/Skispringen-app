@@ -24,7 +24,7 @@ var LS=new WeakMap(),LOBS=null,LATT=['aria-label','placeholder'];
 function trNode(n){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)||p.hasAttribute&&p.hasAttribute('data-nt'))return;const o=LS.get(n),v=n.data;if(o&&o.o===v&&o.l===LG)return;const src=o&&o.o===v?o.s:v,t=tr(src);if(t!==src||o)LS.set(n,{s:src,o:t,l:LG});if(t!==v)n.data=t;}
 function trAttr(e){for(const k of LATT)if(e.hasAttribute(k)){const m=LS.get(e)||{},v=e.getAttribute(k),src=m[k]&&m[k][1]===v?m[k][0]:v,t=tr(src);m[k]=[src,t];LS.set(e,m);if(t!==v)e.setAttribute(k,t);}}
 function trTree(e){if(e.nodeType===3)return trNode(e);if(e.nodeType!==1)return;trAttr(e);const w=document.createTreeWalker(e,5);let n;while(n=w.nextNode())n.nodeType===3?trNode(n):trAttr(n);}
-function setLang(l,first){if(!LANGS[l])l='en';LG=l;LC.clear();document.documentElement.lang=l;if(!first)try{localStorage.setItem('fgski_lang',l);}catch(e){}
+function setLang(l,first){if(!LANGS[l])l='en';LG=l;LC.clear();document.documentElement.lang=l;if(!first){try{localStorage.setItem('fgski_lang',l);}catch(e){}if(typeof extraPush==='function')extraPush();}
   if(LOBS)LOBS.disconnect();trTree(document.body);if(l!=='de'){LOBS=LOBS||new MutationObserver(L=>{for(const m of L)if(m.type==='characterData')trNode(m.target);else for(const n of m.addedNodes)trTree(n);});LOBS.observe(document.body,{childList:true,subtree:true,characterData:true});}
   if(typeof VO!=='undefined'){VO.v=null;}}
 function firstLang(){try{for(const k of ['fgski_lang','skisprung_lang']){const l=localStorage.getItem(k);if(l&&LANGS[l])return l;if(l)return 'en';}}catch(e){}const n=(navigator.language||'de').slice(0,2).toLowerCase();return LANGS[n]?n:'en';}

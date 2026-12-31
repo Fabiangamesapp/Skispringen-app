@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.66.0
+- Ski Alpin: WM und Olympia viel sichtbarer: Karte mit Countdown, Programm und Qualifikation, Eröffnung vor dem ersten Rennen, eigene Farben im Kalender, im Rennen und an der Strecke, Medaillenschrank im Profil
+- Ski Alpin: Kommentator mit fast doppelt so vielen Sätzen, passend zu Disziplin, Lage und Großereignis. Kein Satz kommt wieder, bevor alle anderen dran waren
+- Ski Alpin: Ideallinie, Gegnerstufe, Sprache und alle anderen Einstellungen bleiben in der Claude-Version jetzt erhalten
+- Ski Alpin: Bestzeiten im Zeitfahren gingen seit 2.62.0 bei jedem Neustart verloren, behoben
+
 ## 2.65.0
 - Ski Alpin: Strecken wieder nach echten Messwerten gesteckt. Abfahrten hatten viel zu wenige Kurven und sind neu gesetzt, der Super-G hat weitere Schwünge. Nur die engsten Kurven sind leicht entschärft, die Siegerzeiten bleiben wie im Weltcup
 - Ski Alpin: Gegnerstufe von 0 bis 110, für jede Disziplin einzeln einstellbar. 100 ist das Tempo echter Weltcuprennen
