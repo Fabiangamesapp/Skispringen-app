@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.81.1
+
+- Skisprung: Das Weitenfeld steht bei der Landung in allen Kameras rechts neben dem Springer. In TV-Kamera und TV-Regie verdeckte es bisher den Telemark.
+- Skisprung: Der Kameraknopf hat auch in der TV-Regie ein passendes Symbol.
+
 ## 2.81.0
 - Ski Alpin: Einstieg für neue Spieler – im allerersten Lauf zeigt das Spiel einen Handgriff nach dem anderen statt eines langen Textes
 - Ski Alpin: Liegt man weit hinter dem Mittelfeld, schlägt das Spiel eine passende leichtere Gegnerstufe vor
