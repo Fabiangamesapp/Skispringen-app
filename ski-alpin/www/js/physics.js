@@ -22,6 +22,8 @@ function paceOf(C,cond){if(C.pace)return C.pace;const o=new Float32Array(C.N).fi
 function vcap(m,v){return v>m?Math.min(6.5,(v-m)*1.5):0;}
 // Abstoß aus dem Starthaus: Kraft 0–1, wirkt bei wenig Tempo am stärksten; zu hastiges Nachsetzen verpufft
 var PUSH_MAX=6,PUSH_S={SL:11,GS:22,SG:42,DH:48};
+// Sprung ohne Abdrücken: Anteil des Absprungs, den die Beine von selbst schlucken [Anteil, m/s]. Gedrückt wären es .55 und .6
+var JP=[.42,.4];
 function pushOpen(R){return !R.done&&!R.air&&R.np<PUSH_MAX&&R.s<PUSH_S[R.C.disc]&&R.v<11.5&&R.t<5&&(!R.np||R.t-R.pu<1.5);}
 function pushOff(R,k){const gap=R.t-R.pu;if(!pushOpen(R))return 0;const q=k*clamp(gap/.42,.15,1),d=2.05*q*Math.max(0,1-R.v/12.5);R.v+=d;R.pu=R.t;R.np++;return q;}
 function stepRun(R,dt,st,br,tk){
@@ -66,7 +68,7 @@ function stepRun(R,dt,st,br,tk){
   // senkrecht: Abheben, Flug, Landung
   {const q2=clamp(R.s+C.PRE,0,C.N-2),a=q2|0,g=q2-a,hg=C.h[a]+(C.h[a+1]-C.h[a])*g,vg=(C.dh[a]+(C.dh[a+1]-C.dh[a])*g)*sd;
     if(!R.air){const vy=dh*sd,yb=R.y+(R.vyg==null?vy:R.vyg)*dt-.5*G0*dt*dt;
-      if(C.speed&&yb>hg+.004&&vv>12){let up=(R.vyg||vy)-vg;if(!R.press)up*=.72;R.air=true;R.at=0;R.jumpS=R.s;R.vy=(R.vyg||vy)-(R.press?up*.55+.6:0);R.y=Math.max(hg,yb-(R.press?.05:0));R.ev='jump';}
+      if(C.speed&&yb>hg+.004&&vv>12){const up=(R.vyg||vy)-vg,dr=R.press||!C.jumps.some(j=>R.s>j.s-30&&R.s<j.s+14);/* Bodenwellen schluckt jeder von selbst, abdrücken muss man nur an den Sprüngen */R.air=true;R.at=0;R.jumpS=R.s;R.vy=(R.vyg||vy)-(dr?up*.55+.6:up*JP[0]+JP[1]);R.y=Math.max(hg,yb-(dr?.05:0));R.ev='jump';}
       else{R.y=hg;R.vyg=vg;}}
     else{R.vy-=G0*dt;R.y+=R.vy*dt;if(R.y<=hg){// Die Beine federn: über 6 m/s zählt nur noch knapp die Hälfte des zusätzlichen Aufpralls
         const i0=Math.max(0,vg-R.vy),im=i0<6?i0:6+(i0-6)*.42;R.air=false;R.y=hg;R.vyg=vg;R.impact=im;R.airD=R.s-R.jumpS;if(R.airD>R.maxAir)R.maxAir=R.airD;

@@ -40,8 +40,16 @@ function natSpline(X,Y,n){ // natürlicher kubischer Spline durch die Tor-Durchf
   return {u,u1,u2};}
 // Aufsprunghang: Hinter der Kante wird der Hang bis zur Zielweite T steiler (e = Mehrgefälle), damit die Fahrer wie in echt weit fliegen und weich landen. Danach gleicht ein flacheres Stück die Höhe wieder aus
 function landing(x,T,e){const a=T*.8,b=T*1.25,c=b+30,E=a/2+(b-a)+15,G=Math.max(90,T*2.6);if(x<a)return e*x/a;if(x<b)return e;if(x<c)return e*(1-sstep(0,1,(x-b)/30));return x<c+G?-e*E/G*(1-Math.cos((x-c)/G*6.28318)):0;}
-function makeCourse(vid,disc,sex,seed,run){
-  const key=[vid,disc,sex,seed,run||1].join('|');let C=COURSE_CACHE.get(key);if(C){return C;}
+// Speedstrecken werden nach dem Stecken probegefahren: Auch wer vor einem Sprung nicht abdrückt und deshalb weiter fliegt, muss das nächste Tor erreichen können.
+// Verpasst eine saubere Probefahrt ein Tor, rückt es ein Stück zur Linie der Nachbartore, dann folgt die nächste Probe. Kurse, die gleich bestehen, bleiben unverändert
+var PROBE=[[90,.98,.5],[62,.98,.5],[80,.85,.7]];
+function makeCourse(vid,disc,sex,seed,run){const key=[vid,disc,sex,seed,run||1].join('|');let C=COURSE_CACHE.get(key);if(C)return C;C=setCourse(vid,disc,sex,seed,run);
+  if(C.speed&&typeof simRun==='function'){const E=[],test=C=>PROBE.map(([t,k,m])=>simRun(C,perfFrom({tech:t},{disc}),{err:0,errA:0,margin:m,wob:0,react:1,risk:k,press:0},{sn:SNOW.kompakt},1)).filter(r=>r.dnf);
+    let r=test(C),n=0,B=C,b=r.length,N=C;while(r.length&&n<12&&!(n>3&&B===C)){n++;for(const x of r){const o=N.gates.filter(q=>q.k==='o'),j=o.findIndex(q=>q.s>=x.at-3),i=j<0?o.length-1:j;for(const [q,f] of [[i-1,.15],[i,.3],[i+1,.15]])if(o[q]&&Math.abs(o[q].s-x.at)<190)E.push([o[q].s,f]);}
+      N=setCourse(vid,disc,sex,seed,run,E);r=test(N);if(r.length<b){B=N;b=r.length;}}C=B;C.probe=n;C.rest=b;}
+  COURSE_CACHE.set(key,C);if(COURSE_CACHE.size>6)COURSE_CACHE.delete(COURSE_CACHE.keys().next().value);return C;}
+function setCourse(vid,disc,sex,seed,run,ease){
+  const key=[vid,disc,sex,seed,run||1].join('|');let C;
   const v=VENUES[vid],P=DP[disc],sp=disc==='SG'||disc==='DH',D=trackDef(vid,disc,sex);if(!D)throw Error('Keine Strecke '+vid+' '+disc);
   const r=RNG('gelände|'+vid+(sp?'s':disc)),k=RNG('kurs|'+key),FL0=D.L;
   // Super-G startet weiter unten auf der Abfahrtsstrecke, Damenabfahrt je nach Ort ebenfalls
@@ -112,6 +120,7 @@ function makeCourse(vid,disc,sex,seed,run){
     X.push(Math.max(X[X.length-1]+2,s-P.ap));Y.push(p);gates.push({s,p,t:-side,u:0,k:comb>0||ct>0?'v':del?'b':'o',i:gi++});ct=comb;side=-side;
     // in Kurven der Piste folgt die Kurssetzung dem Gelände
     s+=g;}
+  for(const [q,f] of ease||[]){let n=0;for(let i=1;i<X.length;i++)if(Math.abs(X[i]-q+P.ap)<Math.abs(X[n]-q+P.ap))n=i;if(n<1)continue;const z=n<X.length-1?lerp(Y[n-1],Y[n+1],(X[n]-X[n-1])/(X[n+1]-X[n-1])):Y[n-1];Y[n]=lerp(Y[n],z,f);}
   X.push(L);Y.push(Y[Y.length-1]*.3);X.push(L+60);Y.push(0);
   // Linie runden: Spline glätten und die Durchfahrten nachführen, damit die Krümmung nicht an jeder Stange spitz zuläuft
   const W=Math.max(1,Math.round((P.gap[0]+P.gap[1])*.5*.17)),YT=Y.slice(),m=L+61;let sm=null;
@@ -138,7 +147,7 @@ function makeCourse(vid,disc,sex,seed,run){
     sec:(D.sec||[]).map(([p,n])=>({s:Math.max(0,p-from),n})).filter((x,i,a)=>!(x.s===0&&a[i+1]&&a[i+1].s===0)),rocks:(sp&&D.rocks||[]).map(q=>q-from).filter(s=>s>40),
     bridge:D.bridge&&D.bridge-from>60?D.bridge-from:0,huts:(D.huts||[]).map(([m,q])=>[m-from,q]).filter(x=>x[0]>30&&x[0]<L-80),kf:disc==='DH'&&KFD[vid+sex]||disc==='SG'&&KFS[vid+sex]||(disc==='SG'&&D.ks||D.kf)||1,kw:sp?1:D.kf||1,real:!!D.real,geo:!!D.r,maxG:(()=>{let m=0;for(let i=from;i<=FL0;i++)m=Math.max(m,G[i]);return m/Math.sqrt(1-m*m);})(),
     drop:!from&&D.drop?D.drop:h[PRE]-h[PRE+L],speed:sp};
-  COURSE_CACHE.set(key,C);if(COURSE_CACHE.size>6)COURSE_CACHE.delete(COURSE_CACHE.keys().next().value);return C;}
+  return C;}
 function secName(C,s){let n='';for(const x of C.sec)if(s>=x.s)n=x.n;return n;}
 // Weltposition zu (s,u)
 function coursePos(C,s,u,o){const q=clamp(s+C.PRE,0,C.N-1.01),i=q|0,f=q-i,j=i+1;o=o||{};const t=lerp(C.th[i],C.th[j],f);

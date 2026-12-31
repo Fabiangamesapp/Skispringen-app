@@ -133,7 +133,7 @@ Bronze|Bronze|Bronze|Bronzo|Bronce
 Leicht|Easy|Facile|Facile|Fácil
 Schwer|Hard|Difficile|Difficile|Difícil
 Simulation|Simulation|Simulation|Simulazione|Simulación
-Alle Fahrhilfen an: Pfeile, Hilfe beim Lenken, beim Bremsen und am Tor.|All driving aids on: arrows, help with steering, braking and at the gates.|Toutes les aides activées : flèches, aide à la direction, au freinage et aux portes.|Tutti gli aiuti attivi: frecce, aiuto nella sterzata, in frenata e alle porte.|Todas las ayudas activas: flechas, ayuda al girar, al frenar y en las puertas.
+Alle Fahrhilfen an: Pfeile, Hilfe beim Lenken, beim Bremsen und am Tor, Sprünge drückt der Fahrer von selbst ab.|All driving aids on: arrows, help with steering, braking and at the gates, and jumps are pressed for you.|Toutes les aides activées : flèches, aide à la direction, au freinage et aux portes, sauts écrasés automatiquement.|Tutti gli aiuti attivi: frecce, aiuto nella sterzata, in frenata e alle porte, salti schiacciati da soli.|Todas las ayudas activas: flechas, ayuda al girar, al frenar y en las puertas, y los saltos se bajan solos.
 Jeder Torfehler kostet 2 s, auch wenn nur ein Fuß falsch vorbeifährt|Every missed gate costs 2 s, even if only one foot passes wrong|Chaque porte manquée coûte 2 s, même pour un seul pied|Ogni porta saltata costa 2 s, anche con un solo piede|Cada puerta fallada cuesta 2 s, aunque sea con un solo pie
 Ohne Fahrhilfen.|No driving aids.|Sans aides.|Senza aiuti.|Sin ayudas.
 Der Ski reagiert schnell und verzeiht kleine Fehler, ein Torfehler bedeutet Ausscheiden|The ski responds quickly and forgives small mistakes, a missed gate means you are out|Le ski réagit vite et pardonne les petites erreurs, une porte manquée élimine|Lo sci reagisce in fretta e perdona i piccoli errori, una porta saltata significa eliminazione|El esquí responde rápido y perdona pequeños errores, fallar una puerta es eliminación
@@ -1726,4 +1726,7 @@ Geist von {} nicht erreichbar|{1}’s ghost is not available|Fantôme de {1} ind
 Du fährst gegen die Zwischenzeiten.|You race against the split times.|Tu cours contre les temps intermédiaires.|Gareggi contro i tempi intermedi.|Corres contra los parciales.
 Mit Freunden vergleichen|Compare with friends|Comparer avec des amis|Confronta con gli amici|Comparar con amigos
 Strecken|Courses|Pistes|Piste|Pistas
+Abgedrückt|Pressed|Écrasé|Schiacciato|Apretado
+Nach unten wischen|Swipe down|Glisse vers le bas|Scorri verso il basso|Desliza hacia abajo
+Leertaste drücken|Press space|Appuie sur espace|Premi spazio|Pulsa espacio
 `);

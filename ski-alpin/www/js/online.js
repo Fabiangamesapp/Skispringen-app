@@ -69,7 +69,7 @@ var MQ={use(){return {join:async(name,key)=>{if(!key)throw {code:'nokey'};
     onPeers:(cb,err)=>{const o={cb,err};cbs.push(o);setTimeout(emit,0);return ()=>{const i=cbs.indexOf(o);if(i>=0)cbs.splice(i,1);};},
     leave:async()=>{closed=true;clearInterval(hb);clearInterval(ping);document.removeEventListener('visibilitychange',wach);removeEventListener('online',wach);for(const K of LK){clearTimeout(K.to);send(K,'');try{K.ws.send(new Uint8Array([0xE0,0]));}catch(_){}zu(K);}}};}};}};
 // ---- Zustand ----
-var NET={ver:'3.30',role:null,room:null,code:null,other:null,osid:null,sid:Math.random().toString(36).slice(2,9),out:[],seq:0,lastIn:0,buf:null,base:null,ph:'hub',rdy:0,ordy:0,lv:null,olv:null,mjI:0,ep:1,err:'',eigen:undefined,unsub:null,mt:0,ts:0};
+var NET={ver:'3.31',role:null,room:null,code:null,other:null,osid:null,sid:Math.random().toString(36).slice(2,9),out:[],seq:0,lastIn:0,buf:null,base:null,ph:'hub',rdy:0,ordy:0,lv:null,olv:null,mjI:0,ep:1,err:'',eigen:undefined,unsub:null,mt:0,ts:0};
 var NET_WEB='https://fabiangamesapp.github.io/Skispringen-app/ski-alpin/spielen/';
 var netAvail=()=>!(window.claude&&claude.use)&&typeof WebSocket!=='undefined'&&!!(window.crypto&&crypto.subtle)&&typeof CompressionStream!=='undefined';
 var netOn=()=>!!(NET.room&&NET.other&&NET.other.ver===NET.ver),netIch=()=>NET.role==='g'?1:0,netEr=()=>DBX.duo?duoVor(DBX.duo.S[1-netIch()]):'';

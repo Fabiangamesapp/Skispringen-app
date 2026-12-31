@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.73.0
+- Ski Alpin: Super-G und Abfahrt sind fairer – wer vor einem Sprung nicht nach unten wischt, verliert nur noch Zeit und verpasst nicht mehr zwangsläufig das nächste Tor
+- Ski Alpin: Bodenwellen neben den Sprüngen schluckt der Fahrer von selbst, so wie die Gegner
+- Ski Alpin: Großer Hinweis gut zwei Sekunden vor jedem Sprung; mit „Viel Hilfe“ drückt der Fahrer Sprünge von selbst ab
+- Ski Alpin: Speedkurse werden beim Stecken probegefahren, einzelne unerreichbare Tore rücken etwas zur Linie
+- Ski Alpin: Kein dunkles Aufblitzen mehr, wenn sich die Bildschärfe an die Leistung des Geräts anpasst
+
 ## 2.72.1
 - Skisprung: In der eigenen Sicht steht die Weite nach der Landung seitlich und verdeckt Ski und Telemark nicht mehr
 
