@@ -4,8 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
-## 2.76.0
+## 2.77.0
+- Ski Alpin: Fahrhilfen gleichmäßig gestaffelt – „Wenig Hilfe“ war im Slalom riskanter als die Stufe darüber und im Riesenslalom rund 10 bis 15 Sekunden langsamer als „Etwas Hilfe“
+- Ski Alpin: Aus „Ohne Hilfe“ wird „Kaum Hilfe“ mit schwacher Schwunghilfe, damit geübte Fahrer mit den Gegnern mithalten können. Ganz ohne geht es weiter, wenn man die Schwunghilfe in den Einstellungen ausschaltet
 
+## 2.76.0
 - Skisprung: Vor dem Sprung wird nur noch eine Zielweite genannt, die auf der Schanze möglich ist. Ist die Führung zu weit weg, steht dort der beste erreichbare Platz.
 - Skisprung: Der Continental Cup heißt jetzt auch auf Schanzenkarte, Banden, Startnummern und Einblendung so, die Sommer-Serie nun auch in der Einblendung.
 - Skisprung: Im Mixed-Team zählen Schanzenrekorde nur noch für das eigene Feld (Damen oder Herren).
