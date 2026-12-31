@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.78.0
+
+- Skisprung: Nach dem letzten Weltcup gibt es eine Siegerehrung für den Gesamtweltcup, bei der Sieger oder Siegerin die Kristallkugel bekommt.
+- Skisprung: Zum Saisonstart zählt für das Teamspringen die Gesamtwertung der letzten Saison. Bisher konnte der Gesamtweltcupsieger nicht nominiert sein.
+- Skisprung: Bei Punktgleichheit in der Qualifikation nennt der Text denselben Platz wie die Tabelle.
+- Skisprung: Beim Nachwuchs am Saisonende steht die Flagge dabei, wenn er aus einem anderen Land kommt.
+
 ## 2.77.0
 - Ski Alpin: Fahrhilfen gleichmäßig gestaffelt – „Wenig Hilfe“ war im Slalom riskanter als die Stufe darüber und im Riesenslalom rund 10 bis 15 Sekunden langsamer als „Etwas Hilfe“
 - Ski Alpin: Aus „Ohne Hilfe“ wird „Kaum Hilfe“ mit schwacher Schwunghilfe, damit geübte Fahrer mit den Gegnern mithalten können. Ganz ohne geht es weiter, wenn man die Schwunghilfe in den Einstellungen ausschaltet
