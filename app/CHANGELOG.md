@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.64.0
+- Skisprung: Im Karriere-Menü steht der nächste Wettkampf jetzt ganz oben, der Startknopf ist ohne Scrollen sichtbar
+- Skisprung: Form, Müdigkeit und „Erste Schritte“ stehen direkt darunter
+
 ## 2.63.0
 - Skisprung: Aufgeräumter Startbildschirm – der Hinweis verdeckt den Kopf des Springers nicht mehr und steht schmal unter der Ampel
 - Skisprung: Doppelte Angaben entfernt (Wind, „0,0 km/h“, „Grün – tippen“ für alle, die das Tutorial kennen)
