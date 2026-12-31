@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.76.0
+
+- Skisprung: Vor dem Sprung wird nur noch eine Zielweite genannt, die auf der Schanze möglich ist. Ist die Führung zu weit weg, steht dort der beste erreichbare Platz.
+- Skisprung: Der Continental Cup heißt jetzt auch auf Schanzenkarte, Banden, Startnummern und Einblendung so, die Sommer-Serie nun auch in der Einblendung.
+- Skisprung: Im Mixed-Team zählen Schanzenrekorde nur noch für das eigene Feld (Damen oder Herren).
+- Skisprung: Gleiche Nachnamen im Team stehen mit Anfangsbuchstaben. Die Schanzenkarte schneidet lange Namen nicht mehr über den Rand.
+
 ## 2.75.0
 - Ski Alpin: Deutlich weniger Rechenlast bei gleichem Bild – gezeichnet wird nur, was zu sehen ist, ferne Bäume sind einfacher aufgebaut
 - Ski Alpin: Schnelle Bildschirme (120 und 144 Hz) laufen mit rund 60 bis 72 Bildern je Sekunde und schonen den Akku, umstellbar unter Einstellungen, „Bild und Ton“, „Bildrate“
