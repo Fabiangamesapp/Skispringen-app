@@ -2343,7 +2343,7 @@ function crashAir(){
 }
 function touchdown(){
   const A=J.a.stats, g=J.st; J.px=g.x; J.py=HILL.ground(g.x); J.v=Math.hypot(g.vx,g.vy);
-  J.dist=roundHalf(HILL.arc(g.x)); J.t=0; spray(g.x,J.py,45,J.v*0.5);addMark(J.dist,false);
+  J.dist=roundHalf(HILL.arc(g.x)); J.t=0; spray(g.x,J.py,45,J.v*0.5);addMark(J.dist,false,J.pz||0);
   const over=J.dist-HILL.HS;
   const LQ=J.landPress===null?0:landQ(J.landTTI);
   let ltxt=J.landPress===null?'Telemark vergessen':LQ>=0.95?'Perfekter Telemark!':LQ>=0.8?'Guter Telemark':J.landTTI>LAND_C?'Telemark zu früh angesetzt':'Telemark zu spät';
@@ -2492,7 +2492,7 @@ function drawReplayHud(s){
   cx.restore();}
 
 // ===== Landespuren im Aufsprunghang =====
-function addMark(dist,crash){if(typeof G3==='undefined')return;(G3.marks=G3.marks||[]).push([dist,(R()-0.5)*3.4,!!crash,R()<0.75]);if(G3.marks.length>70)G3.marks.shift();G3.marksDirty=true;}
+function addMark(dist,crash,z){if(typeof G3==='undefined')return;(G3.marks=G3.marks||[]).push([dist,z!=null?z+0*R():(R()-0.5)*3.4,!!crash,R()<0.75]);if(G3.marks.length>70)G3.marks.shift();G3.marksDirty=true;}
 function clearMarks(){if(typeof G3==='undefined')return;G3.marks=[];G3.marksDirty=true;}
 
 // ===== Stadionsprecher (Sprachausgabe des Geräts, abschaltbar) =====
@@ -2990,7 +2990,7 @@ function P3(x,y,d){d=d||0;return [W/2+(x-cam.x+d*KX)*cam.z, H/2-(y-cam.y+d*KY)*c
 function W2S(x,y){return P3(x,y,0);}
 function terrain(x){if(x>=0)return HILL.ground(x);const b=-HILL.h0-1.5+(-x)*0.42;return HILL.inrun?Math.min(b,inrunHeightAt(x)-1.8):b;}
 let PART=[];
-function spray(x,y,n,v){if(typeof HILL!=='undefined'&&HILL&&HILL.summer)n=Math.ceil(n*0.25);/* Sommer: nur ein paar Wassertropfen von den nassen Matten */for(let i=0;i<n;i++)PART.push({x,y:y+0.1,d:(R()-0.5)*1.6,vx:v*rand(0.2,0.8)+rand(-1.5,1.5),vy:rand(0.8,4.5),life:rand(0.4,1.1),t:0,r:rand(0.04,0.12)});}
+function spray(x,y,n,v){if(typeof HILL!=='undefined'&&HILL&&HILL.summer)n=Math.ceil(n*0.25);/* Sommer: nur ein paar Wassertropfen von den nassen Matten */for(let i=0;i<n;i++)PART.push({x,y:y+0.1,d:(R()-0.5)*1.6+(J&&J.pz||0),vx:v*rand(0.2,0.8)+rand(-1.5,1.5),vy:rand(0.8,4.5),life:rand(0.4,1.1),t:0,r:rand(0.04,0.12)});}
 function vnoise(seed,x){const i=Math.floor(x),f=x-i,h=n=>{const s=Math.sin(n*127.1+seed*311.7)*43758.5453;return s-Math.floor(s);};const u=f*f*(3-2*f);return h(i)*(1-u)+h(i+1)*u;}
 function ridge(seed,x){return vnoise(seed,x*0.004)*0.62+vnoise(seed+5,x*0.013)*0.27+vnoise(seed+9,x*0.05)*0.11;}
 const NIGHT=()=>!!(HILL&&HILL.night);
@@ -6829,7 +6829,7 @@ function glFrame(dt){
     {const WV=wxVis(),ov=WV.ov,dk=DUSK(); /* auch beim Sturz: sonst schwebt der Liegende scheinbar über dem Schnee */
       const str=(n?0.55:dk?0.85:0.78)*(1-ov*0.8)*(WV.mist?0.6:1);
       gl.enable(gl.BLEND);gl.blendFunc(gl.DST_COLOR,gl.ZERO);gl.depthMask(false);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-2);
-      const bl=buildBlob();if(bl.i.length){G3.bl=glUpload(bl,true,G3.bl);glDraw(G3.bl,{alpha:(0.22+0.3*ov+(GQ.shadow?0:0.15))*bl.fade});}
+      const bl=buildBlob();if(bl.i.length){G3.bl=glUpload(bl,true,G3.bl);gl.uniform3f(L.uOff,dx,dy,J.pz||0);glDraw(G3.bl,{alpha:(0.22+0.3*ov+(GQ.shadow?0:0.15))*bl.fade});gl.uniform3f(L.uOff,0,0,0);} /* mit seitlicher Drift: sonst liegt der Fleck neben den Ski */
       if(G3.sh&&str>0.02&&!window.BMNOSH&&!weg){gl.enable(gl.STENCIL_TEST);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE);
         const r=n?0.05:0.012+0.13*ov,np=GQ.q>=2?(r>0.04?(GQ.q>=3?10:6):3):1,jit=Array.from({length:np},(_,p)=>{const rr=np>1?Math.sqrt((p+0.5)/np):0,an=p*2.39996;return [rr*Math.cos(an),rr*Math.sin(an)];}),a1=1-Math.pow(1-str*(G3.shF==null?1:G3.shF),1/np);let ref=0;
         for(const [mesh,kk] of [[G3.sh,G3.shK||0],[G3.sh2,G3.shK2||0]]){if(!mesh)continue;

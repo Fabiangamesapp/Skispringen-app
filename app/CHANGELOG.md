@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.71.1
+- Skisprung: Schatten, aufgewirbelter Schnee und Landespur liegen auch bei Seitenwind genau unter den Ski
+
 ## 2.71.0
 - Skisprung: „Weiter“ und „Auf den Balken“ bleiben in allen Fenstern unten sichtbar, während die Ergebnisse darunter scrollen
 - Skisprung: Wer selbst auf dem Podest steht, findet die Siegerehrung direkt unter den Medaillen
