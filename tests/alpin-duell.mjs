@@ -35,9 +35,10 @@ check('Rennen auf beiden Handys zu Ende', await durch());
 const E = await A.evaluate(() => JSON.stringify([DBX.duo.log[0], DBX.duo.S.map(s => Object.keys(s.res || {}).length)]));
 check('Beide sind gewertet, Spielstände gleich', JSON.parse(E)[1].every(n => n === 1) && await gleich(), E);
 check('Der Gast speichert nichts davon bei sich', await B.evaluate(() => !Object.keys(localStorage).some(k => /duo$/.test(k))));
-B.evaluate(() => netLeave()).catch(() => {});
+const weg = B.evaluate(() => netLeave()).catch(() => {});
 check('Gast geht, Host spielt an einem Handy weiter', await A.bis(() => !NET.room, 20000) && await A.evaluate(() => { ACT.duW(1); return ME(DBX.career).id === 'P2'; }));
 // Bestenliste mit Freunden: Gruppe gründen, beitreten, Geist holen, Gruppe verlassen
+await weg; // der Gast landet danach auf der Startseite
 const zeit = (p, t) => p.evaluate(t => { Object.assign(QK, { m: 'tt', v: 'levi', d: 'SL', sx: 'M', diff: 'leicht' }); const k = ttKey(); DBX.pb[k] = { t, n: 'Test Athlet', sp: [14, 27, 38], nat: 'GER', r: 90 }; DBX.ghost[k] = { h: 10, d: Array.from({ length: 4000 }, (_, i) => Math.round(Math.sin(i / 7) * 900 + i)) }; save('pb'); RK = 'fr'; go('ranks'); }, t);
 await zeit(A, 51.2); await zeit(B, 50.9);
 await A.evaluate(() => { document.querySelector('#ligN').value = 'Anna'; ACT.ligNeu(); });
