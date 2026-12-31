@@ -13,7 +13,7 @@
 <li>Keine Anmeldung, kein Konto, keine Cookies, keine Werbung, keine Analyse- oder Tracking-Dienste.</li>
 <li>Spielstände und Einstellungen bleiben auf deinem Gerät.</li>
 <li>Schriften, Bilder und die Spiele kommen vollständig von dieser Website – keine Anfragen an fremde Server beim normalen Spielen.</li>
-<li>Nur das <b>Online-Duell</b> in Skisprung Weltcup verbindet sich mit öffentlichen Vermittlungsservern (siehe unten).</li>
+<li>Nur das <b>Online-Duell</b> in Skisprung Weltcup und die <b>2-Spieler-Karriere auf zwei Handys</b> in Ski Alpin World Cup verbinden sich mit öffentlichen Vermittlungsservern (siehe unten).</li>
 </ul>
 
 <h2>1. Verantwortlicher</h2>
@@ -27,8 +27,8 @@
 <p>Die Spiele speichern Spielstände (z. B. Karriere, eigener Sportler, Bestzeiten) und Einstellungen (Grafik, Ton, Sprache, Steuerung) im lokalen Speicher deines Browsers bzw. der App. Damit die Spiele auch offline starten, legt die Website außerdem eine Offline-Kopie der Spieldateien im Browser ab (Service Worker). Diese Daten verlassen dein Gerät nicht und werden nicht an mich übertragen.</p>
 <p>Rechtsgrundlage ist § 25 Abs. 2 Nr. 2 TDDDG (für den von dir gewünschten Dienst unbedingt erforderlich). Du kannst die Daten jederzeit löschen, indem du die Website-Daten im Browser entfernst oder die App deinstallierst.</p>
 
-<h2>4. Online-Duell (nur Skisprung Weltcup)</h2>
-<p>Ski Alpin World Cup hat keine Online-Funktion. Nur wenn du ein Online-Duell startest oder einem beitrittst, verbindet sich das Spiel über eine verschlüsselte WebSocket-Verbindung mit öffentlichen MQTT-Vermittlungsservern. Übertragen werden eine aus dem Raumcode abgeleitete Raumkennung (nicht der Code selbst), eine zufällige Sitzungskennung und – <b>Ende-zu-Ende verschlüsselt</b> (AES-GCM, Schlüssel aus dem 128-Bit-Raumcode) – der im Spiel eingegebene Spielername und die Spieldaten des Duells (z. B. Sprünge, Weiten, Punkte). Die Vermittlungsserver können diese Inhalte nicht lesen; sie sehen nur die Raumkennung, Zeitpunkt und Größe der Nachrichten sowie deine IP-Adresse.</p>
+<h2>4. Online zu zweit (Online-Duell und 2-Spieler-Karriere)</h2>
+<p>Das gilt für das Online-Duell in Skisprung Weltcup und für die 2-Spieler-Karriere auf zwei Handys in Ski Alpin World Cup, im Folgenden beide „Online-Duell“ genannt. Nur wenn du ein Online-Duell startest oder einem beitrittst, verbindet sich das Spiel über eine verschlüsselte WebSocket-Verbindung mit öffentlichen MQTT-Vermittlungsservern. Übertragen werden eine aus dem Raumcode abgeleitete Raumkennung (nicht der Code selbst), eine zufällige Sitzungskennung und – <b>Ende-zu-Ende verschlüsselt</b> (AES-GCM, Schlüssel aus dem 128-Bit-Raumcode) – der im Spiel eingegebene Spielername und die Spieldaten des Duells (z. B. Sprünge, Weiten, Laufzeiten, Punkte und in Ski Alpin der gemeinsame Karrierestand mit dem Aussehen eurer Athleten). In Ski Alpin liegt dieser Karrierestand dauerhaft nur auf dem Handy des Gastgebers. Die Vermittlungsserver können diese Inhalte nicht lesen; sie sehen nur die Raumkennung, Zeitpunkt und Größe der Nachrichten sowie deine IP-Adresse.</p>
 <p>Genutzt werden diese kostenlosen Dienste gleichzeitig, damit das Duell auch dann weiterläuft, wenn einer davon ausfällt oder in einem Netz gesperrt ist:</p>
 <ul>
 <li>HiveMQ Public Broker (broker.hivemq.com) – HiveMQ GmbH, Deutschland</li>

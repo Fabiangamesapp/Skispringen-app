@@ -7,7 +7,7 @@ function lsGet(k){try{const v=localStorage.getItem(k);return v==null?MEMS[k]||nu
 function lsSet(k,v){MEMS[k]=v;if(/_(quick|school|hint)/.test(k))extraPush();try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
 // Zwei Spieler teilen sich eine Welt: Sie wird nur einmal gespeichert und beim Laden wieder verbunden
 function ser(w){const o=DBX[w];return w==='duo'&&o?Object.assign({},o,{S:o.S.map(s=>Object.assign({},s,{W:undefined}))}):o;}
-function save(w){if(w==='career'&&DUA)w='duo';const o=ser(w);if(o&&o.W)o.savedAt=DBX[w].savedAt=Date.now();const j=JSON.stringify(o,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v);
+function save(w){if(w==='career'&&DUA)w='duo';if(w==='duo'&&netSave())return true;const o=ser(w);if(o&&o.W)o.savedAt=DBX[w].savedAt=Date.now();const j=JSON.stringify(o,(k,v)=>typeof v==='number'&&!Number.isInteger(v)?Math.round(v*100)/100:v);
   if(w==='career'){const old=lsGet(SKEY.career);if(old&&old.length>200&&Date.now()-(save.b||0)>6e4){save.b=Date.now();try{localStorage.setItem(SKEY.career+'_b',old);}catch(e){}}}
   const ok=lsSet(SKEY[w],j);if(!ok&&!save.warn){save.warn=1;toast('Speicher voll oder gesperrt','Dein Fortschritt bleibt nur bis zum Schließen erhalten. Sichere ihn in den Einstellungen als Text.');}cloudPush(w);if(!['career','duo','season','ghost'].includes(w))extraPush();return ok;}
 function loadAll(){for(const k in SKEY){const v=lsGet(SKEY[k]);if(!v)continue;try{const o=JSON.parse(v);if(o)DBX[k]=o;}catch(e){if(k==='career'){try{DBX.career=JSON.parse(lsGet(SKEY.career+'_b'));}catch(_){}}}}migrate();}
@@ -21,7 +21,7 @@ function migrate(){if(DBX.duo){if(!DBX.duo.W||!DBX.duo.S)DBX.duo=null;else for(c
     if(W.year===2027&&W.cal&&W.cal.W)for(const e of W.cal.W)if(e.v==='narvik'&&!e.major&&!(W.ev||{})[e.id])e.v='kvitfjell';}
   const alt=k=>{const p=k.split('|');return !k.endsWith('|9')||TECHG[p[0]+p[1]]&&p[4]!=='t'+(TECHG[p[0]+p[1]].ver||'');};
   for(const k in DBX.pb)if(alt(k))delete DBX.pb[k];for(const k in DBX.ghost)if(alt(k)||!DBX.ghost[k].d)delete DBX.ghost[k];}
-function wipe(w){if(w==='career'&&DUA){duoOut();w='duo';}DBX[w]=w==='custom'?[]:w==='pb'||w==='ghost'?{}:null;try{localStorage.removeItem(SKEY[w]);}catch(e){}delete MEMS[SKEY[w]];cloudPush(w);}
+function wipe(w){if(w==='career'&&DUA&&netGast()){netLeave();return;}if(w==='career'&&DUA){netStop();duoOut();w='duo';}DBX[w]=w==='custom'?[]:w==='pb'||w==='ghost'?{}:null;try{localStorage.removeItem(SKEY[w]);}catch(e){}delete MEMS[SKEY[w]];cloudPush(w);}
 async function pack(json){const cs=new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(json));w.close();const u=new Uint8Array(await new Response(cs.readable).arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);}
 async function unpack(d){const b=atob(d),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const ds=new DecompressionStream('gzip'),w=ds.writable.getWriter();w.write(u);w.close();return new Response(ds.readable).text();}
 // Konto-Speicher: gleiche Technik wie im Skisprungspiel, eigener Ablageort

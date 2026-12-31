@@ -1604,4 +1604,71 @@ Das Duell endet unentschieden|The duel ends in a draw|Le duel se termine à éga
 Kleine Kristallkugel: {}|Small crystal globe: {1}|Petit globe : {1}|Coppetta di specialità: {1}|Globo pequeño: {1}
 2-Spieler-Karriere beenden?|End two-player career?|Terminer la carrière à deux ?|Terminare la carriera a due?|¿Terminar la carrera para dos?
 Der gemeinsame Spielstand wird endgültig gelöscht.|The shared save will be deleted for good.|La sauvegarde commune sera définitivement supprimée.|Il salvataggio comune verrà eliminato per sempre.|La partida compartida se borrará para siempre.
+Online verbinden|Connect online|Jouer en ligne|Collegati online|Conectar en línea
+Mit Code beitreten|Join with a code|Rejoindre avec un code|Entra con un codice|Unirse con un código
+Auf zwei Handys|On two phones|Sur deux téléphones|Su due telefoni|En dos móviles
+Jeder fährt auf seinem eigenen Handy, gleichzeitig im selben Rennen.|Each on their own phone, at the same time in the same race.|Chacun sur son téléphone, en même temps dans la même course.|Ognuno sul proprio telefono, insieme nella stessa gara.|Cada uno en su móvil, a la vez en la misma carrera.
+Online zu zweit geht auf der Website und in der Android-App, nicht hier in Claude.|Online play for two works on the website and in the Android app, not here in Claude.|Le jeu en ligne à deux marche sur le site et dans l’appli Android, pas ici dans Claude.|Il gioco online in due funziona sul sito e nell’app Android, non qui in Claude.|Jugar en línea a dos funciona en la web y en la app de Android, no aquí en Claude.
+Es geht auch auf zwei Handys: In der Karriere auf „Online verbinden“ tippen, dann fahrt ihr gleichzeitig.|It also works on two phones: tap “Connect online” in the career and you race at the same time.|Ça marche aussi sur deux téléphones : touchez « Jouer en ligne » dans la carrière et courez en même temps.|Funziona anche su due telefoni: nella carriera toccate «Collegati online» e gareggiate insieme.|También funciona en dos móviles: tocad «Conectar en línea» en la carrera y corréis a la vez.
+Online|Online|En ligne|Online|En línea
+Verbunden mit {}|Connected to {1}|Connecté à {1}|Connesso con {1}|Conectado con {1}
+Verbindung unterbrochen, wird neu aufgebaut|Connection lost, reconnecting|Connexion perdue, reconnexion en cours|Connessione persa, riconnessione in corso|Conexión perdida, reconectando
+Der Spielstand liegt auf dem Handy von {}.|The save game is on {1}’s phone.|La partie est enregistrée sur le téléphone de {1}.|Il salvataggio è sul telefono di {1}.|La partida está guardada en el móvil de {1}.
+{} ist verbunden und fährt auf dem eigenen Handy.|{1} is connected and races on their own phone.|{1} est connecté et court sur son téléphone.|{1} è connesso e gareggia sul proprio telefono.|{1} está conectado y corre en su móvil.
+Das andere Handy hat eine andere Version des Spiels. Bitte beide aktualisieren.|The other phone runs a different version of the game. Please update both.|L’autre téléphone a une autre version du jeu. Mettez les deux à jour.|L’altro telefono ha un’altra versione del gioco. Aggiornate entrambi.|El otro móvil tiene otra versión del juego. Actualizad los dos.
+Auf dem anderen Handy: „2-Spieler-Karriere“, „Mit Code beitreten“ und diesen Code eingeben. Oder schick die Einladung.|On the other phone: “Two-player career”, “Join with a code” and enter this code. Or send the invitation.|Sur l’autre téléphone : « Carrière à deux », « Rejoindre avec un code », puis ce code. Ou envoie l’invitation.|Sull’altro telefono: «Carriera a due», «Entra con un codice» e questo codice. Oppure manda l’invito.|En el otro móvil: «Carrera para dos», «Unirse con un código» y este código. O envía la invitación.
+Einladung senden|Send invitation|Envoyer l’invitation|Invia invito|Enviar invitación
+Einladung kopieren|Copy invitation|Copier l’invitation|Copia invito|Copiar invitación
+Einladung kopiert|Invitation copied|Invitation copiée|Invito copiato|Invitación copiada
+Schick sie deinem Mitspieler.|Send it to your teammate.|Envoie-la à l’autre joueur.|Mandalo all’altro giocatore.|Envíasela al otro jugador.
+Kopieren nicht möglich|Copying not possible|Copie impossible|Copia non possibile|No se puede copiar
+Schreib den Code ab oder nutze „Einladung senden“.|Write the code down or use “Send invitation”.|Note le code ou utilise « Envoyer l’invitation ».|Scrivi il codice o usa «Invia invito».|Apunta el código o usa «Enviar invitación».
+Trennen|Disconnect|Déconnecter|Scollega|Desconectar
+Verlassen|Leave|Quitter|Esci|Salir
+Verbindung trennen?|Disconnect?|Se déconnecter ?|Scollegarsi?|¿Desconectar?
+Du kannst mit demselben Code wieder beitreten.|You can join again with the same code.|Tu peux revenir avec le même code.|Puoi rientrare con lo stesso codice.|Puedes volver a entrar con el mismo código.
+Ihr könnt an einem Handy weiterspielen und euch später neu verbinden.|You can keep playing on one phone and reconnect later.|Vous pouvez continuer sur un seul téléphone et vous reconnecter plus tard.|Potete continuare su un telefono e ricollegarvi più tardi.|Podéis seguir en un móvil y volver a conectaros más tarde.
+Ihr könnt an einem Handy weiterspielen.|You can keep playing on one phone.|Vous pouvez continuer sur un seul téléphone.|Potete continuare su un telefono.|Podéis seguir en un móvil.
+{} hat die Verbindung getrennt|{1} disconnected|{1} s’est déconnecté|{1} si è scollegato|{1} se ha desconectado
+Der Spielstand liegt auf dem anderen Handy.|The save game is on the other phone.|La partie est sur l’autre téléphone.|Il salvataggio è sull’altro telefono.|La partida está en el otro móvil.
+Den Code bekommst du von Spieler 1. In seiner 2-Spieler-Karriere tippt er auf „Online verbinden“.|Player 1 gives you the code. In their 2-player career they tap “Connect online”.|Le joueur 1 te donne le code. Dans sa carrière à 2, il touche « Jouer en ligne ».|Il codice te lo dà il giocatore 1. Nella sua carriera a 2 tocca «Collegati online».|El código te lo da el jugador 1. En su carrera a 2 toca «Conectar en línea».
+Code|Code|Code|Codice|Código
+Groß- und Kleinschreibung und Bindestriche sind egal. Deine eigenen Spielstände bleiben erhalten.|Upper or lower case and dashes don’t matter. Your own save games are kept.|Majuscules et tirets sont sans importance. Tes propres parties sont conservées.|Maiuscole e trattini non contano. I tuoi salvataggi restano.|Las mayúsculas y los guiones no importan. Tus partidas se conservan.
+Die Verbindung läuft verschlüsselt über öffentliche Vermittlungsserver. Mehr dazu steht in der Datenschutzerklärung.|The connection is encrypted and runs through public relay servers. See the privacy policy for more.|La connexion est chiffrée et passe par des serveurs relais publics. Détails dans la politique de confidentialité.|La connessione è cifrata e passa da server pubblici. Maggiori dettagli nell’informativa sulla privacy.|La conexión va cifrada por servidores públicos. Más detalles en la política de privacidad.
+Auf diesem Gerät ist die Online-Verbindung nicht möglich. Nimm die Website oder die Android-App.|Online play isn’t possible on this device. Use the website or the Android app.|Le jeu en ligne n’est pas possible sur cet appareil. Utilise le site ou l’appli Android.|Su questo dispositivo non si può giocare online. Usa il sito o l’app Android.|En este dispositivo no se puede jugar en línea. Usa la web o la app de Android.
+Verbunden. Der Spielstand wird übertragen.|Connected. Transferring the save game.|Connecté. Transfert de la partie.|Connesso. Trasferimento del salvataggio.|Conectado. Transfiriendo la partida.
+Verbunden mit dem Dienst. Warte auf Spieler 1.|Connected to the service. Waiting for player 1.|Connecté au service. En attente du joueur 1.|Connesso al servizio. In attesa del giocatore 1.|Conectado al servicio. Esperando al jugador 1.
+Beitreten|Join|Rejoindre|Entra|Unirse
+Verbinde|Connecting|Connexion|Connessione|Conectando
+Keine Verbindung|No connection|Pas de connexion|Nessuna connessione|Sin conexión
+Prüft, ob beide Handys Internet haben, und versucht es noch einmal.|Check that both phones are online and try again.|Vérifiez que les deux téléphones ont Internet et réessayez.|Controllate che entrambi i telefoni abbiano Internet e riprovate.|Comprobad que los dos móviles tienen Internet e intentadlo otra vez.
+Keine Verbindung. Prüft, ob beide Handys Internet haben, und versucht es noch einmal.|No connection. Check that both phones are online and try again.|Pas de connexion. Vérifiez que les deux téléphones ont Internet et réessayez.|Nessuna connessione. Controllate che entrambi i telefoni abbiano Internet e riprovate.|Sin conexión. Comprobad que los dos móviles tienen Internet e intentadlo otra vez.
+Der Code ist zu kurz. Er hat 27 Zeichen.|The code is too short. It has 27 characters.|Le code est trop court. Il a 27 caractères.|Il codice è troppo corto. Ha 27 caratteri.|El código es demasiado corto. Tiene 27 caracteres.
+Der Code stimmt nicht. Bitte auf Tippfehler prüfen.|The code is wrong. Please check for typos.|Le code est faux. Vérifie la saisie.|Il codice è sbagliato. Controlla gli errori di battitura.|El código no es correcto. Revisa si hay errores.
+Verbindung neu aufgebaut|Reconnected|Connexion rétablie|Connessione ripristinata|Conexión restablecida
+Das Rennen beginnt von vorn.|The race starts over.|La course recommence.|La gara ricomincia.|La carrera empieza de nuevo.
+Gleich geht es los|About to start|C’est bientôt parti|Si parte tra poco|Empezamos enseguida
+Noch in der Vorbereitung|Still preparing|Encore en préparation|Ancora in preparazione|Aún preparándose
+Noch im Sommertraining|Still in summer training|Encore en entraînement d’été|Ancora in allenamento estivo|Aún en el entrenamiento de verano
+Nicht verbunden|Not connected|Non connecté|Non connesso|Sin conexión
+Noch nicht bereit|Not ready yet|Pas encore prêt|Non ancora pronto|Aún no
+Sobald ihr beide bereit seid, beginnt das Rennen in {}. Ihr fahrt gleichzeitig, jeder auf seinem Handy.|Once you are both ready, the race in {1} begins. You race at the same time, each on your own phone.|Dès que vous êtes prêts tous les deux, la course à {1} commence. Vous courez en même temps, chacun sur son téléphone.|Quando siete pronti entrambi, inizia la gara di {1}. Gareggiate insieme, ognuno sul proprio telefono.|Cuando los dos estéis listos, empieza la carrera de {1}. Corréis a la vez, cada uno en su móvil.
+Sobald ihr beide bereit seid, wird die Saison abgeschlossen.|Once you are both ready, the season ends.|Dès que vous êtes prêts tous les deux, la saison se termine.|Quando siete pronti entrambi, la stagione si chiude.|Cuando los dos estéis listos, termina la temporada.
+Warte, bis der andere Spieler wieder da ist.|Wait until the other player is back.|Attends que l’autre joueur revienne.|Aspetta che l’altro giocatore torni.|Espera a que vuelva el otro jugador.
+Das macht der andere Spieler|The other player does this|C’est à l’autre joueur de le faire|Lo fa l’altro giocatore|Eso lo hace el otro jugador
+Der Spielstand liegt auf seinem Handy.|The save game is on their phone.|La partie est sur son téléphone.|Il salvataggio è sul suo telefono.|La partida está en su móvil.
+{} spielt auf dem anderen Handy|{1} plays on the other phone|{1} joue sur l’autre téléphone|{1} gioca sull’altro telefono|{1} juega en el otro móvil
+Gerade nicht verbunden|Not connected right now|Non connecté pour l’instant|Al momento non connesso|Ahora mismo sin conexión
+{} fährt gleichzeitig auf dem anderen Handy.|{1} races at the same time on the other phone.|{1} court en même temps sur l’autre téléphone.|{1} gareggia insieme a te sull’altro telefono.|{1} corre a la vez en el otro móvil.
+{} ist in diesem Rennen nicht dabei.|{1} is not in this race.|{1} ne participe pas à cette course.|{1} non partecipa a questa gara.|{1} no participa en esta carrera.
+Warte auf {}|Waiting for {1}|En attente de {1}|In attesa di {1}|Esperando a {1}
+Ist noch nicht im Ziel|Not finished yet|Pas encore arrivé|Non ancora al traguardo|Aún no ha llegado
+Ist im Ziel, das Ergebnis kommt gleich|Finished, the result is on its way|Arrivé, le résultat arrive|Al traguardo, il risultato sta arrivando|En meta, el resultado llega enseguida
+Ergebnis wird übertragen|Transferring the result|Transfert du résultat|Trasferimento del risultato|Transfiriendo el resultado
+Lauf von {} simulieren|Simulate {1}’s run|Simuler la descente de {1}|Simula la discesa di {1}|Simular la bajada de {1}
+Zwischenzeit {}: {}|Split {1}: {2}|Temps intermédiaire {1} : {2}|Intermedio {1}: {2}|Parcial {1}: {2}
+Dein Lauf wurde schon simuliert|Your run was already simulated|Ta descente a déjà été simulée|La tua discesa è già stata simulata|Tu bajada ya se ha simulado
+Der andere Spieler wollte nicht warten.|The other player didn’t want to wait.|L’autre joueur n’a pas voulu attendre.|L’altro giocatore non ha voluto aspettare.|El otro jugador no quiso esperar.
+Fahr mit mir die 2-Spieler-Karriere in Ski Alpin World Cup.|Race the 2-player career in Ski Alpin World Cup with me.|Rejoins-moi pour la carrière à 2 dans Ski Alpin World Cup.|Gareggia con me nella carriera a 2 di Ski Alpin World Cup.|Corre conmigo la carrera a 2 en Ski Alpin World Cup.
+Ziel {}|Finish {1}|Arrivée {1}|Arrivo {1}|Meta {1}
 `);

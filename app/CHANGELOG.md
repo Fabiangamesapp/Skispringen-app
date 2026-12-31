@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.70.0
+- Ski Alpin: Die 2-Spieler-Karriere geht jetzt auf zwei Handys – Spieler 1 tippt auf „Online verbinden“, Spieler 2 tritt mit Code oder Einladungslink bei
+- Ski Alpin: Beide fahren gleichzeitig im selben Rennen und sehen während der Fahrt die Zwischenzeit des anderen; jeder trainiert, kauft ein und stellt seinen Ski auf dem eigenen Handy ein
+- Ski Alpin: Bricht die Verbindung ab, geht es nach dem Wiederverbinden weiter; Spieler 1 kann den anderen Lauf simulieren oder an einem Handy weiterspielen
+- Datenschutzerklärung und Website um die neue Online-Funktion ergänzt, eigener Test mit zwei Browsern
+
 ## 2.69.0
 - Skisprung: Abwechslungsreiche Reaktionen nach dem Sprung – Faust, Kusshand, Hand aufs Herz, Gruß vom Helm, Achselzucken, Hand in die Hüfte oder an die Stirn, passend zum Ergebnis
 - Skisprung: Der Springer schaut zuerst zur Anzeigetafel; derselbe Springer reagiert nicht mehr nach jedem Sprung gleich

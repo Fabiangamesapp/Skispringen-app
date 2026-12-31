@@ -60,6 +60,7 @@ jobs:
           (cd app && npm install --no-save --no-audit --no-fund playwright-core@1)
           CHROME=$(command -v google-chrome) node tests/run.mjs app/www
           CHROME=$(command -v google-chrome) node tests/duell.mjs app/www zweivermittler,uhr,vermittlerweg,stumm,gastgeberneu
+          CHROME=$(command -v google-chrome) node tests/alpin-duell.mjs ski-alpin/www
 
       - name: FabianGames-App zusammensetzen (Startbildschirm + beide Spiele) und testen
         run: |
