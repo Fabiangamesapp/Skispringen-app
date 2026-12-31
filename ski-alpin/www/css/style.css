@@ -57,6 +57,7 @@ td.r,th.r{text-align:right}td.k{width:34px;font:800 19px 'Barlow Condensed';colo
 td .fl{margin-right:8px}
 .field{display:block;margin:0 0 14px}.field>span{display:block;font-weight:600;margin-bottom:6px}
 .field input[type=text],.field input[type=number],.field select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);min-height:48px;font-size:16px;-webkit-user-select:text;user-select:text}
+.kin{font:800 54px/1 "Barlow Condensed";color:var(--red);margin:0}.kir{margin-bottom:14px}.kir .kin{font-size:38px;display:block;color:inherit}.kir .row{padding:2px 0;border:0}
 input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .sw{display:flex;gap:9px;flex-wrap:wrap}.sw button{width:44px;height:44px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1.5px var(--line)}.sw button.on{box-shadow:0 0 0 3px var(--ink)}
 .opt{border:1.5px solid var(--line);border-radius:14px;padding:14px;background:var(--card);text-align:left;width:100%;display:block}

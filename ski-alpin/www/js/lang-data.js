@@ -1194,7 +1194,6 @@ Stärksten Athleten nehmen|Use the strongest athlete|Prendre le meilleur athlèt
 # 3.18 Schwunghilfe
 Ohne Pfeile, Bremshilfe und Torhilfe.|No arrows, braking aid or gate aid.|Sans flèches, aide au freinage ni aide aux portes.|Senza frecce, aiuto alla frenata e alle porte.|Sin flechas, ayuda de frenado ni de puertas.
 Schwunghilfe|Turn aid|Aide au virage|Aiuto in curva|Ayuda de giro
-Dosiert auf Mittel und Schwer deinen Druck im Schwung. Sie lenkt nie von selbst.|On Medium and Hard it balances your pressure in the turn. It never steers by itself.|En Moyen et Difficile, elle dose ta pression dans le virage. Elle ne dirige jamais seule.|Su Media e Difficile dosa la tua pressione in curva. Non sterza mai da sola.|En Media y Difícil dosifica tu presión en el giro. Nunca dirige por sí sola.
 Gleichgewicht!|Balance!|Équilibre !|Equilibrio!|¡Equilibrio!
 Zu nah an der Stange|Too close to the pole|Trop près du piquet|Troppo vicino al palo|Demasiado cerca del palo
 Zu direkt aufs Tor|Too direct at the gate|Trop direct sur la porte|Troppo diretto sulla porta|Demasiado directo a la puerta
@@ -1412,4 +1411,53 @@ Team ausbauen|Expand your team|Renforcer l’équipe|Amplia la squadra|Ampliar e
 Du kannst dir mehr Personal oder einen Ausbau leisten|You can afford more staff or a new facility|Tu peux t’offrir du personnel ou un équipement|Puoi permetterti più personale o una struttura|Puedes permitirte más personal o una instalación
 Geschafft: Zum Saisonende steigst du auf.|Done: you move up at the end of the season.|C’est fait : tu montes en fin de saison.|Fatto: sali a fine stagione.|Conseguido: subes al final de la temporada.
 Eins von beiden genügt. Aufgestiegen wird höchstens einmal je Winter, also zum Saisonende.|Either one is enough. You can move up only once per winter, so at the end of the season.|L’un des deux suffit. On ne monte qu’une fois par hiver, donc en fin de saison.|Basta uno dei due. Si sale una sola volta per inverno, quindi a fine stagione.|Basta con uno de los dos. Solo se sube una vez por invierno, así que al final de la temporada.
+# 3.26 Gegnerstufe und Teststrecke
+Dosiert deinen Druck im Schwung, bei „Etwas Hilfe“ und „Wenig Hilfe“. Sie lenkt nie von selbst.|Balances your pressure in the turn with “Some help” and “Little help”. It never steers by itself.|Dose ta pression dans le virage avec « Un peu d’aide » et « Peu d’aide ». Elle ne dirige jamais seule.|Dosa la tua pressione in curva con «Un po’ di aiuto» e «Poco aiuto». Non sterza mai da sola.|Dosifica tu presión en el giro con «Algo de ayuda» y «Poca ayuda». Nunca dirige por sí sola.
+Viel Hilfe|Full help|Aide max.|Molto aiuto|Mucha ayuda
+Etwas Hilfe|Some help|Un peu d’aide|Un po’ di aiuto|Algo de ayuda
+Wenig Hilfe|Little help|Peu d’aide|Poco aiuto|Poca ayuda
+Ohne Hilfe|No help|Sans aide|Senza aiuto|Sin ayuda
+Ohne Fahrhilfen und mit derselben Physik wie die Gegner. Nur für geübte Fahrer|No driving aids and the same physics as the opponents. For experienced skiers only|Sans aides et avec la même physique que les adversaires. Réservé aux skieurs confirmés|Senza aiuti e con la stessa fisica degli avversari. Solo per sciatori esperti|Sin ayudas y con la misma física que los rivales. Solo para expertos
+Fahrhilfen|Driving aids|Aides de conduite|Aiuti di guida|Ayudas de conducción
+Fahrhilfen in der Karriere|Driving aids in career|Aides en carrière|Aiuti nella carriera|Ayudas en la carrera
+Fahrhilfen: {}|Driving aids: {1}|Aides : {1}|Aiuti: {1}|Ayudas: {1}
+Bedingungen, Gegner und Fahrhilfen|Conditions, opponents and aids|Conditions, adversaires et aides|Condizioni, avversari e aiuti|Condiciones, rivales y ayudas
+Bedingungen und Fahrhilfen|Conditions and aids|Conditions et aides|Condizioni e aiuti|Condiciones y ayudas
+Teststrecke|Test course|Piste d’essai|Pista di prova|Pista de prueba
+Einstufungshang|Calibration slope|Pente d’évaluation|Pendio di valutazione|Ladera de evaluación
+Testsprung|Test jump|Saut d’essai|Salto di prova|Salto de prueba
+Noch nicht eingestuft. Ein Lauf auf der Teststrecke ermittelt deine Stufe.|Not calibrated yet. One run on the test course finds your level.|Pas encore évalué. Une descente sur la piste d’essai détermine ton niveau.|Non ancora valutato. Una discesa sulla pista di prova trova il tuo livello.|Aún sin nivel. Una bajada en la pista de prueba determina tu nivel.
+sehr leicht|very easy|très facile|molto facile|muy fácil
+leicht|easy|facile|facile|fácil
+schwer|hard|difficile|difficile|difícil
+Profi|pro|pro|pro|profesional
+über Weltcup|above World Cup|au-delà de la Coupe du monde|oltre la Coppa del Mondo|por encima de la Copa del Mundo
+Gegner|Opponents|Adversaires|Avversari|Rivales
+Gegner: {}|Opponents: {1}|Adversaires : {1}|Avversari: {1}|Rivales: {1}
+Gegner {}|Opponents {1}|Adversaires {1}|Avversari {1}|Rivales {1}
+Gegner in allen Disziplinen|Opponents in all disciplines|Adversaires, toutes disciplines|Avversari in tutte le discipline|Rivales en todas las disciplinas
+Gegner langsamer|Slower opponents|Adversaires plus lents|Avversari più lenti|Rivales más lentos
+Gegner schneller|Faster opponents|Adversaires plus rapides|Avversari più veloci|Rivales más rápidos
+Stärke der Gegner|Opponent strength|Force des adversaires|Forza degli avversari|Fuerza de los rivales
+0 bis 110: 100 ist das Tempo echter Weltcuprennen. Die Stufe ändert nur die Gegner, nicht deinen Ski.|0 to 110: 100 is the pace of real World Cup races. The level only changes the opponents, not your skis.|0 à 110 : 100 est le rythme des vraies courses de Coupe du monde. Le niveau ne change que les adversaires, pas tes skis.|Da 0 a 110: 100 è il ritmo delle vere gare di Coppa del Mondo. Il livello cambia solo gli avversari, non i tuoi sci.|De 0 a 110: 100 es el ritmo de carreras reales de la Copa del Mundo. El nivel solo cambia a los rivales, no tus esquís.
+Stufe auf der Teststrecke ermitteln|Find your level on the test course|Trouver ton niveau sur la piste d’essai|Trova il livello sulla pista di prova|Halla tu nivel en la pista de prueba
+Fahr einen Lauf so gut du kannst. Aus deiner Zeit ermittelt das Spiel, welche Gegnerstufe zu dir passt. Ein Torfehler kostet 1 s.|Ski one run as well as you can. From your time the game works out which opponent level suits you. A missed gate costs 1 s.|Fais une descente du mieux que tu peux. D’après ton temps, le jeu détermine le niveau d’adversaires qui te convient. Une porte manquée coûte 1 s.|Fai una discesa al meglio. Dal tuo tempo il gioco ricava il livello di avversari adatto a te. Una porta saltata costa 1 s.|Haz una bajada lo mejor que puedas. Con tu tiempo, el juego calcula qué nivel de rivales te va bien. Saltarse una puerta cuesta 1 s.
+Aktuelle Stufe: {}|Current level: {1}|Niveau actuel : {1}|Livello attuale: {1}|Nivel actual: {1}
+Du fährst hier mit einem starken Einheitsathleten. So zählt nur dein Können, nicht der Stand deiner Karriere.|Everyone skis here with the same strong athlete, so only your skill counts, not your career progress.|Ici, tu skies avec un athlète standard de haut niveau : seul ton talent compte, pas l’avancée de ta carrière.|Qui scii con un atleta standard forte: conta solo la tua abilità, non la carriera.|Aquí esquías con un atleta estándar fuerte: solo cuenta tu habilidad, no tu carrera.
+Testlauf starten|Start test run|Lancer l’essai|Avvia la prova|Iniciar la prueba
+Teststrecke wird präpariert|Preparing the test course|Préparation de la piste d’essai|Preparazione della pista di prova|Preparando la pista de prueba
+Teststrecke, {}|Test course, {1}|Piste d’essai, {1}|Pista di prova, {1}|Pista de prueba, {1}
+Deine Gegnerstufe: {}|Your opponent level: {1}|Ton niveau d’adversaires : {1}|Il tuo livello avversari: {1}|Tu nivel de rivales: {1}
+deine Zeit|your time|ton temps|il tuo tempo|tu tiempo
+Mittel aus deinen letzten {} Läufen. Dieser Lauf allein: {}.|Average of your last {1} runs. This run alone: {2}.|Moyenne de tes {1} dernières descentes. Celle-ci seule : {2}.|Media delle ultime {1} discese. Solo questa: {2}.|Media de tus últimas {1} bajadas. Solo esta: {2}.
+Zwei oder drei Läufe machen das Ergebnis genauer.|Two or three runs make the result more accurate.|Deux ou trois descentes rendent le résultat plus précis.|Due o tre discese rendono il risultato più preciso.|Dos o tres bajadas hacen el resultado más preciso.
+Mit mehr Fahrhilfen triffst du leichter alle Tore.|With more aids it is easier to make every gate.|Avec plus d’aides, tu passeras plus facilement toutes les portes.|Con più aiuti è più facile prendere tutte le porte.|Con más ayudas es más fácil pasar todas las puertas.
+Dieser Lauf zählt nicht. Fahr ihn noch einmal.|This run does not count. Try again.|Cette descente ne compte pas. Recommence.|Questa discesa non conta. Riprova.|Esta bajada no cuenta. Inténtalo otra vez.
+Für alle Disziplinen übernehmen|Use for all disciplines|Appliquer à toutes les disciplines|Usa per tutte le discipline|Usar en todas las disciplinas
+Nur für {}|Only for {1}|Seulement pour {1}|Solo per {1}|Solo para {1}
+Noch einmal|Once more|Encore une fois|Ancora una volta|Otra vez
+Gegnerstufe {}|Opponent level {1}|Niveau d’adversaires {1}|Livello avversari {1}|Nivel de rivales {1}
+Gilt für alle Disziplinen.|Applies to all disciplines.|Valable pour toutes les disciplines.|Vale per tutte le discipline.|Vale para todas las disciplinas.
+Gilt für {}.|Applies to {1}.|Valable pour {1}.|Vale per {1}.|Vale para {1}.
+mittelschwer|medium|moyen|medio|medio
 `);

@@ -47,7 +47,7 @@ function eventCond(W,ev,sx){const r=RNG(W.seed+'|w|'+W.year+'|'+ev.v+'|'+ev.day)
   const s=r();const late=ev.day>150;let sn=w==='schnee'?(s<.45?'neu':'griffig'):late?(s<.5?'weich':s<.75?'griffig':'kompakt'):s<.3?'eis':s<.72?'kompakt':'griffig';
   return {wx:w,snow:sn,sn:SNOW[sn],wind:Math.round(r.range(-1.8,1.8)*10)/10,temp:Math.round((late?1:-6)+r.range(-7,5))};}
 // Abgleich mit FIS-Ergebnislisten 2025 und 2026: ERR = Fehlerhäufigkeit je Durchgang (Ausfälle), WCT = wie stark der hintere Teil des Weltcupfeldes zurückfällt
-var ERR={SL:[1.5,.8],GS:[1.65,.85],SG:[2.7,1],DH:[1.7,1]},FALL={SL:[.0016,.001],GS:[.0055,.003],SG:[.0075,0],DH:[.0055,0]},WCT={SL:.6,GS:.9,SG:.2,DH:.15};
+var ERR={SL:[1.5,.8],GS:[1.65,.85],SG:[2.45,.95],DH:[1.45,.9]},FALL={SL:[.0016,.001],GS:[.0055,.003],SG:[.0075,0],DH:[.0055,0]},WCT={SL:.6,GS:.9,SG:.2,DH:.15};
 function aiPerf(a,disc,o){const r=o.r,home=o.nat===a.nat?.5:0,day=r.gauss()*(1.9-a.con*.0115)*1.9;
   let R=a.r[disc]+a.form*.45+(a.conf-50)*.022+home+day;if(o.wc&&R<86)R=86-(86-R)*WCT[disc];const em=o.run?ERR[disc][o.run-1]:1,h=RNG(a.id+'s'),q=()=>(h()-.5)*5;
   const p={tech:R+q(),edge:R+q(),glide:R+q()+(a.sty-.5)*1.5,bal:R+q()-(a.sty-.5)*8,air:R+q(),fit:80+q()*2};
@@ -68,8 +68,16 @@ function startList(W,ev,sx,o){o=o||{};const disc=ev.disc,all=Object.values(W.ath
 function createRace(W,ev,sx,o){o=o||{};const cond=o.cond||eventCond(W,ev,sx),disc=ev.disc,seed=o.seed||W.year+'-'+ev.id,L=o.list||startList(W,ev,sx,o);
   return {ev,sx,disc,tier:o.tier==null?4:o.tier,cond,seed,runs:DISC[disc].runs,vid:ev.v,list:L.map((a,i)=>({id:a.id,a,bib:i+1})),me:o.me||null,r1:{},r2:{},run:1};}
 function raceCourse(R,run){return makeCourse(R.vid,R.disc,R.sx,R.seed,run||R.run);}
+// Stärke der Gegner 0–110 wie in Rennspielen: 100 = Tempo echter Weltcuprennen, darunter sind alle Gegner gleichmäßig langsamer, darüber etwas schneller.
+// Je Disziplin geeicht, damit derselbe Spieler überall etwa dieselbe Stufe braucht. Die Reihenfolge der Gegner untereinander bleibt
+var KIC={SL:.95,GS:1,SG:.7,DH:.4};
+function kiF(l,d){const x=100-clamp(l,0,110);return 1+KIC[d]*(x>0?.0015*x+5e-6*x*x+2e-7*x*x*x:.003*x);}
+function kiInv(f,d){let a=0,b=110;for(let i=0;i<20;i++){const m=(a+b)/2;kiF(m,d)>f?a=m:b=m;}return Math.round((a+b)/2);}
+function kiRun(x,f){if(f&&f!==1){if(x.time!=null)x.time=r2(x.time*f);x.splits=x.splits.map(t=>t*f);x.tdt*=f;}return x;}
+// Vergleichszeit der Teststrecke: Median eines Fahrers mit Stärke 88, so wie ihn auch das Rennen fährt
+function kiRef(C,cond){const T=[];for(let i=0;i<9;i++){const r=RNG('einstufung'+i),a={id:'t',nat:'-',con:80,sty:.5,form:0,conf:55,r:{SL:88,GS:88,SG:88,DH:88}},x=aiPerf(a,C.disc,{r}),q=simRun(C,x.perf,x.bot,cond,'einstufung'+i,{});if(q.time!=null)T.push(q.time);}T.sort((a,b)=>a-b);return T[T.length>>1];}
 function entrySim(W,R,e,run,pos,trace){const C=raceCourse(R,run),r=RNG(R.seed+'|'+e.id+'|'+run),x=aiPerf(e.a,R.disc,{r,nat:VENUES[R.vid].nat,big:!!R.ev.major,run,wc:R.tier===4});
-  return simRun(C,x.perf,x.bot,R.cond,R.seed+'|b|'+e.id+run,{wear:Math.min(1,pos/45),trace});}
+  return kiRun(simRun(C,x.perf,x.bot,R.cond,R.seed+'|b|'+e.id+run,{wear:Math.min(1,pos/45),trace}),R.ki);}
 function order2(R){ // zweiter Durchgang: Top 30 in umgekehrter Reihenfolge
   const L=R.list.filter(e=>R.r1[e.id]&&R.r1[e.id].time!=null).sort((x,y)=>R.r1[x.id].time-R.r1[y.id].time||x.bib-y.bib);return L.slice(0,R.list.length<30?Math.max(15,Math.ceil(R.list.length*.6)):30).reverse();}
 function simulateRun(W,R,run,skip){const L=run===1?R.list:order2(R),res=run===1?R.r1:R.r2;L.forEach((e,i)=>{if(skip&&skip===e.id)return;if(!res[e.id])res[e.id]=entrySim(W,R,e,run,i);});return L;}

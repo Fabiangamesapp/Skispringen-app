@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.65.0
+- Ski Alpin: Strecken wieder nach echten Messwerten gesteckt. Abfahrten hatten viel zu wenige Kurven und sind neu gesetzt, der Super-G hat weitere Schwünge. Nur die engsten Kurven sind leicht entschärft, die Siegerzeiten bleiben wie im Weltcup
+- Ski Alpin: Gegnerstufe von 0 bis 110, für jede Disziplin einzeln einstellbar. 100 ist das Tempo echter Weltcuprennen
+- Ski Alpin: Teststrecke für alle vier Disziplinen, die deine Gegnerstufe ermittelt
+- Ski Alpin: Leicht, Mittel, Schwer und Simulation heißen jetzt nach dem, was sie tun: viel, etwas, wenig oder ohne Hilfe beim Fahren
+- Ski Alpin: Bestzeiten und Geisterfahrer beginnen neu. Behoben: In 2.62.0 fehlten neue Bestzeiten in der Übersicht
+
 ## 2.64.0
 - Skisprung: Im Karriere-Menü steht der nächste Wettkampf jetzt ganz oben, der Startknopf ist ohne Scrollen sichtbar
 - Skisprung: Form, Müdigkeit und „Erste Schritte“ stehen direkt darunter
