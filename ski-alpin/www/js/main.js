@@ -3,11 +3,17 @@
 var MENU=null,LASTT=0,menuOn=false,menuBusy=false;
 function menuScene(on){menuOn=on;if(MENU instanceof CharScene){MENU.dispose();MENU=null;}if(on&&!LIVE)startMenu();else if(MENU&&!on){MENU.dispose();MENU=null;}}
 async function startMenu(){if(MENU||menuBusy||!GX.ok)return;menuBusy=true;try{await frame2();const C=makeCourse('altabadia','GS','M','menue',1),cond={wx:'sonne',snow:'kompakt',sn:SNOW.kompakt,wind:0};SK.decode();const W=loadWorld(C,cond,{});const x=simRun(C,perfFrom({tech:97},{disc:'GS'}),{err:0,errA:0,margin:.45,wob:.3,react:1,risk:.97,press:1},cond,4,{trace:1});if(menuOn&&!LIVE)MENU=new MenuScene(C,x.trace);}finally{menuBusy=false;}}
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.1,(t-LASTT)/1000||.016);LASTT=t;if(!GX.ok||GX.lost||document.hidden)return;const o=LIVE||MENU;
+// Bildrate: Auf Bildschirmen mit 120 oder 144 Hz reicht jedes zweite Bild. Das halbiert Rechenlast und Akkuverbrauch. „Maximum“ in den Einstellungen nutzt alle Bilder
+var HZ={ms:16.7,t:0,k:0};
+function sparBild(t){HZ.ms+=(clamp(t-HZ.t,2,40)-HZ.ms)*.04;HZ.t=t;const n=CFG.fps==='max'?1:HZ.ms<9.6?Math.max(2,Math.round(16.7/HZ.ms)):1;HZ.k=(HZ.k+1)%n;if(HZ.k)return true;
+  // Pause: Das Bild steht, es genügt hin und wieder eines. Vorschau aus dem Bild gescrollt: gar keines
+  if(LIVE&&LIVE.paused&&HZ.p===LIVE&&GX.w===HZ.w&&GX.h===HZ.h){HZ.i=(HZ.i+1)%12;return HZ.i>0;}HZ.p=LIVE&&LIVE.paused?LIVE:null;HZ.i=0;HZ.w=GX.w;HZ.h=GX.h;
+  if(!LIVE&&MENU instanceof CharScene){const e=$('#stage'),r=e&&e.getBoundingClientRect();if(!r||r.bottom<0||r.top>innerHeight)return true;}return false;}
+function loop(t){requestAnimationFrame(loop);if(sparBild(t))return;const dt=Math.min(.1,(t-LASTT)/1000||.016);LASTT=t;if(!GX.ok||GX.lost||document.hidden)return;const o=LIVE||MENU;
   if(!o){return;}if(o===MENU&&GX.q==='niedrig'){loop.k=(loop.k||0)+1;if(loop.k%2)return;}
   try{o.frame(o===MENU&&GX.q==='niedrig'?dt*2:dt);}catch(e){if(!loop.err){loop.err=1;console.error(e);}}
   // Erst anpassen, dann zeichnen: Eine neue Auflösung leert das Bild, sonst blitzt es dunkel auf
-  gfxAdapt(dt);if(GX.world&&GX.scene)GX.r.render(GX.scene,GX.cam);}
+  gfxAdapt(dt);if(GX.world&&GX.scene){GX.world.lod(GX.cam);GX.r.render(GX.scene,GX.cam);}}
 function autoQual(){try{const c=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl'),e=c&&c.getExtension('WEBGL_debug_renderer_info'),n=e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):'',mem=navigator.deviceMemory||6,cores=navigator.hardwareConcurrency||4,mob=/iPhone|iPad|Android/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.userAgent));
     if(/SwiftShader|llvmpipe|Mali-(4|T|G3|G5[0-2])|Adreno.*[345]\d\d|PowerVR/i.test(n)||mem<=3)return 'niedrig';if(mob)return /Apple|Adreno.*7[3-9]\d|Adreno.*8\d\d|Mali-G(71[05]|72\d|9)/i.test(n)&&cores>=6?'hoch':'mittel';return /NVIDIA|Radeon|Apple|Arc/i.test(n)?'hoch':'mittel';}catch(e){return 'mittel';}}
 async function boot(){setLang(firstLang(),1);applyMode();new MutationObserver(applyMode).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyMode);}catch(e){}

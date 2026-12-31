@@ -1729,4 +1729,8 @@ Strecken|Courses|Pistes|Piste|Pistas
 Abgedrückt|Pressed|Écrasé|Schiacciato|Apretado
 Nach unten wischen|Swipe down|Glisse vers le bas|Scorri verso il basso|Desliza hacia abajo
 Leertaste drücken|Press space|Appuie sur espace|Premi spazio|Pulsa espacio
+Bildrate|Frame rate|Fréquence d’images|Frequenza fotogrammi|Fotogramas
+Sparsam|Economy|Économique|Risparmio|Ahorro
+Maximum|Maximum|Maximum|Massimo|Máximo
+Sparsam begrenzt schnelle Bildschirme auf etwa 60 Bilder je Sekunde und schont den Akku.|Economy limits fast screens to about 60 frames per second and saves battery.|Économique limite les écrans rapides à environ 60 images par seconde et ménage la batterie.|Risparmio limita gli schermi veloci a circa 60 fotogrammi al secondo e fa durare la batteria.|Ahorro limita las pantallas rápidas a unos 60 fotogramas por segundo y cuida la batería.
 `);

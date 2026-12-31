@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.75.0
+- Ski Alpin: Deutlich weniger Rechenlast bei gleichem Bild – gezeichnet wird nur, was zu sehen ist, ferne Bäume sind einfacher aufgebaut
+- Ski Alpin: Schnelle Bildschirme (120 und 144 Hz) laufen mit rund 60 bis 72 Bildern je Sekunde und schonen den Akku, umstellbar unter Einstellungen, „Bild und Ton“, „Bildrate“
+- Ski Alpin: In der Pause wird das Bild kaum noch neu berechnet
+- Ski Alpin: Grafikspeicher wird nach jedem Streckenwechsel vollständig freigegeben, lange Spielzeiten machen das Spiel nicht mehr träger
+
 ## 2.74.0
 
 - Skisprung: Die Sommer-Serie heißt jetzt auch auf Schanzenkarte, Banden und Startnummern so. Bisher stand dort „WELTCUP 2026/27“.

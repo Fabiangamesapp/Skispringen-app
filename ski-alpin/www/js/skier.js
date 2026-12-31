@@ -113,9 +113,9 @@ var SK={ready:false,parts:{},B:{}};
         const sd=v().subVectors(r.k,r.e);rot(T1,v(0,1,0),v(0,0,1),sd,fw);this.cuff[i].matrix.copy(T1).setPosition(v().copy(r.e).addScaledVector(sd.normalize(),-.03));});}
     tumble(k,dt){this.g.rotation.x+=dt*7*k;this.g.rotation.z+=dt*3*k;}
     hitArm(side){this.st.hit=1;this.st.hs=side;}
-    dispose(){this.g.parent&&this.g.parent.remove(this.g);for(const n in this.mats)this.mats[n].dispose();if(this.bib)this.bib.dispose();this.sk.dispose&&this.sk.dispose();}
+    dispose(){this.g.parent&&this.g.parent.remove(this.g);const teil=new Set(Object.values(SK.parts));this.g.traverse(o=>{if(o.geometry&&!teil.has(o.geometry))o.geometry.dispose();if(o.material&&!Array.isArray(o.material)){const t=o.material.map;if(t&&!t.fest)t.dispose();o.material.dispose();}});for(const n in this.mats)this.mats[n].dispose();if(this.bib)this.bib.dispose();this.sk.dispose&&this.sk.dispose();}
   }
   SK.Skier=Skier;SK.bibTex=bibTex;SK.decode=decode;
 })();
 var TEXC={};
-function tex(n,srgb){if(TEXC[n])return TEXC[n];const im=new Image(),t=new THREE.Texture(im);im.onload=()=>{t.needsUpdate=true;};im.src=TEXDATA[n];if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.flipY=n!=='face';if(n==='snow'){t.wrapS=t.wrapT=THREE.RepeatWrapping;}else if(n!=='face'){t.wrapS=THREE.RepeatWrapping;}return TEXC[n]=t;}
+function tex(n,srgb){if(TEXC[n])return TEXC[n];const im=new Image(),t=new THREE.Texture(im);t.fest=1;/* gemeinsam genutzt, wird nie freigegeben */im.onload=()=>{t.needsUpdate=true;};im.src=TEXDATA[n];if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.flipY=n!=='face';if(n==='snow'){t.wrapS=t.wrapT=THREE.RepeatWrapping;}else if(n!=='face'){t.wrapS=THREE.RepeatWrapping;}return TEXC[n]=t;}
