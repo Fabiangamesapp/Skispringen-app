@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.67.0
+- Skisprung: Neben dem Schanzentisch ist kein leerer Schnee mehr – Treppe mit Geländer und Banden beginnen jetzt schon am Tisch
+- Skisprung: Ab „Hoch“ stehen dort Betreuer, ein Kameramann und eine Schneelanze; „Niedrig“ und „Mittel“ bleiben dafür schlanker
+
 ## 2.66.0
 - Ski Alpin: WM und Olympia viel sichtbarer: Karte mit Countdown, Programm und Qualifikation, Eröffnung vor dem ersten Rennen, eigene Farben im Kalender, im Rennen und an der Strecke, Medaillenschrank im Profil
 - Ski Alpin: Kommentator mit fast doppelt so vielen Sätzen, passend zu Disziplin, Lage und Großereignis. Kein Satz kommt wieder, bevor alle anderen dran waren
