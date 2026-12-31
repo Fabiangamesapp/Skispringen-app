@@ -41,7 +41,7 @@ function newCareer(o){const W=newWorld('w'+(o.seed||Date.now()));
   const me=mkAth('P',o.n,o.nat,o.sx,2027-(o.age||18),o.start?o.start.r.map(x=>x+(o.age===20?2:o.age===16?-2:0)):[50,50,47,44],{me:1,src:'P',con:70,sty:.5,bib0:o.bib||7,look:o.look||{},wl:{SL:0,GS:0,SG:0,DH:0}});W.ath.P=me;W.seasonMe='P';
   addNews(S,'Willkommen im Kader',`${o.n} startet in die Saison ${seasonName(W.year)}. Erstes Ziel: drei Podestplätze bei den Nachwuchswettbewerben.`,'start');
   setGoals(S);makeOffers(S);entPlan(S);return S;}
-var ME=S=>S.W.ath[S.W.seasonMe];
+var ME=S=>S.W.ath[S.mid||S.W.seasonMe]; // mid: eigener Athlet in der 2-Spieler-Karriere
 function myRating(S,d){const a=S.at,w=DW[d];let s=0;for(const k in w)s+=w[k]*a[k];return .62*s+.38*ME(S).r[d];}
 function myPerf(S,d,o){o=o||{};if(S.mode!=='career'){const a=ME(S);const R=a.r[d];return applyDiff(perfFrom({tech:R,edge:R,glide:R,bal:R,air:R,fit:88},{disc:d}),S.diff);}
   const a=S.at,r=ME(S).r[d],c=S.form*.5+(S.moral-50)*.03-Math.max(0,S.fatigue-35)*.075,m=(k,w)=>a[k]*w+r*(1-w)+c,g=gearFx(S.gear,S.owned,d),b=BRANDS.find(x=>x.id===S.brand);for(const k in b.fx)g[k]+=b.fx[k];for(const q of S.buf||[])for(const k in q.f)g[k]=(g[k]||0)+q.f[k];{const l=stf(S,'ski')*.8;g.grip=(g.grip||0)+l;g.glide=(g.glide||0)+l+(bas(S,'wachs')?1.5:0);}
@@ -55,12 +55,13 @@ function mySchedule(S){const W=S.W;if(S.mode!=='career'||S.tier===4)return W.cal
   return lgCal(S.tier,ME(S).sx);}
 function doneEv(S,e){return e.tier===4?!!S.W.ev[e.id]:(S.tr||[]).includes(e.id);}
 function eligible(S,e){if(S.mode!=='career'||e.tier!==2&&e.tier<4)return true;const a=ME(S),r=myRating(S,e.disc);if(e.tier===2)return r>=Math.min(54,Math.max(...DIDS.map(d=>myRating(S,d)))-14);if(e.major){return S.W.ath&&(a.wl[e.disc]>140||r>=76);}if(e.fin)return (S.W.pts[a.sx][e.disc][a.id]||0)>=60&&standings(S.W,a.sx,e.disc).findIndex(x=>x.a.id===a.id)<25;return r>=58;}
-function nextEvent(S){const now=S.W.day;return mySchedule(S).filter(e=>e.day>=now&&!doneEv(S,e)&&!S.skip.includes(e.id)&&eligible(S,e))[0]||null;}
+function nextEvent(S){if(S.duo)return duoNext();const now=S.W.day;return mySchedule(S).filter(e=>e.day>=now&&!doneEv(S,e)&&!S.skip.includes(e.id)&&eligible(S,e))[0]||null;}
 function upcoming(S,n){const now=S.W.day;return mySchedule(S).filter(e=>e.day>=now&&!doneEv(S,e)&&!S.skip.includes(e.id)).slice(0,n);}
 function gapAp(S,e){return e?clamp(1+Math.floor((e.day-S.W.day)/7),1,3):0;}
 // Woche weiter: Erholung, Verletzung, Welt läuft mit
-function travelTo(S,e){const W=S.W,days=Math.max(0,e.day-W.day),wk=days/7,sx=ME(S).sx;const keep=e.tier===4?new Set([e.id]):null;
-  const R=advanceTo(W,e.day,keep);if(S.mode==='career'){S.fatigue=clamp(S.fatigue-wk*9*(1+(COACHES.find(c=>c.id===S.coach).care||0)*.4+stf(S,'phy')*.2),0,100);S.form=clamp(S.form*Math.pow(.88,wk)+RNG(W.seed+'f'+W.year+e.id).gauss()*.9*Math.sqrt(wk||.2),-5,5);S.moral=clamp(S.moral+(55-S.moral)*.06*wk,0,100);
+// pre: die Welt ist schon weitergelaufen (zu zweit), dann nur noch den Athleten nachziehen
+function travelTo(S,e,pre){const W=S.W,days=pre?pre.days:Math.max(0,e.day-W.day),wk=days/7,sx=ME(S).sx;const keep=e.tier===4?new Set([e.id]):null;
+  const R=pre?pre.R:advanceTo(W,e.day,keep);if(S.mode==='career'){S.fatigue=clamp(S.fatigue-wk*9*(1+(COACHES.find(c=>c.id===S.coach).care||0)*.4+stf(S,'phy')*.2),0,100);S.form=clamp(S.form*Math.pow(.88,wk)+RNG(W.seed+'f'+W.year+e.id).gauss()*.9*Math.sqrt(wk||.2),-5,5);S.moral=clamp(S.moral+(55-S.moral)*.06*wk,0,100);
     if(S.inj){S.inj.w-=wk;if(S.inj.w<=0){addNews(S,'Wieder fit',`Die Ärzte geben grünes Licht nach ${S.inj.n}.`,'med');S.inj=null;}}}
   if(S.mode==='career')entTag(S);
   for(const r of R){if(r.sx===sx&&r.ev.major&&r.final[0]&&r.final[0].rk===1&&r.disc==='DH')addNews(S,`${r.final[0].e.a.n} holt Gold`,`${DISC.DH.n} bei ${W.major.short}: ${r.final[0].e.a.n} (${r.final[0].e.a.nat}) gewinnt in ${fmtT(r.final[0].t)}.`,'major');}
@@ -238,15 +239,18 @@ function checkUp(S,R,rk){const t=S.tier;if(t===3&&R.ev.q){S.quali++;S.tr.push(R.
     S.upY=S.W.year;S.up=0;S.tier=t+1;if(S.tier===3)S.qd=['SL','GS'].reduce((a,b)=>myRating(S,b)>myRating(S,a)?b:a);promote(S);return S.tier;}return null;}
 function promote(S){const T=TIERS[S.tier];addNews(S,`Aufstieg: ${T.long}`,S.tier===3?'Eine starke Saison im Europacup: Jetzt geht es um einen festen Weltcup-Startplatz. Rang fünf oder besser genügt.':S.tier===4?`${ME(S).n} ist im Weltcup angekommen.`:`Ab sofort startest du bei: ${T.long}.`,'up');S.money+=[0,1500,5000,8000,25000][S.tier];makeOffers(S);setGoals(S);}
 // ---- Saisonende ----
-function finishSeason(S){const W=S.W,me=ME(S),sx=me.sx;advanceTo(W,220);const o={y:W.year,tier:S.tier};
+function finishSeason(S){const o=finA(S);return finB(S,o,endSeason(S.W));}
+// Abrechnung vor und nach dem Jahreswechsel der Welt, zu zweit einmal je Spieler
+function finA(S){const W=S.W,me=ME(S),sx=me.sx;advanceTo(W,220);const o={y:W.year,tier:S.tier};
   const st=standings(W,sx,'O'),i=st.findIndex(x=>x.a===me);o.ov=i>=0?i+1:null;o.pts=i>=0?st[i].p:0;o.gl=DIDS.filter(d=>{const s=standings(W,sx,d);return s[0]&&s[0].a===me;});o.wins=me.st.w;o.top=st.slice(0,3).map(x=>[x.a.n,x.a.nat,x.p]);
   if(S.mode==='career'){for(const g of S.goals)if(!g.done){if(g.k==='ov'&&o.ov&&o.ov<=g.n||g.k==='globe'&&o.gl.length){g.done=1;S.money+=g.r;S.xp+=80;}}
     o.goals=S.goals.map(g=>[goalText(g),g.done]);S.hist.unshift({y:W.year,tier:S.tier,ov:o.ov,p:o.pts,n:S.tstat.n,w:S.tstat.w,pd:S.tstat.p,gl:o.gl.slice(),tp:S.tp[S.tier]||0});}
   if(S.mode==='career'&&S.tier<3&&S.tstat.n){const L=tierTable(S),i=L.findIndex(q=>q.a===me);o.tt=[i+1,L.length];if(i===0){const m=[1000,3000,12000][S.tier];S.money+=m;addNews(S,'Gesamtsieg: '+TIERS[S.tier].n,`${me.n} gewinnt die Gesamtwertung. Prämie: ${fmtM(m)}.`,'up');}}
   if(S.mode==='career'&&S.tier<3)o.up=checkUp(S,{end:1,ev:{}},null)||undefined;
-  const E=endSeason(W);o.H=E.H;o.ret=E.retired.map(a=>[a.n,a.nat,a.st.w]);
+  return o;}
+function finB(S,o,E){const W=S.W,me=ME(S);o.H=E.H;o.ret=E.retired.map(a=>[a.n,a.nat,a.st.w]);
   if(S.mode==='career'){if(o.ov===1){addNews(S,'Gesamtweltcup gewonnen!','Die große Kristallkugel gehört dir.','up');}
-    if(S.tier===4&&o.pts<25&&S.hist[0].n>=5){S.tier=2;S.up=1;addNews(S,'Zurück in den Europacup','Zu wenige Weltcuppunkte: Der Verband setzt dich vorerst im Europacup ein.','info');o.down=1;}
+    if(S.tier===4&&!S.duo&&o.pts<25&&S.hist[0].n>=5){S.tier=2;S.up=1;addNews(S,'Zurück in den Europacup','Zu wenige Weltcuppunkte: Der Verband setzt dich vorerst im Europacup ein.','info');o.down=1;}
     const age=ageOf(me,W.year);if(age>30){const f=(age-30)*.35;for(const k in S.at)S.at[k]=Math.round(Math.max(40,S.at[k]-f*(k==='fit'||k==='air'?1.3:.7))*100)/100;for(const d of DIDS)me.r[d]=Math.max(40,me.r[d]-f*.6);}
     const c=COACHES.find(x=>x.id===S.coach);if(c.cost){if(S.money>=c.cost)S.money-=c.cost;else{S.coach='c0';addNews(S,'Trainerwechsel',`${c.n} ist nicht mehr bezahlbar.`,'info');}}
     for(const r of STAB){const l=stf(S,r.id);if(!l)continue;if(S.money>=r.c[l-1])S.money-=r.c[l-1];else{S.stab[r.id]=0;addNews(S,'Stab verkleinert',`Für das Gehalt fehlt das Geld: ${r.n} verlässt das Team.`,'info');}}

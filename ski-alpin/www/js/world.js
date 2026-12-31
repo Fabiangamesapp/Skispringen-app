@@ -62,7 +62,7 @@ function startList(W,ev,sx,o){o=o||{};const disc=ev.disc,all=Object.values(W.ath
     L=all.filter(a=>a.r[disc]>=(ev.major?60:62)&&(ev.major!=='KM'||contOf(a.nat)===(o.cont||'EU')));L.sort((x,y)=>(y.wl[disc]+y.r[disc]*4)-(x.wl[disc]+x.r[disc]*4));
     if(ev.fin)L.sort((x,y)=>(W.pts[sx][disc][y.id]||0)-(W.pts[sx][disc][x.id]||0)||y.wl[disc]-x.wl[disc]);
     L=L.filter(a=>{cnt[a.nat]=(cnt[a.nat]||0)+1;return cnt[a.nat]<=(ev.fin?99:q)||(a.src==='C');}).slice(0,size);}
-  if(o.me&&!(o.tier<4)){const m=o.me;L=L.filter(a=>a.id!==m.id);if(L.length>=size)L.pop();L.push(m);L.sort((x,y)=>((y.wl||{})[disc]||0)-((x.wl||{})[disc]||0));}
+  if(o.me&&!(o.tier<4)){const M=[].concat(o.me);L=L.filter(a=>!M.some(m=>m.id===a.id));while(L.length+M.length>size)L.pop();L.push(...M);L.sort((x,y)=>((y.wl||{})[disc]||0)-((x.wl||{})[disc]||0));}
   if(!(o.tier<4)){const sh=a=>a.map(x=>[r(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);L=sh(L.slice(0,15)).concat(sh(L.slice(15,30)),L.slice(30));}
   return L;}
 function createRace(W,ev,sx,o){o=o||{};const cond=o.cond||eventCond(W,ev,sx),disc=ev.disc,seed=o.seed||W.year+'-'+ev.id,L=o.list||startList(W,ev,sx,o);

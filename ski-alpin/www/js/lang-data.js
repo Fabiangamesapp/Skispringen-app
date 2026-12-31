@@ -1560,4 +1560,48 @@ Gold!|Gold!|L’or !|Oro!|¡Oro!
 Silber!|Silver!|L’argent !|Argento!|¡Plata!
 Bronze!|Bronze!|Le bronze !|Bronzo!|¡Bronce!
 Danach: {}, {}|Next: {1}, {2}|Ensuite : {1}, {2}|Poi: {1}, {2}|Después: {1}, {2}
+# 3.28 Zwei Spieler
+2-Spieler-Karriere|Two-player career|Carrière à deux|Carriera a due|Carrera para dos
+Zu zweit im selben Weltcup|Two of you in the same World Cup|À deux dans la même Coupe du monde|In due nella stessa Coppa|Dos en la misma Copa del Mundo
+{} gegen {}|{1} vs {2}|{1} contre {2}|{1} contro {2}|{1} contra {2}
+Zwei Athleten, ein Weltcup: Ihr fahrt dieselben Rennen und gebt das Handy weiter. Jeder hat sein eigenes Training, Geld, Material und Team.|Two athletes, one World Cup: you ski the same races and pass the phone. Each has their own training, money, gear and team.|Deux athlètes, une Coupe du monde : vous courez les mêmes courses et vous passez le téléphone. Chacun a son entraînement, son argent, son matériel et son équipe.|Due atleti, una Coppa: fate le stesse gare e vi passate il telefono. Ognuno ha allenamento, soldi, materiali e squadra propri.|Dos atletas, una Copa: corréis las mismas carreras y os pasáis el móvil. Cada uno tiene su entrenamiento, dinero, material y equipo.
+Start direkt im Weltcup|Start straight in the World Cup|Départ directement en Coupe du monde|Subito in Coppa del Mondo|Directos a la Copa del Mundo
+Beide sind von Anfang an gut genug und steigen nicht ab.|Both are good enough from the start and cannot be relegated.|Les deux ont le niveau dès le début et ne sont pas relégués.|Entrambi sono all’altezza da subito e non retrocedono.|Ambos dan la talla desde el principio y no descienden.
+Rennen nacheinander|One after the other|L’un après l’autre|Uno dopo l’altro|Uno tras otro
+Gefahren wird nach Startnummer, auf derselben Strecke und gegen dieselben Gegner.|You race in bib order, on the same course and against the same opponents.|Vous partez dans l’ordre des dossards, sur la même piste et contre les mêmes adversaires.|Si parte per numero di pettorale, sulla stessa pista e contro gli stessi avversari.|Se corre por orden de dorsal, en la misma pista y contra los mismos rivales.
+Duell|Duel|Duel|Duello|Duelo
+Das Spiel zählt mit, wer wie oft vorne war.|The game keeps count of who finished ahead.|Le jeu compte qui a terminé devant.|Il gioco conta chi è arrivato davanti.|El juego cuenta quién quedó por delante.
+Ihr fahrt im selben Rennen, deshalb beide bei den Herren oder beide bei den Damen. Deine Einzelkarriere bleibt daneben erhalten.|You ski in the same race, so both with the men or both with the women. Your solo career is kept.|Vous courez ensemble, donc tous deux chez les hommes ou chez les femmes. Ta carrière solo est conservée.|Gareggiate insieme, quindi entrambi tra gli uomini o tra le donne. La tua carriera singola resta salvata.|Corréis juntos, así que ambos con los hombres o con las mujeres. Tu carrera individual se conserva.
+Spieler {}|Player {1}|Joueur {1}|Giocatore {1}|Jugador {1}
+Spieler {} anlegen|Create player {1}|Créer le joueur {1}|Crea giocatore {1}|Crear jugador {1}
+Fertig, Spieler 2|Done, player 2|Terminé, joueur 2|Fatto, giocatore 2|Listo, jugador 2
+Jetzt Spieler 2|Now player 2|Au tour du joueur 2|Ora giocatore 2|Ahora el jugador 2
+{} ist fertig.|{1} is done.|{1} est prêt.|{1} è pronto.|{1} está listo.
+Name schon vergeben|Name already taken|Nom déjà pris|Nome già usato|Nombre ya en uso
+Wählt zwei verschiedene Namen.|Choose two different names.|Choisissez deux noms différents.|Scegliete due nomi diversi.|Elegid dos nombres distintos.
+Zu zweit im Weltcup|Two in the World Cup|À deux en Coupe du monde|In due in Coppa del Mondo|Dos en la Copa del Mundo
+{} und {} starten gemeinsam in die Saison {}.|{1} and {2} start the {3} season together.|{1} et {2} débutent ensemble la saison {3}.|{1} e {2} iniziano insieme la stagione {3}.|{1} y {2} empiezan juntos la temporada {3}.
+Sommer: noch {}|Summer: {1} left|Été : encore {1}|Estate: ancora {1}|Verano: quedan {1}
+Bereit|Ready|Prêt|Pronto|Listo
+Weltcup: {}. mit {} Punkten|World Cup: {1}. with {2} points|Coupe du monde : {1}. avec {2} points|Coppa: {1}. con {2} punti|Copa: {1}. con {2} puntos
+Gezählt wird, wer im Rennen vorne liegt. Insgesamt steht es {} : {}.|Whoever finishes ahead gets the point. Overall it is {1} : {2}.|Le point va à celui qui finit devant. Au total : {1} : {2}.|Il punto va a chi arriva davanti. In totale: {1} : {2}.|El punto es para quien acaba delante. En total: {1} : {2}.
+fährt mit|racing|au départ|in gara|compite
+setzt aus|sitting out|au repos|a riposo|descansa
+verletzt, noch {} Wochen|injured, {1} more weeks|blessé, encore {1} semaines|infortunato, ancora {1} settimane|lesionado, {1} semanas más
+{} setzt aus und erholt sich|{1} sits out and recovers|{1} se repose|{1} riposa e recupera|{1} descansa y se recupera
+{} fährt doch mit|{1} races after all|{1} court finalement|{1} gareggia comunque|{1} compite al final
+{} ist dran|{1}’s turn|Au tour de {1}|Tocca a {1}|Turno de {1}
+Gebt das Handy weiter.|Pass the phone.|Passez le téléphone.|Passatevi il telefono.|Pasad el móvil.
+Danach fährt {}.|Then {1} races.|Ensuite, c’est {1}.|Poi tocca a {1}.|Después corre {1}.
+Der andere Spieler ist in diesem Rennen nicht dabei.|The other player is not in this race.|L’autre joueur n’est pas dans cette course.|L’altro giocatore non è in questa gara.|El otro jugador no está en esta carrera.
+Erst das Sommertraining beenden.|Finish summer training first.|Terminez d’abord l’entraînement d’été.|Prima finite l’allenamento estivo.|Primero terminad el entrenamiento de verano.
+Rang {} nach dem 1. Lauf|Rank {1} after run 1|Rang {1} après la 1re manche|Posto {1} dopo la 1ª manche|Puesto {1} tras la 1ª manga
+Führung mit {}. Startplatz {} von {}.|Leading with {1}. Start position {2} of {3}.|En tête avec {1}. Départ {2} sur {3}.|In testa con {1}. Partenza {2} su {3}.|Líder con {1}. Salida {2} de {3}.
+{} s hinter der Spitze. Startplatz {} von {}.|{1} s off the lead. Start position {2} of {3}.|{1} s derrière la tête. Départ {2} sur {3}.|{1} s dalla vetta. Partenza {2} su {3}.|A {1} s de la cabeza. Salida {2} de {3}.
+Keiner von euch startet noch einmal.|Neither of you starts again.|Aucun de vous ne repart.|Nessuno di voi riparte.|Ninguno de los dos vuelve a salir.
+Das Duell endet unentschieden|The duel ends in a draw|Le duel se termine à égalité|Il duello finisce in parità|El duelo acaba en empate
+{} gewinnt das Duell|{1} wins the duel|{1} gagne le duel|{1} vince il duello|{1} gana el duelo
+Kleine Kristallkugel: {}|Small crystal globe: {1}|Petit globe : {1}|Coppetta di specialità: {1}|Globo pequeño: {1}
+2-Spieler-Karriere beenden?|End two-player career?|Terminer la carrière à deux ?|Terminare la carriera a due?|¿Terminar la carrera para dos?
+Der gemeinsame Spielstand wird endgültig gelöscht.|The shared save will be deleted for good.|La sauvegarde commune sera définitivement supprimée.|Il salvataggio comune verrà eliminato per sempre.|La partida compartida se borrará para siempre.
 `);
