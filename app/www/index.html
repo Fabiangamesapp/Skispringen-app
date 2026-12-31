@@ -8771,7 +8771,7 @@ function chip(x,y,txt,col,s,align){cx.font=`600 ${Math.round(12*s)}px ${FT}`;con
 function drawHud(){if(!(SA.l||SA.r||SA.b))return drawHud0();const W0=W,H0=H;cx.save();cx.translate(SA.l,0);W=W0-SA.l-SA.r;H=H0-SA.b;try{drawHud0();}finally{W=W0;H=H0;cx.restore();}}
 function drawHud0(){
   if(INTRO&&drawIntro(UIS())){APP.classList.add('intro');return;}if(APP.classList.contains('intro'))APP.classList.remove('intro');
-  const fly=J.phase==='flight'&&!J.auto&&!RP;if(APP.classList.contains('fly')!==fly)APP.classList.toggle('fly',fly);{const fx=fly&&VIEW!=='pov';if(APP.classList.contains('flyx')!==fx)APP.classList.toggle('flyx',fx);const vh=VIEW==='chase'&&!J.auto&&!RP&&(J.phase==='landed'||J.phase==='crash');if(APP.classList.contains('vonh')!==vh)APP.classList.toggle('vonh',vh);}
+  const fly=J.phase==='flight'&&!J.auto&&!RP;if(APP.classList.contains('fly')!==fly)APP.classList.toggle('fly',fly);{const fx=fly&&VIEW!=='pov';if(APP.classList.contains('flyx')!==fx)APP.classList.toggle('flyx',fx);const vh=(VIEW==='chase'||VIEW==='pov')&&!J.auto&&!RP&&(J.phase==='landed'||J.phase==='crash');if(APP.classList.contains('vonh')!==vh)APP.classList.toggle('vonh',vh);}
   const s=UIS(), top=fly?8:safeT()+5;
   if(RP){drawReplayHud(s);return;}
   if(J.auto){if((J.phase==='landed'||J.phase==='crash')&&J.t>1.3&&J.score)drawTVScore(s);else if(J.phase==='ready')drawTvInsert(s,H-12,'Tippen = überspringen');return;}
