@@ -1733,4 +1733,28 @@ Bildrate|Frame rate|Fréquence d’images|Frequenza fotogrammi|Fotogramas
 Sparsam|Economy|Économique|Risparmio|Ahorro
 Maximum|Maximum|Maximum|Massimo|Máximo
 Sparsam begrenzt schnelle Bildschirme auf etwa 60 Bilder je Sekunde und schont den Akku.|Economy limits fast screens to about 60 frames per second and saves battery.|Économique limite les écrans rapides à environ 60 images par seconde et ménage la batterie.|Risparmio limita gli schermi veloci a circa 60 fotogrammi al secondo e fa durare la batteria.|Ahorro limita las pantallas rápidas a unos 60 fotogramas por segundo y cuida la batería.
+{} kleine Kristallkugeln gewinnen|Win {1} small crystal globes|Gagner {1} petits globes de cristal|Vincere {1} coppette di cristallo|Ganar {1} globos de cristal pequeños
+Den Gesamtweltcup gewinnen|Win the overall World Cup|Gagner le classement général de la Coupe du monde|Vincere la Coppa del Mondo generale|Ganar la Copa del Mundo general
+Oben bleiben ist Arbeit|Staying on top takes work|Rester au sommet demande du travail|Restare in cima richiede lavoro|Seguir arriba cuesta trabajo
+Über die Saisonpause geht vom Spitzenniveau etwas verloren. Im Sommertraining holst du es zurück. Entscheide, welche Disziplinen dir wichtig sind.|Some of your top level fades over the off-season. Summer training wins it back. Decide which disciplines matter to you.|Pendant l’intersaison, ton meilleur niveau baisse un peu. L’entraînement d’été le ramène. Choisis les disciplines qui comptent pour toi.|Nella pausa si perde un po’ del livello massimo. L’allenamento estivo lo recupera. Decidi quali discipline contano per te.|En el descanso se pierde algo de tu mejor nivel. El entrenamiento de verano lo recupera. Decide qué disciplinas te importan.
+Fünfzig Siege|Fifty wins|Cinquante victoires|Cinquanta vittorie|Cincuenta victorias
+Fünfzig Weltcupsiege|Fifty World Cup wins|Cinquante victoires en Coupe du monde|Cinquanta vittorie in Coppa del Mondo|Cincuenta victorias en la Copa del Mundo
+Rekordsieger|Record winner|Recordman des victoires|Recordman di vittorie|Récord de victorias
+Mehr Weltcupsiege als jeder andere in der Geschichte|More World Cup wins than anyone in history|Plus de victoires en Coupe du monde que quiconque|Più vittorie in Coppa del Mondo di chiunque altro|Más victorias en la Copa del Mundo que nadie
+Fünf große Kugeln|Five big globes|Cinq gros globes|Cinque coppe grandi|Cinco globos grandes
+Gewinne fünfmal den Gesamtweltcup|Win the overall World Cup five times|Gagne cinq fois le classement général|Vinci cinque volte la Coppa generale|Gana cinco veces la Copa del Mundo general
+Goldsammler|Gold collector|Collectionneur d’or|Collezionista d’oro|Coleccionista de oro
+Fünf Goldmedaillen bei WM und Olympia|Five gold medals at World Championships and Olympics|Cinq médailles d’or aux Mondiaux et aux JO|Cinque ori tra Mondiali e Olimpiadi|Cinco oros en Mundiales y Juegos
+Tofana-Siegerin|Tofana champion|Reine de la Tofana|Regina della Tofana|Reina de la Tofana
+Gewinne die Abfahrt in Cortina d’Ampezzo|Win the downhill in Cortina d’Ampezzo|Gagne la descente de Cortina d’Ampezzo|Vinci la discesa di Cortina d’Ampezzo|Gana el descenso de Cortina d’Ampezzo
+Kandahar-Siegerin|Kandahar champion|Reine de la Kandahar|Regina della Kandahar|Reina de la Kandahar
+Gewinne die Abfahrt in Garmisch-Partenkirchen|Win the downhill in Garmisch-Partenkirchen|Gagne la descente de Garmisch-Partenkirchen|Vinci la discesa di Garmisch-Partenkirchen|Gana el descenso de Garmisch-Partenkirchen
+Reha-Zentrum|Rehab centre|Centre de rééducation|Centro di riabilitazione|Centro de rehabilitación
+Verletzungen heilen doppelt so schnell|Injuries heal twice as fast|Les blessures guérissent deux fois plus vite|Gli infortuni guariscono in metà tempo|Las lesiones se curan el doble de rápido
+Höhentrainingszentrum|High-altitude training centre|Centre d’entraînement en altitude|Centro di allenamento in quota|Centro de entrenamiento en altura
+Über die Saisonpause geht nur halb so viel vom Spitzenniveau verloren|Only half as much of your top level fades over the off-season|Le niveau baisse deux fois moins pendant l’intersaison|Nella pausa si perde solo metà del livello massimo|En el descanso se pierde solo la mitad del nivel máximo
+Gegner zu leicht?|Opponents too easy?|Adversaires trop faciles ?|Avversari troppo facili?|¿Rivales demasiado fáciles?
+Du hast hier zuletzt dreimal gewonnen, im Schnitt mit {} Sekunden Vorsprung. Disziplin: {}. Soll die Gegnerstufe von {} auf {} steigen?|You won the last three races here by {1} seconds on average. Discipline: {2}. Raise the opponent level from {3} to {4}?|Tu as gagné les trois dernières courses avec {1} secondes d’avance en moyenne. Discipline : {2}. Monter le niveau des adversaires de {3} à {4} ?|Hai vinto le ultime tre gare con {1} secondi di vantaggio in media. Disciplina: {2}. Alzare il livello degli avversari da {3} a {4}?|Has ganado las tres últimas carreras con {1} segundos de ventaja de media. Disciplina: {2}. ¿Subir el nivel de los rivales de {3} a {4}?
+Auf {} erhöhen|Raise to {1}|Monter à {1}|Alza a {1}|Subir a {1}
+So lassen|Keep it|Laisser ainsi|Lascia così|Dejarlo así
 `);

@@ -120,8 +120,14 @@ function endSeason(W){ // Kristallkugeln, Archiv, Alterung, Rücktritte, neue Ta
   for(const id in W.ath){const a=W.ath[id];if(a.me||a.ret)continue;ageStep(a,y,r);const age=ageOf(a,y),best=bestR(a);
     if(age>=32&&r()<(age-31)*.085+(best<74?.2:0)||age>=40||(age>=27&&best<62&&r()<.3)){a.ret=W.year;if(a.st.w>=5||a.st.ol[0]||a.st.wm[0])news.push(a);hofAdd(W,a);}}
   for(const id in W.ath){const a=W.ath[id];if(a.ret&&a.ret<W.year-1&&!a.me)delete W.ath[id];}
+  breite(W,y);
   for(const sx of ['M','W']){const n=Object.values(W.ath).filter(a=>a.sx===sx&&!a.ret).length,k=clamp(200-n,16,40);for(let i=0;i<k;i++){const a=newTalent(W,sx,y,r,used);W.ath[a.id]=a;}}
   W.year=y;startSeason(W);return {H,retired:news};}
+// Breite an der Spitze: Fehlt nach Rücktritten ein starker Jahrgang, rücken Läufer aus der zweiten Reihe auf. So bleibt der Kampf um die Top 10 und die Punkte über viele Saisons etwa gleich eng
+var BREIT=[[4,93],[10,90],[20,86],[30,82.5]];
+function breite(W,y){for(const sx of ['M','W'])for(const d of DIDS){const L=Object.values(W.ath).filter(a=>a.sx===sx&&!a.ret&&!a.me).sort((p,q)=>q.r[d]-p.r[d]);
+  for(let i=2;i<45&&i<L.length;i++){const a=L[i],age=ageOf(a,y);if(age>33)continue;let z=BREIT[BREIT.length-1][1]-Math.max(0,i+1-30)*.35;for(let k=0;k<BREIT.length;k++)if(i+1<=BREIT[k][0]){const p=k?BREIT[k-1]:[1,96];z=lerp(p[1],BREIT[k][1],(i+1-p[0])/(BREIT[k][0]-p[0]));break;}
+    const f=z-a.r[d];if(f>.4){const g=Math.min(2.6,f*.55);a.r[d]=Math.round((a.r[d]+g)*10)/10;a.pot=Math.max(a.pot,Math.round(bestR(a)));}}}}
 function ageStep(a,y,r){const age=ageOf(a,y);for(const d of DIDS){const pk=d==='SL'?27:d==='GS'?28:30;let x=a.r[d];if(age<=pk){const cap=a.pot-(bestR(a)-x);x+=Math.max(0,cap-x)*(age<21?.36:.3)+r.gauss()*.8;}else if(age>pk+3)x-=.5+(age-pk-3)*.42+Math.abs(r.gauss())*.7;else x+=r.gauss()*.9;a.r[d]=Math.round(clamp(x,30,98.5)*10)/10;}}
 function hofScore(st){return st.w*10+st.p*3+st.gl*45+st.ov*110+st.ol[0]*120+st.ol[1]*45+st.ol[2]*30+st.wm[0]*70+st.wm[1]*28+st.wm[2]*18;}
 function hofAdd(W,a){const s=hofScore(a.st);if(s>=260||a.me){W.hof.push({n:a.n,nat:a.nat,sx:a.sx,y:W.year,s,w:a.st.w,g:a.st.gl,o:a.st.ov,ol:a.st.ol.slice(),wm:a.st.wm.slice(),me:a.me?1:0});W.hof.sort((x,y)=>y.s-x.s);if(W.hof.length>60)W.hof.length=60;}}

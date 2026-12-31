@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.80.0
+- Ski Alpin: Lange Karrieren bleiben spannend – das Spiel schlägt nach drei klaren Siegen eine passende höhere Gegnerstufe vor
+- Ski Alpin: Spitzenwerte lassen über die Saisonpause etwas nach, starke Gegner rücken nach Rücktritten nach
+- Ski Alpin: Saisonziele wachsen mit dem Erfolg, Sponsorengeld steigt nicht mehr grenzenlos, zwei neue Ausbaustufen für den Stützpunkt
+- Ski Alpin: „Große Kristallkugel“ und „Kleine Kugel“ werden als Erfolge jetzt vergeben, auch nachträglich. Damen haben eigene Klassiker (Cortina, Garmisch), dazu vier neue Langzeiterfolge
+
 ## 2.79.0
 
 - Skisprung: In der 2-Spieler-Karriere steht nach Qualifikation, 1. Durchgang und K.-o.-Duell das Ergebnis beider Spieler. Bisher erschien nur eines, auch wenn der andere weiterkam.
