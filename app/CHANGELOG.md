@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.68.1
+- Ski Alpin: Das Namenspaket gilt auch in der 2-Spieler-Karriere, wenn es später eingeschaltet wird
+
 ## 2.68.0
 - Ski Alpin: 2-Spieler-Karriere. Zwei eigene Athleten fahren abwechselnd am selben Gerät dieselben Weltcuprennen, jeder mit eigenem Training, Geld, Material und Team. Duellstand je Saison und insgesamt, die Einzelkarriere bleibt daneben erhalten
 

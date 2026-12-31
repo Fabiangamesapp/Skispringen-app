@@ -16,16 +16,16 @@
   listen();
   // Spielstände bei jedem Laden abgleichen: jede bekannte Schreibweise (Name im Spiel, frühere Namen aus p.o, echter Name, Ersatz) wird zur gerade gültigen.
   // Geschützt sind nur selbst erstellte Athleten, nicht ein Fahrer aus den Listen, mit dem man eine Saison spielt
-  const W = ['career', 'season', 'champ', 'pb', 'ghost'], LISTE = /^[aj][MTW]\d+$/;
-  const eigene = () => { const s = new Set((DBX.custom || []).map(c => c && c.n)); for (const w of ['career', 'season']) { const x = DBX[w] && DBX[w].W; if (x && x.ath && !LISTE.test(x.seasonMe) && x.ath[x.seasonMe]) s.add(x.ath[x.seasonMe].n); } return s; };
-  const um = () => { if (!PK) return; const J = ersatz(), own = eigene(), alt = new Map(), P = [], neu = !!PK.p.j;
+  const W = ['career', 'duo', 'season', 'champ', 'pb', 'ghost'], LISTE = /^[aj][MTW]\d+$/;
+  const eigene = () => { const s = new Set((DBX.custom || []).map(c => c && c.n)); for (const w of ['career', 'season']) { const x = DBX[w] && DBX[w].W; if (x && x.ath && !LISTE.test(x.seasonMe) && x.ath[x.seasonMe]) s.add(x.ath[x.seasonMe].n); } const d = DBX.duo && DBX.duo.W; if (d && d.ath && d.ath.P2) for (const k of ['P', 'P2']) s.add(d.ath[k].n); return s; };
+  const um = () => { if (!PK) return; duoOut(); const J = ersatz(), own = eigene(), alt = new Map(), P = [], neu = !!PK.p.j;
     for (const [a, f] of PK.p.o || []) alt.has(f) ? alt.get(f).push(a) : alt.set(f, [a]);
     for (const [f, e] of PK.p.n) { const q = J.get(f), z = ON ? (q ? q[1] : e) : f; if (own.has(z)) continue; for (const n of new Set([f, e, ...(q ? [q[1]] : []), ...(alt.get(f) || [])])) if (n !== z && !own.has(n)) P.push([n, z]); }
     const f = repl(P), L = new Map([...SHARED.jumpersM, ...SHARED.jumperTalentsM, ...SHARED.jumpersW].map(a => [a[0], a]));
-    for (const w of W) { const o = DBX[w]; if (!o || typeof o !== 'object') continue; try { const t = JSON.stringify(o), u = f(t), n = u === t ? o : JSON.parse(u), A = n.W && n.W.ath || {};
+    for (const w of W) { const o = w === 'duo' ? DBX.duo && ser('duo') : DBX[w]; if (!o || typeof o !== 'object') continue; try { const t = JSON.stringify(o), u = f(t), n = u === t ? o : JSON.parse(u), A = n.W && n.W.ath || {};
       // Nation und Jahrgang der Quereinsteiger passend zum Namen, das Original bleibt in jo gemerkt
       for (const id in A) if (/^j/.test(id) && LISTE.test(id)) { const x = A[id], a = ON && neu && L.get(x.n); if (a && !x.jo) { x.jo = [x.nat, x.b]; x.nat = a[1]; if (a[3]) x.b = a[3]; } else if (!a && x.jo) { [x.nat, x.b] = x.jo; delete x.jo; } }
-      DBX[w] = n; } catch (e) {} } };
+      DBX[w] = n; if (w === 'duo') for (const q of n.S) q.W = n.W; } catch (e) {} } };
   const mig = migrate; migrate = function () { um(); return mig(); };
   // Code prüfen und ablegen: nur Text und Zahlen, keine Zeichen für HTML
   const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
