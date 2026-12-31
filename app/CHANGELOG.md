@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.71.0
+- Skisprung: „Weiter“ und „Auf den Balken“ bleiben in allen Fenstern unten sichtbar, während die Ergebnisse darunter scrollen
+- Skisprung: Wer selbst auf dem Podest steht, findet die Siegerehrung direkt unter den Medaillen
+- Skisprung: Ein doppelter Tipper nach dem Sprung überspringt das Ergebnis nicht mehr
+
 ## 2.70.0
 - Ski Alpin: Die 2-Spieler-Karriere geht jetzt auf zwei Handys – Spieler 1 tippt auf „Online verbinden“, Spieler 2 tritt mit Code oder Einladungslink bei
 - Ski Alpin: Beide fahren gleichzeitig im selben Rennen und sehen während der Fahrt die Zwischenzeit des anderen; jeder trainiert, kauft ein und stellt seinen Ski auf dem eigenen Handy ein
