@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="gl"></canvas>
+<canvas id="gl"></canvas><div id="vorbild"></div>
 <div id="app"></div>
 <div id="race" hidden>
   <div id="touch"><i id="tL"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></i><i id="tR"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></i></div>
@@ -34,22 +34,23 @@
 </div>
 <div id="load"><div><b>FabianGames</b><span>Ski Alpin World Cup</span><i><u></u></i><small id="loadT">Lade …</small></div></div>
 <div id="toast"></div>
-<script src="js/three.min.js"></script>
 <script src="js/shared.js"></script>
 <script src="js/util.js"></script>
 <script src="js/lang.js"></script>
-<script src="js/lang-data.js"></script>
 <script src="js/data.js"></script>
 <script src="js/tracks.js"></script>
 <script src="js/course.js"></script>
 <script src="js/physics.js"></script>
 <script src="js/world.js"></script>
 <script src="js/career.js"></script>
-<script src="js/athlete3d.js"></script>
-<script src="js/textures.js"></script>
-<script src="js/skier.js"></script>
-<script src="js/gfx.js"></script>
-<script src="js/audio-data.js"></script>
+<!-- Große Dateien: main.js lädt sie nach, sobald das Menü steht -->
+<script type="text/nach" src="js/three.min.js"></script>
+<script type="text/nach" src="js/textures.js"></script>
+<script type="text/nach" src="js/athlete3d.js"></script>
+<script type="text/nach" src="js/skier.js"></script>
+<script type="text/nach" src="js/gfx.js"></script>
+<script type="text/nach" src="js/lang-data.js"></script>
+<script type="text/nach" src="js/audio-data.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/race.js"></script>
 <script src="js/store.js"></script>

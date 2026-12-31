@@ -1772,4 +1772,6 @@ Im ersten Lauf hast du {} Sekunden auf das Mittelfeld verloren. Disziplin: {}. S
 Auf {} senken|Lower to {1}|Baisser à {1}|Abbassa a {1}|Bajar a {1}
 Gilt für alle vier Disziplinen.|Applies to all four disciplines.|Valable pour les quatre disciplines.|Vale per tutte e quattro le discipline.|Vale para las cuatro disciplinas.
 Übungshang|Practice slope|Piste d’entraînement|Pista di allenamento|Pista de prácticas
+Strecke wird geladen|Loading the course|Chargement de la piste|Caricamento della pista|Cargando la pista
+Keine Verbindung. Zum Wiederholen tippen.|No connection. Tap to try again.|Pas de connexion. Touche pour réessayer.|Nessuna connessione. Tocca per riprovare.|Sin conexión. Toca para reintentar.
 `);

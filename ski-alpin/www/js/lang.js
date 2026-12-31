@@ -30,3 +30,6 @@ function setLang(l,first){if(!LANGS[l])l='en';LG=l;LC.clear();document.documentE
 function firstLang(){try{for(const k of ['fgski_lang','skisprung_lang']){const l=localStorage.getItem(k);if(l&&LANGS[l])return l;if(l)return 'en';}}catch(e){}const n=(navigator.language||'de').slice(0,2).toLowerCase();return LANGS[n]?n:'en';}
 var dec=s=>LG==='en'?String(s).replace(',','.'):String(s).replace('.',',');
 if(typeof module!=='undefined')Object.assign(globalThis,{tr,LANGS,langData,dec});
+
+// Andere Sprache als Deutsch: Übersetzungen so früh wie möglich anfordern, das Menü wartet darauf
+if(typeof document!=='undefined'&&firstLang()!=='de'){const e=document.querySelector('script[type="text/nach"][src*="js/lang-data.js"]');if(e){const l=document.createElement('link');l.rel='preload';l.as='script';l.href=e.getAttribute('src');document.head.append(l);}}

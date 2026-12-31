@@ -60,11 +60,14 @@ function skiAlpin(dst, home, web) {
   const haupt = '<script src="js/main.js"></script>'; // Namenspaket (ski-alpin/namenspaket.js) läuft direkt vor dem Spielstart
   if (h.split(haupt).length !== 2) throw new Error('ski-alpin/index.html: js/main.js nicht gefunden');
   h = h.replace(haupt, '<script src="js/namenspaket.js"></script>\n' + haupt);
-  h = h.replace(/(src|href)="((?:js|css)\/[^"?]+)"/g, (_, a, u) => `${a}="${u}?v=${id}"`);
-  const sw = "<script>if('serviceWorker' in navigator&&!window.Capacitor&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(function(){});</script>";
+  // Jede Datei trägt ihre eigene Kennung: Nach einem Update lädt der Browser nur, was sich geändert hat
+  const kz = p => sha256(readFileSync(join(dst, p))).slice(0, 10);
+  h = h.replace(/(src|href)="((?:js|css)\/[^"?]+)"/g, (_, a, u) => `${a}="${u}?v=${kz(u)}"`);
+  const sw = "<script>if('serviceWorker' in navigator&&!window.Capacitor&&(location.protocol==='https:'||location.hostname==='localhost')){var fgSw=function(){if(!fgSw.x){fgSw.x=1;navigator.serviceWorker.register('sw.js').then(function(r){return r.active&&r.update();}).catch(function(){});}};window.FG_BEREIT?fgSw():addEventListener('fg-bereit',fgSw);setTimeout(fgSw,60000);}</script>";
   writeFileSync(f, inBody(h, code + (web ? sw : '')));
   if (!web) return;
-  const files = ['./', ...listFiles(dst).map(p => relative(dst, p).replaceAll('\\', '/')).map(p => /^(js|css)\/[^/]+\.(js|css)$/.test(p) ? `${p}?v=${id}` : p)];
+  const files = { './': kz('index.html') };
+  for (const p of listFiles(dst).map(p => relative(dst, p).replaceAll('\\', '/'))) files[/^(js|css)\/[^/]+\.(js|css)$/.test(p) ? `${p}?v=${kz(p)}` : p] = kz(p);
   writeFileSync(join(dst, 'sw.js'), readFileSync(R('ski-alpin', 'sw.js'), 'utf8').replace('__ID__', id).replace('__FILES__', () => JSON.stringify(files)));
 }
 

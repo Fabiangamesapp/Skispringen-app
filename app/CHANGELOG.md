@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.82.0
+- Ski Alpin: Das Menü erscheint beim Laden viel früher, Strecke und Athlet laden im Hintergrund weiter
+- Ski Alpin: Kleinere Dateien für Bilder und Athlet. Nach einem Update lädt die Website nur noch, was sich geändert hat
+- Ski Alpin: Bricht das Netz beim Laden ab, lässt sich mit einem Tipp weiterladen
+
 ## 2.81.1
 
 - Skisprung: Das Weitenfeld steht bei der Landung in allen Kameras rechts neben dem Springer. In TV-Kamera und TV-Regie verdeckte es bisher den Telemark.

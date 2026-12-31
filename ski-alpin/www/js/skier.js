@@ -3,7 +3,12 @@
 var SK={ready:false,parts:{},B:{}};
 (function(){
   const v=(x,y,z)=>new THREE.Vector3(x,y,z);
-  function decode(){if(SK.ready)return;const raw=atob(ATH3D.bin),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);const b=u8.buffer;ATH3D.names.forEach((n,i)=>SK.B[n]=i);SK.rest=ATH3D.pos.map(p=>v(p[0],p[1],p[2]));
+  // Die Geometrie liegt spaltenweise als Differenzen vor: gleiche Werte, ein Viertel weniger Download
+  function unpackAth(){const raw=atob(ATH3D.bin),u8=new Uint8Array(ATH3D.len),dv=new DataView(u8.buffer);let q=0;
+    const d16=(at,n,st)=>{let v=0;for(let i=0;i<n;i++){const z=raw.charCodeAt(q+i)|raw.charCodeAt(q+n+i)<<8;v=v+((z>>>1)^-(z&1))&65535;dv.setUint16(at+i*st,v,true);}q+=2*n;};
+    for(const k in ATH3D.parts){const p=ATH3D.parts[k],n=p.nv;if(!n)continue;for(let c=0;c<3;c++)d16(p.P+c*2,n,6);for(let c=0;c<3;c++){let v=0;for(let i=0;i<n;i++)u8[p.N+i*3+c]=v=v+raw.charCodeAt(q++)&255;}
+      for(const a of [p.J,p.W])for(let c=0;c<4;c++)for(let i=0;i<n;i++)u8[a+i*4+c]=raw.charCodeAt(q++);for(let c=0;c<2;c++)d16(p.T+c*2,n,4);d16(p.I,p.ni,2);}return u8.buffer;}
+  function decode(){if(SK.ready)return;const b=unpackAth();ATH3D.names.forEach((n,i)=>SK.B[n]=i);SK.rest=ATH3D.pos.map(p=>v(p[0],p[1],p[2]));
     for(const n in ATH3D.parts){const p=ATH3D.parts[n];if(!p.nv)continue;const q=new Int16Array(b,p.P,p.nv*3),P=new Float32Array(p.nv*3);for(let i=0;i<P.length;i++)P[i]=q[i]/15000;const g=new THREE.BufferGeometry();
       const N8=new Int8Array(b,p.N,p.nv*3),W=new Uint8Array(b,p.W,p.nv*4),J=new Uint8Array(b,p.J,p.nv*4);
       g.setAttribute('position',new THREE.BufferAttribute(P,3));const N=new Float32Array(p.nv*3);for(let i=0;i<N.length;i++)N[i]=N8[i]/127;g.setAttribute('normal',new THREE.BufferAttribute(N,3));
@@ -115,7 +120,7 @@ var SK={ready:false,parts:{},B:{}};
     hitArm(side){this.st.hit=1;this.st.hs=side;}
     dispose(){this.g.parent&&this.g.parent.remove(this.g);const teil=new Set(Object.values(SK.parts));this.g.traverse(o=>{if(o.geometry&&!teil.has(o.geometry))o.geometry.dispose();if(o.material&&!Array.isArray(o.material)){const t=o.material.map;if(t&&!t.fest)t.dispose();o.material.dispose();}});for(const n in this.mats)this.mats[n].dispose();if(this.bib)this.bib.dispose();this.sk.dispose&&this.sk.dispose();}
   }
-  SK.Skier=Skier;SK.bibTex=bibTex;SK.decode=decode;
+  SK.Skier=Skier;SK.bibTex=bibTex;SK.decode=decode;SK.unpackAth=unpackAth;
 })();
 var TEXC={};
 function tex(n,srgb){if(TEXC[n])return TEXC[n];const im=new Image(),t=new THREE.Texture(im);t.fest=1;/* gemeinsam genutzt, wird nie freigegeben */im.onload=()=>{t.needsUpdate=true;};im.src=TEXDATA[n];if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;t.flipY=n!=='face';if(n==='snow'){t.wrapS=t.wrapT=THREE.RepeatWrapping;}else if(n!=='face'){t.wrapS=THREE.RepeatWrapping;}return TEXC[n]=t;}
