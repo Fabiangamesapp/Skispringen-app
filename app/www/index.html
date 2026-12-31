@@ -572,6 +572,7 @@ html,body{background:var(--bg0,#0D1015)}
 #app #prompt .big{font:300 38px/1 var(--fD);letter-spacing:-.02em}
 /* „Von hinten“: der Springer steht genau in der Bildmitte – die Weite erscheint rechts neben ihm statt über seinem Kopf */
 #app.vonh #prompt{left:62%;transform:translate(0,-50%);top:calc(34% + var(--sat,0px));max-width:36%}
+#app:not(.vonh) #prompt.start{top:calc(var(--sy,60px) + var(--sat,0px));transform:translate(-50%,0);font-size:12px;line-height:1.3;padding:2px 11px;white-space:nowrap}
 #app #prompt.tip{top:calc(16% + var(--sat,0px));padding:6px 12px;opacity:.92}#app #prompt.tip small{font-size:12px}
 #app #viewBtn,#app #pauseBtn,#app #liveSkip{background:var(--glass);border:1px solid var(--hair);border-radius:12px}
 #app #landBtn{border:1.5px solid var(--acB);background:rgba(var(--tint),.55);font:600 18px/1.05 var(--fD);letter-spacing:.04em}
@@ -2060,7 +2061,7 @@ function setupJump(athlete,wind,line,gate,meta){
   cam.x=J.px+4;cam.y=J.py-1.5;cam.z=Math.min(W,H)/15;
   $('#landBtn').classList.remove('show');
   showHud(true);
-  prompt(COMP&&COMP.wx==='sturm'?'🔴 Rotlicht – die Jury wartet auf ein Windfenster…':'🔴 Rotlicht – die Jury prüft den Wind…',true);
+  prompt(COMP&&COMP.wx==='sturm'?'🔴 Rotlicht – die Jury wartet auf ein Windfenster…':tutKnown()?'':'🔴 Rotlicht – die Jury prüft den Wind…',true);
   if(!J.auto&&!J.training&&J.tm){const t=J.tm,nn=(NAT[t.nat]||['',''])[1];
     if(cmXS())say([cm('tj',{nat:cmNat(t.nat),name:athlete.name}),t.slot===t.size-1?cm('tjL'):t.slot===0?cm('tjF'):'',t.pos?cmTeam(t.nat,t.pos):''].filter(Boolean).join(' '),true);else say(`Für ${nn} springt jetzt ${athlete.name}${t.slot===t.size-1?(isFemName(athlete.name)?', die Schlussspringerin':', der Schlussspringer'):t.slot===0?(isFemName(athlete.name)?', sie eröffnet für ihr Team':', er eröffnet für sein Team'):''}.`+(t.pos?` ${nn} liegt ${t.pos===1?'in Führung':'auf Platz '+t.pos}.`:''));}
   else if(!J.auto&&!J.training&&J.bib){const wt={regen:' Es regnet – die Spur ist nass und langsamer.',starkschnee:' Dichter Schneefall, die Sicht ist schwierig.',schnee:' Leichter Schneefall.',nebel:' Nebel über der Schanze.'}[HILL.sky]||'';
@@ -2149,7 +2150,8 @@ function stepJump(dt){
     if(J.fly!=null&&J.fly<FLYD){J.fly+=dt;return;}
     J.lightT+=dt;
     if(J.hold&&J.windReal!=null&&J.lightT>J.redDur-1.2){J.wind=J.windReal;J.windReal=null;}
-    if(J.light==='red'&&J.lightT>J.redDur){J.light='green';J.lightT=0;vib(12);prompt('🟢 Grün – <b>tippen</b>, wenn die Markierung in der Mitte ist',true);}
+    if(J.light==='red'&&J.lightT>J.redDur){J.light='green';J.lightT=0;vib(12);if(COMP){const n=performance.now()+2500;if(COMP.slEnd>n)COMP.slEnd=n;if(COMP.hcEnd>n-1500)COMP.hcEnd=n-1500;}
+      if(tutKnown())prompt('',false);else prompt('🟢 Grün – <b>tippen</b>, wenn die Markierung in der Mitte ist',true);} /* sonst steht es nur im Balken unten */
     if(J.light==='green'&&J.lightT>START_S){J.phase='dsq';J.dsqTxt=`Startzeit (${START_S} s) überschritten`;prompt('<span class="big">DSQ</span><br>Startzeit überschritten',true);
       gAfter(1.5,()=>{prompt('',false);const sc={dist:0,dp:0,js:{j:[0,0,0,0,0],lo:0,hi:1,sum:0},wc:0,gp:0,total:0,parts:{fl:0,la:0,out:0},wind:J.wind,dsq:true,dsqTxt:J.dsqTxt};J.score=sc;COMP.onPlayerDone(sc,J);});}
   } else if(J.phase==='inrun'){
@@ -8764,8 +8766,9 @@ function drawHud0(){
       if(J.st&&J.st.t<2.2)x2+=chip(x2,y2,tr('Absprung')+' '+f1(J.v0*3.6)+' km/h','#EAF1F8',s)+5*s;
       const ln=J.line&&J.line>HILL.K*0.5&&J.line<HILL.HS+25?J.line:0;if(ln){const over=dd>=ln;chip(x2,y2,(over?'✓ ':'')+tr('Grüne Linie')+' '+fm(ln)+' m',over?CBc('#3CCB8F'):'#9fe6c2',s);}}
   } else {
-  {const wa=Math.round(Math.abs(w)*10)/10;x+=chip(x,top,'Wind '+(wa===0?'±':head?'+':'−')+f1(wa)+' m/s',wa===0?'#EAF1F8':head?CBc('#3CCB8F'):CBc('#F0675E'),s)+5*s;}
-  const sp=J.phase==='ready'?0:J.phase==='inrun'?J.v:J.v0; x+=chip(x,top,(J.phase==='landed'||J.phase==='crash'?tr('Absprung')+' ':'')+f1(sp*3.6)+' km/h','#fff',s)+5*s;
+  const rdy=J.phase==='ready',lnR=!!(J.line&&J.line>HILL.K*0.5&&J.line<HILL.HS+25);
+  if(!rdy||lnR){const wa=Math.round(Math.abs(w)*10)/10;x+=chip(x,top,'Wind '+(wa===0?'±':head?'+':'−')+f1(wa)+' m/s',wa===0?'#EAF1F8':head?CBc('#3CCB8F'):CBc('#F0675E'),s)+5*s;}
+  const sp=J.phase==='inrun'?J.v:J.v0; if(!rdy)x+=chip(x,top,(J.phase==='landed'||J.phase==='crash'?tr('Absprung')+' ':'')+f1(sp*3.6)+' km/h','#fff',s)+5*s;
   // Seitenwind-Anzeige (Pfeil zeigt, wohin der Wind drückt)
   if(Math.abs(J.cw)>=0.3&&J.phase!=='landed'&&J.phase!=='crash'){const cw=J.cw+(J.cwg||0);x+=chip(x,top,(cw>0?'→ ':'← ')+'Seite '+f1(Math.abs(cw))+' m/s',Math.abs(cw)>1.5?'#D8B260':'#cfe3ff',s)+5*s;}
   // Sprungdaten im Flug: bisher zurückgelegte Weite entlang des Hangprofils
@@ -9184,7 +9187,8 @@ function celebOf(name,dist,rank,o){
 // Vibration am Handy (Android; iPhones unterstützen das im Browser nicht) – abschaltbar in den Einstellungen
 let VIB=(()=>{try{return localStorage.getItem('skisprung_vib')!=='0';}catch(e){return true;}})();
 function vib(p){if(!VIB||!J||J.auto||(typeof RP!=='undefined'&&RP))return;try{if(navigator.vibrate)navigator.vibrate(p);}catch(_){}}
-function prompt(html,show){const el=$('#prompt'),on=!!show&&!!html;clearTimeout(el._t);clearTimeout(el._f);if(on){el.innerHTML=html;el.classList.remove('tip');el.classList.add('show');
+function tutKnown(){try{return localStorage.getItem('skisprung_tut')==='1';}catch(_){return false;}}
+function prompt(html,show){const el=$('#prompt'),on=!!show&&!!html;clearTimeout(el._t);clearTimeout(el._f);if(on){const st=!!(typeof J!=='undefined'&&J&&!J.auto&&J.phase==='ready');el.classList.toggle('start',st);if(st){html=html.replace(/<br>/g,' ');el.style.setProperty('--sy',Math.round(60*UIS())+'px');}el.innerHTML=html;el.classList.remove('tip');el.classList.add('show');
     /* weniger Text im Bild: wer das Tutorial kennt, bekommt Hinweise in Anfahrt und Flug nur kurz (2,5 s) und oben statt mitten über der Szene; Ergebnisse (große Zahl) bleiben */
     let tut=false;try{tut=localStorage.getItem('skisprung_tut')==='1';}catch(_){}const ph=typeof J!=='undefined'&&J&&!J.auto?J.phase:null,act=ph==='inrun'||ph==='flight'||ph==='ready';
     el.classList.toggle('quiet',tut&&act&&!/class="big"/.test(html));if(tut&&act&&!/class="big"/.test(html))el._f=setTimeout(()=>{if(el.innerHTML===html)el.classList.remove('show');},2500);}else{el.classList.remove('show');el._t=setTimeout(()=>{if(!el.classList.contains('show'))el.innerHTML='';},900);/* 1.162: erst leeren, wenn sicher ausgeblendet – sonst blieb bei wenig Bildern kurz ein leeres graues Feld stehen */}}

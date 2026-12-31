@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.63.0
+- Skisprung: Aufgeräumter Startbildschirm – der Hinweis verdeckt den Kopf des Springers nicht mehr und steht schmal unter der Ampel
+- Skisprung: Doppelte Angaben entfernt (Wind, „0,0 km/h“, „Grün – tippen“ für alle, die das Tutorial kennen)
+- Skisprung: Schanzenkarte und Startliste blenden aus, sobald es Grün wird
+
 ## 2.62.0
 - Ski Alpin: Strecken leichter zu fahren als in echt. Die Tore stehen weniger weit versetzt (Slalom 8 %, Riesenslalom und Super-G rund 14 %, Abfahrt 22 %), die Siegerzeiten bleiben wie im Weltcup
 - Ski Alpin: Abfahrt auf allen Stufen einfacher, ein zu langer Schwung kostet auf Leicht und Mittel weniger, Schwunghilfe jetzt in allen Disziplinen
