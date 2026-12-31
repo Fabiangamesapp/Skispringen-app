@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.79.0
+
+- Skisprung: In der 2-Spieler-Karriere steht nach Qualifikation, 1. Durchgang und K.-o.-Duell das Ergebnis beider Spieler. Bisher erschien nur eines, auch wenn der andere weiterkam.
+- Skisprung: Beide Spieler haben jetzt eine Tagesform. Sind beide verletzt oder gesperrt, wird das auch so genannt.
+- Skisprung: Im Shop sind die Beschreibungen von Wachs und Betreuern vollständig lesbar.
+- Skisprung: Vor dem Karriereende steht richtig, dass ein Comeback möglich ist.
+
 ## 2.78.0
 
 - Skisprung: Nach dem letzten Weltcup gibt es eine Siegerehrung für den Gesamtweltcup, bei der Sieger oder Siegerin die Kristallkugel bekommt.
