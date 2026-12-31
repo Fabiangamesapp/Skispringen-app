@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.81.0
+- Ski Alpin: Einstieg für neue Spieler – im allerersten Lauf zeigt das Spiel einen Handgriff nach dem anderen statt eines langen Textes
+- Ski Alpin: Liegt man weit hinter dem Mittelfeld, schlägt das Spiel eine passende leichtere Gegnerstufe vor
+- Ski Alpin: Neue Karrieren beginnen mit dem Rennen bei Sonne und normalem Schnee, die Saisonfrage kommt danach, vorher ist eine kurze Übung möglich
+- Ski Alpin: Namensvorschlag passend zu Nation und Geschlecht, kürzere Hinweise vor dem Start
+
 ## 2.80.0
 - Ski Alpin: Lange Karrieren bleiben spannend – das Spiel schlägt nach drei klaren Siegen eine passende höhere Gegnerstufe vor
 - Ski Alpin: Spitzenwerte lassen über die Saisonpause etwas nach, starke Gegner rücken nach Rücktritten nach

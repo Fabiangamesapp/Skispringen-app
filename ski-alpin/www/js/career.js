@@ -37,10 +37,10 @@ var RBMAX=3;
 function applyDiff(p,k){const b=DIFFS[k].boost;p.grip*=1+b.grip;p.mu*=b.mu;p.aero*=b.aero;p.loss*=b.loss;p.bal*=b.bal;return p;}
 function newCareer(o){const W=newWorld('w'+(o.seed||Date.now()));
   const S={v:1,mode:'career',cid:'c'+(o.seed||Date.now()),W,diff:o.diff||'mittel',money:1500,xp:0,tier:0,at:o.start?o.start.at:{tech:49,edge:49,glide:48,air:47,bal:50,fit:50},fatigue:8,form:0,moral:60,inj:null,coach:'c0',brand:'b0',spons:null,offers:[],gear:Object.assign({},DEFAULT_GEAR),owned:Object.values(DEFAULT_GEAR),
-    ap:3,skip:[],tp:{},tr:[],news:[],goals:[],riv:[],hist:[],ach:{},cup:{},started:W.year,quali:0,tstat:{n:0,p:0,w:0},ovUsed:0};
+    ap:3,skip:[],n1:1,tp:{},tr:[],news:[],goals:[],riv:[],hist:[],ach:{},cup:{},started:W.year,quali:0,tstat:{n:0,p:0,w:0},ovUsed:0};
   const me=mkAth('P',o.n,o.nat,o.sx,2027-(o.age||18),o.start?o.start.r.map(x=>x+(o.age===20?2:o.age===16?-2:0)):[50,50,47,44],{me:1,src:'P',con:70,sty:.5,bib0:o.bib||7,look:o.look||{},wl:{SL:0,GS:0,SG:0,DH:0}});W.ath.P=me;W.seasonMe='P';
   addNews(S,'Willkommen im Kader',`${o.n} startet in die Saison ${seasonName(W.year)}. Erstes Ziel: drei Podestplätze bei den Nachwuchswettbewerben.`,'start');
-  setGoals(S);makeOffers(S);entPlan(S);return S;}
+  setGoals(S);makeOffers(S);entPlan(S);const e1=nextEvent(S);if(e1)W.fr=W.year+e1.id;return S;}
 var ME=S=>S.W.ath[S.mid||S.W.seasonMe]; // mid: eigener Athlet in der 2-Spieler-Karriere
 function myRating(S,d){const a=S.at,w=DW[d];let s=0;for(const k in w)s+=w[k]*a[k];return .62*s+.38*ME(S).r[d];}
 function myPerf(S,d,o){o=o||{};if(S.mode!=='career'){const a=ME(S);const R=a.r[d];return applyDiff(perfFrom({tech:R,edge:R,glide:R,bal:R,air:R,fit:88},{disc:d}),S.diff);}
@@ -208,7 +208,9 @@ function entLauf(S){const L=[],w=d=>Math.max(1,Math.ceil((d-S.W.day)/7)),N={serv
   const v=S.vers;if(v)L.push([v.k==='wort'?(v.n===1?'Versprochen: Sieg':`Versprochen: Top ${v.n}`):{knie:'Knie',proto:'Testski',fieber:'Fieber',presse:'Kritik'}[v.k],'entscheidet sich im nächsten Rennen']);
   if(S.plan)L.unshift([{T:'Saisonplan: Technik',S:'Saisonplan: Speed',B:'Saisonplan: breit aufgestellt'}[S.plan],'gilt bis Saisonende']);return L;}
 // ---- nach dem Rennen ----
-function afterRace(S,R){ // R ist gewertet (commitRace). Liefert Zusammenfassung für die Oberfläche
+// Noch kein Rennen gefahren: Die Zentrale zeigt dann zuerst das Rennen, die Saisonfrage kommt danach
+var neuS=S=>!!S.n1&&!S.duo;
+function afterRace(S,R){S.n1=0; // R ist gewertet (commitRace). Liefert Zusammenfassung für die Oberfläche
   const W=S.W,me=ME(S),res=R.final,x=res.find(q=>q.e.id===me.id)||{rk:null,dnf:'DNS'},t=R.tier,rk=x.rk,o={rk,lines:[],up:null};
   if(S.mode!=='career')return o;
   const auf=raceTasks(S,R.ev.tier==null?Object.assign({tier:t},R.ev):R.ev);lgAdd(W,R);o.start=noteStart(S,R,rk);S.res=S.res||{};S.res[R.ev.id]=[rk,x.t,x.t==null?(x.b?'aus2':x.dnf==='nq'?'nq':R.runs===2?'aus1':'aus'):null];

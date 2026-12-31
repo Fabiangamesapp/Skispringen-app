@@ -45,6 +45,7 @@ function buildCal(W,sx){
 // ---- Rennen ----
 function eventCond(W,ev,sx){const r=RNG(W.seed+'|w|'+W.year+'|'+ev.v+'|'+ev.day),v=VENUES[ev.v];const x=r();let w=x<.52?'sonne':x<.76?'wolken':x<.92?'schnee':'nebel';if(nightOf(v,ev.disc)&&w==='sonne')w='wolken';
   const s=r();const late=ev.day>150;let sn=w==='schnee'?(s<.45?'neu':'griffig'):late?(s<.5?'weich':s<.75?'griffig':'kompakt'):s<.3?'eis':s<.72?'kompakt':'griffig';
+  if(W.fr===W.year+ev.id){w='sonne';sn='kompakt';}// das allererste Karriererennen: gute Sicht, normaler Schnee
   return {wx:w,snow:sn,sn:SNOW[sn],wind:Math.round(r.range(-1.8,1.8)*10)/10,temp:Math.round((late?1:-6)+r.range(-7,5))};}
 // Abgleich mit FIS-Ergebnislisten 2025 und 2026: ERR = Fehlerhäufigkeit je Durchgang (Ausfälle), WCT = wie stark der hintere Teil des Weltcupfeldes zurückfällt
 var ERR={SL:[1.5,.8],GS:[1.65,.85],SG:[2.45,.95],DH:[1.45,.9]},FALL={SL:[.0016,.001],GS:[.0055,.003],SG:[.0075,0],DH:[.0055,0]},WCT={SL:.6,GS:.9,SG:.2,DH:.15};
