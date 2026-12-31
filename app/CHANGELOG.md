@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.74.0
+
+- Skisprung: Die Sommer-Serie heißt jetzt auch auf Schanzenkarte, Banden und Startnummern so. Bisher stand dort „WELTCUP 2026/27“.
+- Skisprung: Damen haben eigene Schanzenrekorde, die in der Karriere entstehen. Bisher wurden die Rekorde der Männer angezeigt. Selbst aufgestellte Rekorde bleiben erhalten.
+- Skisprung: Die „Ersten Schritte“ verschwinden nach der ersten Saison von selbst.
+
 ## 2.73.0
 - Ski Alpin: Super-G und Abfahrt sind fairer – wer vor einem Sprung nicht nach unten wischt, verliert nur noch Zeit und verpasst nicht mehr zwangsläufig das nächste Tor
 - Ski Alpin: Bodenwellen neben den Sprüngen schluckt der Fahrer von selbst, so wie die Gegner

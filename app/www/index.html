@@ -1635,7 +1635,7 @@ function drawIntro(s){const I=INTRO;if(!I)return false;const t=(performance.now(
   else if(k==='ol'||k==='wm'){cx.textAlign='right';cx.font=`${Math.round(26*s)}px ${FT}`;cx.fillText(k==='ol'?'🥇':'🏆',bx+bw-18*s,by+60*s);cx.textAlign='left';}
   cx.globalAlpha=a*0.55;cx.fillStyle='#EAF1F8';cx.font=`600 ${Math.round(9*s)}px ${FT}`;cx.textAlign='center';cx.fillText(tr('Tippen = überspringen'),W/2,H-bh-8*s);cx.textAlign='left';
   cx.restore();return true;}
-function evBanner(ev){const y=S?S.season:2026;return pkW(ev.wm?(ev.champ==='ol'?'WINTERSPIELE '+(y+1):ev.champ==='sf'?'SKIFLUG-WM '+(y+1):'WM '+(y+1)):'WELTCUP '+y+'/'+String((y+1)%100).padStart(2,'0'),'de');}
+function evBanner(ev){const y=S?S.season:2026;if(ev.sgp)return LG('SOMMER-SERIE','SUMMER SERIES')+' '+y;return pkW(ev.wm?(ev.champ==='ol'?'WINTERSPIELE '+(y+1):ev.champ==='sf'?'SKIFLUG-WM '+(y+1):'WM '+(y+1)):'WELTCUP '+y+'/'+String((y+1)%100).padStart(2,'0'),'de');}
 
 // ===== VERLETZUNGEN DER KONKURRENZ =====
 // FIS Injury Surveillance System, Skispringen 2014–2019: 89 Verletzungen in 616 Athleten-Saisons (14,4 pro 100 Athleten
@@ -1821,7 +1821,8 @@ function careerDefaults(){
   if(S.player.money==null||!isFinite(S.player.money)) S.player.money=S.player.money==null?0:Math.round((S.history||[]).length*900/100)*100;
   if(!S.player.equip) S.player.equip={ski:0,suit:0,bind:0,boot:0};
   // echte Rekorde eintragen; ältere Spielstände hatten für viele Schanzen keinen – kürzere "Rekorde" von dort werden ersetzt
-  for(const h in HILL_REC){const o=S.hillRec[h];if(!o||(!o.real&&o.d<HILL_REC[h][0]))S.hillRec[h]={d:HILL_REC[h][0],name:HILL_REC[h][1],real:true};}
+  if(S.gen==='w'){for(const h in S.hillRec)if(S.hillRec[h]&&S.hillRec[h].real)delete S.hillRec[h];} /* Damen: hinterlegt sind Männerrekorde – ihre eigenen entstehen im Spiel */
+  else for(const h in HILL_REC){const o=S.hillRec[h];if(!o||(!o.real&&o.d<HILL_REC[h][0]))S.hillRec[h]={d:HILL_REC[h][0],name:HILL_REC[h][1],real:true};}
   if(!S.goals) S.goals=genGoals(S.lastRank);
   career2Defaults();
 }
@@ -4491,7 +4492,7 @@ function teamBibInfo(b){const m=/^(\d+)-(\d+)$/.exec(String(b==null?'':b));if(!m
 function buildAtlas(hill){
   const c=document.createElement('canvas');c.width=1024;c.height=1024;const x=c.getContext('2d');
   x.fillStyle='#fff';x.fillRect(0,0,1024,1024);
-  const ads=[['#0b4ea2','#fff',hill.city.toUpperCase()],['#e30613','#fff','SKI JUMPING'],['#111827','#ffcc33',hill.tag||'WELTCUP 2026/27'],['#ffffff','#0b4ea2','SKISPRUNG'],['#f2a20c','#111','HS '+hill.HS],['#16a34a','#fff','FLY HIGH'],['#7c3aed','#fff',/^(OLYMPIA|WINTERSPIELE)/.test(hill.tag||'')?'WINTER GAMES':/^SKIFLUG-WM/.test(hill.tag||'')?'SKI FLYING WORLDS':/^WM/.test(hill.tag||'')?'WORLD CHAMPIONSHIPS':/WELTCUP|WORLD CUP/i.test(hill.tag||'WELTCUP')?String(hill.hill||hill.city||'SKI JUMPING').toUpperCase():'WORLD CUP'] /* steht schon „WELTCUP 2026/27“ daneben: statt doppeltem „WORLD CUP“ der Name der Schanze */ /* Banner passend zum Ereignis – vorher stand bei Olympia „WORLD CUP“ hinter dem Podest */,['#0f172a','#fff','SPEED']];
+  const ads=[['#0b4ea2','#fff',hill.city.toUpperCase()],['#e30613','#fff','SKI JUMPING'],['#111827','#ffcc33',hill.tag||'WELTCUP 2026/27'],['#ffffff','#0b4ea2','SKISPRUNG'],['#f2a20c','#111','HS '+hill.HS],['#16a34a','#fff','FLY HIGH'],['#7c3aed','#fff',/^(OLYMPIA|WINTERSPIELE)/.test(hill.tag||'')?'WINTER GAMES':/^SKIFLUG-WM/.test(hill.tag||'')?'SKI FLYING WORLDS':/^WM/.test(hill.tag||'')?'WORLD CHAMPIONSHIPS':/WELTCUP|WORLD CUP|SOMMER-SERIE|SUMMER SERIES/i.test(hill.tag||'WELTCUP')?String(hill.hill||hill.city||'SKI JUMPING').toUpperCase():'WORLD CUP'] /* steht schon „WELTCUP 2026/27“ daneben: statt doppeltem „WORLD CUP“ der Name der Schanze */ /* Banner passend zum Ereignis – vorher stand bei Olympia „WORLD CUP“ hinter dem Podest */,['#0f172a','#fff','SPEED']];
   ATL.banners=[];
   ads.forEach(([bg,fg,t],i)=>{const y=64+i*64;x.fillStyle=bg;x.fillRect(0,y,1024,60);x.fillStyle=fg;let fsz=44;x.font='900 44px system-ui,sans-serif';while(x.measureText(t).width>470&&fsz>22){fsz--;x.font=`900 ${fsz}px system-ui,sans-serif`;}x.textAlign='center';x.textBaseline='middle';
     for(let k=0;k<2;k++)x.fillText(t,256+k*512,y+31);ATL.banners.push([0,(y+2)/1024,1,(y+58)/1024]);});
@@ -7495,7 +7496,7 @@ function a3DecPaint(x,e){
     const tb=typeof teamBibInfo==='function'?teamBibInfo(e.bib):null;x.fillStyle=tb?tb.col:yel==='g'?'#12984a':yel?'#ffd21a':'#fafafa';x.fillRect(ox,0,240,196);x.fillStyle=col;x.fillRect(ox,0,240,50);x.fillStyle='#fff';const tc=back?120:111;/* vorne ist der rechte Rand des Feldes (gespiegelt: links) am Körper verdeckt */fit(t,38,back?196:184,12);x.fillText(t,ox+tc,26);
     x.fillStyle=tb?tb.ink:yel==='g'?'#fff':'#0a0a0a';if(tb){fit(tb.n,back?112:124,214,40);x.fillText(tb.n,ox+120,back?124:113);}else if(e.bib){fit(''+e.bib,back?112:124,214,40);x.fillText(''+e.bib,ox+120,back?124:113);}else if(!e.cer){fit('TRAINING',32,200,12);x.fillStyle='#777';x.fillText('TRAINING',ox+120,112);}
     if(back&&e.name){const sn=String(e.name).split(' ').slice(-1)[0].toUpperCase();x.fillStyle=tb?tb.ink:yel==='g'?'#fff':'#111';fit(sn,26,214,10,800);x.fillText(sn,ox+120,68);}
-    {const ev=e.ev||'',ol=/^(OLYMPIA|WINTERSPIELE)/.test(ev),sf=/^SKIFLUG-WM/.test(ev),wm=/^WM/.test(ev),ft=ol?'WINTER GAMES':sf?'SKI FLYING WORLDS':wm?'WORLD CHAMPIONSHIPS':'WORLD CUP',
+    {const ev=e.ev||'',ol=/^(OLYMPIA|WINTERSPIELE)/.test(ev),sf=/^SKIFLUG-WM/.test(ev),wm=/^WM/.test(ev),ft=ol?'WINTER GAMES':sf?'SKI FLYING WORLDS':wm?'WORLD CHAMPIONSHIPS':/^(SOMMER-SERIE|SUMMER SERIES)/.test(ev)?'SUMMER SERIES':'WORLD CUP',
       fb=ol?'#16161a':sf?'#5b1a8c':wm?'#b5001e':'#0b2a55',fc=ol?'#e8c66a':'#fff';x.fillStyle=fb;x.fillRect(ox,170,240,26);if(ol||wm||sf){x.fillStyle=fc;x.fillRect(ox,166,240,4);}
       x.fillStyle=fc;fit(ft,16,184,7);x.fillText(ft,ox+(back?120:111),183);}
     x.strokeStyle='#151515';x.lineWidth=5;x.strokeRect(ox+2.5,2.5,235,191);}// dunkler Rand: Leibchen hebt sich von jedem Anzug ab
@@ -9828,7 +9829,7 @@ function startStage(){
   C.gateInfo={round:C.gateRound,jury:C.gate};
   runUntilPlayer();
 }
-function checkRec(name,s){if(!S||!COMP||COMP.training||s.dsq||s.crash||s.touch||(s.parts&&s.parts.out>0))return false; /* nur gestandene Sprünge */const h=COMP.ev.hill,r=S.hillRec[h];if(!r||s.dist>r.d){S.hillRec[h]={d:s.dist,name,season:S.season};COMP.ticker.push(`Schanzenrekord! ${name} springt ${fm(s.dist)} m`);return true;}return false;}
+function checkRec(name,s){if(!S||!COMP||COMP.training||s.dsq||s.crash||s.touch||(s.parts&&s.parts.out>0))return false; /* nur gestandene Sprünge */const h=COMP.ev.hill,r=S.hillRec[h];if(!r||s.dist>r.d){const ek=S.season+'|'+S.eventIdx,neu=!r||r.erst===ek;S.hillRec[h]={d:s.dist,name,season:S.season};if(neu){S.hillRec[h].erst=ek;return false;} /* erster Wettkampf auf dieser Schanze legt den Rekord nur fest */COMP.ticker.push(`Schanzenrekord! ${name} springt ${fm(s.dist)} m`);return true;}return false;}
 function record(a,s){if(a.ai&&checkRec(a.name,s))s.rec=true;const r=COMP.res[a.name];if(s.dsq){r.dsq=true;if(a.ai&&s.dsqTxt&&COMP.ticker&&!COMP.training)COMP.ticker.push(`🟨 ${a.name} nach der Materialkontrolle disqualifiziert: ${s.dsqTxt}`);}if(COMP.stage==='quali')r.quali=s;else{r.j.push(s);r.total+=s.total;}}
 // ===== WETTER-DRAMATIK: das Wetter ändert sich während des Wettkampfs =====
 // Schneefall wird stärker (Spur langsamer → Jury erhöht), Nebelbänke ziehen durch, der Wind dreht, Windpausen auf dem Balken.
@@ -9889,7 +9890,7 @@ function liveRun(mode){
   while(C.idx<C.order.length){const a=C.order[C.idx];
     if(!a.ai||a.name===C.wd)break;
     if(C.hurt&&C.hurt.has(a.name)){C.res[a.name].dns=true;C.idx++;continue;}
-    const w=C.jw(),line=aiLeadLine(a,w);const s=aiJump(HILL,a,w,C.gateRound,C.gate);const rec0=S&&S.hillRec&&S.hillRec[C.ev.hill]?S.hillRec[C.ev.hill].d:0;
+    const w=C.jw(),line=aiLeadLine(a,w);const s=aiJump(HILL,a,w,C.gateRound,C.gate);const o0=S&&S.hillRec&&S.hillRec[C.ev.hill],rec0=o0&&o0.erst!==S.season+'|'+S.eventIdx?o0.d:1e9;
     record(a,s);logJump(a,s,{bib:C.res[a.name].bib});juryCheck(s);
     if(s.crash){if(aiCrashInj(a.name,C.ev.city)){(C.hurt=C.hurt||new Set()).add(a.name);C.ticker.push(`🚑 ${a.name} stürzt und verletzt sich – ${NF(a.name,'er','sie')} kann nicht weiterspringen`);}else C.ticker.push(`😱 ${a.name} stürzt, steht aber wieder auf`);}
     C.idx++;
@@ -10090,7 +10091,7 @@ function applyIndividualResults(ev,fin,EI){
 }
 // ----- Weltcup-Springen ohne den Spieler im Hintergrund berechnen -----
 function aiRec(ev,list){if(!S||!S.hillRec)return;let b=null;for(const r of list)for(const s of [r.quali].concat(r.j))if(s&&!s.crash&&!s.touch&&!s.dsq&&!s.dns&&s.dist&&(!b||s.dist>b.s.dist))b={s,n:r.a.name};
-  const h=ev.hill,o=S.hillRec[h];if(b&&(!o||b.s.dist>o.d)){S.hillRec[h]={d:b.s.dist,name:b.n,season:S.season};news(`📏 Schanzenrekord in ${ev.city}: ${flag(natOf(b.n))} ${b.n} springt ${fm(b.s.dist)} m`);}}
+  const h=ev.hill,o=S.hillRec[h];if(b&&(!o||b.s.dist>o.d)){S.hillRec[h]={d:b.s.dist,name:b.n,season:S.season};if(o)news(`📏 Schanzenrekord in ${ev.city}: ${flag(natOf(b.n))} ${b.n} springt ${fm(b.s.dist)} m`);}}
 function simEventAI(ev,EI){
   const hill=calibrate(makeHill(ev)), wx=evWeather(EI), sd=WX[wx][1], bw=rand(-0.6,1.3), jw=()=>clamp(bw+gauss()*sd,-3,3.5);
   if(wx==='sturm'&&!ev.wm&&R()<0.3){news(`🌪️ ${ev.city}: Springen wegen Sturm abgesagt`);return null;}
@@ -10680,7 +10681,7 @@ function setTheme(ev){const a=$('#app'),k=themeOf(ev);Object.assign(TH,{k},THEME
   try{const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=getComputedStyle(a).getPropertyValue('--bg0').trim()||'#0D1015';}catch(e){}const ls=$('#liveSkip');if(ls)ls.classList.remove('show');}
 let HUBTAB='prep';
 // ===== ERSTE SCHRITTE: kurze Checkliste für neue Karrieren (hakt sich selbst ab, lässt sich ausblenden) =====
-function guideCard(){if(!S||isDuo())return '';const g=S.gd||(S.gd={});if(g.hide)return '';const CR=S.career||{};
+function guideCard(){if(!S||isDuo())return '';const g=S.gd||(S.gd={});if(g.hide)return '';const CR=S.career||{};if((CR.seasons||[]).length||(S.history||[]).length){g.hide=1;return '';}
   if(!g.started){if((CR.events||0)>0||S.season>(S.season0||S.season)){g.hide=1;return '';}g.started=1;}
   const steps=[['tut',tutDone(),'🎓 Tutorial spielen','Absprung, Flug und Telemark in Zeitlupe lernen'],
     ['up',!!g.up,'⬆️ Einen Wert verbessern','Unten bei „Vorbereitung“: TP in Absprung oder Flug stecken'],
