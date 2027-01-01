@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.93.0
+- Ski Alpin: Läuft das Spiel auf einem schwachen Handy trotz kleinster Auflösung zäh, spart es schrittweise bei Bäumen, Flugschnee und Schatten und startet beim nächsten Mal eine Grafikstufe tiefer
+- Ski Alpin: Die Musik braucht in der Grafikstufe „Niedrig“ weniger Rechenleistung
+
 ## 2.92.0
 - Skisprung: lange Karrieren haben jetzt einen Bogen. Ab dem persönlichen Abbau-Alter (31 bis 37) sinkt die Obergrenze der Werte jedes Jahr (95, 91, 87, 82, 76, 70 …); bisher ließ sich der Abbau mit TP sofort ausgleichen, und man gewann noch mit 39 den Gesamtweltcup
 - Skisprung: Material auf Stufe 4 und 5 ist die Technik der laufenden Saison und fällt zum Saisonwechsel um eine Stufe zurück. Damit bleibt Geld wichtig (bisher war nach 3 bis 4 Saisons alles gekauft). Stufe 1 bis 3 und freigeschaltete Designs bleiben
