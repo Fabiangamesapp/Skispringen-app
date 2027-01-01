@@ -1792,4 +1792,6 @@ Solange du nichts änderst, passt sich die Stufe an Disziplin und Fahrhilfe an.|
 {} führt weiter!|{1} still leads!|{1} reste en tête !|{1} è ancora in testa!|¡{1} sigue líder!
 {} jetzt Rang {}|{1} now rank {2}|{1} maintenant {2}e|{1} ora {2}º|{1} ahora {2}.º
 {} bleibt Rang {}|{1} stays rank {2}|{1} reste {2}e|{1} resta {2}º|{1} sigue {2}.º
+Rentier aus Levi|Reindeer from Levi|Un renne de Levi|Una renna da Levi|Un reno de Levi
+Gewinne den Slalom in Levi, der Sieger bekommt dort ein Rentier|Win the slalom in Levi, where the winner gets a reindeer|Gagne le slalom de Levi : le vainqueur y reçoit un renne|Vinci lo slalom di Levi, dove il vincitore riceve una renna|Gana el eslalon de Levi, allí el ganador recibe un reno
 `);

@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.104.0
+- Ski Alpin: Sechs weitere Strecken mit eigenen Orten – Sölden mit Gletschereis, Gondel und Parkplatz am Ziel, Levi mit Rentieren, Kotas und roten Hütten, Saalbach mit Gondelbahn und Hotels am Ziel, St. Moritz mit Standseilbahn, Lärchen und schiefem Turm, Kranjska Gora mit Heuharfen und Kirche, Madonna di Campiglio mit Hotels und Sessellift
+- Ski Alpin: Neuer Erfolg „Rentier aus Levi“ für den Sieg im Weltcup-Slalom in Levi
+- Ski Alpin: Bei Nachtrennen leuchten die Fenster der Häuser
+
 ## 2.103.0
 - Skisprung: **Bestweiten mit Freunden.** In der Karriere gibt es die neue Kachel „Freunde“. Dort legst du eine Gruppe an oder trittst mit einem Code oder Einladungslink bei (bis zu 20 Mitglieder, ohne Anmeldung). Für jede Schanze steht da, wer am weitesten gesprungen ist, mit Athlet, Schwierigkeit und Stärke. Herren und Damen werden getrennt gewertet.
 - Skisprung: Bestweiten aus deinen bisherigen Karrieren kommen automatisch in die Liste. Nach einem Wettkampf steht im Ergebnis, auf welchem Platz deiner Gruppe die neue Weite liegt, und das Spiel meldet, wenn dich jemand überboten hat. Ohne Netz zeigt die Liste den letzten Stand.
