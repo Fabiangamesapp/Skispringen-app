@@ -1785,4 +1785,6 @@ Jetzt Rang {}|Now rank {1}|Maintenant {1}e|Ora {1}º|Ahora {1}.º
 Du führst weiter!|You still lead!|Tu restes en tête !|Sei ancora in testa!|¡Sigues líder!
 Keiner war schneller!|Nobody was faster!|Personne n’a fait mieux !|Nessuno è stato più veloce!|¡Nadie fue más rápido!
 Du bleibst Rang {}|You stay rank {1}|Tu restes {1}e|Resti {1}º|Sigues {1}.º
+Musik|Music|Musique|Musica|Música
+In den Menüs, beim Warten auf die letzten Favoriten und bei der Siegerehrung. Während der Fahrt hörst du nur das Rennen.|In the menus, while you wait for the last favourites and at the podium ceremony. During a run you only hear the race.|Dans les menus, pendant l’attente des derniers favoris et à la remise des prix. Pendant la manche, tu n’entends que la course.|Nei menu, durante l’attesa degli ultimi favoriti e alla premiazione. Durante la manche senti solo la gara.|En los menús, mientras esperas a los últimos favoritos y en la ceremonia. Durante la manga solo oyes la carrera.
 `);
