@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.113.0
+- Skisprung: **Schanzen nach echten Fotos überarbeitet.** Der Aufsprunghang ist am Tisch schmal und wird bis kurz vor dem K-Punkt breiter. Die Banden wachsen oben im Bogen aus dem Schnee und haben außen Stahlpfosten.
+- Skisprung: Die Treppen neben dem Hang sind jetzt Gitterroststufen zwischen Stahlwangen und liegen direkt an der Bande.
+- Skisprung: In Titisee-Neustadt, Engelberg, Planica, Bischofshofen, Lillehammer, Sapporo und Zakopane liegt der Anlauf im Berghang statt auf einer hohen Wand oder auf Stelzen. Titisee und Engelberg zeigen oben nackte Holzbohlen.
+- Skisprung: Mattenschanzen haben weiße Querstriche in der Mitte und Seitenstreifen, blau vor K und rot von K bis HS.
+- Skisprung: Schwarzer Fleck an Betonwänden behoben, Starthaus auf Stahlschanzen auch oben abgestützt. Weiten, Physik und Wertung sind unverändert.
+
 ## 2.112.0
 - Ski Alpin 3.50: **Abfahrten schwerer.** Die Tore stehen im Schnitt 28,6 m statt 22,3 m seitlich versetzt (gemessen in echten Weltcuprennen: 29,0 m). Die Kurven dazwischen sind länger und folgen enger aufeinander.
 - Ski Alpin: Der erste Schwung nach einer Landung und die langsamen Schwünge nach dem Start sind so gesetzt, dass man sie sauber schaffen kann. Auf Eis scheitern nicht mehr reihenweise Fahrer am selben Tor.
