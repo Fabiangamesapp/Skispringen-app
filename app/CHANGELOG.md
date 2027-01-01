@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.90.0
+- Ski Alpin: Die letzten Favoriten gibt es jetzt auch in der 2-Spieler-Karriere live, an einem Handy und über zwei Handys
+- Ski Alpin: Beim Zuschauen bleiben Kamera, Zeitlupe und Weiter auch ab dem zweiten Läufer sichtbar
+
 ## 2.89.0
 - Skisprung: Spielstände sicherer. Vor jedem Einlesen oder Zurückholen wird der aktuelle Stand jetzt wirklich immer gesichert (bisher nicht, wenn die letzte Sicherung jünger als 15 Minuten war)
 - Skisprung: unbrauchbare Spielstände (anderes Spiel, unvollständig) werden abgelehnt, statt die Karriere zu ersetzen; die Nachfrage ist ein eigenes Fenster und wird in eingebetteten Ansichten nicht mehr blockiert

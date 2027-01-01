@@ -1789,4 +1789,7 @@ Musik|Music|Musique|Musica|Música
 In den Menüs, beim Warten auf die letzten Favoriten und bei der Siegerehrung. Während der Fahrt hörst du nur das Rennen.|In the menus, while you wait for the last favourites and at the podium ceremony. During a run you only hear the race.|Dans les menus, pendant l’attente des derniers favoris et à la remise des prix. Pendant la manche, tu n’entends que la course.|Nei menu, durante l’attesa degli ultimi favoriti e alla premiazione. Durante la manche senti solo la gara.|En los menús, mientras esperas a los últimos favoritos y en la ceremonia. Durante la manga solo oyes la carrera.
 Die anderen Disziplinen sind passend umgerechnet.|The other disciplines have been adjusted to match.|Les autres disciplines ont été ajustées en conséquence.|Le altre discipline sono state adeguate.|Las demás disciplinas se han ajustado en consecuencia.
 Solange du nichts änderst, passt sich die Stufe an Disziplin und Fahrhilfe an.|Until you change it, the level adapts to the discipline and driving aids.|Tant que tu ne changes rien, le niveau s’adapte à la discipline et aux aides.|Finché non lo cambi, il livello si adatta a disciplina e aiuti.|Mientras no lo cambies, el nivel se adapta a la disciplina y a las ayudas.
+{} führt weiter!|{1} still leads!|{1} reste en tête !|{1} è ancora in testa!|¡{1} sigue líder!
+{} jetzt Rang {}|{1} now rank {2}|{1} maintenant {2}e|{1} ora {2}º|{1} ahora {2}.º
+{} bleibt Rang {}|{1} stays rank {2}|{1} reste {2}e|{1} resta {2}º|{1} sigue {2}.º
 `);
