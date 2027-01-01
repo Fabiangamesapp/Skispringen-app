@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.97.0
+- Skisprung: gleichmäßiger Generationswechsel. Jede Saison hören mindestens 6 % und höchstens 14 % des Feldes auf und werden durch Nachwuchs ersetzt. Bei den Damen gab es sonst Jahre ganz ohne junge Talente und danach bis zu 16 auf einmal. Neue Damen-Karrieren starten mit breiter verteilten Jahrgängen
+- Skisprung: spannendere Rivalen. Die Auswahl rechnet dein Material mit ein, und ein einseitiges Duell (ab 7 Vergleichen, mindestens 6 von 7 für eine Seite) wird durch einen passenderen Gegner ersetzt. Ein gewonnenes Duell bringt am Saisonende trotzdem den Bonus
+
 ## 2.96.0
 - Ski Alpin: Stürze neu – der Fahrer kippt aus der letzten Haltung, rutscht auf der Hüfte oder überschlägt sich, Arme und Beine gehen mit, am Ende setzt er sich auf
 - Ski Alpin: Ski lösen sich beim Sturz und rutschen einzeln weiter
