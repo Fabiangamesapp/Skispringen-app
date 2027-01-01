@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.107.0
+- Skisprung: **Erhaltungstraining.** Trainingspunkte lohnen sich jetzt auch im Alter. Sobald die Werte nachlassen, lässt sich jeder Wert bis zu 5 Punkte über der Altersgrenze halten (30 bis 220 TP je Punkt). Das gilt für die laufende Saison, danach sinkt die Grenze wie bisher.
+- Skisprung: Sind alle Werte am Maximum, weist das Training darauf hin, dass gesparte Punkte später helfen.
+
 ## 2.106.0
 - Skisprung: Die erste Seite einer neuen Karriere ist weniger als halb so lang. Oben steht das nächste Springen, der Winter ist während der Sommer-Serie eine einzelne Zeile zum Aufklappen.
 - Skisprung: „Erste Schritte“ zeigt nur noch den nächsten Schritt mit einem Knopf „Los“, der direkt dorthin führt. Die ganze Liste lässt sich aufklappen.
