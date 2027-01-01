@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.88.0
+
+- Skisprung: Das Tutorial gibt die Hinweise im richtigen Moment. „Jetzt loslassen“ kam bisher viel zu früh, wer darauf hörte, verpatzte die Landung. Es beginnt ohne lange Wartezeit, meldet einen zu früh gehobenen Finger und bietet nach einem Sturz zuerst „Nochmal üben“ an.
+- Skisprung: Heißt dein Springer wie ein Konkurrent, bekommt der Konkurrent einen anderen Namen. Bisher wurden beide unter einem Namen gewertet.
+- Skisprung: Athleten-Editor mit allen Reitern in einer Zeile. Bei Anzug und Ski zeigt die Vorschau den ganzen Springer.
+- Skisprung: Freies Training ist nach Schanzengröße sortiert.
+
 ## 2.87.0
 - Ski Alpin: Startstufe der Gegner je Disziplin und Fahrhilfe neu gemessen – schneller in Slalom und Riesenslalom, langsamer in Super-G und Abfahrt. Eigene Einstellungen bleiben
 - Ski Alpin: „Gegner in allen Disziplinen“ und das Ergebnis der Teststrecke rechnen die anderen Disziplinen passend um
