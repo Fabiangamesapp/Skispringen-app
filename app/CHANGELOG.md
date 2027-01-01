@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.87.0
+- Ski Alpin: Startstufe der Gegner je Disziplin und Fahrhilfe neu gemessen – schneller in Slalom und Riesenslalom, langsamer in Super-G und Abfahrt. Eigene Einstellungen bleiben
+- Ski Alpin: „Gegner in allen Disziplinen“ und das Ergebnis der Teststrecke rechnen die anderen Disziplinen passend um
+- Ski Alpin: Riesenslalom und Super-G mit „Wenig Hilfe“ und „Kaum Hilfe“ sind nicht mehr unverhältnismäßig schwer
+
 ## 2.86.0
 
 - Skisprung: Die Tribünen haben jetzt Treppengänge und Fangruppen in Landesfarben. Vorher standen die Zuschauer überall gleich dicht und gleich bunt.
