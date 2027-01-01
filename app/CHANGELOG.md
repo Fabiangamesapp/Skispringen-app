@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.100.0
+- Ski Alpin: Sechs Klassiker haben eigene Orte neben der Piste – Kitzbühel mit roter Gondelbahn, Seidlalm und Lärchen, Wengen mit Kunstflugstaffel und Wasserturm, Gröden mit Schloss und Heustadeln, Bormio mit Station Ciuk und alten Türmen, Adelboden mit Höfen und vollem Fanhang, Schladming mit Stahlbogen und roten Fackeln
+- Ski Alpin: Die Gondeln der Seilbahnen fahren wieder, sie standen seit einer früheren Version still
+
 ## 2.99.0
 - Ski Alpin: Nachtrennen mit hell ausgeleuchteter Piste – Lichtinseln unter den Masten, strahlende Flutlichter, dunkler Hang daneben
 - Ski Alpin: Schnee bei Sonne heller, Sonnenhänge behalten ihre Zeichnung, statt reinweiß zu werden
