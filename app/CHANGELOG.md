@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.115.0
+- Skisprung: **Eigene Kampfrichtertürme nach echten Fotos** in Bischofshofen, Wisła, Sapporo, Lillehammer, Vikersund, Zakopane, Lahti und Willingen. Die meisten stehen jetzt auf der echten Seite und sind im Flug in der TV-Kamera zu sehen.
+- Skisprung: In Oberstdorf steht der Anlauf auf einzelnen Betonpfeilern, daneben der Aufzugsturm mit Glaskanzel.
+
 ## 2.114.0
 - Skisprung: Im Winter ist der Schanzentisch am Absprung weiß wie in echt. Die gelb-roten Schienen, Schrauben und der rote Querstreifen gibt es nur noch auf Mattenschanzen im Sommer.
 

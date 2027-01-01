@@ -4772,14 +4772,14 @@ function updateWall(){
 // mt = Höhe der Berge, rock = felsig, vw = halbe Talbreite (Grad), vr = wo das Tal endet und Berge aufsteigen, drop = wie tief das Tal unter dem Auslauf liegt.
 // town = Ort/Stadt im Tal (n Häuser, tall = Anteil hoher Gebäude), lake = See/Fjord (ice = zugefroren), peaks = markante Gipfel, nb = Nachbarschanzen (z = seitlicher Abstand, s = Größe).
 // Architektur je Schanze (Baukasten): Turmform unter dem Anlauf, Bau am Start, Kampfrichterturm, Schrägaufzug
-// tower: steel (Stahlstützen) | concrete (Betonturm) | cantilever (freitragender Anlauf mit Hohlkasten) | bergisel (schlanker Turm mit Café-Kopf)
+// tower: steel (Stahlstützen) | concrete (Betonturm) | cantilever (freitragender Anlauf mit Hohlkasten) | bergisel (schlanker Turm mit Café-Kopf) | pfeiler (Betonträger auf Pfeilern mit Aufzugsturm)
 // nat: Anlauf liegt im Berghang (nach Fotos geprüft); holzOben: nackte Holzbohlen am oberen Teil der Banden
 // top: hut (Holzhaus) | glass (Glaskubus) | deck (Aussichtsplattform) | cafe;  judge: classic | glass;  lift: Schrägaufzug neben dem Anlauf
 const VENUE={
  Innsbruck:{forest:{wall:2,open:0.42,birch:0.08},stand:{end:1,step:0.7,rows:1,len:80},coach:{clad:[0.74,0.74,0.73],bn:[0.75,0.07,0.1],h:6},lights:'one',jw:[0.82,0.83,0.84],tower:'bergisel',top:'cafe',judge:'glass'},
  Oslo:{forest:{wall:3,open:0.4,birch:0.25},stand:{end:1,rows:2,step:0.65,len:90},coach:{sz:-1,st:[0.9,0.91,0.93],bn:[0.7,0.08,0.1],roof:true,h:6.5},lights:'tall',tower:'cantilever',top:'deck',judge:'glass',lift:true,steel:[0.9,0.91,0.93],screen:{h:5,c:[0.86,0.88,0.92]}},
  'Garmisch-Partenkirchen':{stand:{end:1,roof:1,rows:1,step:0.6},coach:{sz:-1,st:[0.86,0.87,0.9],bn:[0.08,0.25,0.6],roof:true,dx:-2},lights:'tall',tower:'cantilever',top:'glass',judge:'glass',lift:true,steel:[0.62,0.64,0.68],screen:{h:3.2,c:[0.5,0.53,0.58]}},
- Oberstdorf:{stand:{roof:-1,rows:1,len:95},coach:{st:[0.2,0.21,0.24],bn:[0.7,0.08,0.1],roof:true,h:6.2},lights:'tall',conc:[0.7,0.71,0.72],jw:[0.78,0.79,0.8],tower:'concrete',top:'glass',judge:'glass',lift:true},
+ Oberstdorf:{stand:{roof:-1,rows:1,len:95},coach:{st:[0.2,0.21,0.24],bn:[0.7,0.08,0.1],roof:true,h:6.2},lights:'tall',conc:[0.7,0.71,0.72],jw:[0.78,0.79,0.8],tower:'pfeiler',top:'glass',judge:'glass'},
  Lahti:{forest:{wall:2,open:0.5,birch:0.45},stand:{roof:1,rows:1,len:100},coach:{clad:[0.78,0.78,0.76],bn:[0.1,0.25,0.6],roof:true},lights:'tall',tower:'concrete',top:'deck',judge:'classic',conc:[0.78,0.78,0.76]},
  Lillehammer:{nat:true,forest:{wall:3,open:0.38,birch:0.5},stand:{len:80},coach:{st:[0.42,0.28,0.17],bn:[0.7,0.08,0.1],roof:true},conc:[0.62,0.63,0.65],jw:[0.6,0.42,0.3],tower:'concrete',top:'glass',judge:'glass'},
  Sapporo:{nat:true,forest:{wall:4,open:0.34,birch:0.3},stand:{roof:2,len:90},coach:{sz:-1,clad:[0.76,0.76,0.78],bn:[0.85,0.08,0.12],roof:true},lights:'tall',conc:[0.74,0.74,0.76],tower:'concrete',top:'glass',judge:'glass',lift:true},
@@ -4802,6 +4802,66 @@ const VENUE={
  Trondheim:{forest:{wall:3,open:0.36,birch:0.35}},
  Hinterzarten:{forest:{wall:5,open:0.32,birch:0.12}},
 };
+// ===== KAMPFRICHTERTÜRME NACH FOTOS =====
+// Jeder Ort mit eigener Form (Fotos von Wikimedia Commons als Vorlage, keine Logos). Gebaut wird mit +z vom Hang weg, danach auf die richtige Seite gespiegelt.
+// JT: t Form, f Lage am Hang (Anteil von K), s Seite (1 = links von unten gesehen, -1 = rechts)
+const JT={Bischofshofen:{t:'rund',f:0.7,s:-1},Wisła:{t:'stein',f:0.5,s:-1},Sapporo:{t:'okura',f:0.8,s:1},Lillehammer:{t:'beton',f:0.72,s:-1},Vikersund:{t:'stufen',f:0.5,s:-1},Zakopane:{t:'etagen',f:0.72,s:-1},Lahti:{t:'wuerfel',f:0.5,s:-1},Willingen:{t:'hof',f:0.34,s:1}};
+function jTurm(mb,hill,o,n,side,ob){
+  const S=o.s,zf=HW+8,ML=venueOf(hill).lights,q=GP().q;let x=hill.xAt(hill.K*o.f);
+  if(ML!=='one'&&ML!=='tall'){const r=((x+20)%32+32)%32;if(r<7)x+=7-r;else if(r>25)x-=r-25;} /* nicht in einen Flutlichtmast bauen */
+  const M=new MB(),d=n?0.58:1,C=(r,g,b)=>[r*d,g*d,b*d],gl=n?[1,0.85,0.52]:[0.12,0.17,0.24],ge=n?0.65:0,met=C(0.3,0.32,0.36),hell=C(0.72,0.74,0.78),sn=!hill.summer;
+  const H=(dx,dz)=>side(x+dx,S*(zf+dz)),G=(a,b,c,e)=>Math.min(H(a,c),H(b,c),H(a,e),H(b,e),H((a+b)/2,(c+e)/2))-0.9,g=H(0,3),low=(a,b,c,e)=>G(a,b,c,e)-g;
+  const B=(m,x0,y0,z0,x1,y1,z1,c,e)=>{M.mat=m;M.box(x+x0,g+y0,zf+z0,x+x1,g+y1,zf+z1,c,e);};
+  const gm=(w,h)=>w*h>2.6?17:22,kl=n?gl:[0.075,0.1,0.14],FH=(x0,y0,x1,y1,z,c,e)=>B(gm(x1-x0,y1-y0),x0,y0,z-0.06,x1,y1,z+0.02,c||(gm(x1-x0,y1-y0)===22?kl:gl),e==null?ge:e), FV=(z0,y0,z1,y1,xp,c,e)=>B(gm(z1-z0,y1-y0),xp-0.02,y0,z0,xp+0.06,y1,z1,c||(gm(z1-z0,y1-y0)===22?kl:gl),e==null?ge:e); /* Fenster zum Hang / talwärts */
+  const weiss=(x0,x1,y,z0,z1)=>{if(sn)B(22,x0-0.1,y,z0-0.1,x1+0.1,y+0.16,z1+0.1,n?[0.62,0.66,0.76]:[0.95,0.96,0.985]);};
+  const gel=(x0,x1,y,z0,z1)=>{M.mat=15;const P=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];for(let k=0;k<4;k++){const a=P[k],b=P[(k+1)%4];for(const h of [0.5,1])M.seg([x+a[0],g+y+h,zf+a[1]],[x+b[0],g+y+h,zf+b[1]],0.045,0.045,hell);M.seg([x+a[0],g+y,zf+a[1]],[x+a[0],g+y+1,zf+a[1]],0.05,0.05,hell);}};
+  const ring=(cx,cz,r0,y0,r1,y1,N,fc,m,e,fw)=>{M.mat=m;for(let k=0;k<N;k++){const a=k/N*Math.PI*2,b=(k+1)/N*Math.PI*2;if(fw&&!fw((a+b)/2))continue;const P=(w,r,y)=>[x+cx+Math.cos(w)*r,g+y,zf+cz+Math.sin(w)*r];M.q(P(b,r0,y0),P(a,r0,y0),P(a,r1,y1),P(b,r1,y1),fc(k),null,e||0);}};
+  const box=(x0,y1,z0,x1,z1)=>ob(x+x0,g-2,Math.min(S*(zf+z0),S*(zf+z1)),x+x1,g+y1,Math.max(S*(zf+z0),S*(zf+z1)));
+  if(o.t==='rund'){ // Bischofshofen: weißer Schaft, darauf ein runder Kopf mit Blechkacheln
+    const w=C(0.93,0.94,0.95),f=C(0.68,0.7,0.73),cz=4.9;box(-4.8,20,0.1,4.8,9.7);
+    B(22,-3.1,low(-3.1,3.1,1.8,8),1.8,3.1,9.8,8,w);for(const y of [3.1,6.4]){B(0,-3.13,y,1.77,3.13,y+0.06,8.03,f);}
+    for(let r=0;r<3;r++)for(const c of [0,1]){FV(3.1+c*1.5,1.5+r*3.1,3.95+c*1.5,2.5+r*3.1,3.1);FH(-1.6+c*1.9,1.5+r*3.1,-0.7+c*1.9,2.5+r*3.1,1.8);}
+    ring(0,cz,3.5,9.4,4.8,11.2,24,()=>w,22);const R9=rng(77);for(let r=0;r<6;r++){const T=[];for(let k=0;k<24;k++){const v=0.95+R9()*0.08;T.push(C(0.9*v,0.91*v,0.94*v));}ring(0,cz,4.8,11.2+r*1.4,4.8,11.17+(r+1)*1.4,24,k=>T[k],22);}
+    ring(0,cz,4.84,17,4.84,18.2,24,()=>gl,17,ge,a=>Math.sin(a)<0.35);ring(0,cz,4.85,12.4,4.85,15.6,24,()=>n?[0.5,0.72,0.95]:[0.55,0.74,0.84],17,n?0.5:0,a=>Math.cos(a)>0.72);ring(0,cz,4.86,12.6,4.86,15.2,24,()=>gl,17,ge,a=>Math.sin(a)<-0.72);
+    ring(0,cz,4.8,19.57,0.01,19.6,24,()=>sn?(n?[0.62,0.66,0.76]:[0.95,0.96,0.985]):f,22);ring(0,cz,4.6,20.5,4.6,20.58,24,()=>hell,15);
+    M.mat=15;M.seg([x+1,g+19.5,zf+cz],[x+1,g+29,zf+cz],0.3,0.3,hell);B(0,-0.2,28.4,cz-0.5,2.2,30,cz+0.5,met,0);B(0,-0.1,28.5,cz-0.56,2.1,29.9,cz-0.5,n?[1,0.97,0.88]:[0.86,0.88,0.92],n?1:0);
+  }else if(o.t==='stein'){ // Wisła: schlanker dunkler Steinturm mit schrägem Dach, Glaskanzel kragt zum Hang aus
+    const fr=C(0.42,0.42,0.41),gs=n?[1,0.86,0.55]:[0.3,0.5,0.54];box(-3.4,22,-1.8,3.4,9.2);const y0=low(-2.6,2.6,3,9);
+    for(let y=y0,k=0;y<17.5;y+=1.1,k++){const v=[1,0.9,1.08,0.95][k%4];B(14,-2.6,y,3,2.6,Math.min(17.5,y+1.1),9,C(0.15*v,0.145*v,0.155*v));}
+    {const P=(a,b,c)=>[x+a,g+b,zf+c],c=C(0.15,0.145,0.155);M.mat=14;for(const s of [1,-1]){const X=s*2.6,w=(a,b,c2,e)=>s>0?M.q(b,a,e,c2,c):M.q(a,b,c2,e,c);w(P(X,17.5,3),P(X,17.5,7),P(X,20.6,7),P(X,17.5,3));w(P(X,17.5,7),P(X,17.5,9),P(X,18.9,9),P(X,20.6,7));}
+     M.q(P(-2.6,17.5,9),P(2.6,17.5,9),P(2.6,18.9,9),P(-2.6,18.9,9),c);M.q(P(2.6,17.5,9),P(-2.6,17.5,9),P(-2.6,18.9,9),P(2.6,18.9,9),c);M.mat=22;const rc=sn?(n?[0.62,0.66,0.76]:[0.95,0.96,0.985]):C(0.3,0.3,0.32);for(const [a,b] of [[[17.5,3],[20.6,7]],[[20.6,7],[18.9,9]]]){M.q(P(-2.7,a[0]+0.05,a[1]),P(2.7,a[0]+0.05,a[1]),P(2.7,b[0]+0.05,b[1]),P(-2.7,b[0]+0.05,b[1]),rc);M.q(P(2.7,a[0]+0.05,a[1]),P(-2.7,a[0]+0.05,a[1]),P(-2.7,b[0]+0.05,b[1]),P(2.7,b[0]+0.05,b[1]),rc);}}
+    FV(4.4,1.5,5.4,17,2.6,gs);for(let y=3;y<17;y+=2.2)B(15,2.6,y,4.35,2.7,y+0.12,5.45,met);
+    B(14,-3.2,7,-1.6,3.2,16.6,3,fr);B(14,-2.4,5.8,0.2,2.4,7,3,fr);for(let r=0;r<3;r++){for(let c=0;c<3;c++)FH(-2.8+c*1.92,8+r*2.75,-1.05+c*1.92,10.2+r*2.75,-1.6,gs);for(let c=0;c<2;c++)FV(-1.2+c*2,8+r*2.75,0.55+c*2,10.2+r*2.75,3.2,gs);}
+    weiss(-3.2,3.2,16.6,-1.6,2.9);gel(-3,3,16.7,-1.4,2.8);M.mat=15;M.seg([x,g+19,zf+7],[x-0.6,g+26.5,zf+5.5],0.22,0.22,hell);for(let k=0;k<3;k++)B(0,-1.6,23.5+k*1.1,5.2,0.6,24.1+k*1.1,5.9,n?[1,0.97,0.88]:[0.6,0.62,0.66],n?1:0);
+  }else if(o.t==='okura'){ // Sapporo: heller mehrstöckiger Betonbau mit kleinen Fenstern und runder Dachterrasse
+    const w=C(0.8,0.8,0.79);box(-3.6,18,0.6,5.2,7.4);const b=low(-3.5,5,0.8,7.2);B(14,-3.5,b,0.8,3.5,15.5,7.2,w);B(14,3.5,b,1.6,5,3.6,7.2,C(0.72,0.72,0.71));weiss(3.5,5,3.6,1.6,7.2);
+    for(let r=0;r<5;r++){for(const c of [0,1])FV(2.1+c*2.6,4.6+r*2.1,3.2+c*2.6,5.6+r*2.1,3.5);if(r<2)for(const c of [0,1,2])FH(-2.4+c*2,2.6+r*2.4,-1.4+c*2,3.7+r*2.4,0.8);}
+    FH(-3.1,8.6,3.1,10.6,0.8);FH(-3.1,11.8,3.1,13.8,0.8);for(const y of [8.4,10.6,11.6,13.8])B(14,-3.6,y,0.55,3.6,y+0.2,0.8,w);for(let k=0;k<4;k++)B(15,-1.95+k*1.25-0.05,8.6,0.68,-1.95+k*1.25+0.05,13.8,0.76,met);
+    weiss(-3.5,3.5,15.5,0.8,7.2);ring(0,4,2.9,15.5,2.9,16.5,20,()=>w,14);ring(0,4,2.9,17,2.9,17.08,20,()=>hell,15);M.mat=15;for(let k=0;k<10;k++){const a=k/10*Math.PI*2,px=x+Math.cos(a)*2.9,pz=zf+4+Math.sin(a)*2.9;M.seg([px,g+16.5,pz],[px,g+17.05,pz],0.05,0.05,hell);}
+  }else if(o.t==='beton'){ // Lillehammer: verwitterter Sichtbeton, treppenförmige kleine Fenster, dunkler Aufbau mit Vordach
+    const w=C(0.33,0.32,0.305),dk=C(0.11,0.085,0.07),rt=n?[0.9,0.3,0.2]:[0.24,0.045,0.04];box(-4.7,16,0.4,5,8.1);const b=low(-4.6,4.6,0.6,7.6);B(14,-4.6,b,0.6,4.6,12.4,7.6,w);for(const X of [-4.66,-1.5,4.2])B(14,X,b,0.42,X+0.46,12.5,0.6,w.map(v=>v*0.88));
+    for(let r=0;r<2;r++)FH(-4,6.8+r*2.1,-1.7,8.5+r*2.1,0.6);for(const [X,Y] of [[-0.8,10.2],[0.2,10.2],[1.1,9.5],[2,8.8],[2.9,8]])FH(X,Y,X+0.68,Y+0.68,0.6);
+    for(let r=0;r<2;r++){FH(-0.9,1.2+r*2.9,4,3.1+r*2.9,0.6);B(0,-0.8,1.3+r*2.9,0.5,0.4,3+r*2.9,0.56,rt,n?0.3:0);B(0,2.7,1.3+r*2.9,0.5,3.9,3+r*2.9,0.56,rt,n?0.3:0);}
+    for(let r=0;r<3;r++)FV(2+(r%2),2.4+r*3,5.6,3.9+r*3,4.6);B(16,-3.6,12.4,1.6,4.2,15.1,7.2,dk);FH(-1.2,13,4,14.7,1.6);FV(2,13,6.6,14.7,4.2);for(let k=0;k<4;k++)B(15,0.05+k*1.05,13,1.48,0.13+k*1.05,14.7,1.56,met);B(14,-4.1,15.1,0.5,4.9,15.45,7.9,C(0.1,0.11,0.12));weiss(-4.1,4.9,15.45,0.5,7.9);gel(-4.5,-3.7,12.4,0.8,7.4);
+  }else if(o.t==='stufen'){ // Vikersund: dunkelbraunes Holzhaus, das den Hang in Stufen hinunterläuft, vorn auf Stützen
+    const br=C(0.115,0.062,0.045),r2=C(0.16,0.072,0.048);box(-8,11,0.4,8,6.2);let t=0;for(let i=0;i<3;i++){const x0=-7.8+i*5.2,x1=x0+5.2,gy=H((x0+x1)/2,3)-g;t=gy+[6.4,7.6,9.6][i];const bo=i<2?low(x0,x1,0.6,6):gy+1.6;B(16,x0,bo,0.6,x1,t,6,i===2?r2:br);weiss(x0,x1,t,0.6,6);
+      for(let r=0;r<2;r++){for(let k=0;k<4;k++)FH(x0+0.5+k*1.15,t-2-r*2.4,x0+1.25+k*1.15,t-0.9-r*2.4,0.6);}
+      if(i===2){for(const a of [x0+0.4,x1-0.4])for(const c of [1,5.6])B(14,a-0.22,low(x0,x1,0.6,6),c-0.22,a+0.22,bo,c+0.22,C(0.6,0.6,0.6));for(let r=0;r<2;r++)for(const c of [0,1])FV(1.3+c*2.2,t-2.2-r*2.6,2.9+c*2.2,t-0.8-r*2.6,x1);B(16,x1,bo,0.6,x1+1.3,bo+0.12,6,br);M.mat=15;M.seg([x+x1+1.25,g+bo+1,zf+0.6],[x+x1+1.25,g+bo+1,zf+6],0.06,0.06,hell);M.mat=22;M.sph([x+x1-1.2,g+t-3.6,zf+0.6],0.95,0.95,0.7,C(0.94,0.95,0.97),0,12);}}
+  }else if(o.t==='etagen'){ // Zakopane: schmaler Schaft, darüber drei nach oben breiter werdende Etagen mit hellen Brüstungen
+    const w=C(0.88,0.88,0.86),f=C(0.6,0.6,0.58);box(-4.3,16,-0.9,4.3,7);B(14,-1.9,low(-1.9,1.9,2.2,6.2),2.2,1.9,6.2,6.2,f);for(let y=0.8;y<6;y+=2)FH(-0.5,y,0.5,y+1,2.2);
+    for(let i=0;i<3;i++){const a=3.1+i*0.5,z0=1-i*0.75,y=5.8+i*3;B(14,-a,y,z0,a,y+1.15,6.7,w);B(14,-a+0.25,y+1.15,z0+0.25,a-0.25,y+2.8,6.5,f);FH(-a+0.45,y+1.25,a-0.45,y+2.65,z0+0.25);FV(z0+0.6,y+1.25,6,y+2.65,a-0.25);FV(z0+0.6,y+1.25,6,y+2.65,-a+0.22);for(let k=1;k<5;k++)B(15,-a+k*a*0.4-0.05,y+1.2,z0+0.12,-a+k*a*0.4+0.05,y+2.7,z0+0.2,met);}
+    B(14,-4.3,14.6,-0.8,4.3,15,6.9,w);weiss(-4.3,4.3,15,-0.8,6.9);gel(-4,4,15,-0.5,6.6);
+  }else if(o.t==='wuerfel'){ // Lahti: dunkelroter Würfel mit Fensterbändern auf einer Betonsäule
+    const dk=C(0.17,0.17,0.19),rt=C(0.3,0.05,0.045);box(-4.2,17.5,0,4.2,8.4);B(14,-1.9,low(-1.9,1.9,2.2,6),2.2,1.9,8,6,C(0.62,0.62,0.6));B(14,-4,7.4,0.2,4,16.8,8.2,dk);
+    B(22,-0.9,7.5,0.08,4.02,16.7,0.22,rt);B(22,3.98,7.5,2.6,4.1,16.7,8.1,rt);B(22,-4.1,7.5,2.6,-3.98,16.7,8.1,rt);B(22,-4,7.5,8.18,4,16.7,8.3,rt);
+    for(let r=0;r<3;r++){const y=8.2+r*2.9;FH(-3.7,y,-1.2,y+1.9,0.2);B(15,-3.9,y+0.9,-0.05,-1.05,y+0.96,0.02,hell);for(let k=0;k<3;k++)FH(-0.4+k*1.5,y+0.4,0.6+k*1.5,y+1.6,0.1);FV(0.5,y,2.3,y+1.9,4);for(let k=0;k<3;k++)FV(3.2+k*1.65,y+0.4,4.2+k*1.65,y+1.6,4.1);}
+    B(14,-4.3,16.8,-0.1,4.3,17.1,8.5,dk);weiss(-4.3,4.3,17.1,-0.1,8.5);M.mat=15;for(let k=0;k<9;k++){const u=k%2===0?[2.6,5.4]:[5.4,2.6],y=k*0.9;M.seg([x+2.6,g+y-0.6,zf+u[0]],[x+2.6,g+y+0.3,zf+u[1]],1.1,0.12,met);}for(const X of [2.05,3.15])for(const Z of [2.5,5.5])M.seg([x+X,g+low(1.9,3.3,2.4,5.6),zf+Z],[x+X,g+7.5,zf+Z],0.11,0.11,hell);
+  }else if(o.t==='hof'){ // Willingen: kleines dunkles Holzhaus am oberen Hang, Obergeschoss mit Vordach, helle Planen
+    const br=C(0.12,0.085,0.062),pl=C(0.9,0.91,0.93);box(-4,9.6,0,4,6.9);B(16,-2.8,low(-2.8,2.8,1.4,6.4),1.4,2.8,4.6,6.4,C(0.17,0.12,0.085));B(16,-3.3,4.6,0.7,3.3,8,6.6,br);FH(-3,5.7,3,7.3,0.7);for(let k=1;k<5;k++)B(16,-3+k*1.2-0.07,5.7,0.56,-3+k*1.2+0.07,7.3,0.68,br);FV(1.2,5.7,5.8,7.3,3.3);
+    M.mat=16;{const P=(a,b,c)=>[x+a,g+b,zf+c],c=sn?(n?[0.62,0.66,0.76]:[0.95,0.96,0.985]):C(0.24,0.2,0.17);M.mat=22;M.q(P(-4,9.4,-0.3),P(4,9.4,-0.3),P(4,8.2,7.2),P(-4,8.2,7.2),c);M.q(P(4,9.4,-0.3),P(-4,9.4,-0.3),P(-4,8.2,7.2),P(4,8.2,7.2),c);}B(16,-4,9,-0.3,4,9.38,-0.1,br);B(16,-3.3,8,0.7,3.3,9,1,br);
+    B(22,-2.6,1.2,1.3,-0.2,3.9,1.38,pl);B(22,0.3,1.2,1.3,2.7,3.9,1.38,C(0.72,0.12,0.12));B(16,-3.4,4.5,-0.3,3.4,4.62,0.8,br);M.mat=15;M.seg([x-3.4,g+5.6,zf-0.25],[x+3.4,g+5.6,zf-0.25],0.05,0.05,hell);for(let k=0;k<5;k++)M.seg([x-3.4+k*1.7,g+4.6,zf-0.25],[x-3.4+k*1.7,g+5.6,zf-0.25],0.05,0.05,hell);
+  }
+  M.mat=0;mbXf(mb,M,0,0,S);mb.mat=0;}
 function venueOf(hill){return Object.assign({tower:'steel',top:'hut',judge:'classic',lift:false},VENUE[hill&&hill.city]||{});}
 const KUL={
  Innsbruck:{mt:1.2,rock:0.6,vw:62,vr:2600,drop:150,town:{a:0,d:1350,l:1100,w:2800,n:650,tall:0.22,col:'alp'},
@@ -5049,7 +5109,8 @@ function* glBuildGen(hill){G3.lnKey=null;
   // Richterturm (modern: Betonsockel, auskragende Glaskanzel über die volle Breite, Flachdach)
   // Richterturm Ruka-Art: schlanker Schaft oben am Hang, darauf die Kanzel mit Fensterband zum Hang, Außentreppe im Zickzack
   const gmn=(a,b,c,d)=>Math.min(side(a,c),side(b,c),side(a,d),side(b,d),side((a+b)/2,c),side((a+b)/2,d),side((a+b)/2,(c+d)/2));
-  if(venueOf(hill).judge==='tall'){const S=venueOf(hill).side||1,x=hill.xAt(hill.K*0.32),z=S*(HW+11),g=side(x,z),wl=n?[0.34,0.36,0.4]:[0.8,0.81,0.83],gls=n?[1,0.85,0.5]:[0.12,0.17,0.24],met=[0.3,0.32,0.36];ob(x-5,g-2,Math.min(z-S*1,z+S*7),x+5,g+22,Math.max(z-S*1,z+S*7));
+  if(JT[hill.city]&&hill.K>60)jTurm(mb,hill,JT[hill.city],n,side,ob);
+  else if(venueOf(hill).judge==='tall'){const S=venueOf(hill).side||1,x=hill.xAt(hill.K*0.32),z=S*(HW+11),g=side(x,z),wl=n?[0.34,0.36,0.4]:[0.8,0.81,0.83],gls=n?[1,0.85,0.5]:[0.12,0.17,0.24],met=[0.3,0.32,0.36];ob(x-5,g-2,Math.min(z-S*1,z+S*7),x+5,g+22,Math.max(z-S*1,z+S*7));
    mb.mat=14;mb.box(x-2.6,Math.min(g-2,gmn(x-2.6,x+2.6,z+S*0.5,z+S*5.5)-0.8),z+S*0.5,x+2.6,g+15,z+S*5.5,wl);mb.box(x-4.6,g+15,z-S*0.8,x+4.6,g+19.6,z+S*6.2,wl);
    mb.mat=17;mb.box(x-4.3,g+16.2,z-S*0.86,x+4.3,g+18.8,z-S*0.8,gls,n?0.8:0);for(const sx of [-4.66,4.6])mb.box(x+sx,g+16.2,z-S*0.6,x+sx+0.06,g+18.8,z+S*4,gls,n?0.6:0);
    mb.mat=15;for(let k=0;k<5;k++){const cx=x-4.3+k*2.15;mb.box(cx-0.06,g+16.2,z-S*0.9,cx+0.06,g+18.8,z-S*0.78,met);}mb.box(x-5,g+19.6,z-S*1.3,x+5,g+20,z+S*6.6,met);
@@ -5119,7 +5180,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   // Treppen außen an beiden Anlaufwänden (für Helfer und Trainer) mit Handlauf, darüber ein Glas-Windschutz auf den Wänden
   {const sc=n?[0.34,0.36,0.4]:[0.66,0.67,0.7],hr=n?[0.45,0.5,0.55]:[0.74,0.76,0.8];mb.mat=14;
    // Vorbild Oberhof: einzelne Trittstufen zwischen zwei Wangen mit offenem, dunklem Zwischenraum; sie enden auf der Plattform des Tischgebäudes statt frei in der Luft
-   const E0=fr(0),DY=E0.y-0.55,DX0=-5.6,DX1=E0.x,DZ=5.3,holz=VN.tower!=='concrete'&&VN.tower!=='cantilever',dm=n?0.5:1,wd=v=>v.map(q=>q*dm),
+   const E0=fr(0),DY=E0.y-0.55,DX0=-5.6,DX1=E0.x,DZ=5.3,holz=VN.tower!=='concrete'&&VN.tower!=='cantilever'&&VN.tower!=='pfeiler',dm=n?0.5:1,wd=v=>v.map(q=>q*dm),
      tc=wd(hill.summer?(holz?[0.6,0.5,0.38]:[0.5,0.52,0.55]):[0.8,0.82,0.86]),kc=wd(holz?[0.42,0.33,0.24]:[0.36,0.38,0.41]),wg=wd(holz?[0.46,0.37,0.28]:[0.45,0.47,0.51]),dkl=wd([0.2,0.21,0.24]);
    for(let k=0;k<ptsN-1;k++){const F0=fr(k),F1=fr(k+1),h0=F0.y-0.35,h1=F1.y-0.35;if(h1<DY+0.1)continue;
      for(const sgn of [1,-1]){const za=sgn>0?2.72:-3.72,zb=sgn>0?3.72:-2.72,zo=sgn*3.72;
@@ -5156,7 +5217,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   mb.mat=15;for(let k=0;k<ptsN-2;k+=2){const A=fr(k),B=fr(k+2);for(const sgn of [1,-1]){mb.seg(at(A,sgn*2.4,1.0),at(B,sgn*2.4,1.0),0.06,0.06,n?[0.5,0.55,0.6]:[0.8,0.82,0.86]);}
     if(k%8===0)for(const sgn of [1,-1])mb.seg(at(A,sgn*2.4,0.6),at(A,sgn*2.4,1.0),0.05,0.05,[0.6,0.62,0.66]);}mb.mat=0;
   // Betonsockel, wo die Spur nah am Gelände liegt
-  if(VN.tower!=='concrete')for(let k=0;k<ptsN-2;k+=2){const A=fr(k),B=fr(k+2);const ga=terrain(A.x),gb=terrain(B.x);if(A.y-0.8-ga>9)continue;
+  if(VN.tower!=='concrete')for(let k=0;k<ptsN-2;k+=2){const A=fr(k),B=fr(k+2);const ga=terrain(A.x),gb=terrain(B.x);if(A.y-0.8-ga>(VN.tower==='pfeiler'?4.5:9))continue;
     mb.mat=14;for(const sgn of [1,-1]){const z=sgn*2.6;mb.q([A.x,A.y-0.8,z],[B.x,B.y-0.8,z],[B.x,gb-0.5,z],[A.x,ga-0.5,z],conc.map(v=>v*0.92));}mb.mat=0;}
   // Startbank-Halterungen an jeder Luke
   for(let gg=1;gg<=26;gg++){const L=gateLen(hill,gg),k=Math.round(L/0.5);if(k>=inr.length)continue;const A=fr(k);for(const sgn of [1,-1])mb.seg(at(A,sgn*2.15,0.6),at(A,sgn*2.15,0.95),0.05,0.05,gg%5===0?[0.95,0.75,0.1]:[0.75,0.77,0.8]);
@@ -5226,6 +5287,19 @@ function* glBuildGen(hill){G3.lnKey=null;
       mb.q(at(A,-2.5,-0.8-dA),at(B,-2.5,-0.8-dB),at(B,2.5,-0.8-dB),at(A,2.5,-0.8-dA),stC.map(v=>v*0.8));}
     for(const f of [0.42,0.78]){const k=Math.round(ptsN*f/2)*2,A=fr(k),gy=terrain(A.x),d=1.2+2.6*k/ptsN,top=at(A,0,-0.8-d);if(top[1]-gy<2)continue;ob(A.x-2,gy,-2,A.x+2,top[1],2,1);
       for(const sgn of [1,-1])mb.seg([A.x+3,gy,sgn*1.6],[top[0],top[1],sgn*1.6],1.1,1.1,stC.map(v=>v*0.9));mb.seg([A.x-3,gy,0],[top[0],top[1],0],0.9,0.9,stC.map(v=>v*0.85));}
+    mb.mat=0;
+  }else if(VN.tower==='pfeiler'){
+    // Oberstdorf (nach Foto): Betonträger auf einzelnen Pfeilern, neben dem Start ein freistehender Aufzugsturm mit blauer Glaskanzel
+    const T=fr(ptsN);mb.mat=14;for(let k=0;k<ptsN;k+=2){const A=fr(k),B=fr(Math.min(ptsN,k+2));if(hAbove(A)<1)continue;for(const sgn of [1,-1]){const z=sgn*2.5,a=at(A,z,-0.8),b=at(B,z,-0.8),c=at(B,z,-2.5),d=at(A,z,-2.5);if(sgn>0)mb.q(a,d,c,b,cC);else mb.q(d,a,b,c,cC);}
+      {const a=at(A,-2.5,-2.5),b=at(B,-2.5,-2.5),c=at(B,2.5,-2.5),d=at(A,2.5,-2.5),u=cC.map(v=>v*0.7);mb.q(a,b,c,d,u);mb.q(b,a,d,c,u);}}
+    for(const f of [0.5,0.74,0.97]){const A=fr(Math.round(ptsN*f)),gy=terrain(A.x)-0.8;if(A.y-gy<5)continue;mb.box(A.x-0.9,gy,-1.9,A.x+0.9,A.y-2.2,1.9,cC.map(v=>v*0.96));ob(A.x-0.9,gy,-1.9,A.x+0.9,A.y-2.2,1.9,1);}
+    {const tx=T.x-1.6,gT=Math.min(terrain(tx),side(tx,8))-1,zi=3.6,w=cC.map(v=>v*1.06),gs=n?[0.62,0.85,1]:[0.3,0.5,0.62],mt=n?[0.34,0.36,0.4]:[0.66,0.68,0.72];ob(tx-3,gT,zi-0.6,tx+3.6,T.y+9.5,zi+5.4,1);
+     mb.mat=14;mb.box(tx-1.7,gT,zi,tx+1.7,T.y+9,zi+3.6,w);mb.box(tx-2.9,T.y+0.1,zi-0.6,tx+2.9,T.y+0.5,zi+5.2,w);mb.box(tx-2.9,T.y+3.9,zi-0.6,tx+2.9,T.y+4.2,zi+5.2,w);
+     mb.mat=17;mb.box(tx-2.6,T.y+0.5,zi-0.3,tx+2.6,T.y+3.9,zi+4.9,gs,n?0.55:0);mb.mat=15;for(const X of [-2.6,-0.9,0.9,2.6])for(const Z of [zi-0.32,zi+4.92])mb.box(tx+X-0.06,T.y+0.5,Z-0.05,tx+X+0.06,T.y+3.9,Z+0.05,mt);
+     for(const Z of [zi-0.5,zi+5.1])for(const h of [0.55,1.05])mb.seg([tx-2.8,T.y+4.2+h,Z],[tx+2.8,T.y+4.2+h,Z],0.05,0.05,mt);for(const X of [-2.8,2.8])for(const h of [0.55,1.05])mb.seg([tx+X,T.y+4.2+h,zi-0.5],[tx+X,T.y+4.2+h,zi+5.1],0.05,0.05,mt);
+     /* Stahltreppe im Gittergerüst an der Talseite des Turms */const X0=tx+1.75,X1=tx+3.2,Z0=zi+0.5,Z1=zi+3;for(const X of [X0,X1])for(const Z of [Z0,Z1])mb.seg([X,gT,Z],[X,T.y+0.2,Z],0.14,0.14,mt);
+     for(let y=gT+1,k=0;y<T.y-2;y+=2.4,k++){const a=k%2?Z1:Z0,b=k%2?Z0:Z1;mb.seg([(X0+X1)/2,y,a],[(X0+X1)/2,y+2.4,b],1.1,0.1,mt.map(v=>v*0.75));for(const Z of [Z0,Z1])mb.seg([X0,y,Z],[X1,y,Z],0.07,0.07,mt);mb.seg([X1,y,Z0],[X1,y,Z1],0.07,0.07,mt);}
+     mb.mat=14;mb.box(tx-1.2,T.y-0.1,2.4,tx+1.2,T.y+0.1,zi,w);}
     mb.mat=0;
   }else if(VN.tower==='bergisel'){
     // Bergisel: schlanker Betonturm am Start, Anlauf als Stahlbrücke zum Hang, oben der geschwungene Café-Kopf mit Glasband
