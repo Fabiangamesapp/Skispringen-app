@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.106.0
+- Skisprung: Die erste Seite einer neuen Karriere ist weniger als halb so lang. Oben steht das nächste Springen, der Winter ist während der Sommer-Serie eine einzelne Zeile zum Aufklappen.
+- Skisprung: „Erste Schritte“ zeigt nur noch den nächsten Schritt mit einem Knopf „Los“, der direkt dorthin führt. Die ganze Liste lässt sich aufklappen.
+- Skisprung: Die Nominierung vor Teamspringen steht in einer Zeile, Einzelheiten zum Aufklappen.
+- Skisprung: Behoben: „Erste Schritte“ verschwand nach dem ersten Sommerspringen, obwohl noch Schritte offen waren.
+
 ## 2.105.0
 - Skisprung: Der Knopf „Alle Spiele“ verdeckt keine geöffneten Listen mehr, zum Beispiel die Bestweiten mit Freunden nach einem Einladungslink.
 - Skisprung: Bestweiten mit Freunden: Ein vertippter Code führt nicht mehr unbemerkt in eine leere Gruppe, und wer schon in einer Gruppe ist, bekommt bei einer zweiten Einladung einen Hinweis.
