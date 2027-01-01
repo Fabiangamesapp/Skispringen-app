@@ -21,7 +21,8 @@ const sync = pg => pg.evaluate(() => frSync({ zwang: 1 }));
 const A = await seite('A', 'Anton Eins', [['Oberstdorf', 131.5], ['Garmisch', 135]]), B = await seite('B', 'Berta Zwei', [['Oberstdorf', 134], ['Innsbruck', 128]]);
 await auf(A); await A.evaluate(() => { document.querySelector('#frN').value = 'Toni'; }); await tippe(A, 'frNeu'); check('Gruppe angelegt', await bis(A, () => FRD.d.at > 0 && !FRD.p));
 const code = await A.evaluate(() => FRD.d.c), einl = await A.evaluate(() => frEinl()); check('Einladung enthält Link und Code', einl.includes('#freunde=' + code) && /Code: \w{4}-/.test(einl));
-await auf(B); await B.evaluate(c => { document.querySelector('#frN').value = 'Bert'; document.querySelector('#frC').value = c.slice(0, 5) + 'XX' + c.slice(7); }, code); await tippe(B, 'frJoin'); check('falscher Code wird abgelehnt', (await box(B)).includes('Der Code stimmt nicht'));
+await auf(B); await B.evaluate(c => { document.querySelector('#frN').value = 'Bert'; document.querySelector('#frC').value = [...'0123456789'].map(z => z + c.slice(1)).find(x => !onlCodeOk(x)); }, code); await tippe(B, 'frJoin'); check('falscher Code wird abgelehnt', (await box(B)).includes('Der Code stimmt nicht'));
+await B.evaluate(() => { document.querySelector('#frC').value = onlNewCode(); }); await tippe(B, 'frJoin'); check('gültiger, aber unbekannter Code: keine leere Gruppe', await bis(B, () => /keine Gruppe zu finden/.test(document.querySelector('#frBox').innerText) && !FRD.d.c));
 await B.evaluate(t => { document.querySelector('#frC').value = t; }, einl); await tippe(B, 'frJoin'); check('Beitreten mit ganzem Einladungstext', await bis(B, () => FRD.d.at > 0 && !FRD.p && frLeute().length === 2));
 await sync(A); let a = await stand(A), b = await stand(B); check('beide sehen dieselbe Liste', JSON.stringify(a.Toni) === JSON.stringify(b.Toni) && JSON.stringify(a.Bert) === JSON.stringify(b.Bert) && a.Bert.Oberstdorf === 134 && b.Toni.Oberstdorf === 131.5, JSON.stringify(a));
 await auf(A); check('Anzeige: Rückstand und Führender', /Oberstdorf HS\s137\s*−2,5 m\s*134,0/.test((await box(A)).replace(/\n/g, ' ')), (await box(A)).replace(/\s+/g, ' ').slice(-120));
@@ -36,6 +37,8 @@ await sync(A); check('Damen getrennt von Herren', await A.evaluate(() => Object.
 // Neustart, Vermittler vergisst alles, kein Netz
 await A.neu(); check('nach Neustart noch in der Gruppe', await A.evaluate(() => frDa() && frLeute().length === 3 && FRD.w[Object.keys(FRD.w)[0]][0] > 0)); V.vergessen?.(); V2.vergessen?.(); await sync(A); await sync(C); check('Einträge überleben, auch wenn die Vermittler alles vergessen', Object.keys(await stand(C)).length === 3);
 V.aus(); V2.aus(); await schlaf(300); await auf(A); await sync(A); check('ohne Netz: letzter Stand mit Hinweis', (await box(A)).includes('Gezeigt wird der letzte Stand') && (await box(A)).includes('Bert')); V.an(); V2.an(); await schlaf(500);
+// zweite Einladung, wenn man schon in einer Gruppe ist
+await B.neu('#freunde=' + await B.evaluate(() => onlNewCode())); check('zweite Einladung: Hinweis statt Schweigen', await bis(B, () => /schon in einer Gruppe/.test(document.querySelector('#frBox')?.innerText || ''), 6000));
 // verlassen
 await auf(B); await tippe(B, 'frX'); check('Verlassen fragt nach', (await box(B)).includes('Wirklich verlassen?')); await tippe(B, 'frX'); check('B ist draußen, eigene Weiten bleiben', await bis(B, () => !FRD.d.c && !!document.querySelector('#frNeu') && Object.keys(FRD.w).length >= 2)); await sync(A); check('A sieht B nicht mehr', !(await stand(A)).Bert, Object.keys(await stand(A)).join());
 // fremde, kaputte und bösartige Einträge

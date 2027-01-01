@@ -6,6 +6,7 @@ Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` er
 
 ## 2.105.0
 - Skisprung: Der Knopf „Alle Spiele“ verdeckt keine geöffneten Listen mehr, zum Beispiel die Bestweiten mit Freunden nach einem Einladungslink.
+- Skisprung: Bestweiten mit Freunden: Ein vertippter Code führt nicht mehr unbemerkt in eine leere Gruppe, und wer schon in einer Gruppe ist, bekommt bei einer zweiten Einladung einen Hinweis.
 - Skisprung: In der Android-App schließt die Zurück-Taste zuerst eine offene Liste, statt gleich das Spiel zu verlassen.
 
 ## 2.104.0
