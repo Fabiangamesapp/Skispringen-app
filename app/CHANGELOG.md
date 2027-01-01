@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.84.0
+
+- Skisprung: Der Schnee auf dem Aufsprunghang hat bei Flutlicht sichtbare Struktur. Skispuren, Raupenbahnen und Wellen werfen Licht und Schatten, statt einer gleichmäßig grauen Fläche.
+- Skisprung: Feine Rillen werden je nach Blickwinkel früher ausgeblendet und flimmern in der Ferne weniger.
+
 ## 2.83.0
 - Ski Alpin: Liegst du nach deinem letzten Lauf auf dem Podest, siehst du die Schlussphase der letzten Favoriten live in den Streckenkameras, mit Abständen zu dir
 - Ski Alpin: Der Vorschlag für stärkere Gegner kommt schon nach einem sehr klaren Sieg, auch in den unteren Klassen

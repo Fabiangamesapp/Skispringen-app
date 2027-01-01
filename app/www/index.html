@@ -4166,11 +4166,11 @@ void main(){
        float sp=pow(max(0.0,dot(normalize(Vd+Ld),fd)),36.0)*(1.0-d/70.0)*(1.0-smoothstep(rr*0.4,rr,gr));base+=vec3(sp*0.9);}}} /* runde Funken von 1–2 Bildpunkten statt sichtbarer Quadrate */
 #endif
 #if Q>1 && ATH==0
- if(m>0.5&&m<1.5&&d<140.0){float f=1.0-d/140.0;float cord=sin(vW.z*48.0+vn(vW.xz*0.5)*3.0);float stp=vn(vec2(vW.x*2.6,vW.z*0.12));
+ if(m>0.5&&m<1.5&&d<140.0){float f=1.0-d/140.0;float pz=d*uPxA*(1.0+abs(V.z)/max(dot(normalize(vN),V),0.06));float cord=sin(vW.z*48.0+vn(vW.xz*0.5)*3.0)*(1.0-smoothstep(0.025,0.055,pz));float stp=vn(vec2(vW.x*2.6,vW.z*0.12));
    float stq=vn(vec2(vW.x*7.5,vW.z*0.5)); /* quer getretene Stufen der Pistenhelfer (Seitrutschen/Treten) */
    N=normalize(N+vec3((stp-0.5)*0.13+(stq-0.5)*0.07,0.0,cord*0.045)*f);base*=1.0+((stp-0.5)*0.07+(stq-0.5)*0.03+cord*0.015)*f;
    /* Pistenraupe: 4-m-Bahnen längs zum Hang mit feinen Rillen (nur solange sie über 2 Pixel breit sind – sonst flimmern sie), Bahnkanten als leichte Wülste, Bahnen leicht verschieden hell */
-   float lane=vW.z/4.1+0.5,lf=fract(lane),lh=h21(vec2(floor(lane),7.3)),rid=sin(vW.z*57.1),rk=(1.0-smoothstep(0.025,0.05,d*uPxA))*f,edge=(1.0-smoothstep(0.0,0.07,min(lf,1.0-lf)))*f;
+   float lane=vW.z/4.1+0.5,lf=fract(lane),lh=h21(vec2(floor(lane),7.3)),rid=sin(vW.z*57.1),rk=(1.0-smoothstep(0.025,0.05,pz))*f,edge=(1.0-smoothstep(0.0,0.07,min(lf,1.0-lf)))*f;
    N=normalize(N+vec3(0.0,0.0,rid*0.07*rk+(lf<0.5?0.1:-0.1)*edge));base*=1.0-(0.07*lh*f+0.08*edge+0.04*(rid*0.5+0.5)*rk)*vec3(1.0,0.985,0.96); /* nur abdunkeln – Aufhellen geht auf dem fast weißen Schnee in der Sättigung verloren */
    /* gepresster Pistenschnee glänzt matt im Streiflicht – der lockere Schnee daneben nicht */
    {vec3 Vh=normalize(normalize(uCam-vW)+normalize(uSun));base+=vec3(pow(max(0.0,dot(N,Vh)),18.0)*0.09*f*(1.0-uNight));}}
@@ -4200,7 +4200,12 @@ void main(){
   float fz=abs(vW.z)-uFl.x,q=0.0;if(uFl.x>0.0&&fz>-1.0){float fe=clamp((fz+1.0)*0.15,0.0,1.0),pl=0.5+0.5*cos((vW.x-uFl.w)*uFl.y);q=m>37.5?1.0:clamp(fz/uFl.z-0.5,0.0,1.0);fz=max(fz,0.0)/(uFl.z*(m>37.5?2.6:1.0));fk=mix(1.0,0.1+(0.3+0.6*pl)/(1.0+fz*(1.0+fz*(0.5+fz*0.3))),fe*fe*(3.0-2.0*fe));}
   if(q<1.0){for(int i=0;i<NL;i++){vec3 dl=uLP[i]-vW;float r2=dot(dl,dl);lamp+=vec3(max(dot(N,dl*inversesqrt(r2)),0.0)/(1.0+r2*0.0022));}}
   lamp=mix(lamp,vec3(0.3+0.25*N.y),q)*uLampI*fk*vec3(1.0,0.96,0.9);
-  if(m>0.5&&m<1.5)lamp=max(lamp,uLampI*fk*vec3(0.72,0.7,0.67));if(m>31.5&&m<32.5||m>12.5&&m<13.5)lamp=max(lamp,uLampI*vec3(0.5,0.48,0.44));} /* Aufsprunghang, Auslauf und Ränge sind immer ausgeleuchtet, auch fern der nächsten Masten */
+  if(m>0.5&&m<1.5){lamp=max(lamp,uLampI*fk*vec3(0.72,0.7,0.67));
+#if Q>0 && ATH==0
+   /* Flutlicht streift den Hang von der Seite: Spuren, Raupenbahnen und Wellen werfen Licht- und Schattenkanten (vorher gleichmäßig grau). Lichtseite warm, Schattenseite kühl */
+   float rl=clamp(dot(N-normalize(vN),vec3(-0.7,0.0,1.0))*2.70,-0.5,0.3);lamp*=0.87*(1.0+rl*vec3(1.05,1.0,0.86));
+#endif
+   }if(m>31.5&&m<32.5||m>12.5&&m<13.5)lamp=max(lamp,uLampI*vec3(0.5,0.48,0.44));} /* Aufsprunghang, Auslauf und Ränge sind immer ausgeleuchtet, auch fern der nächsten Masten */
  vec3 Hh=normalize(uSun+V);float nh=max(dot(N,Hh),0.0);
  float sp=pow(nh,48.0)*(0.35*snow+(ath?0.03:0.12)*(1.0-snow))*sh+uWet*pow(nh,20.0)*(ath?0.12:0.3)*max(sh,0.35);if(fan)sp*=0.06; /* Stoff statt Lack */
 #if Q>1 && ATH==0
