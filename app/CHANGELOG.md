@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.86.0
+
+- Skisprung: Die Tribünen haben jetzt Treppengänge und Fangruppen in Landesfarben. Vorher standen die Zuschauer überall gleich dicht und gleich bunt.
+
 ## 2.85.0
 - Ski Alpin: Eigene Musik in den Menüs, beim Warten auf die letzten Favoriten und bei der Siegerehrung, abschaltbar unter Einstellungen, Bild und Ton
 - Ski Alpin: Das Publikum reagiert – Jubel bei grüner Zwischenzeit, Raunen nach Fehlern, Trommeln und Klatschen vor dem Ziel

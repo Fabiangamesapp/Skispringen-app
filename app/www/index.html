@@ -5183,12 +5183,18 @@ function* glBuildGen(hill){G3.lnKey=null;
   // Dadurch passen mehr Reihen echte 3D-Fans hinein (Hoch 3 statt 2, Ultra 5 statt 4, Ultra Realistic 7 statt 4); dahinter bleiben die gemalten Reihen.
   // Platz, Größe, Armhaltung und Jackenfarbe kommen aus demselben Zufallsstrom wie bisher (Probelauf ohne Geometrie), damit die Szene sonst gleich bleibt.
   const FANI=FAN3D&&!!G3.instX&&!window.NOFANI,F3R0=GP().q>=3?4:2,F3R=FANI?(GP().real?7:GP().q>=3?5:3):F3R0,FI=[],FIL=[],FIM=[],RX=rng(hashStr(hill.city+'|fans+'));
+  // Treppengänge alle 14 m bleiben frei, dazwischen stehen Fangruppen in Landesfarben (vorher überall gleich dicht und gleich bunt: wirkte wie ein Teppich)
+  const AGL=14,AGW=2.3,gang=(x,end)=>{const q=(end?x+8.15:x-sx0-6)%AGL;return (q<0?q+AGL:q)<AGW;},FGR={};
+  const fanGrp=(x,zz,sgn,end)=>{const k0=Math.floor((end?x+8.15:x-sx0-6)/AGL),key=(end?'e':sgn)+'|'+k0;let g=FGR[key];
+    if(!g){const Z=rng(hashStr(hill.city+'|grp|'+key)),NL2=['GER','AUT','SLO','NOR','POL','JPN','FIN','SUI'],nt=Z()<0.45?hill.nat:NL2[Math.floor(Z()*NL2.length)],nc=NAT[nt]||NAT.GER,hx=c=>hexC(c.length===4?'#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c),rt=c=>c[0]>0.5&&c[1]<0.35?[c[0]*0.82,c[1]*0.5,Math.min(c[2],c[1])*0.5]:c,A=rt(hx(nc[3])),B=rt(hx(nc[2])); /* Rot ohne Blauanteil, sonst wirkt es im Schneelicht rosa */
+      g=FGR[key]=Z()<0.8?{x:k0*AGL+AGW+3+Z()*6,r:Z()*(GP().rows+VS.rows),rx:3.5+Z()*4,ry:3+Z()*4.5,A,B:B[0]+B[1]+B[2]<0.3?A:B}:{rx:0};}
+    if(!g.rx)return null;const dx=((end?x+8.15:x-sx0-6)-g.x)/g.rx,dr=((end?(zz-0.42)/1.1:(Math.abs(zz)-HW-3.42)/1.1)-g.r)/g.ry;return dx*dx+dr*dr<1?g:null;};
   const fanInst=(xs,x1,y,zz,sgn,RR,end)=>{const PR=fanProtos(n),rec=[];
     const ST={_m:0,_w:0,cur:null,set mat(v){this._m=v;if(v===32){this.cur={nc:0,arm:false,ph:0};rec.push(this.cur);}},get mat(){return this._m},
       set matW(v){this._w=v;const f=this.cur;if(!f)return;if(v>=1.5){f.arm=true;f.ph=v-2;}else if(v>0)f.ph=v;},get matW(){return this._w},
       cap(a,b,r0,r1,c){const f=this.cur;if(!f)return;if(f.nc===0){f.x=a[0]+0.09;f.y=a[1]-0.1;f.z=a[2];f.hip=b[1]-0.02;}else if(f.nc===2&&!f.arm)f.jk=c;if(f.arm&&f.up===undefined)f.up=b[1]>a[1]+0.1;f.nc++;},box(){},sph(){}};
     fans3d(ST,xs,x1,y,zz,sgn,n,RR);
-    for(const f of rec){if(f.x===undefined)continue;const hg=Math.max(0.85,Math.min(1.15,(f.hip-f.y)/0.82)),jk=f.jk||[0.2,0.2,0.2],hh=k=>{const v=Math.sin(f.x*12.9898+f.z*78.233+f.y*37.7+k*4.13)*43758.5453;return v-Math.floor(v);},PQ=PR.filter(P=>P.up===!!f.up&&(!P.sc||hh(7)<0.45)), /* Schal hochhalten: nur ein Teil der Jubelnden */best=PQ[Math.floor(hh(1)*PQ.length)]||PR[0];
+    for(const f of rec){if(f.x===undefined||gang(f.x,end))continue;const gp=fanGrp(f.x,zz,sgn,end);if(gp){const v=Math.sin(f.x*91.7+zz*17.3)*9173.1,w=v-Math.floor(v);if(w<0.85)f.jk=(w<0.55?gp.A:gp.B).map(q=>q*(n?0.56:0.72));}const hg=Math.max(0.85,Math.min(1.15,(f.hip-f.y)/0.82)),jk=f.jk||[0.2,0.2,0.2],hh=k=>{const v=Math.sin(f.x*12.9898+f.z*78.233+f.y*37.7+k*4.13)*43758.5453;return v-Math.floor(v);},PQ=PR.filter(P=>P.up===!!f.up&&(!P.sc||hh(7)<0.45)), /* Schal hochhalten: nur ein Teil der Jubelnden */best=PQ[Math.floor(hh(1)*PQ.length)]||PR[0];
       // jeder schaut etwas anders – im Mittel den Hang hinauf; Statur leicht verschieden, dazwischen einzelne Kinder
       const an=(end?0:0.22)+(hh(2)-0.5)*0.8,cs=(sgn>0?1:-1)*Math.cos(an),sn=-Math.sin(an),kid=hh(3)<0.05,sc=kid?0.74:0.94+hh(4)*0.13,hy=kid?0.68+hh(5)*0.1:hg,tn=(0.74+hh(6)*0.26)*(n?1.45:1),lu=(jk[0]*0.3+jk[1]*0.59+jk[2]*0.11)*0.2,b=[f.x,f.y,f.z,hy,sc,cs,sn,(jk[0]*0.8+lu)*tn,(jk[1]*0.8+lu)*tn,(jk[2]*0.8+lu)*tn,32,f.ph];
       FI.push([best.k,...b]);FIL.push([best.l,...b]);FIM.push([best.md,...b]);}};
@@ -5224,6 +5230,9 @@ function* glBuildGen(hill){G3.lnKey=null;
         const y=b+r*STEP+0.5,zz=z0+sgn*0.42,x1=xs+6,u0=xs/24.5,u1=x1/24.5,st=Math.floor(R()*3),ph=R()*0.99;
         if(FANI&&r>=F3R&&!window.NOFANALL){fanInst(xs,x1,y,zz,sgn,RX);CQ.push([r,xs,x1,y,zz,u0,u1,st+ph,sgn,1]);} /* 1.90: auch die hinteren Reihen als 3D-Fans (Instanzen); Eintrag bleibt für die Fahnen, wird aber nicht mehr gemalt */
         else if(FAN3D&&r<F3R){if(FANI)fanInst(xs,x1,y,zz,sgn,r<F3R0?R:RX);else fans3d(mb,xs,x1,y,zz,sgn,n);} /* Ultra: auch die zweite Reihe als echte 3D-Fans; mit Instancing weitere Reihen (eigener Zufall, damit der Rest der Szene gleich bleibt) */else CQ.push([r,xs,x1,y,zz,u0,u1,st+ph,sgn]);}}
+    // Treppen in den Gängen: helle Stufen, dazwischen je eine halbe Stufe
+    if(GP().q>=1)for(let xa=sx0+6;xa<sx1-AGW;xa+=AGL){const b=core(sx0+Math.floor((xa-sx0+0.01)/6)*6+3),sc=(VS.look==='holz'?[0.66,0.52,0.36]:[0.72,0.73,0.76]).map(v=>v*(n?0.5:1));mb.mat=14;
+      for(let r=0;r<ROWS;r++){const zi=HW+3+r*1.1,y=b+r*STEP+0.5,Zb=(za,ze,ya,yb)=>{const A=sgn*za,B=sgn*ze;mb.box(xa,ya,Math.min(A,B),xa+AGW,yb,Math.max(A,B),sc);};Zb(zi,zi+1.1,y-0.02,y+0.03);if(GP().q>=2&&r<ROWS-1)Zb(zi+0.55,zi+1.1,y+0.03,y+STEP/2);}mb.mat=0;}
     // Geländer vor der ersten Reihe
     const zf=sgn*(HW+2.85);mb.mat=15;for(let xs=sx0;xs<sx1;xs+=2){const b=core(xs);mb.seg([xs,b+1.05,zf],[Math.min(sx1,xs+2),core(Math.min(sx1,xs+2))+1.05,zf],0.05,0.05,[0.7,0.72,0.76]);mb.seg([xs,b,zf],[xs,b+1.05,zf],0.04,0.04,[0.6,0.62,0.66]);}mb.mat=0;}
   // Tribünendach (Haupttribüne): Stützen hinten, schräges Dach über die oberen Reihen, Blende in Ortsfarbe
@@ -5429,7 +5438,7 @@ function* glBuildGen(hill){G3.lnKey=null;
      if(cs&&cs.length>2){for(let k=Math.floor(p0/1024)-1;k<=Math.floor(p1/1024)+1;k++)for(let i=0;i<cs.length;i++){const a=cs[i]+k*1024,b=(i+1<cs.length?cs[i+1]:cs[0]+1024)+k*1024,m=(a+b)/2;if(m>p0+3&&m<p1-3)cut.push(m);}}
      else for(let q=p0+19;q<p1-3;q+=19)cut.push(q);
      cut.push(p1);cut.sort((a,b)=>a-b);
-     for(let i=0;i+1<cut.length;i++){const a=cut[i]/UM,b=cut[i+1]/UM,c=(a+b)/2,ua=cut[i]/1024,ub=cut[i+1]/1024,q0=mc.nv;
+     for(let i=0;i+1<cut.length;i++){const a=cut[i]/UM,b=cut[i+1]/UM,c=(a+b)/2;if(gang(c))continue;const ua=cut[i]/1024,ub=cut[i+1]/1024,q0=mc.nv;
        mc.v([a,y,zz],[a-c,1,-sgn*0.35],[1,1,1],[ua,0],0);mc.s[mc.s.length-1]=sp;mc.v([b,y,zz],[b-c,1,-sgn*0.35],[1,1,1],[ub,0],0);mc.s[mc.s.length-1]=sp;
        mc.v([b,y+QH,zz],[b-c,1,-sgn*0.35],[1,1,1],[ub,1],0);mc.s[mc.s.length-1]=sp;mc.v([a,y+QH,zz],[a-c,1,-sgn*0.35],[1,1,1],[ua,1],0);mc.s[mc.s.length-1]=sp;mc.i.push(q0,q0+1,q0+2,q0,q0+2,q0+3);}}
    glFree(G3.crowd);G3.crowd=mc.i.length?glUpload(mc):null;}
