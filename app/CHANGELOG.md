@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.103.0
+- Skisprung: **Bestweiten mit Freunden.** In der Karriere gibt es die neue Kachel „Freunde“. Dort legst du eine Gruppe an oder trittst mit einem Code oder Einladungslink bei (bis zu 20 Mitglieder, ohne Anmeldung). Für jede Schanze steht da, wer am weitesten gesprungen ist, mit Athlet, Schwierigkeit und Stärke. Herren und Damen werden getrennt gewertet.
+- Skisprung: Bestweiten aus deinen bisherigen Karrieren kommen automatisch in die Liste. Nach einem Wettkampf steht im Ergebnis, auf welchem Platz deiner Gruppe die neue Weite liegt, und das Spiel meldet, wenn dich jemand überboten hat. Ohne Netz zeigt die Liste den letzten Stand.
+- Skisprung: In Tabellen hat die eigene Zeile nur noch links einen Strich statt in jeder Spalte.
+- Datenschutzerklärung um die neue Liste ergänzt.
+
 ## 2.102.0
 - Ski Alpin: Sechs weitere Strecken mit eigenen Orten – Val d’Isère mit Felsen und Steinhäusern, Garmisch mit Seilbahn über der Piste und Skisprungschanze am Slalomhang, Cortina mit den Hütten Pomedes und Duca d’Aosta, Sessellift und Glockenturm, Beaver Creek mit Espen und Blockhaus, Kvitfjell mit roten Hütten und Birken, Alta Badia mit Gondel, Hotels und Kirche
 
