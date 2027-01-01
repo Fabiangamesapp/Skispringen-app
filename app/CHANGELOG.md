@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.89.0
+- Skisprung: Spielstände sicherer. Vor jedem Einlesen oder Zurückholen wird der aktuelle Stand jetzt wirklich immer gesichert (bisher nicht, wenn die letzte Sicherung jünger als 15 Minuten war)
+- Skisprung: unbrauchbare Spielstände (anderes Spiel, unvollständig) werden abgelehnt, statt die Karriere zu ersetzen; die Nachfrage ist ein eigenes Fenster und wird in eingebetteten Ansichten nicht mehr blockiert
+- Skisprung: deutlicher Hinweis, wenn der Speicher voll oder gesperrt ist; vorher werden alte Sicherungen freigegeben, damit der Spielstand selbst noch passt. Hinweis auch, wenn eine Sicherung für einen beschädigten Stand einspringen musste (11 Sprachen)
+- Skisprung: im Claude-Konto gesicherte Karriere überschreibt keinen gerade eingelesenen Stand mehr und holt gelöschte Karrieren nicht zurück
+- Skisprung: Browser wird gebeten, den Spielstand nicht von selbst zu löschen
+
 ## 2.88.0
 
 - Skisprung: Das Tutorial gibt die Hinweise im richtigen Moment. „Jetzt loslassen“ kam bisher viel zu früh, wer darauf hörte, verpatzte die Landung. Es beginnt ohne lange Wartezeit, meldet einen zu früh gehobenen Finger und bietet nach einem Sturz zuerst „Nochmal üben“ an.
