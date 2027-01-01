@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.101.0
+- Skisprung: natürlicherer Schnee im Aufsprunghang und Auslauf. Spuren, Meterlinien und Marker übernehmen jetzt den Schatten des Hangs; bisher leuchteten sie mitten im Schatten grell weiß
+- Skisprung: ab Grafik „Hoch“ entfallen die alten aufgelegten Streifen, dort zeichnet die Schneeberechnung feinere Spuren. Die HS-Linie ist dadurch nicht mehr zerhackt
+- Skisprung: keine Schneespuren mehr auf den grünen Sommermatten
+
 ## 2.100.0
 - Ski Alpin: Sechs Klassiker haben eigene Orte neben der Piste – Kitzbühel mit roter Gondelbahn, Seidlalm und Lärchen, Wengen mit Kunstflugstaffel und Wasserturm, Gröden mit Schloss und Heustadeln, Bormio mit Station Ciuk und alten Türmen, Adelboden mit Höfen und vollem Fanhang, Schladming mit Stahlbogen und roten Fackeln
 - Ski Alpin: Die Gondeln der Seilbahnen fahren wieder, sie standen seit einer früheren Version still

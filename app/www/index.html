@@ -4983,12 +4983,13 @@ function* glBuildGen(hill){G3.lnKey=null;
        for(let k=0;k<3;k++){const c=k===0?sh:sc;if(sgn<0)mb.q(A[k],B[k],B[k+1],A[k+1],c);else mb.q(A[k+1],B[k+1],B[k],A[k],c);}
        A=B;x=x2;}}}
   // Linien auf dem Hang
+  const LN=[mb.nv,0];
   const line=(s,w,col,e)=>{const x0=hill.xAt(s-w/2),x1=hill.xAt(s+w/2);const g0=hill.ground(x0)+0.03,g1=hill.ground(x1)+0.03;mb.q([x0,g0,-HW],[x0,g0,HW],[x1,g1,HW],[x1,g1,-HW],col,null,e);};
-  for(let s=Math.ceil(hill.K*0.45/5)*5;s<=hill.HS+30;s+=5)line(s,s%10?0.06:0.1,s%10?[0.62,0.74,0.92]:[0.5,0.66,0.92]); // dezente Farblinien wie Färbemittel im Schnee // blaue Markierungslinien alle 5 m
+  for(let s=Math.ceil(hill.K*0.45/5)*5;s<=hill.HS+30;s+=5)line(s,s%10?0.06:0.1,s%10?(hill.summer?[0.62,0.74,0.92]:[0.74,0.82,0.94]):hill.summer?[0.5,0.66,0.92]:[0.58,0.72,0.93]); // dezente Farblinien wie Färbemittel im Schnee // blaue Markierungslinien alle 5 m
   for(let s=hill.K-6;s<hill.K;s+=2)line(s,0.1,[0.95,0.6,0.6]);
   line(hill.K,0.3,[0.86,0.16,0.18],0.12);line(hill.HS,0.24,[0.2,0.3,0.7],0.1);
   // Spuren der Vorspringer und Rillen der Pistenmaschine: feine, leicht dunklere Bahnen im Schnee (der Hang wirkt sonst wie eine leere Fläche)
-  {const R4=rng(hashStr((hill.city||'')+'|trk')),tc=n?[0.66,0.7,0.79]:[0.84,0.87,0.92],xa=hill.xAt(hill.K*0.62),xb=xEnd-4;
+  if(GP().q<2&&!hill.summer){const R4=rng(hashStr((hill.city||'')+'|trk')),tc=n?[0.66,0.7,0.79]:[0.84,0.87,0.92],xa=hill.xAt(hill.K*0.62),xb=xEnd-4;
    for(let k=0;k<(GP().q>=2?26:14);k++){let z=(R4()-0.5)*HW*1.3;const x0=xa+R4()*(hill.xAt(hill.HS)-xa)*0.9,dz=(R4()-0.5)*0.02;let x=x0;
      for(const sgn of [-1,1]){let zz=z+sgn*0.17,xx=x0;while(xx<xb){const x2=Math.min(xb,xx+3),z2=zz+dz*3;const g1=hill.ground(xx)+0.022,g2=hill.ground(x2)+0.022;mb.q([xx,g1,zz-0.045],[xx,g1,zz+0.045],[x2,g2,z2+0.045],[x2,g2,z2-0.045],tc);xx=x2;zz=z2;if(Math.abs(zz)>HW-1.5)break;}}}
    const xr=hill.xAt(hill.HS+8),rc=n?[0.72,0.76,0.84]:[0.88,0.9,0.94];for(let zz=-HW+1;zz<HW-1;zz+=0.9){for(let x0=xr;x0<xb-0.01;x0+=3){const x2=Math.min(xb,x0+3),g0=hill.ground(x0)+0.018,g2=hill.ground(x2)+0.018;mb.q([x0,g0,zz],[x0,g0,zz+0.06],[x2,g2,zz+0.06],[x2,g2,zz],rc);}}}
@@ -4996,6 +4997,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   {const rc=n?[0.55,0.08,0.08]:[0.86,0.12,0.1],R3=rng(hashStr((hill.city||'')+'|mk'));mb.mat=0;
    for(let s=Math.ceil(hill.K*0.55);s<=hill.HS+18;s+=1){const x=hill.xAt(s);if(!isFinite(x))continue;const g=hill.ground(x),row=s%5===0;
      for(const sgn of [1,-1]){const nn=row?4:1;for(let q=0;q<nn;q++){const z=sgn*(HW-0.55-q*1.15-R3()*0.15),xx=x+(R3()-0.5)*0.12;mb.box(xx-0.11,g+0.01,z-0.05,xx+0.11,g+0.065,z+0.05,rc);}}}}
+  LN[1]=mb.nv;
   // Auslauf-Bande quer am Ende
   // Bande am Auslaufende – nur über die Auslaufbreite (früher ragte sie seitlich mitten durch die Zuschauerränge)
   {const xe=xEnd+2,ge=hill.ground(xEnd),zm=HW+2.6;for(let z=-zm;z<zm-0.01;z+=8){const z2=Math.min(zm,z+8),uv=ATL.banners[Math.abs(Math.round(z/8))%7],uf=(z2-z)/8;mb.q([xe,ge,z],[xe,ge,z2],[xe,ge+1.4,z2],[xe,ge+1.4,z],[1,1,1],[uv[0],uv[1],uv[0]+(uv[2]-uv[0])*uf,uv[3]],0.15);}}
@@ -5428,6 +5430,8 @@ function* glBuildGen(hill){G3.lnKey=null;
   }
   yield 0.64;
   yield* bakeShadowsGen(mb,RG,TR,OB,hill,(x,z)=>{const inHill=x>=-1&&Math.abs(z)<=HW+0.5&&x<=xEnd;return inHill?core(x)-0.35:side(x,z);},n);
+  // Aufgelegte Linien, Spuren und Marker übernehmen Schatten und Verdeckung des Hangs darunter – vorher leuchteten sie mitten im Schatten wie in voller Sonne
+  {const a=RG[1][0],N=hx.length*(HZ+1),T=new Float32Array(N*2);for(let i=0;i<N;i++){T[i*2]=mb.s[(a+i)*4];T[i*2+1]=mb.s[(a+i)*4+1];}G3.slSh={T,hx,HZ,HW,st:0.8/GQ};slopeShade(mb,LN[0],LN[1]);}
   if(window.MATSTAT){const ms={};for(let t=0;t<mb.i.length;t+=3){const k=mb.s[mb.i[t]*4+2]||0;ms[k]=(ms[k]||0)+1;}window.MATSTAT=ms;}
   {const host=hill.nat||null,fm=new MB(),FP=[0.08,0.12,0.15,0.17][GP().q]||0.12;let fid=0;
    for(const [r,xs,x1,y,zz,u0,u1,sp,sgn] of CQ){if(R()>FP)continue;
@@ -6605,14 +6609,18 @@ function drawLightFx(WV,n){const F=G3.fxP;if(!F||(!G3.beamB&&!G3.ptsB))return;co
     gl.uniform1f(L.uS,(gl.canvas.height/2)/Math.tan((G3.fov||0.8)/2)*0.9);gl.uniform3f(L.uCol,1.0,0.78,0.45);gl.uniform1f(L.uI,(dk?0.55:1)*(1-WV.snow*0.55));
     gl.bindBuffer(gl.ARRAY_BUFFER,B.v);gl.enableVertexAttribArray(L.aQ4);gl.vertexAttribPointer(L.aQ4,4,gl.FLOAT,false,16,0);gl.drawArrays(gl.POINTS,0,B.n);gl.disableVertexAttribArray(L.aQ4);}
   gl.depthMask(true);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.BLEND);G3.curA=null;glUse(false);}
+function slopeShade(m,v0,v1){const G=G3.slSh;if(!G)return;const {T,hx,HZ,HW,st}=G,W=HZ+1;
+  for(let v=v0;v<v1;v++){const x=m.p[v*3],z=m.p[v*3+2];if(x<0||Math.abs(z)>HW+0.3)continue;
+    const i=Math.max(0,Math.min(hx.length-2,Math.floor(x/st))),fx=clamp((x-hx[i])/(hx[i+1]-hx[i]||1),0,1),g=clamp((z+HW)/(2*HW)*HZ,0,HZ-1e-4),j=Math.floor(g),fz=g-j,a=(i*W+j)*2;
+    for(let k=0;k<2;k++)m.s[v*4+k]=(T[a+k]*(1-fz)+T[a+2+k]*fz)*(1-fx)+(T[a+W*2+k]*(1-fz)+T[a+W*2+2+k]*fz)*fx;}}
 // --- Skispuren der gelandeten Springer im Aufsprunghang ---
-function buildMarks(){const mb=new MB(),list=G3.marks||[],n=NIGHT(),snowC=n?[0.66,0.7,0.8]:[0.95,0.96,0.98];
+function buildMarks(){const mb=new MB(),list=HILL.summer?[]:G3.marks||[],n=NIGHT(),snowC=n?[0.66,0.7,0.8]:[0.95,0.96,0.98];
   for(const [d,z0,crash,tele] of list){const x0=HILL.xAt(d);if(!(x0>0))continue;
     const strip=(zc,wd,len,col,off)=>{for(let k=0;k<len;k++){const xa=x0+off+k,xb=xa+1,ya=HILL.ground(xa)+0.03,yb=HILL.ground(xb)+0.03,f=k/len,c=col.map((v,i)=>v+(snowC[i]-v)*f*f);
       mb.q([xa,ya,zc+wd],[xb,yb,zc+wd],[xb,yb,zc-wd],[xa,ya,zc-wd],c);}};
     if(crash){strip(z0,0.8,6,n?[0.45,0.5,0.6]:[0.66,0.71,0.8],0.5);strip(z0+0.9,0.25,4,n?[0.42,0.46,0.56]:[0.6,0.66,0.76],3);}
     else{const gc=n?[0.42,0.46,0.58]:[0.6,0.66,0.78];strip(z0-0.12,0.05,9,gc,tele?0.35:0);strip(z0+0.12,0.05,9,gc,0);}}
-  return mb;}
+  slopeShade(mb,0,mb.nv);return mb;}
 // --- Kamera & Frame ---
 const TVC={e:null,c:null};
 const SUN=[-0.35,0.62,0.7];
