@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.99.0
+- Ski Alpin: Nachtrennen mit hell ausgeleuchteter Piste – Lichtinseln unter den Masten, strahlende Flutlichter, dunkler Hang daneben
+- Ski Alpin: Schnee bei Sonne heller, Sonnenhänge behalten ihre Zeichnung, statt reinweiß zu werden
+- Ski Alpin: Kommentar als schmale Zeile unter dem Fahrer, sie verdeckt ihn nicht mehr
+
 ## 2.98.0
 - Skisprung: Karriereseite aufgeräumt. Die Reiter Wettkampf, Training, Shop, Karriere und Übersicht stehen direkt unter dem Kopf und bleiben beim Scrollen sichtbar. Wochenplan und Werte stehen nebeneinander auf einem Bildschirm
 - Skisprung: ein Punkt am Reiter „Training“ zeigt, dass der Wochenplan noch offen ist; nach jedem Springen beginnt die Seite wieder beim nächsten Wettkampf

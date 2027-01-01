@@ -1015,7 +1015,7 @@ Jetzt kommt der Abschnitt {x}.|Here comes {x}.|Voici le secteur {x}.|Ecco il tra
 Es geht in den Abschnitt {x}.|Into {x}.|On entre dans {x}.|Si entra in {x}.|Entramos en {x}.
 {x}, eine Schlüsselstelle.|{x}, a key section.|{x}, un passage clé.|{x}, un passaggio chiave.|{x}, un punto clave.
 Jetzt {x}, da muss die Linie sitzen.|Now {x}, the line must be right.|Maintenant {x}, la ligne doit être juste.|Ora {x}, serve la linea giusta.|Ahora {x}, la línea debe ser perfecta.
-Konzentration für {x}.|Focus for {x}.|Concentration pour {x}.|Concentrazione per {x}.|Concentración para {x}.
+{x}: Jetzt volle Konzentration.|{x}: full focus now.|{x} : concentration maximale.|{x}: massima concentrazione.|{x}: máxima concentración.
 {x}, hier wurden schon Rennen entschieden.|{x}, races have been decided here.|{x}, des courses se sont jouées ici.|{x}, qui si sono decise gare.|{x}, aquí se han decidido carreras.
 # Allgemeine Streckenteile
 Zielhang|Final slope|Mur d’arrivée|Muro finale|Muro final
