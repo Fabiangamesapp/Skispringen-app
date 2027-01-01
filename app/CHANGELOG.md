@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.111.0
+- Skisprung: **Schanzentisch nach echten Vorbildern.** Die Treppen neben dem Anlauf haben einzelne Stufen, Wangen und doppelte Geländer und enden auf einem verkleideten Tischgebäude mit Plattform, Tor und Seitentreppe (vorher Betonklötze, die in der Luft aufhörten).
+- Skisprung: Anlaufspur mit Schienen, auf den letzten Metern gelb und direkt vor der Kante rot, dazu Lichtschranken 18 m und 10 m vor der Kante. Im Sommer liegen dunkle Matten neben der weißen Spur.
+- Skisprung: Nach dem Sprung nimmt der Springer die Ski seitlich hoch. Sie gehen nicht mehr quer am Gesicht vorbei und nicht mehr durch das Bein.
+
 ## 2.110.0
 - Skisprung: Nach dem Sprung verdecken die Ski den Springer nicht mehr. Die Kamera zeigt ihn jetzt von vorn, die Ski stehen neben ihm, dahinter sind Zuschauer und Schanze zu sehen. Öffnet sich die Ergebnistafel, schwenkt die Kamera nur noch, statt zur Seite zu rücken.
 

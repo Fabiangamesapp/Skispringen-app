@@ -5059,13 +5059,24 @@ function* glBuildGen(hill){G3.lnKey=null;
   const at=(f,z,h)=>[f.x+f.nx*h,f.y+f.ny*h,z];
   const ice=n?[0.86,0.9,0.98]:[0.97,0.98,1], groove=[0.62,0.76,0.93], conc=n?[0.3,0.32,0.36]:[0.55,0.57,0.6];
   for(let k=0;k<ptsN;k+=2){const A=fr(k),B=fr(Math.min(ptsN,k+2));const stripe=(k/2)%4<2?1:0.96;
-    const lanes=[[-2.2,-0.225,ice,0],[-0.225,-0.095,groove,-0.03],[-0.095,0.095,ice,0],[0.095,0.225,groove,-0.03],[0.225,2.2,ice,0]];
+    const su=hill.summer,mt=su?(n?[0.13,0.14,0.16]:[0.25,0.27,0.29]):ice,gr=su?(n?[0.6,0.62,0.66]:[0.93,0.94,0.95]):groove,lanes=[[-2.2,-0.225,mt,0],[-0.225,-0.095,gr,-0.03],[-0.095,0.095,mt,0],[0.095,0.225,gr,-0.03],[0.225,2.2,mt,0]]; /* Sommer: dunkle Matten, weiße Keramikspur */
     // Eisspur (gefrorene Rillen): glatt und spiegelnd, Schnee dazwischen matt
-    for(const [z0,z1,c,h] of lanes){const cc=c.map(v=>v*stripe);if(c===groove)mb.mat=25;mb.q(at(A,z0,h),at(B,z0,h),at(B,z1,h),at(A,z1,h),cc);mb.mat=0;}
+    for(const [z0,z1,c,h] of lanes){const cc=c.map(v=>v*stripe);if(c===gr)mb.mat=25;mb.q(at(A,z0,h),at(B,z0,h),at(B,z1,h),at(A,z1,h),cc);mb.mat=0;}
     mb.mat=14;mb.q(at(A,-2.7,-0.8),at(A,2.7,-0.8),at(B,2.7,-0.8),at(B,-2.7,-0.8),conc);
     for(const sgn of [1,-1]){const z=sgn*2.2,zo=sgn*2.6;mb.q(at(A,zo,-0.8),at(B,zo,-0.8),at(B,zo,0.6),at(A,zo,0.6),conc);
       mb.q(at(A,z,0.6),at(B,z,0.6),at(B,zo,0.6),at(A,zo,0.6),conc.map(v=>v*1.15));}mb.mat=0;
   }
+  // Spurschienen wie in echt (Vorbild Bergisel): helle Kanten links und rechts jeder Rille, auf den letzten Metern gelb und direkt vor der Tischkante rot.
+  // Vorn mit Modulfugen und Schrauben, weiter oben nur die Oberseite (Leistung). Lichtschranken 18 m und 10 m vor der Kante (FIS) messen die Anlaufgeschwindigkeit.
+  {const dz=n?0.62:1,RC=[0.8*dz,0.05*dz,0.07*dz],YC=[0.93*dz,0.72*dz,0.06*dz],WC=hill.summer?[0.86*dz,0.87*dz,0.88*dz]:[0.7*dz,0.78*dz,0.88*dz],FC=[0.16,0.16,0.18],RZ=[[0.05,0.095],[0.225,0.275]],hi=0.028;
+   for(let k=0;k<ptsN;){const d=k<24?1:k<60?2:4,e=Math.min(ptsN,k+d),A=fr(k),B=fr(e),c=k<4?RC:k<16?YC:WC,nah=k<24&&GP().q>=1;
+     for(const sg of [1,-1])for(const [a0,a1] of RZ){const z0=sg>0?a0:-a1,z1=sg>0?a1:-a0;mb.q(at(A,z0,hi),at(B,z0,hi),at(B,z1,hi),at(A,z1,hi),c);
+       if(nah){const dk=c.map(v=>v*0.72);mb.q(at(A,z1,-0.02),at(B,z1,-0.02),at(B,z1,hi),at(A,z1,hi),dk);mb.q(at(B,z0,-0.02),at(A,z0,-0.02),at(A,z0,hi),at(B,z0,hi),dk);
+         if(k%2===0)mb.q(at(A,z0,hi+0.004),[A.x+(B.x-A.x)*0.05,A.y+(B.y-A.y)*0.05+(hi+0.004)*A.ny,z0],[A.x+(B.x-A.x)*0.05,A.y+(B.y-A.y)*0.05+(hi+0.004)*A.ny,z1],at(A,z1,hi+0.004),FC);}}
+     if(k<16)for(const sg of [1,-1]){const z0=sg>0?0.275:-0.5,z1=sg>0?0.5:-0.275;mb.q(at(A,z0,0.012),at(B,z0,0.012),at(B,z1,0.012),at(A,z1,0.012),c.map(v=>v*0.9));
+       if(nah){const P=at(A,sg*0.3875,0.014),Q=at(B,sg*0.3875,0.014),x=(P[0]+Q[0])/2,y=(P[1]+Q[1])/2;mb.box(x-0.028,y-0.01,P[2]-0.028,x+0.028,y+0.014,P[2]+0.028,[0.9*dz,0.9*dz,0.92*dz]);}}
+     k=e;}
+   for(const k of [20,36])if(k<ptsN){const A=fr(k);for(const sg of [1,-1]){const q=at(A,sg*2.1,0.2);mb.mat=15;mb.box(q[0]-0.11,q[1]-0.1,Math.min(q[2],q[2]+sg*0.08),q[0]+0.11,q[1]+0.16,Math.max(q[2],q[2]+sg*0.08),[0.07,0.07,0.08]);mb.mat=0;mb.box(q[0]-0.03,q[1]+0.02,q[2]-0.008*sg-0.006,q[0]+0.03,q[1]+0.07,q[2]-0.008*sg+0.006,[1,0.16,0.1],0.9);}}}
   // Schanzentisch-Stirnseite: massiver Betonblock vom Tisch bis auf den Hang darunter (vorher sah man von vorne nur eine schwebende Platte)
   // Stirnfläche der Tischkante selbst: Spur-Platte (0 bis −0,8 m) und die Enden der Seitenwände (bis +0,6 m) – sonst sah man in der
   // frontalen Zeitlupe von vorne in den hohlen Anlauf hinein. Beide Windungsrichtungen, damit sie aus jedem Blickwinkel sichtbar ist.
@@ -5078,16 +5089,42 @@ function* glBuildGen(hill){G3.lnKey=null;
      for(let k=0;k<24;k+=2){const A=fr(k),B=fr(k+2),ga=Math.min(A.y-0.8,Math.max(terrain(A.x),gy-(A.x<E.x?0:0))),gb=Math.min(B.y-0.8,Math.max(terrain(B.x),gy));
        for(const sgn of [1,-1]){const z=sgn*2.6;mb.q([A.x,A.y-0.8,z],[B.x,B.y-0.8,z],[B.x,Math.min(gb,gy+(E.x-B.x)*0.05),z],[A.x,Math.min(ga,gy+(E.x-A.x)*0.05),z],cf.map(v=>v*0.94));}}
      mb.mat=0;}}
-  if(n||DUSK())for(let k=4;k<ptsN-4;k+=8){const A=fr(k);for(const sgn of [1,-1]){const p=at(A,sgn*2.45,1.05);mb.box(p[0]-0.09,p[1],p[2]-0.09,p[0]+0.09,p[1]+0.12,p[2]+0.09,[1,0.95,0.82],1);}}
+  if(n||DUSK())for(let k=4;k<ptsN-4;k+=8){const A=fr(k);for(const sgn of [1,-1]){const p=at(A,sgn*2.45,1.05);mb.box(p[0]-0.09,p[1],p[2]-0.09,p[0]+0.09,p[1]+0.12,p[2]+0.09,[1,0.95,0.82],1);mb.seg(at(A,sgn*2.45,0.58),p,0.045,0.045,[0.3,0.32,0.36]);}}
   // Werbebanden an den Anlaufwänden (innen)
   for(let k=0,bi2=0;k<ptsN-12;k+=12,bi2++){const A=fr(k),B=fr(k+12);for(const sgn of [1,-1]){const z=sgn*2.19,uv=ATL.banners[(bi2+(sgn>0?1:4))%7];const u=sgn>0?[uv[0],uv[1],uv[2],uv[3]]:[uv[2],uv[1],uv[0],uv[3]];
     mb.q(at(A,z,0.02),at(B,z,0.02),at(B,z,0.6),at(A,z,0.6),[1,1,1],u,0.15);}}
   // Treppen außen an beiden Anlaufwänden (für Helfer und Trainer) mit Handlauf, darüber ein Glas-Windschutz auf den Wänden
   {const sc=n?[0.34,0.36,0.4]:[0.66,0.67,0.7],hr=n?[0.45,0.5,0.55]:[0.74,0.76,0.8];mb.mat=14;
-   for(let k=0;k<ptsN-1;k++){const F0=fr(k),F1=fr(k+1);for(let h=0;h<2;h++){const A={x:F0.x+(F1.x-F0.x)*h*0.5,y:F0.y+(F1.y-F0.y)*h*0.5},B={x:F0.x+(F1.x-F0.x)*(h+1)*0.5,y:F0.y+(F1.y-F0.y)*(h+1)*0.5},x0=Math.min(A.x,B.x),x1=Math.max(A.x,B.x)+0.02,yt=Math.max(A.y,B.y)-0.35;
-     for(const sgn of [1,-1]){const za=sgn>0?2.6:-3.75,zb=sgn>0?3.75:-2.6;mb.box(x0,yt-0.4,za,x1,yt,zb,h?sc:sc.map(v=>v*0.95));}}}
-   mb.mat=15;for(let k=0;k+4<=ptsN-1;k+=4){const A=fr(k),B=fr(k+4),ya=Math.max(A.y,fr(k+1).y)-0.35,yb=Math.max(B.y,fr(Math.min(ptsN-1,k+5)).y)-0.35;
-     for(const sgn of [1,-1]){const z=sgn*3.7;mb.seg([A.x,ya+1.0,z],[B.x,yb+1.0,z],0.035,0.035,hr);mb.seg([A.x,ya,z],[A.x,ya+1.0,z],0.03,0.03,hr);}}mb.mat=0;
+   // Vorbild Oberhof: einzelne Trittstufen zwischen zwei Wangen mit offenem, dunklem Zwischenraum; sie enden auf der Plattform des Tischgebäudes statt frei in der Luft
+   const E0=fr(0),DY=E0.y-0.55,DX0=-5.6,DX1=E0.x,DZ=5.3,holz=VN.tower!=='concrete'&&VN.tower!=='cantilever',dm=n?0.5:1,wd=v=>v.map(q=>q*dm),
+     tc=wd(hill.summer?(holz?[0.6,0.5,0.38]:[0.5,0.52,0.55]):[0.8,0.82,0.86]),kc=wd(holz?[0.42,0.33,0.24]:[0.36,0.38,0.41]),wg=wd(holz?[0.46,0.37,0.28]:[0.45,0.47,0.51]),dkl=wd([0.2,0.21,0.24]);
+   for(let k=0;k<ptsN-1;k++){const F0=fr(k),F1=fr(k+1),h0=F0.y-0.35,h1=F1.y-0.35;if(h1<DY+0.1)continue;
+     for(const sgn of [1,-1]){const za=sgn>0?2.72:-3.72,zb=sgn>0?3.72:-2.72,zo=sgn*3.72;
+       for(let h=0;h<2;h++){const x0=F0.x+(F1.x-F0.x)*h*0.5,x1=F0.x+(F1.x-F0.x)*(h+1)*0.5,yt=F0.y+(F1.y-F0.y)*(h+1)*0.5-0.35;if(yt<DY)continue;const xa=Math.min(x0,x1),xb=Math.max(x0,x1)+0.035;
+         mb.mat=holz?16:15;mb.q([xa,yt,zb],[xb,yt,zb],[xb,yt,za],[xa,yt,za],h?tc:tc.map(v=>v*0.95));mb.q([xb,yt-0.055,zb],[xb,yt-0.055,za],[xb,yt,za],[xb,yt,zb],kc);}
+       mb.mat=15;mb.q([F0.x,h0-0.2,za],[F0.x,h0-0.2,zb],[F1.x,h1-0.2,zb],[F1.x,h1-0.2,za],dkl);
+       mb.q([F0.x,h0-0.3,zo],[F1.x,h1-0.3,zo],[F1.x,h1+0.06,zo],[F0.x,h0+0.06,zo],wg);
+       if(k%8===0)mb.seg([F0.x,h0-0.34,sgn*2.6],[F0.x,h0-0.34,sgn*3.74],0.1,0.12,wg);}}
+   mb.mat=15;for(let k=0;k+4<=ptsN-1;k+=4){const A=fr(k),B=fr(k+4),ya=Math.max(DY,A.y-0.33),yb=Math.max(DY,B.y-0.33);if(A.x>DX1)continue;
+     for(const sgn of [1,-1]){const z=sgn*3.7;if(B.y-0.35<DY+0.35)continue;mb.seg([A.x,ya+1.0,z],[B.x,yb+1.0,z],0.045,0.045,hr);mb.seg([A.x,ya+0.52,z],[B.x,yb+0.52,z],0.03,0.03,hr);mb.seg([A.x,ya,z],[A.x,ya+1.0,z],0.035,0.035,hr);}}
+   // Tischgebäude: breiter, verkleideter Unterbau mit Tor, oben eine Plattform mit Geländer; an der Seite führt eine kleine Treppe auf den Hang
+   {const gv=HILL.ground(Math.max(0.01,E0.x))-0.6,H=DY-0.12-gv,pl=wd(venueOf(hill).tisch||(holz?[0.34,0.29,0.24]:[0.27,0.3,0.34])),fu=pl.map(v=>v*0.55),rl=wd([0.72,0.75,0.8]);ob(DX0-0.5,gv,-DZ-0.5,DX1+0.3,DY+1.2,DZ+0.5,0.3);
+    for(const sgn of [1,-1]){const z0=sgn>0?2.6:-DZ,z1=sgn>0?DZ:-2.6;
+      if(H>0.25){mb.mat=14;mb.box(DX0,Math.min(gv,side(DX0,sgn*DZ)-0.8),z0,DX1,DY-0.12,z1,pl);mb.mat=0;
+        for(let y=gv+0.75;y<DY-0.3;y+=0.42)mb.box(DX1-0.01,y,z0,DX1+0.006,y+0.03,z1,fu);}
+      // Plattform: Rost mit hellem Randprofil, im Winter mit Schneerand außen
+      mb.mat=15;mb.box(DX0-0.1,DY-0.12,z0,DX1+0.12,DY,z1,tc.map(v=>v*0.9));mb.box(DX1+0.12,DY-0.16,z0,DX1+0.16,DY+0.06,z1,rl);
+      const zr=sgn*(DZ-0.06),pf=(x,z)=>mb.seg([x,DY,z],[x,DY+1.1,z],0.05,0.05,rl),hz=(a,b)=>{for(const q of [1.1,0.58,0.12])mb.seg([a[0],DY+q,a[1]],[b[0],DY+q,b[1]],q>1?0.05:0.032,q>1?0.05:0.032,rl);};
+      for(let x=DX1;x>DX0+1.2;x-=1.3)pf(x,zr);pf(DX0+1.15,zr);hz([DX1,zr],[DX0+1.15,zr]);for(const q of [2.75,4.0])pf(DX1,sgn*q);hz([DX1,sgn*2.75],[DX1,zr]);
+      // Seitentreppe vom hinteren Ende der Plattform hinunter in den Schnee
+      {const xs=DX0+0.1,xe=DX0+1.05;let y=DY,z=sgn*DZ,c=0;while(c++<26){const g=side((xs+xe)/2,z);if(y-g<0.06)break;y-=0.18;const zn=z+sgn*0.29;mb.mat=holz?16:15;mb.q([xs,y,Math.max(z,zn)],[xe,y,Math.max(z,zn)],[xe,y,Math.min(z,zn)],[xs,y,Math.min(z,zn)],tc);mb.q([xs,y-0.05,zn],[xe,y-0.05,zn],[xe,y,zn],[xs,y,zn],kc);z=zn;}
+       mb.mat=15;if(c>2){const yl=y;for(const x of [xs,xe]){mb.seg([x,DY-0.14,sgn*DZ],[x,yl-0.14,z],0.05,0.24,wg);mb.seg([x,DY+1.05,sgn*DZ],[x,yl+1.0,z],0.045,0.045,rl);mb.seg([x,DY+0.52,sgn*DZ],[x,yl+0.5,z],0.03,0.03,rl);mb.seg([x,yl-0.3,z],[x,yl+1.0,z],0.045,0.045,rl);mb.seg([x,DY-0.1,sgn*DZ],[x,DY+1.05,sgn*DZ],0.045,0.045,rl);}ob(xs-0.3,yl-0.5,Math.min(z,sgn*DZ),xe+0.3,DY+1,Math.max(z,sgn*DZ),0.2);}
+}
+    }
+    // Stirnseite: Verkleidung bis unter die Spurplatte, Tor in der Mitte
+    if(H>0.9){const yo=Math.min(DY-0.12,E0.y-0.82);mb.mat=14;const XF=E0.x+0.02;mb.box(E0.x-0.3,gv,-2.64,XF,yo,2.64,pl);mb.mat=0;for(let y=gv+0.75;y<yo-0.1;y+=0.42)mb.box(XF-0.01,y,-2.64,XF+0.008,y+0.03,2.64,fu);
+      if(H>1.9){mb.box(XF,gv+0.55,-0.95,XF+0.03,Math.min(yo-0.12,gv+2.5),0.95,pl.map(v=>v*0.72));for(let y=gv+0.8;y<Math.min(yo-0.2,gv+2.4);y+=0.28)mb.box(XF+0.03,y,-0.9,XF+0.036,y+0.025,0.9,fu);}}
+    mb.mat=0;}
    if(GP().q>=1){const gm=new MB(),gc=n?[0.5,0.6,0.7]:[0.78,0.88,0.95];gm.mat=33;
      for(let k=0;k<ptsN-4;k+=4){const A=fr(k),B=fr(k+4);for(const sgn of [1,-1]){const z=sgn*2.52,a0=at(A,z,0.62),b0=at(B,z,0.62),b1=at(B,z,1.6),a1=at(A,z,1.6);
        gm.q(a0,b0,b1,a1,gc);gm.q(b0,a0,a1,b1,gc);mb.mat=15;mb.seg(at(A,z,0.6),at(A,z,1.62),0.03,0.03,hr);mb.seg(a1,b1,0.025,0.025,hr);mb.mat=0;}}
@@ -5642,8 +5679,8 @@ function skiPose(u,HS,E,mood,LS,art){art=art||0;const S=(a,e)=>sstep(a,e,u),mix=
   const fuss=(i)=>{const s=i?-1:1,t0=i?0.86:1.08,q=clamp((u-t0)/0.24,0,1),w=q*q*(3-2*q),c0=i?2.16:2.4,r=clamp((u-c0)/0.24,0,1),c=r*r*(3-2*r),up=0.075*Math.sin(Math.PI*q)+0.05*Math.sin(Math.PI*r);
     return {p:[mix(-0.07*w-0.05*Math.sin(Math.PI*q),i?-0.015:0.055,c),mix(0.11,0.06,w)+up,s*mix(mix(0.17,0.31,w),0.155,c)],b:0.4*Math.sin(Math.PI*q)+0.22*Math.sin(Math.PI*r),fr:q>0.001};},F=[fuss(0),fuss(1)];
   // Ski: liegen → zusammenschieben → um die Enden aufrichten → abstellen (Maße in Metern)
-  const zu=S(1.18,1.44),wi=1.62*S(1.44,2.32),yt=-0.038+0.07*S(1.95,2.2)*(1-S(2.34,2.56))-0.035*S(2.34,2.56),zc=mix(mix(-0.055,-0.14,S(1.5,2.0)),-0.5,S(1.98,2.54)),gi=0.32*S(2.04,2.6),cg=Math.cos(gi),sg=Math.sin(gi),
-    G=[mix(g,0.34,S(1.6,2.4))+0.05*Math.sin(Math.PI*clamp((u-1.5)/0.85,0,1)),yt+gl*Math.sin(Math.min(wi,Math.PI/2)),zc],dr=v=>[v[0]*cg+v[2]*sg,v[1],-v[0]*sg+v[2]*cg],d=dr([Math.cos(wi),Math.sin(wi),0]),n=dr([-Math.sin(wi),Math.cos(wi),0]),la=dr([0,0,1]),
+  const zu=S(1.18,1.44),wi=1.62*S(1.44,2.32),yt=-0.038+0.07*S(1.95,2.2)*(1-S(2.34,2.56))-0.035*S(2.34,2.56),zc=mix(-0.055,-0.5,S(1.56,2.4)),nl=0.42*S(1.5,1.86)*(1-S(2.0,2.54)),cn=Math.cos(nl),sn=Math.sin(nl) /* beim Aufrichten nach außen geneigt: die Ski gehen seitlich hoch statt quer vor Körper und Gesicht vorbei */,gi=0.32*S(2.04,2.6),cg=Math.cos(gi),sg=Math.sin(gi),
+    G=[mix(g,0.34,S(1.6,2.4))+0.2*Math.sin(Math.PI*clamp((u-1.5)/0.95,0,1)),yt+gl*Math.sin(Math.min(wi,Math.PI/2))*cn,zc],dr=w=>{const v=[w[0],w[1]*cn+w[2]*sn,w[2]*cn-w[1]*sn];return [v[0]*cg+v[2]*sg,v[1],-v[0]*sg+v[2]*cg];},d=dr([Math.cos(wi),Math.sin(wi),0]),n=dr([-Math.sin(wi),Math.cos(wi),0]),la=dr([0,0,1]),
     SG=[0,1].map(i=>{const s=i?-1:1;return lerp3([g,-0.038,s*0.17],add3(G,la,s*0.0555),zu);});
   const griff=i=>nrm(add3(SG[i],n,0.05)),mitte=nrm(add3(G,n,0.05)),zug=t0=>{const k=Math.sin(Math.PI*clamp((u-t0)/0.15,0,1));return [-0.02*k,0.045*k,0];},hO=[null,null];
   // freie Hand: Gruß in Abständen, sonst hängt sie locker
