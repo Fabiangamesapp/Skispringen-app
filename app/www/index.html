@@ -5089,14 +5089,14 @@ function* glBuildGen(hill){G3.lnKey=null;
     for(const sgn of [1,-1]){const z=sgn*2.2,zo=sgn*2.6;mb.q(at(A,zo,-0.8),at(B,zo,-0.8),at(B,zo,0.6),at(A,zo,0.6),conc);
       mb.q(at(A,z,0.6),at(B,z,0.6),at(B,zo,0.6),at(A,zo,0.6),conc.map(v=>v*1.15));}mb.mat=0;
   }
-  // Spurschienen wie in echt (Vorbild Bergisel): helle Kanten links und rechts jeder Rille, auf den letzten Metern gelb und direkt vor der Tischkante rot.
+  // Spurschienen wie in echt (Vorbild Bergisel): helle Kanten links und rechts jeder Rille, im Sommer auf den letzten Metern gelb und direkt vor der Tischkante rot. Im Winter liegt dort Schnee und Eis: alles weiß, ohne Platten und Schrauben.
   // Vorn mit Modulfugen und Schrauben, weiter oben nur die Oberseite (Leistung). Lichtschranken 18 m und 10 m vor der Kante (FIS) messen die Anlaufgeschwindigkeit.
-  {const dz=n?0.62:1,RC=[0.8*dz,0.05*dz,0.07*dz],YC=[0.93*dz,0.72*dz,0.06*dz],WC=hill.summer?[0.86*dz,0.87*dz,0.88*dz]:[0.7*dz,0.78*dz,0.88*dz],FC=[0.16,0.16,0.18],RZ=[[0.05,0.095],[0.225,0.275]],hi=0.028;
-   for(let k=0;k<ptsN;){const d=k<24?1:k<60?2:4,e=Math.min(ptsN,k+d),A=fr(k),B=fr(e),c=k<4?RC:k<16?YC:WC,nah=k<24&&GP().q>=1;
+  {const dz=n?0.62:1,RC=[0.8*dz,0.05*dz,0.07*dz],YC=[0.93*dz,0.72*dz,0.06*dz],WC=hill.summer?[0.86*dz,0.87*dz,0.88*dz]:[0.84*dz,0.88*dz,0.94*dz],SO=!!hill.summer,FC=[0.16,0.16,0.18],RZ=[[0.05,0.095],[0.225,0.275]],hi=0.028;
+   for(let k=0;k<ptsN;){const d=k<24?1:k<60?2:4,e=Math.min(ptsN,k+d),A=fr(k),B=fr(e),c=!SO?WC:k<4?RC:k<16?YC:WC,nah=k<24&&GP().q>=1;
      for(const sg of [1,-1])for(const [a0,a1] of RZ){const z0=sg>0?a0:-a1,z1=sg>0?a1:-a0;mb.q(at(A,z0,hi),at(B,z0,hi),at(B,z1,hi),at(A,z1,hi),c);
        if(nah){const dk=c.map(v=>v*0.72);mb.q(at(A,z1,-0.02),at(B,z1,-0.02),at(B,z1,hi),at(A,z1,hi),dk);mb.q(at(B,z0,-0.02),at(A,z0,-0.02),at(A,z0,hi),at(B,z0,hi),dk);
-         if(k%2===0)mb.q(at(A,z0,hi+0.004),[A.x+(B.x-A.x)*0.05,A.y+(B.y-A.y)*0.05+(hi+0.004)*A.ny,z0],[A.x+(B.x-A.x)*0.05,A.y+(B.y-A.y)*0.05+(hi+0.004)*A.ny,z1],at(A,z1,hi+0.004),FC);}}
-     if(k<16)for(const sg of [1,-1]){const z0=sg>0?0.275:-0.5,z1=sg>0?0.5:-0.275;mb.q(at(A,z0,0.012),at(B,z0,0.012),at(B,z1,0.012),at(A,z1,0.012),c.map(v=>v*0.9));
+         if(SO&&k%2===0)mb.q(at(A,z0,hi+0.004),[A.x+(B.x-A.x)*0.05,A.y+(B.y-A.y)*0.05+(hi+0.004)*A.ny,z0],[A.x+(B.x-A.x)*0.05,A.y+(B.y-A.y)*0.05+(hi+0.004)*A.ny,z1],at(A,z1,hi+0.004),FC);}}
+     if(SO&&k<16)for(const sg of [1,-1]){const z0=sg>0?0.275:-0.5,z1=sg>0?0.5:-0.275;mb.q(at(A,z0,0.012),at(B,z0,0.012),at(B,z1,0.012),at(A,z1,0.012),c.map(v=>v*0.9));
        if(nah){const P=at(A,sg*0.3875,0.014),Q=at(B,sg*0.3875,0.014),x=(P[0]+Q[0])/2,y=(P[1]+Q[1])/2;mb.box(x-0.028,y-0.01,P[2]-0.028,x+0.028,y+0.014,P[2]+0.028,[0.9*dz,0.9*dz,0.92*dz]);}}
      k=e;}
    for(const k of [20,36])if(k<ptsN){const A=fr(k);for(const sg of [1,-1]){const q=at(A,sg*2.1,0.2);mb.mat=15;mb.box(q[0]-0.11,q[1]-0.1,Math.min(q[2],q[2]+sg*0.08),q[0]+0.11,q[1]+0.16,Math.max(q[2],q[2]+sg*0.08),[0.07,0.07,0.08]);mb.mat=0;mb.box(q[0]-0.03,q[1]+0.02,q[2]-0.008*sg-0.006,q[0]+0.03,q[1]+0.07,q[2]-0.008*sg+0.006,[1,0.16,0.1],0.9);}}}
@@ -5251,7 +5251,7 @@ function* glBuildGen(hill){G3.lnKey=null;
       if(k%16===0){const gy=terrain(A.x);if(p[1]-gy>0.8)mb.seg([p[0],gy,zL],[p[0],p[1]-0.1,zL],0.3,0.3,[0.48,0.5,0.54]);}prev=p;}
     const C=fr(Math.round(ptsN*0.55/4)*4),c=[C.x+C.nx*-0.2,C.y+C.ny*-0.2,zL];ob(c[0]-1.6,c[1]-1,zL-1.2,c[0]+1.6,c[1]+2.6,zL+1.2);
     mb.box(c[0]-1.5,c[1]-0.9,zL-1.1,c[0]+1.5,c[1]+1.9,zL+1.1,[0.86,0.12,0.14]);mb.mat=17;mb.box(c[0]-1.2,c[1]+0.4,zL-1.16,c[0]+1.2,c[1]+1.5,zL+1.16,n?[1,0.9,0.65]:[0.14,0.18,0.24],n?0.6:0);mb.mat=0;}
-  // Starthaus + Speed-Tor + rote Kante
+  // Starthaus + Speed-Tor + rote Kante (nur auf Matten, im Winter ist der Tisch weiß)
   {const T=fr(ptsN);ob(T.x-4.3,T.y-0.5,-3.5,T.x+0.9,T.y+3.8,3.5);
    if(VN.top==='glass'||VN.top==='deck'){// Glaskubus mit Stahlrahmen und auskragendem Dach
      mb.mat=14;mb.box(T.x-4,T.y-0.8,-3.2,T.x+0.6,T.y+0.2,3.2,cC);mb.mat=17;mb.box(T.x-3.9,T.y+0.2,-3.1,T.x+0.5,T.y+3.3,3.1,n?[1,0.88,0.6]:[0.2,0.27,0.34],n?0.55:0);
@@ -5269,7 +5269,7 @@ function* glBuildGen(hill){G3.lnKey=null;
    const s0=mb.nv;mb.mat=12;for(let q=0;q<=6;q++){const w=q/6;for(const yy of [0,1.0]){mb.v([fx+w*1.6,T.y+8.4-yy,fz],[0,0,1],yy?[0.95,0.96,0.98]:[0.1,0.3,0.7],null,0);mb.s[mb.s.length-1]=w;}}
    for(let q=0;q<6;q++){const a=s0+q*2;mb.ip(a,a+2,a+1,a+1,a+2,a+3);}mb.mat=0;}
   {const S=fr(24),dg=[0.15,0.15,0.18];mb.seg(at(S,-2.62,0),at(S,-2.62,3.76),0.28,0.28,dg);mb.seg(at(S,-2.62,3.76),at(S,2.6,3.76),0.14,0.14,dg);mb.seg(at(S,-2.62,2.2),at(S,-1.5,2.82),0.1,0.1,dg);for(const sgn of [1,-1])mb.seg(at(S,sgn*2.45,0.6),at(S,sgn*2.45,1.12),0.12,0.12,dg); /* 2.33: Ausleger von der Gegenseite plus Lichtschranke – der Pfosten auf der Kameraseite wischte kurz vor dem Absprung über den Springer */const uv=ATL.banners[7];{const S2=at(S,0,0),S3=at(fr(25),0,0),dl=v3norm(v3sub(S3,S2)).map(v=>v*0.05),b=p=>[p[0]+dl[0],p[1]+dl[1],p[2]+dl[2]];mb.q(at(S,2.6,2.8),at(S,-2.6,2.8),at(S,-2.6,3.7),at(S,2.6,3.7),[1,1,1],[uv[0],uv[1],0.5,uv[3]],0.5);mb.q(b(at(S,-2.6,2.8)),b(at(S,2.6,2.8)),b(at(S,2.6,3.7)),b(at(S,-2.6,3.7)),[1,1,1],[uv[0],uv[1],0.5,uv[3]],0.5);} /* von beiden Seiten lesbar */}
-  {const A=fr(0),B=fr(1);mb.q(at(A,-2.2,0.01),at(B,-2.2,0.01),at(B,2.2,0.01),at(A,2.2,0.01),[0.9,0.1,0.12],null,0.3);}
+  if(hill.summer){const A=fr(0),B=fr(1);mb.q(at(A,-2.2,0.01),at(B,-2.2,0.01),at(B,2.2,0.01),at(A,2.2,0.01),[0.9,0.1,0.12],null,0.3);}
   yield 0.17;
   // Tribünen + Publikum im Auslauf
   // Vorderste Reihe ab Grafik „hoch“: echte 3D-Fans (Jacke, Mütze, Schal, teils Arme hoch) statt gemalter Fläche; sie wippen und jubeln per Shader (Material 32)

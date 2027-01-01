@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.114.0
+- Skisprung: Im Winter ist der Schanzentisch am Absprung weiß wie in echt. Die gelb-roten Schienen, Schrauben und der rote Querstreifen gibt es nur noch auf Mattenschanzen im Sommer.
+
 ## 2.113.0
 - Skisprung: **Schanzen nach echten Fotos überarbeitet.** Der Aufsprunghang ist am Tisch schmal und wird bis kurz vor dem K-Punkt breiter. Die Banden wachsen oben im Bogen aus dem Schnee und haben außen Stahlpfosten.
 - Skisprung: Die Treppen neben dem Hang sind jetzt Gitterroststufen zwischen Stahlwangen und liegen direkt an der Bande.
