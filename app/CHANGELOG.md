@@ -4,6 +4,13 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.108.0
+- Ski Alpin: Alle Strecken schwerer, gesteckt nach Messungen aus echten Weltcuprennen – Tore im Riesenslalom und in der Abfahrt deutlich weiter versetzt, engere Kurven, mehr Wechsel im Rhythmus
+- Ski Alpin: Pisten hängen zur Seite und haben mehr Wellen und Kuppen, wie echte Rennhänge
+- Ski Alpin: Im Flug lässt sich noch leicht lenken, die Landung steht nicht mehr schon beim Absprung fest
+- Ski Alpin: Weniger unfaire Ausfälle im Super-G und in der Abfahrt, zu hohes Tempo in engen Riesenslalom-Kurven kostet Zeit statt das Tor
+- Ski Alpin: Streckenrekorde, Bestzeiten und Geisterfahrer beginnen neu
+
 ## 2.107.0
 - Skisprung: **Erhaltungstraining.** Trainingspunkte lohnen sich jetzt auch im Alter. Sobald die Werte nachlassen, lässt sich jeder Wert bis zu 5 Punkte über der Altersgrenze halten (30 bis 220 TP je Punkt). Das gilt für die laufende Saison, danach sinkt die Grenze wie bisher.
 - Skisprung: Sind alle Werte am Maximum, weist das Training darauf hin, dass gesparte Punkte später helfen.

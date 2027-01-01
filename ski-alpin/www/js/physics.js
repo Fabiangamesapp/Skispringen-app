@@ -20,6 +20,8 @@ function paceOf(C,cond){if(C.pace)return C.pace;const o=new Float32Array(C.N).fi
   const w=Math.round(C.P.gap[0]*1.2),p=o.slice();for(let i=0;i<=C.L;i++){let s=0,n=0;for(let j=Math.max(0,i-w);j<=Math.min(C.L,i+w);j++){s+=p[j+C.PRE];n++;}o[i+C.PRE]=s/n;}}}catch(e){}return C.pace=o;}
 // Tempo an Schlüsselstellen: über dem Messwert echter Rennen bremst das Driften, je schneller, desto stärker
 function vcap(m,v){return v>m?Math.min(6.5,(v-m)*1.5):0;}
+// Lenken im Flug in m/s², Driften im Riesenslalom in m/s²: Ist ein Bogen enger, als Tempo und Kante hergeben, rutscht der Ski beim Drücken weg und der Fahrer wird langsamer, statt das Tor zu verpassen
+var AIRS=3.2,DRI=4;
 // Abstoß aus dem Starthaus: Kraft 0–1, wirkt bei wenig Tempo am stärksten; zu hastiges Nachsetzen verpufft
 var PUSH_MAX=6,PUSH_S={SL:11,GS:22,SG:42,DH:48};
 // Sprung ohne Abdrücken: Anteil des Absprungs, den die Beine von selbst schlucken [Anteil, m/s]. Gedrückt wären es .55 und .6
@@ -59,7 +61,7 @@ function stepRun(R,dt,st,br,tk){
     // Flacher Ski gleitet geradeaus weiter. Erst wenn länger niemand lenkt, zieht er langsam Richtung Tal
     if(R.hu){R.fl=Math.abs(tgt)>.06?0:(R.fl||0)+dt;c-=R.hu*HB*R.psi*sstep(HD,HD+.6,R.fl)/Math.max(3,v);}
     c+=-.3*G0*(-dh)*sp/(v*v+9)-G0*C.cs[i]*.32/(v*v+30);
-  }else{acc=-kd*v*v*1.05;c=0;R.e*=1-Math.min(1,dt*3);R.lat=0;R.skid*=.9;R.al*=.9;R.ov*=.9;R.uw=0;R.at+=dt;R.P=0;R.sgn=0;}
+  }else{acc=-kd*v*v*1.05;/* Mensch: im Flug lässt sich die Richtung mit Körper und Ski noch etwas ändern, damit die Landung nicht schon beim Absprung feststeht */c=R.hu?clamp(st,-1,1)*AIRS*Math.min(1,R.at*4)/Math.max(100,v*v):0;R.e*=1-Math.min(1,dt*3);R.lat=0;R.skid*=.9;R.al*=.9;R.ov*=.9;R.uw=0;R.at+=dt;R.P=0;R.sgn=0;}
   R.v=Math.max(.6,v+acc*dt);const vv=R.v,sd=vv*cp/Math.max(.35,1-kap*R.u);
   R.psi=clamp(R.psi+vv*c*dt-kap*sd*dt,-1.35,1.35);const s0=R.s,u0=R.u;
   R.s+=sd*dt;R.u+=vv*sp*dt;R.t+=dt;if(vv>R.vmax)R.vmax=vv;
@@ -135,12 +137,12 @@ function autoTuck(R,br){if(!br&&R.g>=R.C.gates.length&&R.t>5)return Math.abs(R.l
 // Lenkhilfe: dosiert nur, was der Spieler selbst lenkt (a = Stärke 0–1). Ohne Eingabe lenkt niemand
 // d = Disziplin: Im Slalom folgen die Tore im Sekundentakt, deshalb fängt die Hilfe dort zu langes oder zu spätes Drücken stärker ab
 // Zu schnell für den nächsten Bogen: Mit Hilfe rutscht der Fahrer selbst etwas Tempo weg, bis der Ski den Bogen wieder halten kann
-function scrub(R,need,a,d){const x=Math.abs(need)/Math.max(.1,R.lim||1)-1.12;R.sc=a&&!R.air&&(d==='SL'||d==='GS')&&x>0?Math.min(1,x*3)*Math.min(1,a*1.7)*(d==='SL'?6.5:5):0;}
+function scrub(R,need,a,d){if(!a){const x=Math.abs(need)/Math.max(.1,R.lim||1)-1.12;R.sc=R.hu&&d==='GS'&&!R.air&&x>0&&R.e*need>0?Math.min(1,x*2)*DRI:0;return;}const x=Math.abs(need)/Math.max(.1,R.lim||1)-1.12;R.sc=a&&!R.air&&(d==='SL'||d==='GS')&&x>0?Math.min(1,x*3)*Math.min(1,a*1.7)*(d==='SL'?6.5:5):0;}
 // Zu früh losgelassen: Der angefangene Schwung wird noch einen Augenblick zu Ende gefahren (nur mit Hilfe, nie ohne eigenen Druck davor)
 var NK={SL:.2,GS:.16};
 function carryOn(R,st,need,a,d,dt){if(st){R.ls=Math.sign(st);R.lt=0;return st;}R.lt=(R.lt||0)+dt;const T=(NK[d]||0)*Math.min(1,a*1.7);return a&&R.ls&&R.lt<T&&need*R.ls>.12?need*Math.min(1,a*1.6):0;}
 // Stärke der Hilfe je Disziplin: Slalom braucht am meisten, weil jeder Schwung nur knapp eine Sekunde dauert
 function helpFor(d,a){return a?Math.min(.92,a*({SL:1.65,GS:1.35}[d]||1)):0;}
-var AH={SL:[1.25,.25],GS:[.6,.5]};
+var AH={SL:[1.25,.25],GS:[.72,.45],SG:[.65,.62],DH:[.5,.62]};
 function assistSteer(st,need,a,d){if(!a||!st)return st;const h=AH[d]||[.35,.62];if(st*need>0){const n=Math.abs(need)*1.08,s=Math.abs(st),t=n>s?Math.min(1,n):Math.max(n,s*h[1]);return Math.sign(st)*lerp(s,t,Math.min(1,a*(d==='SL'?1.35:1)));}return st*(1-Math.min(.9,a*h[0]));}
 if(typeof module!=='undefined')Object.assign(globalThis,{FP,FO,PC,TW,thumb,helpFor,scrub,carryOn,gripSteer,pushOff,pushOpen,PUSH_MAX,assistSteer,keyEdge,autoTuck});

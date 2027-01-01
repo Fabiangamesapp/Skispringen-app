@@ -53,7 +53,7 @@ var SCHOOL=[
  {id:'tore',n:'Durch die Tore',d:'GS',gate:12,t:'Drück links oder rechts, um zu lenken. Beginne den Schwung deutlich vor dem Tor. Beide Ski müssen zwischen den Fahnen durch.',k:'Torfehler',m:r=>r.ms,f:v=>v+' Torfehler',g:[3,1,0]},
  {id:'rhythmus',n:'Der Rhythmus',d:'GS',t:'Halte den Schwung, bis der Ring am Tacho grün ist, und lass dann los. Der Ski gibt dir Tempo zurück und oben erscheint „Perfekt“.',k:'Perfekte Schwünge',m:r=>r.pf,f:v=>v+' perfekte Schwünge',g:[5,11,17],up:1},
  {id:'slalom',n:'Slalomstangen',d:'SL',gate:24,t:'Kurz drücken, sofort wechseln. Die Beine fahren außen um die Stange, der Körper darf sie wegdrücken.',k:'Torfehler',m:r=>r.ms,f:v=>v+' Torfehler',g:[5,2,0]},
- {id:'tempo',n:'Hocke und Sprung',d:'SG',t:'Lenk nur, wenn es nötig ist, dann geht der Fahrer von selbst in die Hocke. Vor einem Sprung nach unten wischen, dann fliegst du kürzer.',k:'Zeit',m:r=>r.time==null?999:r.time+r.ms*2,f:v=>v>900?'nicht im Ziel':fmtT(v)+' (mit 2 s je Torfehler)',g:[55,51,48.5]}];
+ {id:'tempo',n:'Hocke und Sprung',d:'SG',t:'Lenk nur, wenn es nötig ist, dann geht der Fahrer von selbst in die Hocke. Vor einem Sprung nach unten wischen, dann fliegst du kürzer. Im Flug kannst du noch leicht lenken.',k:'Zeit',m:r=>r.time==null?999:r.time+r.ms*2,f:v=>v>900?'nicht im Ziel':fmtT(v)+' (mit 2 s je Torfehler)',g:[56.5,52.5,49.8]}];
 var SCH=(()=>{try{return JSON.parse(lsGet('fgski_school')||'{}');}catch(e){return {};}})();
 var starsOf=(l,v)=>l.g.filter(x=>l.up?v>=x:v<=x).length,starRow=n=>`<span class="stars" aria-label="${n} von 3 Sternen">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<n?'on':''}"><path d="M12 2.500l2.900 6.200 6.700.8-5 4.600 1.400 6.700L12 17.400l-6 3.400 1.400-6.700-5-4.600 6.700-.8z"/></svg>`).join('')}</span>`;
 SCR.school=()=>page('Fahrschule',`<p class="mut">Fünf kurze Übungen ohne Ausscheiden. Du kannst jede beliebig oft wiederholen.</p><section>${SCHOOL.map((l,i)=>`<button class="row tap" data-a="scGo:${i}"><span class="g"><b>${i+1}. ${l.n}</b><small>${DISC[l.d].n}. Drei Sterne: ${l.up?'ab ':l.g[2]===0?'':'bis '}${l.f(l.g[2]).replace(/ \(.*/,'')}</small></span>${starRow(SCH[l.id]||0)}</button>`).join('')}</section>`,{});
@@ -71,7 +71,7 @@ if(typeof module!=='undefined')Object.assign(globalThis,{applySetup,newSetup,set
 var KIN=[[20,'sehr leicht'],[40,'leicht'],[60,'mittelschwer'],[80,'schwer'],[95,'Profi'],[101,'Weltcup'],[111,'über Weltcup']];
 // Startstufen, solange man nichts eingestellt hat: gemessen mit einem nachgebauten Durchschnittsspieler auf echten Weltcupkalendern, je Disziplin und Fahrhilfe.
 // Super-G und Abfahrt liegen tiefer, weil dieselbe Reaktionszeit dort mehr Tempo kostet
-var KISTART={leicht:{SL:90,GS:75,SG:35,DH:48},mittel:{SL:89,GS:80,SG:55,DH:58},schwer:{SL:83,GS:73,SG:57,DH:50},extrem:{SL:68,GS:65,SG:53,DH:37}};
+var KISTART={leicht:{SL:91,GS:86,SG:43,DH:55},mittel:{SL:91,GS:81,SG:58,DH:60},schwer:{SL:83,GS:73,SG:55,DH:50},extrem:{SL:80,GS:72,SG:53,DH:45}};
 function kiDf(){if(FL&&FL.diff)return FL.diff;if(UI.cur==='create')return NEWC.diff;return DBX.career&&!['quick','champ','cup'].includes(UI.cur)?DBX.career.diff:QK.diff;}
 function kiL(d,df){const k=CFG.ki||{};return k[d]!=null?k[d]:(KISTART[df||kiDf()]||KISTART.mittel)[d];}
 // Eine Stufe für alle: Die Disziplinen behalten ihr Verhältnis zueinander, damit sich alle gleich schwer anfühlen. Bei 0 und 110 treffen sie sich.

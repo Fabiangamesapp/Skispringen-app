@@ -1794,4 +1794,5 @@ Solange du nichts änderst, passt sich die Stufe an Disziplin und Fahrhilfe an.|
 {} bleibt Rang {}|{1} stays rank {2}|{1} reste {2}e|{1} resta {2}º|{1} sigue {2}.º
 Rentier aus Levi|Reindeer from Levi|Un renne de Levi|Una renna da Levi|Un reno de Levi
 Gewinne den Slalom in Levi, der Sieger bekommt dort ein Rentier|Win the slalom in Levi, where the winner gets a reindeer|Gagne le slalom de Levi : le vainqueur y reçoit un renne|Vinci lo slalom di Levi, dove il vincitore riceve una renna|Gana el eslalon de Levi, allí el ganador recibe un reno
+Im Flug kannst du noch leicht lenken.|You can still steer a little in the air.|En l’air, tu peux encore diriger un peu.|In volo puoi ancora sterzare un po’.|En el aire aún puedes girar un poco.
 `);
