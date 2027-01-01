@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.94.0
+- Skisprung: Training zählt jetzt bis zum letzten Punkt. Mit vollem Material war die Obergrenze 99 im besten Fall schon bei 84 eigenen Punkten erreicht, von 94 auf 99 änderte sich an der Weite nichts mehr. Jetzt wirkt Material über 90 schwächer, und die vollen 99 gibt es nur mit Training (rund 1,6 Punkte pro Sprung zwischen 94 und 99). Ganz oben bleibt alles gleich stark, bei Werten um 85 bis 90 mit vollem Material kostet das rund 2 Punkte pro Sprung
+- Skisprung: die letzten Punkte ab 95 kosten mehr Trainingspunkte, damit Training auch nach vielen Saisons sinnvoll bleibt. Bis 94 kostet alles so viel wie bisher
+- Skisprung: Hinweis dazu in der Ausrüstung (11 Sprachen)
+
 ## 2.93.0
 - Ski Alpin: Läuft das Spiel auf einem schwachen Handy trotz kleinster Auflösung zäh, spart es schrittweise bei Bäumen, Flugschnee und Schatten und startet beim nächsten Mal eine Grafikstufe tiefer
 - Ski Alpin: Die Musik braucht in der Grafikstufe „Niedrig“ weniger Rechenleistung
