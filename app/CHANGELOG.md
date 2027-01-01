@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.109.0
+- Skisprung: Behoben: Nach dem Sprung verdeckte der Rand um „Live weiterschauen“ die Knöpfe „Alle live“ und „Zum Ergebnis“. Die Knöpfe stehen jetzt in allen Ergebnistafeln als gemeinsamer Block unten, auf niedrigen Bildschirmen etwas kompakter.
+- Skisprung: Neuer Schalter im Shop unter „Service“: Wachs passend zum Wetter und Massage (ab 30 % Müdigkeit) werden auf Wunsch vor jedem Wettkampf automatisch gebucht, wenn das Geld reicht.
+
 ## 2.108.0
 - Ski Alpin: Alle Strecken schwerer, gesteckt nach Messungen aus echten Weltcuprennen – Tore im Riesenslalom und in der Abfahrt deutlich weiter versetzt, engere Kurven, mehr Wechsel im Rhythmus
 - Ski Alpin: Pisten hängen zur Seite und haben mehr Wellen und Kuppen, wie echte Rennhänge
