@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.98.0
+- Skisprung: Karriereseite aufgeräumt. Die Reiter Wettkampf, Training, Shop, Karriere und Übersicht stehen direkt unter dem Kopf und bleiben beim Scrollen sichtbar. Wochenplan und Werte stehen nebeneinander auf einem Bildschirm
+- Skisprung: ein Punkt am Reiter „Training“ zeigt, dass der Wochenplan noch offen ist; nach jedem Springen beginnt die Seite wieder beim nächsten Wettkampf
+- Skisprung: die Zahl zu jedem Wert ist wieder zu sehen (bisher nur der Balken)
+
 ## 2.97.0
 - Skisprung: gleichmäßiger Generationswechsel. Jede Saison hören mindestens 6 % und höchstens 14 % des Feldes auf und werden durch Nachwuchs ersetzt. Bei den Damen gab es sonst Jahre ganz ohne junge Talente und danach bis zu 16 auf einmal. Neue Damen-Karrieren starten mit breiter verteilten Jahrgängen
 - Skisprung: spannendere Rivalen. Die Auswahl rechnet dein Material mit ein, und ein einseitiges Duell (ab 7 Vergleichen, mindestens 6 von 7 für eine Seite) wird durch einen passenderen Gegner ersetzt. Ein gewonnenes Duell bringt am Saisonende trotzdem den Bonus
