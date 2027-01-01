@@ -38,7 +38,7 @@ const BRUECKE_SKI = {
 function skisprung(dst, home) {
   cpSync(R('app', 'www'), dst, { recursive: true });
   const f = join(dst, 'index.html');
-  const cfg = { home, menu: '#menu.show #mNew', run: 'Sprung', into: '#app', t: BRUECKE, css: '#fgHome{left:calc(14px + var(--sal,0px));top:calc(14px + var(--sat,0px))}' };
+  const cfg = { home, menu: '#menu.show #mNew', run: 'Sprung', into: '#app', zu: '#list.show #lClose', t: BRUECKE, css: '#app #fgHome{z-index:8}#fgHome{left:calc(14px + var(--sal,0px));top:calc(14px + var(--sat,0px))}' };
   const code = bridge(cfg);
   writeFileSync(f, inBody(readFileSync(f, 'utf8'), code));
   // Cache-Name des Service Workers auch dann ändern, wenn sich nur die Brücke geändert hat

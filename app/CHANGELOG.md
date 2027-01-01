@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.105.0
+- Skisprung: Der Knopf „Alle Spiele“ verdeckt keine geöffneten Listen mehr, zum Beispiel die Bestweiten mit Freunden nach einem Einladungslink.
+- Skisprung: In der Android-App schließt die Zurück-Taste zuerst eine offene Liste, statt gleich das Spiel zu verlassen.
+
 ## 2.104.0
 - Ski Alpin: Sechs weitere Strecken mit eigenen Orten – Sölden mit Gletschereis, Gondel und Parkplatz am Ziel, Levi mit Rentieren, Kotas und roten Hütten, Saalbach mit Gondelbahn und Hotels am Ziel, St. Moritz mit Standseilbahn, Lärchen und schiefem Turm, Kranjska Gora mit Heuharfen und Kirche, Madonna di Campiglio mit Hotels und Sessellift
 - Ski Alpin: Neuer Erfolg „Rentier aus Levi“ für den Sieg im Weltcup-Slalom in Levi

@@ -49,6 +49,8 @@ try {
     for (const l of ['en', 'no', 'sv', 'fi', 'pl', 'sl', 'cs', 'it', 'fr', 'ja']) { await p.evaluate(l => { setLang(l); menu(); }, l); // bis zu 15 s auf das Umschalten warten (langsame Rechner), die Bedingung bleibt dieselbe
       ok(await p.waitForFunction(() => { const t = document.querySelector('#menu').innerText + document.querySelector('#fgHome').innerText + document.querySelector('#fgAsk').textContent; return !/Karriere|Einzelwettkampf|Einstellungen|Tutorial: dein|Alle Spiele|Weiterspielen|\u2063/.test(t.replace('Ny karriere', '')); }, null, { timeout: 15000 }).then(() => true, () => false), `Hauptmenü auf ${l}`); }
     await p.evaluate(() => { setLang('de'); menu(); }); await p.waitForTimeout(600);
+    await p.evaluate(() => frScreen()); await p.waitForSelector('#list.show'); ok(await p.evaluate(() => { const r = document.querySelector('#fgHome').getBoundingClientRect(); return !document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('#fgHome'); }), 'Knopf verdeckt keine offene Liste');
+    await p.evaluate(() => __back()); ok(await p.evaluate(() => !document.querySelector('#list.show') && !!document.querySelector('#menu.show #mNew')), 'Zurück-Taste schließt erst die offene Liste');
     await p.click('#mTrain'); await p.waitForTimeout(900);
     const inMenu = await p.evaluate(() => !!document.querySelector('#menu.show #mNew'));
     if (!inMenu) { ok(await p.evaluate(() => document.querySelector('#fgHome').hidden), 'Knopf außerhalb des Hauptmenüs ausgeblendet'); await p.evaluate(() => __back()); ok(await p.evaluate(() => !document.querySelector('#fgAsk').hidden), 'Zurück-Taste fragt nach'); await p.click('#fgAsk button:nth-of-type(2)'); } else await p.click('#fgHome');
