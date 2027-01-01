@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.112.0
+- Ski Alpin 3.50: **Abfahrten schwerer.** Die Tore stehen im Schnitt 28,6 m statt 22,3 m seitlich versetzt (gemessen in echten Weltcuprennen: 29,0 m). Die Kurven dazwischen sind länger und folgen enger aufeinander.
+- Ski Alpin: Der erste Schwung nach einer Landung und die langsamen Schwünge nach dem Start sind so gesetzt, dass man sie sauber schaffen kann. Auf Eis scheitern nicht mehr reihenweise Fahrer am selben Tor.
+- Ski Alpin: Siegerzeiten der Abfahrten neu abgestimmt. Rekorde, Bestzeiten und Geister der Abfahrt beginnen neu, alle anderen Disziplinen bleiben.
+
 ## 2.111.0
 - Skisprung: **Schanzentisch nach echten Vorbildern.** Die Treppen neben dem Anlauf haben einzelne Stufen, Wangen und doppelte Geländer und enden auf einem verkleideten Tischgebäude mit Plattform, Tor und Seitentreppe (vorher Betonklötze, die in der Luft aufhörten).
 - Skisprung: Anlaufspur mit Schienen, auf den letzten Metern gelb und direkt vor der Kante rot, dazu Lichtschranken 18 m und 10 m vor der Kante. Im Sommer liegen dunkle Matten neben der weißen Spur.
