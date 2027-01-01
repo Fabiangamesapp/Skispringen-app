@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.117.0
+- Skisprung: **Oslo mit den geschwungenen Stahlflügeln** neben Tisch und Hang und Glaskanzeln auf beiden Seiten, wie am Holmenkollen.
+- Skisprung: Eigene Kampfrichtertürme nach echten Fotos auch in Innsbruck, Garmisch-Partenkirchen, Planica, Engelberg und Titisee-Neustadt. Der Turmkopf am Bergisel hat jetzt die echte Form mit silbernem Bauch und hohem Glasband.
+
 ## 2.116.0
 - Ski Alpin 3.51: **Mehr Kurven in der Abfahrt.** Die Bögen folgen dichter aufeinander, nach Landungen beginnt der nächste Schwung früher. Gerade Stücke über 100 m sind zusammen rund 55 m kürzer (284 m statt 339 m je Strecke).
 - Ski Alpin: Die Abfahrtspisten sind etwas breiter, dadurch endet ein zu weiter Schwung seltener im Netz. Weniger Ausfälle durch einzelne zu harte Tore in Sella Nevea.
