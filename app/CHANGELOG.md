@@ -4,6 +4,12 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.96.0
+- Ski Alpin: Stürze neu – der Fahrer kippt aus der letzten Haltung, rutscht auf der Hüfte oder überschlägt sich, Arme und Beine gehen mit, am Ende setzt er sich auf
+- Ski Alpin: Ski lösen sich beim Sturz und rutschen einzeln weiter
+- Ski Alpin: Das Fangnetz gibt beim Aufprall nach, schwingt zurück und bremst den Fahrer stark ab
+- Ski Alpin: Stürze laufen auch in Wiederholungen und Live-Bildern zu Ende, statt einzufrieren
+
 ## 2.95.0
 - Ski Alpin: Sprünge sehen echter aus – im Flug öffnet sich die Hocke, die Arme halten die Balance, vor dem Aufsetzen strecken sich die Beine und federn danach ab, auch in Wiederholungen
 - Ski Alpin: Im Riesenslalom, Super-G und in der Abfahrt knickt die Hüfte in engen Schwüngen stärker ab, die Schultern bleiben flacher
