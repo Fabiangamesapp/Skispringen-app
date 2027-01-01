@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.83.0
+- Ski Alpin: Liegst du nach deinem letzten Lauf auf dem Podest, siehst du die Schlussphase der letzten Favoriten live in den Streckenkameras, mit Abständen zu dir
+- Ski Alpin: Der Vorschlag für stärkere Gegner kommt schon nach einem sehr klaren Sieg, auch in den unteren Klassen
+- Ski Alpin: Sprungweite und Sprunghinweis überdecken sich nicht mehr
+
 ## 2.82.0
 - Ski Alpin: Das Menü erscheint beim Laden viel früher, Strecke und Athlet laden im Hintergrund weiter
 - Ski Alpin: Kleinere Dateien für Bilder und Athlet. Nach einem Update lädt die Website nur noch, was sich geändert hat

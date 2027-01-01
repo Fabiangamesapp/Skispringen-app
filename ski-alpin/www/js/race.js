@@ -1,6 +1,6 @@
 'use strict';
 // ===== Live-Fahrt: Eingabe, Kamera, TV-Einblendungen, Kommentar, Wiederholung, Siegerehrung =====
-var CFG=Object.assign({q:null,snd:1,voice:1,ctrl:'tasten',tuck:1,cam:'verfolger',vib:1},(()=>{try{return JSON.parse(localStorage.getItem('fgski_cfg')||'{}');}catch(e){return {};}})());
+var CFG=Object.assign({q:null,snd:1,voice:1,ctrl:'tasten',tuck:1,cam:'verfolger',vib:1,ziel:1},(()=>{try{return JSON.parse(localStorage.getItem('fgski_cfg')||'{}');}catch(e){return {};}})());
 // Ideallinie: ohne eigene Wahl nur auf Leicht an, danach gilt der Schalter für jede Schwierigkeit
 // Schwunghilfe (Mittel und Schwer): dosiert den eigenen Druck, lenkt nie von selbst. In den Einstellungen abschaltbar
 function dosOf(df,d){return CFG.dz===0?0:((DIFFS[df]||{}).dz||{})[d]||0;}
