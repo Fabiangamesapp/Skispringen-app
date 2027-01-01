@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.102.0
+- Ski Alpin: Sechs weitere Strecken mit eigenen Orten – Val d’Isère mit Felsen und Steinhäusern, Garmisch mit Seilbahn über der Piste und Skisprungschanze am Slalomhang, Cortina mit den Hütten Pomedes und Duca d’Aosta, Sessellift und Glockenturm, Beaver Creek mit Espen und Blockhaus, Kvitfjell mit roten Hütten und Birken, Alta Badia mit Gondel, Hotels und Kirche
+
 ## 2.101.0
 - Skisprung: natürlicherer Schnee im Aufsprunghang und Auslauf. Spuren, Meterlinien und Marker übernehmen jetzt den Schatten des Hangs; bisher leuchteten sie mitten im Schatten grell weiß
 - Skisprung: ab Grafik „Hoch“ entfallen die alten aufgelegten Streifen, dort zeichnet die Schneeberechnung feinere Spuren. Die HS-Linie ist dadurch nicht mehr zerhackt
