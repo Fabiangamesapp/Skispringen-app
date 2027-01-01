@@ -4,6 +4,10 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.91.0
+- Ski Alpin: Mehr Tempogefühl in Super-G und Abfahrt – die Kamera rückt mit dem Tempo näher und tiefer hinter den Fahrer, vor Kanten und im Flug geht sie wieder hoch
+- Ski Alpin: Eisflecken und verwehter Schnee ziehen in den schnellen Disziplinen sichtbar unter den Ski vorbei
+
 ## 2.90.0
 - Ski Alpin: Die letzten Favoriten gibt es jetzt auch in der 2-Spieler-Karriere live, an einem Handy und über zwei Handys
 - Ski Alpin: Beim Zuschauen bleiben Kamera, Zeitlupe und Weiter auch ab dem zweiten Läufer sichtbar
