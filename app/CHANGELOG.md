@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.110.0
+- Skisprung: Nach dem Sprung verdecken die Ski den Springer nicht mehr. Die Kamera zeigt ihn jetzt von vorn, die Ski stehen neben ihm, dahinter sind Zuschauer und Schanze zu sehen. Öffnet sich die Ergebnistafel, schwenkt die Kamera nur noch, statt zur Seite zu rücken.
+
 ## 2.109.0
 - Skisprung: Behoben: Nach dem Sprung verdeckte der Rand um „Live weiterschauen“ die Knöpfe „Alle live“ und „Zum Ergebnis“. Die Knöpfe stehen jetzt in allen Ergebnistafeln als gemeinsamer Block unten, auf niedrigen Bildschirmen etwas kompakter.
 - Skisprung: Neuer Schalter im Shop unter „Service“: Wachs passend zum Wetter und Massage (ab 30 % Müdigkeit) werden auf Wunsch vor jedem Wettkampf automatisch gebucht, wenn das Geld reicht.
