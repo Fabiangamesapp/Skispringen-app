@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.120.0
+- Skisprung: **Ränge am Hang auch in Willingen und Lillehammer**, nach echten Fotos: in Willingen breite Stehstufen auf beiden Seiten ohne Bäume davor, in Lillehammer zwei Tribünenblöcke neben dem Hang. Zuschauer ab Grafik „hoch“.
+
 ## 2.119.0
 - Ski Alpin 3.52: **Super-G mit mehr Rhythmuswechseln.** Weite Schwünge und enge Passagen wechseln sich ab. Torversatz im Schnitt 12,4 m wie in echten Rennen, mit etwas mehr Streuung als vorher.
 - Ski Alpin: **Faire Tore im Super-G.** Auf Eis scheiterte in manchen Rennen ein großer Teil des Feldes am selben Tor. Probefahrten prüfen das jetzt strenger, nach Landungen bleibt mehr Platz bis zum nächsten Schwung.
