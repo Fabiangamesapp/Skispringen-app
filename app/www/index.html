@@ -4890,6 +4890,22 @@ function jTurm(mb,hill,o,n,side,ob){
     M.mat=16;{const ye=H(3.4,9)-g;M.seg(Q(3.4,h+0.1,5.6),Q(3.4,Math.max(ye,0)+0.2,9.4),0.9,0.12,br);}
   }
   M.mat=0;mbXf(mb,M,0,0,S);mb.mat=0;}
+// Oslo (Holmenkollen): Sitzränge beidseits des Aufsprunghangs, von den Glaskanzeln bis zu den Tribünen im Auslauf (nach Foto). Stufen quer zum Hang, zwei Treppengänge je Seite; Zuschauer nur im unteren Teil (Leistung).
+// Liefert die Plätze für Zuschauer: [x, y, z, Seite]
+function osloRaenge(mb,hill,n,side,ob,xa,xb){const PL=[],dz=n?0.5:1,C=(a,b,c)=>[a*dz,b*dz,c*dz],sn=!hill.summer,tr=sn?C(0.8,0.83,0.88):C(0.5,0.51,0.53),ri=C(0.27,0.28,0.31),be=C(0.46,0.48,0.52),st=C(0.34,0.35,0.38),q=GP().q,
+   BL=[[3.6,7.6],[8.8,12.8],[14,17.6]],GA=[[7.6,8.8],[12.8,14]],Z0=HW+3.6,Z1=HW+17.6;
+  for(const sg of [1,-1]){const h=(x,z)=>side(x,sg*z)+0.25,S=(a,b)=>sg>0?[a,b]:[-b,-a],ecke=(x,z)=>side(x,z)+0.25;let x=xa,k=0;
+    while(x<xb-0.3){let L=0.5;while(L<1.7&&h(x,HW+10)-h(x+L,HW+10)<0.52)L+=0.05;const x1=Math.min(xb,x+L);
+      const fl=(a,b,c,rc)=>{const [zl,zr]=S(HW+a,HW+b),y0=ecke(x,zl),y1=ecke(x,zr),u0=ecke(x1,zl)-0.05,u1=ecke(x1,zr)-0.05;mb.mat=14;mb.q([x,y0,zl],[x,y1,zr],[x1,y1,zr],[x1,y0,zl],c);mb.q([x1,u1,zr],[x1,u0,zl],[x1,y0,zl],[x1,y1,zr],rc);return [zl,zr,y0,y1];};
+      for(const [a,b] of BL){const [zl,zr,y0,y1]=fl(a,b,tr,ri);mb.mat=15;const f=x1-0.06,e=x1-0.4;mb.q([e,y0+0.42,zl],[e,y1+0.42,zr],[f,y1+0.42,zr],[f,y0+0.42,zl],be);mb.q([f,y1+0.3,zr],[f,y0+0.3,zl],[f,y0+0.42,zl],[f,y1+0.42,zr],be);
+        PL.push([x+0.16,zl,zr,y0,y1,sg]);}
+      for(const [a,b] of GA)fl(a,b,st,ri);
+      x=x1;k++;}
+    /* Wangen und Geländer */const rl=n?[0.34,0.36,0.4]:[0.6,0.62,0.66],wg=C(0.45,0.46,0.48);
+    for(let a=xa;a<xb-0.1;a+=3){const b=Math.min(xb,a+3);mb.mat=14;for(const z of [Z0,Z1]){const zz=sg*z,ya=h(a,z),yb=h(b,z);mb.q([a,ya-1.6,zz],[b,yb-1.6,zz],[b,yb+0.5,zz],[a,ya+0.5,zz],wg);mb.q([b,yb-1.6,zz],[a,ya-1.6,zz],[a,ya+0.5,zz],[b,yb+0.5,zz],wg);}
+      if(q>=1){mb.mat=15;for(const z of [Z0,...GA.map(g=>HW+g[0]),Z1]){const zz=sg*z,ya=h(a,z),yb=h(b,z);mb.seg([a,ya+1.15,zz],[b,yb+1.15,zz],0.05,0.05,rl);mb.seg([a,ya,zz],[a,ya+1.15,zz],0.045,0.045,rl);}}
+      const y0=Math.min(h(a,Z0),h(b,Z0),h(b,Z1)),y1=Math.max(h(a,Z0),h(a,Z1));ob(a,y0-1.5,Math.min(sg*Z0,sg*Z1),b,y1+1,Math.max(sg*Z0,sg*Z1),0.6);}}
+  mb.mat=0;return PL;}
 // Oslo (Holmenkollen): geschwungene Stahlflügel als Windschutz – vom Anlauf neben dem Tisch vorbei bis zu den Kanzeln. Auf der Kameraseite (+z) erst ab dem Tisch, damit der Anlauf frei bleibt.
 function osloFluegel(mb,hill,n,side,ob){const xe=hill.xAt(hill.K*0.43),c0=n?[0.46,0.47,0.5]:[0.4,0.42,0.46],rb=c0.map(v=>v*0.5),sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
   for(const sg of [1,-1]){const xs=sg>0?2:-24,Z=x=>sg*(sg>0?HW+6.5+2.5*sm(x/25):3.2+(HW+5.8)*sm((x+24)/42)),hg=x=>{const u=(x-xs)/(xe-xs);return (sg>0?1.5:3.6)+6.2*Math.sin(Math.PI*clamp(u*0.86+(sg>0?0.06:0.02),0,1));},G=x=>x<0?Math.max(terrain(x),inrunHeightAt(x)-2.4+((x+24)<16?1.2:0)):side(x,Z(x));
@@ -5443,6 +5459,11 @@ function* glBuildGen(hill){G3.lnKey=null;
       for(let r=0;r<ROWS;r++){const zi=HW+3+r*1.1,y=b+r*STEP+0.5,Zb=(za,ze,ya,yb)=>{const A=sgn*za,B=sgn*ze;mb.box(xa,ya,Math.min(A,B),xa+AGW,yb,Math.max(A,B),sc);};Zb(zi,zi+1.1,y-0.02,y+0.03);if(GP().q>=2&&r<ROWS-1)Zb(zi+0.55,zi+1.1,y+0.03,y+STEP/2);}mb.mat=0;}
     // Geländer vor der ersten Reihe
     const zf=sgn*(HW+2.85);mb.mat=15;for(let xs=sx0;xs<sx1;xs+=2){const b=core(xs);mb.seg([xs,b+1.05,zf],[Math.min(sx1,xs+2),core(Math.min(sx1,xs+2))+1.05,zf],0.05,0.05,[0.7,0.72,0.76]);mb.seg([xs,b,zf],[xs,b+1.05,zf],0.04,0.04,[0.6,0.62,0.66]);}mb.mat=0;}
+  // Holmenkollen: Ränge am Hang, im unteren Teil mit Zuschauern (Dichte nimmt nach oben ab)
+  if(hill.city==='Oslo'&&hill.K>60){const PL=osloRaenge(mb,hill,n,side,ob,hill.xAt(hill.K*0.47)+8,sx0-0.2),xv=hill.xAt(hill.K*0.8);
+    if(FANI&&!window.NOOSLOFAN){const PR=fanProtos(n),RO=rng(hashStr('oslo|rang')),dk=n?0.56:0.72;PL.forEach(([x,zl,zr,y0,y1,sg],ri)=>{const d=clamp((x-xv)/(sx0-xv),0,1);if(d<=0||ri%6>2)return;
+      for(let z=zl+0.3;z<zr-0.2;z+=0.56+RO()*0.16){const w=RO(),ps=RO(),jc=RO(),be=RO(),kd=RO(),hg=RO(),up=RO()<0.4;if(w>0.15+0.5*d)continue;const t=(z-zl)/(zr-zl),y=y0+(y1-y0)*t,b=0.7+(be-0.5)*0.7,cs=sg*Math.sin(b),sn=Math.cos(b),jk=(jc<0.16?FHA:jc<0.24?FHB:FJ[Math.floor(ps*FJ.length)]).map(q=>q*(jc<0.24?dk:n?0.8:0.9)),PQ=PR.filter(P=>P.up===up&&!P.sc),best=PQ[Math.floor(kd*PQ.length)]||PR[0];
+        const q=[x,y,z,0.9+hg*0.2,0.94+hg*0.13,cs,sn,jk[0],jk[1],jk[2],32,w*0.99];FI.push([best.k,...q]);FIL.push([best.l,...q]);FIM.push([best.md,...q]);}});}}
   // Tribünendach (Haupttribüne): Stützen hinten, schräges Dach über die oberen Reihen, Blende in Ortsfarbe
   for(const sgn of [1,-1]){if(!(VS.roof===sgn||VS.roof===2))continue;const zb=sgn*(HW+3+ROWS*1.1+0.35),zf=sgn*(HW+3+ROWS*0.4*1.1),rc=n?[0.36,0.37,0.4]:[0.8,0.82,0.86],fc=(()=>{try{return hexC(stadiumOf(hill).tv).map(v=>n?v*0.5:v)}catch(e){return [0.1,0.25,0.55]}})();
     for(let xs=sx0;xs<sx1-0.5;xs+=12){const x1=Math.min(sx1,xs+12),b0=core(xs),b1=core(x1),yb0=b0+ROWS*STEP+3.4,yb1=b1+ROWS*STEP+3.4;
