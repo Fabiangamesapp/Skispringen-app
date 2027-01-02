@@ -13,16 +13,16 @@ function save(w){if(w==='career'&&DUA)w='duo';if(w==='duo'&&netSave())return tru
 function loadAll(){for(const k in SKEY){const v=lsGet(SKEY[k]);if(!v)continue;try{const o=JSON.parse(v);if(o)DBX[k]=o;}catch(e){if(k==='career'){try{DBX.career=JSON.parse(lsGet(SKEY.career+'_b'));}catch(_){}}}}migrate();}
 // 2.7: Tore nach FIS-Regel neu gesteckt, dazu echtes Tempo auf den Abfahrten. Alte Rekorde und Bestzeiten passen nicht mehr dazu
 function migrate(){if(DBX.duo){if(!DBX.duo.W||!DBX.duo.S)DBX.duo=null;else for(const s of DBX.duo.S)s.W=DBX.duo.W;}if(DBX.career)delete DBX.career.tb;for(const w of ['career','duo','season']){const W=DBX[w]&&DBX[w].W;if(!W)continue;// 3.49: Alle Kurse nach Messwerten echter Weltcuprennen neu gesteckt
-    if(!(W.cv>=7)){W.rec={};W.cv=9;W.tg=9;}
-    // 3.50 und 3.51: Abfahrten neu gesteckt, nur ihre Rekorde beginnen neu
-    if(W.cv<9){for(const k in W.rec)if(k.split('|')[1]==='DH')delete W.rec[k];W.cv=9;}
+    if(!(W.cv>=7)){W.rec={};W.cv=10;W.tg=9;}
+    // 3.50 bis 3.52: Abfahrten und Super-G neu gesteckt, nur ihre Rekorde beginnen neu
+    if(W.cv<10){for(const k in W.rec){const d=k.split('|')[1];if(d==='SG'||d==='DH'&&W.cv<9)delete W.rec[k];}W.cv=10;}
     // 2.8 bis 3.1: Technikhänge aus Geodaten, Bahnrekorde dort beginnen neu
     // 3.19: Sprungweiten und Tempo nach Messwerten. Wo die Strecke deutlich langsamer wurde, beginnen die Rekorde neu
     if(W.tg!==9){for(const k in W.rec)if(/^(garmisch|groeden)\|(DH|SG)|^cortina\|DH/.test(k))delete W.rec[k];}
     if(!(W.tg>=8)){for(const k in W.rec){const [v,d,x]=k.split('|'),sp=d==='DH'||d==='SG';if(v==='narvik'||v==='snowbasin'||v==='crans'&&(!sp||x==='W')||!sp&&['saalbach','cortina'].includes(v)||d==='GS'&&['garmisch','courchevel'].includes(v))delete W.rec[k];}if(!(W.tg>=7)){for(const k in W.rec)if(['mayrhofen','hippach','valcenis','oberjoch','hasliberg','shahdag','zauchensee','chatel','sarntal'].includes(k.split('|')[0]))delete W.rec[k];if(!(W.tg>=6)){for(const k in W.rec){const p=k.split('|');if(['caterina','passthurn','orcieres','sellanevea','bjelas','zinal'].includes(p[0])&&/DH|SG/.test(p[1]))delete W.rec[k];}if(!(W.tg>=5)){const neu=['suomu','turnau','verbier','lamolina','baqueira','stanton'].concat(W.tg===4?[]:['altabadia','fassa','obereggen','zinal','sestriere','valloire','berchtes'],W.tg>=3?[]:['beaver','copper','killington','sunvalley','courchevel','chamonix','gosau','jasna','soldeu'],W.tg>=2?[]:['kitz','gurgl','flachau','garmisch','are']);for(const k in W.rec){const p=k.split('|');if(TECHG[p[0]+p[1]]&&(!W.tg||neu.includes(p[0])&&p[0]+p[1]!=='altabadiaGS'))delete W.rec[k];}}}}}W.tg=9;
     // Narvik hat die Rennen im März 2027 abgesagt, gefahren wird in Kvitfjell
     if(W.year===2027&&W.cal&&W.cal.W)for(const e of W.cal.W)if(e.v==='narvik'&&!e.major&&!(W.ev||{})[e.id])e.v='kvitfjell';}
-  const alt=k=>{const p=k.split('|');return !k.endsWith(p[1]==='DH'?'|12':'|10')||TECHG[p[0]+p[1]]&&p[4]!=='t'+(TECHG[p[0]+p[1]].ver||'');};
+  const alt=k=>{const p=k.split('|');return !k.endsWith(p[1]==='DH'?'|12':p[1]==='SG'?'|11':'|10')||TECHG[p[0]+p[1]]&&p[4]!=='t'+(TECHG[p[0]+p[1]].ver||'');};
   for(const k in DBX.pb)if(alt(k))delete DBX.pb[k];for(const k in DBX.ghost)if(alt(k)||!DBX.ghost[k].d)delete DBX.ghost[k];}
 function wipe(w){if(w==='career'&&DUA&&netGast()){netLeave();return;}if(w==='career'&&DUA){netStop();duoOut();w='duo';}DBX[w]=w==='custom'?[]:w==='pb'||w==='ghost'?{}:null;try{localStorage.removeItem(SKEY[w]);}catch(e){}delete MEMS[SKEY[w]];cloudPush(w);}
 async function pack(json){const cs=new CompressionStream('gzip'),w=cs.writable.getWriter();w.write(new TextEncoder().encode(json));w.close();const u=new Uint8Array(await new Response(cs.readable).arrayBuffer());let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);}

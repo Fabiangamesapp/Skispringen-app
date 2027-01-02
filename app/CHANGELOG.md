@@ -4,6 +4,11 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.119.0
+- Ski Alpin 3.52: **Super-G mit mehr Rhythmuswechseln.** Weite Schwünge und enge Passagen wechseln sich ab, in Garmisch stehen die Tore zusätzlich weiter versetzt. Torversatz im Schnitt 12,4 m wie in echten Rennen, mit mehr Streuung.
+- Ski Alpin: **Faire Tore im Super-G.** Auf Eis scheiterte in manchen Rennen ein großer Teil des Feldes am selben Tor. Probefahrten prüfen das jetzt strenger, nach Landungen bleibt mehr Platz bis zum nächsten Schwung.
+- Ski Alpin: Sehr weite Sprünge im Super-G etwas kürzer, Siegerzeiten neu abgestimmt. Nur Rekorde, Bestzeiten und Geister des Super-G beginnen neu.
+
 ## 2.118.0
 - Skisprung: **Sitzränge am Holmenkollen.** In Oslo ziehen sich die Tribünen jetzt auf beiden Seiten den Aufsprunghang hinauf bis zu den Glaskanzeln, im unteren Teil mit Zuschauern (ab Grafik „hoch“).
 
