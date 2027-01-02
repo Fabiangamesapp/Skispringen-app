@@ -4894,22 +4894,32 @@ function jTurm(mb,hill,o,n,side,ob){
 // RANG: f Beginn (Anteil von K), dx Versatz in m, z0 Abstand vom Hangrand, bl Breite je Block, n Blöcke, v Zuschauer ab (Anteil von K), jede wievielte Reihe (von je), tr/ri Farben im Winter ohne Schnee, steh = Stehstufen ohne Bänke, frei = so viele Meter neben den Rängen ohne Bäume
 const RANG={Oslo:{f:0.47,dx:8,z0:3.6,bl:4,n:3,v:0.8,m:2,k:1,fd:0.5},
  Willingen:{f:0.6,dx:0,z0:3.6,bl:5.2,n:4,v:0.7,m:3,k:1,fd:0.55,steh:1,frei:20,tr:[0.8,0.78,0.72],ri:[0.6,0.58,0.53]},
- Lillehammer:{f:0.84,dx:0,z0:8,bl:6.2,n:2,v:0.86,m:2,k:1,fd:0.55,frei:5,ri:[0.3,0.29,0.28]}};
+ Lillehammer:{f:0.84,dx:0,z0:8,bl:6.2,n:2,v:0.86,m:2,k:1,fd:0.55,frei:5,ri:[0.3,0.29,0.28]},
+ // hoch = Stufenhöhe in m (Terrassen statt Sitzstufen), s = nur diese Seite (-1 = rechts von unten gesehen), mauer = heller Betonblock ohne Zuschauer, zaun = Holzgeländer an jeder Kante, wiese = im Sommer Gras
+ Sapporo:{f:0.3,dx:0,z0:6,bl:8.3,n:3,s:-1,hoch:2.3,mauer:1,frei:4,ri:[0.66,0.64,0.6]},
+ Zakopane:{f:0.7,dx:0,z0:4.5,bl:5.4,n:3,v:0.72,m:2,k:1,fd:0.6,steh:1,wiese:1,frei:8,ri:[0.36,0.33,0.29]},
+ Bischofshofen:{f:0.79,dx:0,z0:6,bl:9.5,n:2,s:-1,v:0.7,m:1,k:1,fd:0.6,hoch:2.5,zaun:1,wiese:1,frei:6,ri:[0.3,0.25,0.2]}};
 // Liefert die Plätze für Zuschauer: [x, y, z, Seite]
-function hangRaenge(mb,hill,o,n,side,ob,xa,xb){const PL=[],dz=n?0.5:1,C=(a,b,c)=>[a*dz,b*dz,c*dz],sn=!hill.summer,tr=o.tr?C(...o.tr):sn?C(0.8,0.83,0.88):C(0.5,0.51,0.53),ri=C(...(o.ri||[0.27,0.28,0.31])),be=C(0.46,0.48,0.52),st=o.tr?C(...o.tr.map(v=>v*0.72)):C(0.34,0.35,0.38),q=GP().q,
+function hangRaenge(mb,hill,o,n,side,ob,xa,xb){const PL=[],dz=n?0.5:1,C=(a,b,c)=>[a*dz,b*dz,c*dz],sn=!hill.summer,tr=o.tr?C(...o.tr):o.wiese&&!sn?C(0.17,0.3,0.075):sn?C(0.8,0.83,0.88):C(0.5,0.51,0.53),ri=C(...(o.ri||[0.27,0.28,0.31])),be=C(0.46,0.48,0.52),st=o.tr?C(...o.tr.map(v=>v*0.72)):C(0.34,0.35,0.38),q=GP().q,
    BL=[],GA=[];for(let i=0;i<o.n;i++){const a=o.z0+i*(o.bl+1.2);BL.push([a,a+o.bl]);if(i)GA.push([a-1.2,a]);}
   const Z0=HW+o.z0,Z1=HW+BL[o.n-1][1],ZM=(Z0+Z1)/2;
-  for(const sg of [1,-1]){const h=(x,z)=>side(x,sg*z)+0.25,S=(a,b)=>sg>0?[a,b]:[-b,-a],ecke=(x,z)=>side(x,z)+0.25;let x=xa,k=0;
-    while(x<xb-0.3){let L=0.5;while(L<1.7&&h(x,ZM)-h(x+L,ZM)<0.52)L+=0.05;const x1=Math.min(xb,x+L);
-      const fl=(a,b,c,rc)=>{const [zl,zr]=S(HW+a,HW+b),y0=ecke(x,zl),y1=ecke(x,zr),u0=ecke(x1,zl)-0.05,u1=ecke(x1,zr)-0.05;mb.mat=14;mb.q([x,y0,zl],[x,y1,zr],[x1,y1,zr],[x1,y0,zl],c);mb.q([x1,u1,zr],[x1,u0,zl],[x1,y0,zl],[x1,y1,zr],rc);return [zl,zr,y0,y1];};
-      for(const [a,b] of BL){const [zl,zr,y0,y1]=fl(a,b,tr,ri);if(!o.steh){mb.mat=15;const f=x1-0.06,e=x1-0.4;mb.q([e,y0+0.42,zl],[e,y1+0.42,zr],[f,y1+0.42,zr],[f,y0+0.42,zl],be);mb.q([f,y1+0.3,zr],[f,y0+0.3,zl],[f,y0+0.42,zl],[f,y1+0.42,zr],be);}
-        PL.push([x+0.16,zl,zr,y0,y1,sg]);}
-      for(const [a,b] of GA)fl(a,b,st,ri);
+  const HO=o.hoch||0.52,LM=o.hoch?6:1.7,hh=!!o.hoch,wd=n?[0.2,0.16,0.12]:[0.36,0.26,0.17];const rw=hh&&o.wiese?(sn?C(0.66,0.69,0.76):C(0.17,0.3,0.085)):null;if(rw)for(let i=0;i<3;i++)ri[i]=rw[i];
+  for(const sg of (o.s?[o.s]:[1,-1])){const h=(x,z)=>side(x,sg*z)+0.25,S=(a,b)=>sg>0?[a,b]:[-b,-a],ecke=(x,z)=>side(x,z)+0.25;let x=xa,k=0;
+    while(x<xb-0.3){let L=0.5;while(L<LM&&h(x,ZM)-h(x+L,ZM)<HO)L+=0.05;const x1=Math.min(xb,x+L);
+      const fl=(a,b,c,rc)=>{const [zl,zr]=S(HW+a,HW+b),y0=ecke(x,zl),y1=ecke(x,zr),u0=ecke(x1,zl)-0.05,u1=ecke(x1,zr)-0.05;mb.mat=o.wiese&&!sn?0:14;mb.q([x,y0,zl],[x,y1,zr],[x1,y1,zr],[x1,y0,zl],c);mb.mat=14;
+        if(o.mauer){const N=Math.max(1,Math.round((zr-zl)/2.1));for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,m=(u,v,t)=>u+(v-u)*t,vv=[1,0.96,1.03,0.98][(i+k*2)%4],a0=m(zl,zr,t0),a1=m(zl,zr,t1),p0=m(y0,u0,0.55),p1=m(y1,u1,0.55);mb.q([x1,m(p0,p1,t1),a1],[x1,m(p0,p1,t0),a0],[x1,m(y0,y1,t0),a0],[x1,m(y0,y1,t1),a1],rc.map(w=>w*vv));}
+          const p0=(y0*0.45+u0*0.55),p1=(y1*0.45+u1*0.55);if(sn)mb.mat=22;mb.q([x1+0.5,u1,zr],[x1+0.5,u0,zl],[x1,p0,zl],[x1,p1,zr],sn?C(0.88,0.91,0.96):C(0.3,0.285,0.25));mb.mat=14;} /* oben heller Betonblock, darunter Schnee oder Schotter */
+        else {if(hh&&o.wiese&&!sn)mb.mat=0;mb.q([x1,u1,zr],[x1,u0,zl],[x1,y0,zl],[x1,y1,zr],rc);}return [zl,zr,y0,y1,u0,u1];};
+      for(const [a,b] of BL){const [zl,zr,y0,y1]=fl(a,b,tr,ri);if(!o.steh&&!hh){mb.mat=15;const f=x1-0.06,e=x1-0.4;mb.q([e,y0+0.42,zl],[e,y1+0.42,zr],[f,y1+0.42,zr],[f,y0+0.42,zl],be);mb.q([f,y1+0.3,zr],[f,y0+0.3,zl],[f,y0+0.42,zl],[f,y1+0.42,zr],be);}
+        if(!o.mauer)PL.push([hh?x1-0.75:x+0.16,zl,zr,y0,y1,sg]);
+        if(o.zaun&&q>=1){mb.mat=16;const N=4;for(let i=0;i<=N;i++){const t=i/N,z=zl+(zr-zl)*t,y=y0+(y1-y0)*t;mb.box(x1-0.18,y-0.1,z-0.06,x1-0.06,y+1.1,z+0.06,wd);}for(const e of [0.55,1.02])mb.seg([x1-0.12,y0+e,zl],[x1-0.12,y1+e,zr],0.05,0.13,wd);}}
+      for(const [a,b] of GA)fl(a,b,hh?tr:st,ri);
+      if(hh)for(const z of [Z0,Z1]){const zz=sg*z,ya=h(x,z),yb=h(x1,z)-0.6;mb.mat=14;mb.q([x,ya,zz],[x1,yb,zz],[x1,ya,zz],[x1,ya,zz],ri);mb.q([x1,ya,zz],[x1,yb,zz],[x,ya,zz],[x,ya,zz],ri);}
       x=x1;k++;}
     /* Wangen und Geländer */const rl=n?[0.34,0.36,0.4]:[0.6,0.62,0.66],wg=C(0.45,0.46,0.48);
-    for(let a=xa;a<xb-0.1;a+=3){const b=Math.min(xb,a+3);mb.mat=14;for(const z of [Z0,Z1]){const zz=sg*z,ya=h(a,z),yb=h(b,z);mb.q([a,ya-1.6,zz],[b,yb-1.6,zz],[b,yb+0.5,zz],[a,ya+0.5,zz],wg);mb.q([b,yb-1.6,zz],[a,ya-1.6,zz],[a,ya+0.5,zz],[b,yb+0.5,zz],wg);}
-      if(q>=1){mb.mat=15;for(const z of [Z0,...GA.map(g=>HW+g[0]),Z1]){const zz=sg*z,ya=h(a,z),yb=h(b,z);mb.seg([a,ya+1.15,zz],[b,yb+1.15,zz],0.05,0.05,rl);mb.seg([a,ya,zz],[a,ya+1.15,zz],0.045,0.045,rl);}}
-      const y0=Math.min(h(a,Z0),h(b,Z0),h(b,Z1)),y1=Math.max(h(a,Z0),h(a,Z1));ob(a,y0-1.5,Math.min(sg*Z0,sg*Z1),b,y1+1,Math.max(sg*Z0,sg*Z1),0.6);}}
+    for(let a=xa;a<xb-0.1;a+=3){const b=Math.min(xb,a+3);mb.mat=14;if(!hh)for(const z of [Z0,Z1]){const zz=sg*z,ya=h(a,z),yb=h(b,z);mb.q([a,ya-1.6,zz],[b,yb-1.6,zz],[b,yb+0.5,zz],[a,ya+0.5,zz],wg);mb.q([b,yb-1.6,zz],[a,ya-1.6,zz],[a,ya+0.5,zz],[b,yb+0.5,zz],wg);}
+      if(q>=1&&!hh){mb.mat=15;for(const z of [Z0,...GA.map(g=>HW+g[0]),Z1]){const zz=sg*z,ya=h(a,z),yb=h(b,z);mb.seg([a,ya+1.15,zz],[b,yb+1.15,zz],0.05,0.05,rl);mb.seg([a,ya,zz],[a,ya+1.15,zz],0.045,0.045,rl);}}
+      const y0=Math.min(h(a,Z0),h(b,Z0),h(b,Z1)),y1=Math.max(h(a,Z0),h(a,Z1));ob(a,y0-1.5,Math.min(sg*Z0,sg*Z1),b,y1+1+(o.hoch||0),Math.max(sg*Z0,sg*Z1),0.6);}}
   mb.mat=0;return PL;}
 // Oslo (Holmenkollen): geschwungene Stahlflügel als Windschutz – vom Anlauf neben dem Tisch vorbei bis zu den Kanzeln. Auf der Kameraseite (+z) erst ab dem Tisch, damit der Anlauf frei bleibt.
 function osloFluegel(mb,hill,n,side,ob){const xe=hill.xAt(hill.K*0.43),c0=n?[0.46,0.47,0.5]:[0.4,0.42,0.46],rb=c0.map(v=>v*0.5),sm=t=>{t=clamp(t,0,1);return t*t*(3-2*t);};
@@ -5464,9 +5474,9 @@ function* glBuildGen(hill){G3.lnKey=null;
       for(let r=0;r<ROWS;r++){const zi=HW+3+r*1.1,y=b+r*STEP+0.5,Zb=(za,ze,ya,yb)=>{const A=sgn*za,B=sgn*ze;mb.box(xa,ya,Math.min(A,B),xa+AGW,yb,Math.max(A,B),sc);};Zb(zi,zi+1.1,y-0.02,y+0.03);if(GP().q>=2&&r<ROWS-1)Zb(zi+0.55,zi+1.1,y+0.03,y+STEP/2);}mb.mat=0;}
     // Geländer vor der ersten Reihe
     const zf=sgn*(HW+2.85);mb.mat=15;for(let xs=sx0;xs<sx1;xs+=2){const b=core(xs);mb.seg([xs,b+1.05,zf],[Math.min(sx1,xs+2),core(Math.min(sx1,xs+2))+1.05,zf],0.05,0.05,[0.7,0.72,0.76]);mb.seg([xs,b,zf],[xs,b+1.05,zf],0.04,0.04,[0.6,0.62,0.66]);}mb.mat=0;}
-  // Ränge am Hang (Oslo, Willingen, Lillehammer), im unteren Teil mit Zuschauern (Dichte nimmt nach oben ab)
+  // Ränge am Hang (Tabelle RANG), im unteren Teil mit Zuschauern (Dichte nimmt nach oben ab)
   if(RANG[hill.city]&&hill.K>60){const RG=RANG[hill.city],PL=hangRaenge(mb,hill,RG,n,side,ob,hill.xAt(hill.K*RG.f)+RG.dx,sx0-0.2),xv=hill.xAt(hill.K*RG.v);
-    if(FANI&&!window.NORANGFAN){const PR=fanProtos(n),RO=rng(hashStr((hill.city==='Oslo'?'oslo':hill.city)+'|rang')),dk=n?0.56:0.72;PL.forEach(([x,zl,zr,y0,y1,sg],ri)=>{const d=clamp((x-xv)/(sx0-xv),0,1);if(d<=0||Math.floor(ri/RG.n)%RG.m>=RG.k)return;
+    if(FANI&&!window.NORANGFAN&&!RG.mauer){const PR=fanProtos(n),RO=rng(hashStr((hill.city==='Oslo'?'oslo':hill.city)+'|rang')),dk=n?0.56:0.72;PL.forEach(([x,zl,zr,y0,y1,sg],ri)=>{const d=clamp((x-xv)/(sx0-xv),0,1);if(d<=0||Math.floor(ri/RG.n)%RG.m>=RG.k)return;
       for(let z=zl+0.3;z<zr-0.2;z+=0.56+RO()*0.16){const w=RO(),ps=RO(),jc=RO(),be=RO(),kd=RO(),hg=RO(),up=RO()<0.4;if(w>0.15+RG.fd*d)continue;const t=(z-zl)/(zr-zl),y=y0+(y1-y0)*t,b=0.7+(be-0.5)*0.7,cs=sg*Math.sin(b),sn=Math.cos(b),jk=(jc<0.16?FHA:jc<0.24?FHB:FJ[Math.floor(ps*FJ.length)]).map(q=>q*(jc<0.24?dk:n?0.8:0.9)),PQ=PR.filter(P=>P.up===up&&!P.sc),best=PQ[Math.floor(kd*PQ.length)]||PR[0];
         const q=[x,y,z,0.9+hg*0.2,0.94+hg*0.13,cs,sn,jk[0],jk[1],jk[2],32,w*0.99];FI.push([best.k,...q]);FIL.push([best.l,...q]);FIM.push([best.md,...q]);}});}}
   // Tribünendach (Haupttribüne): Stützen hinten, schräges Dach über die oberen Reihen, Blende in Ortsfarbe
@@ -5511,7 +5521,7 @@ function* glBuildGen(hill){G3.lnKey=null;
   const imI=(L,x,y,z,sy,s,tn,bi)=>{const r=Math.sin(x*12.9898+z*78.233)*43758.5453,f=r-Math.floor(r);L.push(['im',x,y,z,sy,s,1,0,tn[0],tn[1],tn[2],0,bi?12+Math.floor(f*4):Math.floor(f*12)]);};
   const FOR=Object.assign({wall:4,open:0.36,birch:0},venueOf(hill).forest||{});const TWF=PQ.q>=3?1.07:1; /* Ultra/Ultra Realistic: Bäume etwas weiter auseinander (Leistung), dafür minimal breiter – der Wald wirkt gleich dicht */G3.bir=[];if(hill.summer)FOR.birch=0; /* kahle Winterbirken passen nicht in den Sommer-Grand-Prix */ // Wald je Schanze: Dichte, Waldsaum, Birkenanteil
   const RGT=RANG[hill.city],rgX=RGT&&RGT.frei?hill.xAt(hill.K*RGT.f)-4:1e9,rgZ=RGT?HW+RGT.z0+RGT.n*(RGT.bl+1.2)+(RGT.frei||0):0;
-  const tree=(x,y,z,h,far,deco)=>{if(x>rgX&&x<sx1+10&&Math.abs(z)<rgZ)return;const bir=FOR.birch>0&&R()<FOR.birch;if(bir){h*=0.9;(G3.bir||(G3.bir=[])).push([x,y,z,h]);}const g=R(),c=n?[0.03,0.07,0.055]:[0.025+g*0.025,0.085+g*0.045,0.055+g*0.025],tip=n?[0.3,0.34,0.42]:[0.55,0.62,0.6],w=(0.26+R()*0.06)*TWF;
+  const tree=(x,y,z,h,far,deco)=>{if(x>rgX&&x<sx1+10&&Math.abs(z)<rgZ&&(!RGT.s||z*RGT.s>0))return;const bir=FOR.birch>0&&R()<FOR.birch;if(bir){h*=0.9;(G3.bir||(G3.bir=[])).push([x,y,z,h]);}const g=R(),c=n?[0.03,0.07,0.055]:[0.025+g*0.025,0.085+g*0.045,0.055+g*0.025],tip=n?[0.3,0.34,0.42]:[0.55,0.62,0.6],w=(0.26+R()*0.06)*TWF;
     TR.push([x,y,z,h,h*w]);
     // Verschneiter Tannenbaum (3D-Modell, je nach Grafikstufe und Entfernung unterschiedlich fein)
     if(typeof TREE3D!=='undefined'){const rot=R()*6.283,tn=n?[0.56,0.6,0.7]:(g<0.33?[0.73,0.745,0.665]:g<0.66?[0.73,0.79,0.73]:[0.64,0.72,0.8]),v=0.76+R()*0.38,tint=[tn[0]*v,tn[1]*v,tn[2]*v],sy=h/TREE3D.h,sx=h*w/TREE3D.r,yb=y-h*0.03;

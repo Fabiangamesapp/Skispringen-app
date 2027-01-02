@@ -4,6 +4,9 @@ Die Version steht nur an einer Stelle: `app/package.json` → `"version"`. Darau
 `versionName`/`versionCode` der App, die Angabe auf der Website und der Cache-Name des Service Workers.
 Für ein neues Release: Version erhöhen, hier einen Abschnitt `## <version>` ergänzen, pushen.
 
+## 2.122.0
+- Skisprung: **Drei weitere Orte neben dem Hang nach echten Fotos.** Sapporo hat die große helle Stufenmauer auf der rechten Seite, Zakopane Stehränge auf beiden Seiten und Bischofshofen Terrassen mit Holzgeländern unter dem Richterturm. Zuschauer ab Grafik „hoch“.
+
 ## 2.121.0
 - Ski Alpin 3.53: **Riesenslalom ohne Raserstellen.** Auf sehr steilen Hängen wurde man viel zu schnell (Sölden bis 124 km/h) und flog dann fast immer am selben Tor raus. Jetzt bremsen die Schwünge im Steilhang wie in echt, Sölden erreicht gut 90 km/h. Die Tore stehen dafür weiter versetzt (6,7 m statt 6,2 m, in echten Rennen 7,5 m).
 - Ski Alpin: Richtungstore vor und nach Sprüngen in der Abfahrt sind breiter, und die Spur zum Sprung verlangt keinen zu harten Querzug mehr.
